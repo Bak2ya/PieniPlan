@@ -315,7 +315,7 @@
     }
     function render(controls, list) {
       closeMenu();
-      if (!p.enabled()) { controls.append(button(L('날짜별 도면 관리 시작', 'Enable dated drawings'), p.activate)); return false; }
+      if (!p.enabled()) return false; // Legacy conversion is an explicit building/floor history action.
       const s = p.state(), v = V.row(s); if (!v) return false;
       const toolbar = el('div', 'floor-toolbar');
       toolbar.append(button(L('구획', 'Sections'), () => { area = 'tree'; p.refresh(); }), button(L('레이어', 'Layers'), () => { area = 'layers'; p.refresh(); }));
@@ -331,7 +331,7 @@
         };
         const buildings = s.buildings.slice().sort((a, b) => (a.order || 0) - (b.order || 0));
         for (const building of buildings) {
-          let card; card = treeRow('building', building, building.name, () => card.row.querySelector('.plan-tree-toggle').click(), () => [
+          let card; card = treeRow('building', building, building.name, () => { if (p.selectBuilding) { collapsed.delete('building:' + building.id); p.selectBuilding(building.id); } else card.row.querySelector('.plan-tree-toggle').click(); }, () => [
             { label: L('물리층 추가', 'Add physical floor'), disabled: !p.addLevel, run: () => p.addLevel(building.id) },
             { label: L('건물 이름 변경', 'Rename building'), disabled: !p.renameContainer, run: () => openRename('building', building) },
             ...moves('building', building, buildings), { label: L('건물 삭제 · 이력 보호', 'Delete building / history protected'), disabled: true, reason: protectedReason }

@@ -1,3 +1,25 @@
+## v0.81.0 · Build108
+
+## v0.82.0 · Build109 (integration candidate)
+
+- Recognize nested-block door arcs and recover short, shuffled arc fragments with source provenance. Place openings at their centres and preserve physical swing through reflection and rotation.
+- Protect unchecked recognition categories, historical drawing versions and existing room UUIDs. Repeated identical recognition reuses object identities, and changed room boundaries require manual split/merge review.
+- Reuse common save feedback with a 2.5-second success notice, persistent error details and keyboard/focus handling.
+
+
+- Plan에서 다른 건물이나 물리층을 선택하면 표시 중인 평면 기하를 화면에 맞춥니다. 같은 층과 그 층의 날짜별 버전 사이에서는 화면 위치와 확대 상태를 유지합니다.
+- 도면명 옆에서 브라우저 작업본, PPRJ 파일, 다운로드 요청, Drive 동기화 시각을 확인할 수 있습니다. 저장 알림과 명령 로그는 각 저장 경로의 실제 결과를 사용합니다.
+- 로컬 PPRJ 사본의 기본 파일명에 기기 시각을 붙입니다. 저장 대화상자에서 제안 이름을 바꿀 수 있고, 저장 및 동기화 설정에서 시각 추가를 끌 수 있습니다.
+
+## v0.80.0 · Build107 (integration candidate)
+
+- Plan selection Inspector reconciles after native pointerup dispatch; manual tabs, auto-hide/pin and temporary Elements state remain independently owned.
+- Remove duplicate permanent legacy dated-start entry; building/floor history still offers explicit legacy conversion.
+- Selected-object numeric editors live in Properties; creation inputs and immediate stair actions remain.
+- Shared Settings content width, semantic sections, accessible neutral detailed help, sidebar/section icons and six Expanded tool cards with actual action icons, stable preferences and independent disclosure/checkbox controls.
+- Official Google Drive group identity and distinct file action icons; connection/document-sync/settings-copy sections preserve service behavior and privacy information.
+- Includes the preserved unreleased CAD dimension/leader text, transformation, source-style and exchange work; acceptance details and unverified external cases remain in private build records.
+
 ## v0.79.0 · Build106 (integration candidate)
 
 - Reflow contextual controls in usable groups, retaining readable labels, input focus and bounded selectors.

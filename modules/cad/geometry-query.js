@@ -5,7 +5,7 @@
 (() => {
  'use strict';
  const root=globalThis.PieniPlanModules=globalThis.PieniPlanModules||{};
- const children=e=>{if(root.cadPolylineWidth?.isAffine(e))return root.cadPolylineWidth.affineEdges(e);if(e?.type==='cadLine')return null;if(root.cadBlocks?.is(e))return root.cadBlocks.expand(e);if(e?.type==='cadDxfRecord')return e.preview||[];if(e?.type==='cadDimension'&&root.cadDimensionStyles){const p=root.cadDimensionStyles.presentation(e);return p?root.cadBlocks.expand(p):root.cadDimensionStyles.scene(e);}return null;};
+ const children=e=>{if(root.cadPolylineWidth?.isAffine(e))return root.cadPolylineWidth.affineEdges(e);if(e?.type==='cadLine')return null;if(e?.type==='cadLeader'&&root.cadLeaderAnnotation)return root.cadLeaderAnnotation.scene(e);if(root.cadBlocks?.is(e))return root.cadBlocks.expand(e);if(e?.type==='cadDxfRecord')return e.preview||[];if(e?.type==='cadDimension'&&root.cadDimensionStyles){const p=root.cadDimensionStyles.presentation(e);return p?root.cadBlocks.expand(p):root.cadDimensionStyles.scene(e);}return null;};
  const infinite=e=>e?.mode==='line'||e?.mode==='ray';
  const poly=e=>root.cadPolyline?.is(e);
  const EPS=1e-9, MODEL=1e-7, rad=a=>a*Math.PI/180, norm=a=>(a%360+360)%360;

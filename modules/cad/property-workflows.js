@@ -80,7 +80,7 @@
    else if(key==='width'){q=root.cadPolylineWidth.set(q,v)?.after[0];if(!q)throw Error('invalid-property');}
    else {const keys=key.split('.');if(keys.length===1)q[key]=v;else{q[keys[0]]={...q[keys[0]],[keys[1]]:v};}}
   }
-  if(o.kind==='joggedRadius'){const geometryPatch={};for(const key of Object.keys(patch)){const field=key.split('.')[0];if(['centerOverride','jogPoint','labelPoint','textAngle'].includes(field))geometryPatch[field]=q[field];}if(Object.keys(geometryPatch).length){q=root.cadJoggedRadius.edit(q,geometryPatch);if(!q)throw Error('invalid-dimension');}}
+  if(o.kind==='joggedRadius'){const geometryPatch={};for(const key of Object.keys(patch)){const field=key.split('.')[0];if(['centerOverride','jogPoint','labelPoint','textAngle'].includes(field))geometryPatch[field]=q[field];}if(Object.keys(geometryPatch).length){const base={...q};for(const key of Object.keys(geometryPatch)){if(o[key]===undefined)delete base[key];else base[key]=o[key];}q=root.cadJoggedRadius.edit(base,geometryPatch);if(!q)throw Error('invalid-dimension');}}
   if(frameChanged)q.matrix=root.cadBlocks.matrix({x:q.matrix.tx,y:q.matrix.ty},frame.rotation,frame.scaleX,frame.scaleY);
   if(['cadLine','cadXline','cadRay'].includes(q.type)&&Math.hypot(q.a.x-q.b.x,q.a.y-q.b.y)<1e-8)throw Error('zero-length');
   if(q.type==='cadEllipse')root.cadEllipse.validate(q);

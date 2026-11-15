@@ -1,9 +1,9 @@
 /* Native content-only TEXTEDIT. Drafts are transient; accepted edits share one inverse. */
 (() => {
  'use strict';const M=globalThis.PieniPlanModules=globalThis.PieniPlanModules||{},ids=['TEXTEDIT','TEXTEDITMODE'],key='pieniplan-textedit-mode-v1',clone=o=>JSON.parse(JSON.stringify(o));
- const eligible=o=>Boolean(o&&['cadText','cadDimension'].includes(o.type)&&!o.floorId&&!o.planRole&&!o.blockOwnerId);
+ const eligible=o=>Boolean(o&&['cadText','cadDimension','cadLeader'].includes(o.type)&&!o.floorId&&!o.planRole&&!o.blockOwnerId);
  const content=o=>o.type==='cadDimension'?o.textOverride??'<>':o.text??'';
- function edit(o,text){if(!eligible(o)||typeof text!=='string')throw Error('target-not-modifiable');if(text===content(o)||o.type==='cadDimension'&&!o.textOverride&&['','<>'].includes(text))return null;const after=clone(o);if(o.type==='cadDimension'){after.textOverride=text;delete after.dxfPresentation;}else after.text=text;return after;}
+ function edit(o,text){if(!eligible(o)||typeof text!=='string')throw Error('target-not-modifiable');if(text===content(o)||o.type==='cadDimension'&&!o.textOverride&&['','<>'].includes(text))return null;const after=clone(o);if(o.type==='cadDimension'){after.textOverride=text;delete after.dxfPresentation;}else after.text=text;if(o.type==='cadLeader'){if(text.length>100000||text.includes('\0'))throw Error('invalid-leader-annotation');M.cadLeaderAnnotation?.validate(after);}return after;}
  function preferences(storage=globalThis.localStorage){let mode=0;function load(){try{const q=JSON.parse(storage.getItem(key));mode=q?.version===1&&[0,1].includes(q.mode)?q.mode:0;}catch{mode=0;}return mode;}load();return Object.freeze({get:()=>mode,load,set(value){if(!Number.isInteger(value)||![0,1].includes(value))throw Error('invalid-number');if(value===mode)return true;storage.setItem(key,JSON.stringify({version:1,mode:value}));mode=value;return true;}});}
  const keyword=(id,phase,k)=>id==='TEXTEDIT'&&(phase==='select'&&['U','UNDO','M','MODE'].includes(k)||phase==='mode'&&['S','SINGLE','M','MULTIPLE'].includes(k));
  function install(registry,p){
