@@ -34,8 +34,15 @@
     const m=s.match(/^([+-]?(?:(?:\d+(?:\s+|\s*-\s*))?\d+\s*\/\s*\d+|(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?))\s*(mm|cm|m|in|inch|inches|ft|feet|foot|')?$/i);if(!m)return{ok:false,code:'invalid-length'};
     const v=parseMixedNumber(m[1]);if(!finite(v))return{ok:false,code:'invalid-length'};let u=(m[2]||defaultUnit).toLowerCase();if(u==="'")u='ft';const f={mm:1,cm:10,m:1000,in:25.4,inch:25.4,inches:25.4,ft:304.8,feet:304.8,foot:304.8}[u];if(!f)return{ok:false,code:'unknown-unit'};return converted(v,f,u);
   }
-  function formatLength(mm,{system='metric',precision=1}={}){if(system==='imperial'){const total=Math.abs(mm)/25.4,digits=Math.min(3,precision+1),sign=mm<0?'-':'';let feet=Math.floor(total/12),inches=(total-feet*12).toFixed(digits);if(Number(inches)>=12){feet++;inches=(0).toFixed(digits);}return`${sign}${feet}'-${inches}"`;}return`${Number(mm).toFixed(precision)} mm`;}
+  const lengthPrecisionCapability='cad.units.length-precision.v1';
+  const isLengthPrecision=value=>Number.isInteger(value)&&value>=0&&value<=8;
+  function parseLengthPrecision(raw){
+    const text=String(raw??'').trim(),value=Number(text);
+    return /^\+?\d+$/.test(text)&&isLengthPrecision(value)?value:undefined;
+  }
+  function formatLength(mm,{system='metric',precision=1,inchPrecision=Math.min(3,precision+1)}={}){if(system==='imperial'){const total=Math.abs(mm)/25.4,sign=mm<0?'-':'';let feet=Math.floor(total/12),inches=(total-feet*12).toFixed(inchPrecision);if(Number(inches)>=12){feet++;inches=(0).toFixed(inchPrecision);}return`${sign}${feet}'-${inches}"`;}return`${Number(mm).toFixed(precision)} mm`;}
   function formatArea(mm2,{system='metric',precision=2}={}){if(system==='imperial')return`${(Number(mm2)/92903.04).toFixed(precision)} ft²`;return`${(Number(mm2)/1e6).toFixed(precision)} m²`;}
   function formatAngle(deg,{precision=1}={}){return`${Number(deg).toFixed(precision)}°`;}
-  root.cadUnits=Object.freeze({parseLength,parseAngle,formatLength,formatArea,formatAngle});
+  root.cadUnits=Object.freeze({parseLength,parseAngle,formatLength,formatArea,formatAngle,
+    lengthPrecisionCapability,isLengthPrecision,parseLengthPrecision});
 })();

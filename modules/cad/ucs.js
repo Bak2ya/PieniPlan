@@ -19,7 +19,7 @@
  }
  function objectFrame(o,p,current=world(),{allowed=()=>true}={}){if(!o||!finite(p)||!allowed(o)||o.type==='cadXline')return null;
   if(M.cadBlocks?.is(o)){const m=o.matrix;return frame({origin:{x:m.tx,y:m.ty},angle:Math.atan2(m.b,m.a)*180/Math.PI,handedness:Math.sign(m.a*m.d-m.b*m.c)});}
-  const parts=o.type==='cadDxfRecord'?o.preview:M.cadPolylineWidth?.isAffine(o)?M.cadPolylineWidth.affineEdges(o):M.cadPolyline?.is(o)?M.cadPolyline.get(o).edges:M.cadHatchCurves?.is(o)?M.cadHatchCurves.loops(o).flat():null;
+  const parts=o.type==='cadDxfRecord'?(M.cadBlocks?.recordPreview?.(o)??o.preview):M.cadPolylineWidth?.isAffine(o)?M.cadPolylineWidth.affineEdges(o):M.cadPolyline?.is(o)?M.cadPolyline.get(o).edges:M.cadHatchCurves?.is(o)?M.cadHatchCurves.loops(o).flat():null;
   if(parts){const child=parts.filter(allowed).map(q=>({q,n:M.geometryQuery.projectNearest(q,p)})).filter(x=>x.n).sort((a,b)=>a.n.distance-b.n.distance)[0]?.q;return child?objectFrame(child,p,current,{allowed}):null;}
   if(o.type==='cadPoint')return frame({...current,origin:o.point});
   if(o.type==='cadText'){if(o.affine){const q=objectFrame(o.affine.original,p,current,{allowed}),m=o.affine.matrix,v=vector(q,{x:1,y:0});return frame({origin:M.cadBlocks.point(m,q.origin),angle:Math.atan2(m.b*v.x+m.d*v.y,m.a*v.x+m.c*v.y)*180/Math.PI,handedness:Math.sign(m.a*m.d-m.b*m.c)*q.handedness});}return frame({origin:o.point,angle:o.rotation||0,handedness:1});}

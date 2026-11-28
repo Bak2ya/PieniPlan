@@ -5,7 +5,7 @@
 (() => {
  'use strict';
  const root=globalThis.PieniPlanModules=globalThis.PieniPlanModules||{};
- const children=e=>{if(root.cadPolylineWidth?.isAffine(e))return root.cadPolylineWidth.affineEdges(e);if(e?.type==='cadLine')return null;if(e?.type==='cadLeader'&&root.cadLeaderAnnotation)return root.cadLeaderAnnotation.scene(e);if(root.cadBlocks?.is(e))return root.cadBlocks.expand(e);if(e?.type==='cadDxfRecord')return e.preview||[];if(e?.type==='cadDimension'&&root.cadDimensionStyles){const p=root.cadDimensionStyles.presentation(e);return p?root.cadBlocks.expand(p):root.cadDimensionStyles.scene(e);}return null;};
+ const children=e=>{if(root.cadPolylineWidth?.isAffine(e))return root.cadPolylineWidth.affineEdges(e);if(e?.type==='cadLine')return null;if(e?.type==='cadLeader'&&root.cadLeaderAnnotation)return root.cadLeaderAnnotation.scene(e);if(root.cadBlocks?.is(e))return root.cadBlocks.expand(e);if(e?.type==='cadDxfRecord')return root.cadBlocks?.recordPreview?.(e)??e.preview??[];if(e?.type==='cadDimension'&&root.cadDimensionStyles){const p=root.cadDimensionStyles.presentation(e);return p?root.cadBlocks.expand(p):root.cadDimensionStyles.scene(e);}return null;};
  const infinite=e=>e?.mode==='line'||e?.mode==='ray';
  const poly=e=>root.cadPolyline?.is(e);
  const EPS=1e-9, MODEL=1e-7, rad=a=>a*Math.PI/180, norm=a=>(a%360+360)%360;
@@ -17,7 +17,7 @@
  function parameter(e,p){const d=sub(e.b,e.a),l=d.x*d.x+d.y*d.y;return l?((p.x-e.a.x)*d.x+(p.y-e.a.y)*d.y)/l:0;}
  function inLine(e,p,tol){const t=parameter(e,p),eps=tol/Math.max(EPS,dist(e.a,e.b));return e.mode==='line'||(t>=-eps&&(e.mode==='ray'||t<=1+eps));}
  function segments(e){if(e?.type==='cadDimension'&&root.cadDimensionStyles)return root.cadDimensionStyles.geometry(e)?.segments||[];if(line(e))return[e];if(Array.isArray(e?.segments))return e.segments;if(e?.points?.length)return e.points.slice(1).map((p,i)=>({a:e.points[i],b:p})).concat(e.closed||e.type==='cadHatch'?[{a:e.points.at(-1),b:e.points[0]}]:[]);return[];}
- function intersections(a,b,tol=MODEL,scope=null){if(root.cadHatchCurves?.is(a))return unique(root.cadHatchCurves.loops(a).flat().flatMap(q=>intersections(q,b,tol,scope)),tol);if(root.cadHatchCurves?.is(b))return intersections(b,a,tol,scope);
+ function intersections(a,b,tol=MODEL,scope=null){if(root.cadHatchCurves?.is(a))return unique(root.cadHatchCurves.renderingLoops(a).flat().flatMap(q=>intersections(q,b,tol,scope)),tol);if(root.cadHatchCurves?.is(b))return intersections(b,a,tol,scope);
   if(children(a)||children(b)){const aa=children(a)||[a],bb=children(b)||[b];return unique(aa.flatMap(x=>bb.flatMap(y=>intersections(x,y,tol,scope))),tol);}
   if(poly(a)||poly(b)){
    if(!poly(a))return intersections(b,a,tol,scope);
@@ -50,7 +50,7 @@
   return unique(pts.filter(p=>(!line(a)||inLine(a,p,tol))&&(!line(b)||inLine(b,p,tol))&&onArc(a,p,tol)&&onArc(b,p,tol)),tol);
  }
  function unique(pts,tol){const out=[];for(const p of pts)if(Number.isFinite(p.x)&&Number.isFinite(p.y)&&!out.some(q=>dist(p,q)<=tol))out.push(p);return out;}
- function projectNearest(e,p){if(root.cadHatchCurves?.is(e))return root.cadHatchCurves.loops(e).flat().map(q=>projectNearest(q,p)).filter(Boolean).sort((a,b)=>a.distance-b.distance)[0]||null;if(root.cadBezier?.is(e))return root.cadBezier.nearest(e,p);
+ function projectNearest(e,p){if(root.cadHatchCurves?.is(e))return root.cadHatchCurves.renderingLoops(e).flat().map(q=>projectNearest(q,p)).filter(Boolean).sort((a,b)=>a.distance-b.distance)[0]||null;if(root.cadBezier?.is(e))return root.cadBezier.nearest(e,p);
   if(root.cadEllipse?.is(e))return root.cadEllipse.nearest(e,p);
   if(e?.type==='cadPoint')return{point:{...e.point},distance:dist(e.point,p)};
   if(children(e))return children(e).map(q=>projectNearest(q,p)).filter(Boolean).sort((a,b)=>a.distance-b.distance)[0]||null;
@@ -76,6 +76,40 @@
   function intersectionsVisible(a,b,tol=MODEL,scope=null){const aa=visibleChildren(a),bb=visibleChildren(b);return aa||bb?unique((aa||[a]).flatMap(x=>(bb||[b]).flatMap(y=>intersectionsVisible(x,y,tol,scope))),tol):intersections(a,b,tol,scope);}
   return Object.freeze({bounds,hitDistance,insideWindow,crossesWindow,projectNearest:nearestVisible,projectPerpendicular:perpendicularVisible,intersections:intersectionsVisible,textPolygon});
  }
- function clipLine(e,r){if(!e?.a||!e?.b)return null;let lo=e.mode==='line'?-Infinity:0,hi=infinite(e)?Infinity:1;for(const k of ['x','y']){const d=e.b[k]-e.a[k],v=e.a[k];if(Math.abs(d)<EPS){if(v<r['min'+k]||v>r['max'+k])return null;}else{const a=(r['min'+k]-v)/d,b=(r['max'+k]-v)/d;lo=Math.max(lo,Math.min(a,b));hi=Math.min(hi,Math.max(a,b));if(hi<lo)return null;}}return{a:at(e,lo),b:at(e,hi)};}
- root.geometryQuery=Object.freeze({clipLine,create,tolerance,intersections,projectNearest,projectPerpendicular,parameter,pointAt,onArc,overlap});
+ function clipLineInterval(e,r){if(!e?.a||!e?.b)return null;let lo=e.mode==='line'?-Infinity:0,hi=infinite(e)?Infinity:1;for(const k of ['x','y']){const d=e.b[k]-e.a[k],v=e.a[k];if(Math.abs(d)<EPS){if(v<r['min'+k]||v>r['max'+k])return null;}else{const a=(r['min'+k]-v)/d,b=(r['max'+k]-v)/d;lo=Math.max(lo,Math.min(a,b));hi=Math.min(hi,Math.max(a,b));if(hi<lo)return null;}}return{lo,hi};}
+ function clipLine(e,r){
+  const interval=clipLineInterval(e,r);
+  return interval?{a:at(e,interval.lo),b:at(e,interval.hi)}:null;
+ }
+ function createPlotClip(range,rotation){
+  if(!Number.isFinite(rotation))throw Error('invalid-plot-rotation');
+  const degrees=rotation%360;
+  if(degrees===0)return{bounds:range,line:object=>clipLine(object,range)};
+  const cx=range.minx+(range.maxx-range.minx)/2,cy=range.miny+(range.maxy-range.miny)/2;
+  const angle=rad(degrees),c=Math.cos(angle),s=Math.sin(angle);
+  const view={minx:range.minx-cx,miny:range.miny-cy,maxx:range.maxx-cx,maxy:range.maxy-cy};
+  const corners=rectPoints(view).map(p=>({x:cx+p.x*c+p.y*s,y:cy-p.x*s+p.y*c}));
+  // Round outward for the polyline index when projecting a distant drawing.
+  const bounds={
+   minx:Math.min(...corners.map(p=>p.x)),miny:Math.min(...corners.map(p=>p.y)),
+   maxx:Math.max(...corners.map(p=>p.x)),maxy:Math.max(...corners.map(p=>p.y))};
+  const marginX=Math.max(EPS,Number.EPSILON*Math.max(Math.abs(bounds.minx),Math.abs(bounds.maxx)));
+  const marginY=Math.max(EPS,Number.EPSILON*Math.max(Math.abs(bounds.miny),Math.abs(bounds.maxy)));
+  bounds.minx-=marginX;bounds.maxx+=marginX;bounds.miny-=marginY;bounds.maxy+=marginY;
+  function clipModelLine(object){
+   if(!object?.a||!object?.b)return null;
+   const map=p=>{
+    const x=p.x-cx,y=p.y-cy;
+    return{x:x*c-y*s,y:x*s+y*c};
+   };
+   const interval=clipLineInterval({a:map(object.a),b:map(object.b),mode:object.mode},view);
+   if(!interval||!Number.isFinite(interval.lo)||!Number.isFinite(interval.hi))return null;
+   // Use parameters on the original world line so endpoints and dash phase
+   // stay in model coordinates without a second angular transformation.
+   return {a:interval.lo===0?object.a:at(object,interval.lo),
+     b:interval.hi===1?object.b:at(object,interval.hi)};
+  }
+  return{bounds,line:clipModelLine};
+ }
+ root.geometryQuery=Object.freeze({clipLine,createPlotClip,create,tolerance,intersections,projectNearest,projectPerpendicular,parameter,pointAt,onArc,overlap});
 })();

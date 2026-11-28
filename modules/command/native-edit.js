@@ -5,8 +5,13 @@
  const ids=['LEN','PE'],keys=['DE','DELTA','P','PERCENT','T','TOTAL','DY','DYNAMIC','C','CLOSE','O','OPEN','R','REVERSE','J','JOIN','V','VERTEX','U','UNDO','Y','YES','N','NO','A','ANGLE'];
  const edgeLength=e=>e.type==='cadLine'?Math.hypot(e.b.x-e.a.x,e.b.y-e.a.y):e.type==='cadArc'?e.radius*Math.abs(e.sweep)*Math.PI/180:e.type==='cadBezier'?root.cadFittedOperations.spanLength(e):NaN;
  function polylineLength(o){if(o.closed)return null;try{const n=root.cadPolyline.get(o).edges.reduce((sum,e)=>sum+edgeLength(e),0);return Number.isFinite(n)?n:null;}catch{return null;}}
+ function lengthenArcFit(o,edit){
+  const frozen=root.cadPolylineFit.permanentArcs(o,{trackBoundary:true});
+  const plan=frozen&&edit(frozen);
+  return plan?{...plan,before:[o],...(plan.splitSource?{splitSource:o}:{})}:null;
+ }
  function lengthenPolyline(o,p,mode,value){
-  if(o.curveFit?.kind==='spline')return root.cadFittedOperations.lengthen(o,p,mode,value);if(o.curveFit){const frozen=root.cadPolylineFit.permanentArcs(o),q=frozen&&lengthenPolyline(frozen,p,mode,value);return q?{...q,before:[o]}:null;}
+  if(o.curveFit?.kind==='spline')return root.cadFittedOperations.lengthen(o,p,mode,value);if(o.curveFit)return lengthenArcFit(o,frozen=>lengthenPolyline(frozen,p,mode,value));
   const P=root.cadPolyline,total=polylineLength(o);if(total===null||!Number.isFinite(value))return null;
   const desired=mode==='delta'?total+value:mode==='percent'?total*value/100:mode==='total'||mode==='dynamic'?value:null;
   if(!(desired>1e-8)||Math.abs(desired-total)<1e-9)return null;
@@ -20,7 +25,7 @@
   const q=copy(o),edge=atStart?edges[0]:edges.at(-1),oldLength=edgeLength(edge),newLength=oldLength+desired-total,moving=atStart?q.vertices[0]:q.vertices.at(-1),fixed=atStart?q.vertices[1]:q.vertices.at(-2);
   if(edge.type==='cadLine'){const dx=moving.x-fixed.x,dy=moving.y-fixed.y;moving.x=fixed.x+dx*newLength/oldLength;moving.y=fixed.y+dy*newLength/oldLength;}
   else{const sweep=Math.sign(edge.sweep)*newLength/edge.radius*180/Math.PI;if(Math.abs(sweep)>=360-1e-8)return null;const angle=atStart?edge.startAngle+edge.sweep-sweep:edge.startAngle+sweep,pos=G.pointAt(edge,angle);moving.x=pos.x;moving.y=pos.y;(atStart?q.vertices[0]:q.vertices.at(-2)).outgoing.bulge=Math.tan(sweep*Math.PI/720);}
-  P.validate(q);return{before:[o],after:[q],topology:'cadPolyline',kind:'LENGTHEN'};
+  P.validate(q);root.cadPolylineFit?.transferArcBoundaryDraft?.(o,q);return{before:[o],after:[q],topology:'cadPolyline',kind:'LENGTHEN'};
  }
  function lengthen(o,p,mode,value){if(root.cadEllipse?.is(o))return root.cadEllipseOperations.lengthen(o,p,mode,value);
   if(root.cadPolyline?.is(o))return lengthenPolyline(o,p,mode,value);
@@ -30,7 +35,7 @@
   else{const fixed=atStart?end:start,moving=atStart?start:end;q[atStart?'a':'b']={x:fixed.x+(moving.x-fixed.x)*size/old,y:fixed.y+(moving.y-fixed.y)*size/old};}
   return{before:[o],after:[q]};
  }
- function dynamicPlan(o,sourcePoint,p){if(o.curveFit?.kind==='spline')return root.cadFittedOperations.dynamicLengthen(o,sourcePoint,p);if(o.curveFit){const frozen=root.cadPolylineFit.permanentArcs(o),q=frozen&&dynamicPlan(frozen,sourcePoint,p);return q?{...q,before:[o]}:null;}if(root.cadEllipse?.is(o))return root.cadEllipseOperations.dynamicLengthen(o,sourcePoint,p);
+ function dynamicPlan(o,sourcePoint,p){if(o.curveFit?.kind==='spline')return root.cadFittedOperations.dynamicLengthen(o,sourcePoint,p);if(o.curveFit)return lengthenArcFit(o,frozen=>dynamicPlan(frozen,sourcePoint,p));if(root.cadEllipse?.is(o))return root.cadEllipseOperations.dynamicLengthen(o,sourcePoint,p);
   if(root.cadPolyline?.is(o)){const total=polylineLength(o);if(total===null)return null;const edges=root.cadPolyline.get(o).edges,vs=o.vertices,atStart=Math.hypot(sourcePoint.x-vs[0].x,sourcePoint.y-vs[0].y)<=Math.hypot(sourcePoint.x-vs.at(-1).x,sourcePoint.y-vs.at(-1).y),e=atStart?edges[0]:edges.at(-1),moving=atStart?vs[0]:vs.at(-1),fixed=atStart?vs[1]:vs.at(-2);let n;
    if(e.type==='cadLine'){const q=G.projectNearest({...e,mode:'line'},p)?.point;if(!q||(q.x-fixed.x)*(moving.x-fixed.x)+(q.y-fixed.y)*(moving.y-fixed.y)<=0)return null;n=Math.hypot(q.x-fixed.x,q.y-fixed.y);}
    else{const a=Math.atan2(p.y-e.center.y,p.x-e.center.x)*180/Math.PI,sign=Math.sign(e.sweep),base=atStart?e.startAngle+e.sweep:e.startAngle,mag=(((atStart?base-a:a-base)*sign)%360+360)%360;if(mag<1e-8)return null;n=e.radius*mag*Math.PI/180;}

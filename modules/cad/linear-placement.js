@@ -30,10 +30,19 @@
  function anchors(d,o){const linear=d.kind==='linear'||d.kind==='linearDim';return d.circle?circlePoints(d.circle,linear?(o.dimensionAngle??d.circle.axis):d.circle.axis,linear).anchors:copy(d.anchors||{});}
  function rotation(o,fallback=0){return o.dimText96?.rotation??o[key]?.textAngle??fallback;}
  function transform(o,m){if(!Object.hasOwn(o,key))return o;validateOwner(o);if(!Object.hasOwn(o[key],'textAngle'))return o;const a=o[key].textAngle*Math.PI/180,x=m.a*Math.cos(a)+m.c*Math.sin(a),y=m.b*Math.cos(a)+m.d*Math.sin(a);if(!Number.isFinite(x)||!Number.isFinite(y)||Math.hypot(x,y)<eps)return null;return{...o,[key]:{...o[key],textAngle:Math.atan2(y,x)*180/Math.PI}};}
+ const circleParameter=a=>a?.kind==='geometry96'&&a.feature==='parameter'&&!a.edgeId&&!a.direction&&!a.topology;
+ function importedDiameter(o,touched,byId){
+  // Native DIMASSOC stores two snap witnesses, without the creation option.
+  if(!o.dxf?.raw||!['linear','aligned'].includes(o.kind||'aligned')||o.association.status!=='current')return false;
+  const {p1,p2}=o.association.anchors;
+  return circleParameter(p1)&&circleParameter(p2)&&p1.sourceId===p2.sourceId
+   &&Math.abs(Math.abs(p1.value-p2.value)-.5)<1e-9&&touched.has(p1.sourceId)
+   &&byId(p1.sourceId)?.type==='cadCircle';
+ }
  function circleTransform(o,touched,byId){
-  if(!o[key]?.circleSource||o.association?.version!==2)return o;let q=o;
+  if(o.association?.version!==2||!o[key]?.circleSource&&!importedDiameter(o,touched,byId))return o;let q=o;
   for(const [slot,a]of Object.entries(o.association.anchors||{})){
-   if(!['p1','p2'].includes(slot)||a.kind!=='geometry96'||a.feature!=='parameter'||a.edgeId||a.direction||a.topology||!touched.has(a.sourceId))continue;
+   if(!['p1','p2'].includes(slot)||!circleParameter(a)||!touched.has(a.sourceId))continue;
    const source=byId(a.sourceId),p=q[slot],tol=Math.max(1e-7,Number.EPSILON*128*Math.max(1,Math.abs(p?.x||0),Math.abs(p?.y||0),Math.abs(source?.center?.x||0),Math.abs(source?.center?.y||0),source?.radius||0));
    if(source?.type!=='cadCircle'||!point(p)||!point(source.center)||!Number.isFinite(source.radius)||source.radius<=eps||Math.abs(distance(p,source.center)-source.radius)>tol){q=M.cadDimensionPartial.release(q,[slot]);continue;}
    const value=param(source.center,p);if(value===a.value)continue;if(q===o)q=copy(o);q.association.anchors[slot]={...q.association.anchors[slot],value};

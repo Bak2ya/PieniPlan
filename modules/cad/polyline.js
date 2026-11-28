@@ -52,11 +52,11 @@
  const norm360=a=>((a%360)+360)%360;
  const pointDistance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
  function extensionSupport(o,p){if(o.curveFit)return null;validate(o);if(o.closed)return null;const cached=get(o),edges=cached.edges;if(!edges.length)return null;const hit=nearest(o,p);if(!hit)return null;const i=edges.findIndex(e=>e.edgeId===hit.edgeId);if(i<0)return null;let side=null;if(edges.length===1)side=pointDistance(p,o.vertices[0])<=pointDistance(p,o.vertices.at(-1))?'start':'end';else if(i===0)side='start';else if(i===edges.length-1)side='end';else return null;const e=side==='start'?edges[0]:edges.at(-1);if(e.type==='cadLine'){const fixed=side==='start'?e.b:e.a,terminal=side==='start'?e.a:e.b;return{side,edge:e,queryKind:'ray',query:{type:'cadLine',a:{...fixed},b:{...terminal},mode:'ray'},terminal:{...terminal}};}if(e.type==='cadArc'){return{side,edge:e,queryKind:'circle',query:{type:'cadCircle',center:{...e.center},radius:e.radius},terminal:side==='start'?root.geometryQuery.pointAt(e,e.startAngle):root.geometryQuery.pointAt(e,e.startAngle+e.sweep)};}return null;}
- function extendTerminal(o,p,cutters){if(o.curveFit?.kind==='spline')return root.cadFittedOperations.extend(o,p,cutters);if(o.curveFit){const frozen=root.cadPolylineFit.permanentArcs(o),q=frozen&&extendTerminal(frozen,p,cutters);return q?{...q,before:o}:null;}const support=extensionSupport(o,p);if(!support||!Array.isArray(cutters))return null;const e=support.edge,side=support.side,candidates=[];if(e.type==='cadLine'){const len=pointDistance(support.query.a,support.query.b);if(!(len>EXTEND_EPS))return null;for(const cutter of cutters){if(!cutter||cutter.id===o.id)continue;for(const q of root.geometryQuery.intersections(support.query,cutter)){const t=root.geometryQuery.parameter(support.query,q),extra=(t-1)*len;if(extra>EXTEND_EPS)candidates.push({point:{x:q.x,y:q.y},distance:extra});}}}
+ function extendTerminal(o,p,cutters){if(o.curveFit?.kind==='spline')return root.cadFittedOperations.extend(o,p,cutters);if(o.curveFit){const frozen=root.cadPolylineFit.permanentArcs(o,{trackBoundary:true}),q=frozen&&extendTerminal(frozen,p,cutters);return q?{...q,before:o}:null;}const support=extensionSupport(o,p);if(!support||!Array.isArray(cutters))return null;const e=support.edge,side=support.side,candidates=[];if(e.type==='cadLine'){const len=pointDistance(support.query.a,support.query.b);if(!(len>EXTEND_EPS))return null;for(const cutter of cutters){if(!cutter||cutter.id===o.id)continue;for(const q of root.geometryQuery.intersections(support.query,cutter)){const t=root.geometryQuery.parameter(support.query,q),extra=(t-1)*len;if(extra>EXTEND_EPS)candidates.push({point:{x:q.x,y:q.y},distance:extra});}}}
   else{const sign=Math.sign(e.sweep)||1,oldAngle=side==='start'?e.startAngle:e.startAngle+e.sweep;for(const cutter of cutters){if(!cutter||cutter.id===o.id)continue;for(const q of root.geometryQuery.intersections(support.query,cutter)){const angle=Math.atan2(q.y-e.center.y,q.x-e.center.x)*180/Math.PI,delta=side==='end'?(sign>0?norm360(angle-oldAngle):norm360(oldAngle-angle)):(sign>0?norm360(oldAngle-angle):norm360(angle-oldAngle));if(delta<=EXTEND_EPS)continue;const total=Math.abs(e.sweep)+delta;if(!(total<360-1e-7))continue;candidates.push({point:{x:q.x,y:q.y},distance:e.radius*delta*Math.PI/180,delta,angle});}}}
   if(!candidates.length)return null;candidates.sort((a,b)=>a.distance-b.distance);const best=candidates[0],out=clone(o),oldTerminal={...support.terminal},previewGeometry=[];if(e.type==='cadLine'){if(side==='start'){out.vertices[0].x=best.point.x;out.vertices[0].y=best.point.y;}else{out.vertices.at(-1).x=best.point.x;out.vertices.at(-1).y=best.point.y;}previewGeometry.push({type:'cadLine',a:oldTerminal,b:{...best.point}});}
   else{const sign=Math.sign(e.sweep)||1,total=Math.abs(e.sweep)+best.delta,newSweep=sign*total,bulge=Math.tan(newSweep*Math.PI/180/4);if(!Number.isFinite(bulge))return null;if(side==='start'){out.vertices[0].x=best.point.x;out.vertices[0].y=best.point.y;out.vertices[0].outgoing.bulge=bulge;previewGeometry.push({type:'cadArc',center:{...e.center},radius:e.radius,startAngle:best.angle,sweep:sign*best.delta});}else{out.vertices.at(-1).x=best.point.x;out.vertices.at(-1).y=best.point.y;out.vertices.at(-2).outgoing.bulge=bulge;previewGeometry.push({type:'cadArc',center:{...e.center},radius:e.radius,startAngle:e.startAngle+e.sweep,sweep:sign*best.delta});}}
-  validate(out);return{kind:'extend',topology:'cadPolyline',targetId:o.id,before:o,after:[out],a:oldTerminal,b:{...best.point},cuts:[],endpoint:side,edgeId:e.edgeId,previewGeometry};}
+  validate(out);root.cadPolylineFit?.transferArcBoundaryDraft?.(o,out);return{kind:'extend',topology:'cadPolyline',targetId:o.id,before:o,after:[out],a:oldTerminal,b:{...best.point},cuts:[],endpoint:side,edgeId:e.edgeId,previewGeometry};}
 
  // P3.1 BREAK topology policy:
  // - existing untouched vertex/edge IDs survive;
@@ -65,7 +65,6 @@
  // - BREAK results are open polylines; closed owners remove the forward path from first pick to second pick.
  const BREAK_EPS=1e-8;
  const clone=o=>JSON.parse(JSON.stringify(o));
- function breakFreshFactory(){let n=0;return kind=>`__break_new_${kind}_${n++}__`;}
  function edgePoint(e,t){t=Math.max(0,Math.min(1,Number(t)||0));if(e.type==='cadLine')return{x:e.a.x+(e.b.x-e.a.x)*t,y:e.a.y+(e.b.y-e.a.y)*t};return root.geometryQuery.pointAt(e,e.startAngle+e.sweep*t);}
  function edgeFragment(e,t0,t1){const a=edgePoint(e,t0),b=edgePoint(e,t1);if(e.type==='cadLine')return{type:'cadLine',a,b,ownerId:e.ownerId,edgeId:e.edgeId};return{type:'cadArc',center:{...e.center},radius:e.radius,startAngle:e.startAngle+e.sweep*t0,sweep:e.sweep*(t1-t0),ownerId:e.ownerId,edgeId:e.edgeId};}
  function locateBreak(o,p){const hit=nearest(o,p);if(!hit)return null;const edges=get(o).edges,i=edges.findIndex(e=>e.edgeId===hit.edgeId);if(i<0)return null;let t=Math.max(0,Math.min(1,Number(hit.parameter)||0));if(t<BREAK_EPS)t=0;else if(1-t<BREAK_EPS)t=1;let pos=i+t;if(o.closed&&Math.abs(pos-edges.length)<BREAK_EPS)pos=0;return{pos,point:{...hit.point},edgeIndex:i,t};}
@@ -79,13 +78,14 @@
    const sweep=f.edge.type==='cadArc'?f.edge.sweep*(f.t1-f.t0):0,bulge=f.edge.type==='cadArc'?Math.tan(sweep*Math.PI/180/4):origBulge*0;
    const sw=Number(source.outgoing.startWidth)||0,ew=Number(source.outgoing.endWidth)||0,w0=sw+(ew-sw)*f.t0,w1=sw+(ew-sw)*f.t1;current.outgoing={id:edgeId,bulge:Number.isFinite(bulge)?bulge:0,...(w0?{startWidth:w0}:{}),...(w1?{endWidth:w1}:{})};vertices.push(endVertex);current=endVertex;
   }
-  const out=clone(o);out.id=ownerId;out.closed=false;out.vertices=vertices;return validate(out);
+  const out=clone(o);out.id=ownerId;out.closed=false;out.vertices=vertices;validate(out);
+  return root.cadPolylineFit?.transferArcBoundaryDraft?.(o,out,frags.map(f=>f.index))||out;
  }
- function breakBetween(o,p1,p2){if(o.curveFit?.kind==='spline')return root.cadFittedOperations.breakBetween(o,p1,p2);if(o.curveFit){const frozen=root.cadPolylineFit.permanentArcs(o),q=frozen&&breakBetween(frozen,p1,p2);return q?{...q,before:[o]}:null;}validate(o);const a=locateBreak(o,p1),b=locateBreak(o,p2);if(!a||!b)return null;const N=get(o).edges.length;if(!N)return null;const fresh=breakFreshFactory(),edgeUses=new Map(),after=[],removed=[];
+ function breakBetween(o,p1,p2){if(o.curveFit?.kind==='spline')return root.cadFittedOperations.breakBetween(o,p1,p2);if(o.curveFit){const frozen=root.cadPolylineFit.permanentArcs(o,{trackBoundary:true}),q=frozen&&breakBetween(frozen,p1,p2);return q?{...q,before:[o],splitSource:o}:null;}validate(o);const a=locateBreak(o,p1),b=locateBreak(o,p2);if(!a||!b)return null;const N=get(o).edges.length;if(!N)return null;const fresh=polylineFreshFactory(o,'break'),edgeUses=new Map(),after=[],removed=[];
   if(!o.closed){let lo=Math.min(a.pos,b.pos),hi=Math.max(a.pos,b.pos);if(hi-lo<=BREAK_EPS&&(lo<=BREAK_EPS||N-lo<=BREAK_EPS))return null;const ranges=[];if(lo>BREAK_EPS)ranges.push([0,lo]);if(N-hi>BREAK_EPS)ranges.push([hi,N]);for(const f of fragmentsForRange(o,lo,hi))removed.push(edgeFragment(f.edge,f.t0,f.t1));for(let i=0;i<ranges.length;i++){const ownerId=i===0?o.id:fresh('cadPolyline'),piece=buildBreakPiece(o,ranges[i][0],ranges[i][1],ownerId,fresh,edgeUses);if(piece)after.push(piece);}}
-  else{let start=a.pos,end=b.pos;if(Math.abs(start-end)<=BREAK_EPS){let source=o,index=a.t>=1-BREAK_EPS?(a.edgeIndex+1)%o.vertices.length:a.edgeIndex;if(a.t>BREAK_EPS&&a.t<1-BREAK_EPS){const inserted=insertVertexAt(o,a.point);if(!inserted)return null;source=inserted.after[0];index=source.vertices.findIndex(v=>v.id===inserted.newVertexId);}const q=breakVertices(source,index,index);return q?{...q,before:[o]}:null;}if(end<=start)end+=N;for(const f of fragmentsForRange(o,start,end))removed.push(edgeFragment(f.edge,f.t0,f.t1));const keepStart=end,keepEnd=start+N,piece=buildBreakPiece(o,keepStart,keepEnd,o.id,fresh,edgeUses);if(piece)after.push(piece);}
+  else{let start=a.pos,end=b.pos;if(Math.abs(start-end)<=BREAK_EPS){let source=o,index=a.t>=1-BREAK_EPS?(a.edgeIndex+1)%o.vertices.length:a.edgeIndex;if(a.t>BREAK_EPS&&a.t<1-BREAK_EPS){const inserted=insertVertexAt(o,a.point);if(!inserted)return null;source=inserted.after[0];index=source.vertices.findIndex(v=>v.id===inserted.newVertexId);}const q=breakVertices(source,index,index);return q?{...q,before:[o],splitSource:o}:null;}if(end<=start)end+=N;for(const f of fragmentsForRange(o,start,end))removed.push(edgeFragment(f.edge,f.t0,f.t1));const keepStart=end,keepEnd=start+N,piece=buildBreakPiece(o,keepStart,keepEnd,o.id,fresh,edgeUses);if(piece)after.push(piece);}
   const usedVertices=new Set();for(const owner of after)for(const v of owner.vertices){if(usedVertices.has(v.id))v.id=fresh('cadVertex');usedVertices.add(v.id);}
-  return{kind:'BREAK',topology:'cadPolyline',before:[o],after,removed};
+  return{kind:'BREAK',topology:'cadPolyline',before:[o],after,removed,splitSource:o};
  }
 
  // P3.3 TRIM topology policy:
@@ -93,14 +93,14 @@
  // - only intersections strictly inside that edge are trim boundaries; the edge endpoints bound the terminal intervals;
  // - removing an interval may split an open owner into two owners, while a closed owner becomes one open owner;
  // - retained topology follows BREAK identity rules so untouched vertex/edge IDs survive and only new cut boundaries get fresh IDs.
- function trimAt(o,p,cutters){if(o.curveFit?.kind==='spline')return root.cadFittedOperations.trim(o,p,cutters);if(o.curveFit){const frozen=root.cadPolylineFit.permanentArcs(o),q=frozen&&trimAt(frozen,p,cutters);return q?{...q,before:o}:null;}validate(o);if(!Array.isArray(cutters))return null;const hit=nearest(o,p);if(!hit)return null;const edges=get(o).edges,index=edges.findIndex(e=>e.edgeId===hit.edgeId);if(index<0)return null;const e=edges[index],length=e.type==='cadLine'?pointDistance(e.a,e.b):Math.abs(e.sweep)*Math.PI/180*e.radius;if(!(length>BREAK_EPS))return null;const modelTol=root.geometryQuery?.tolerance?.model||1e-7,paramTol=Math.min(.1,Math.max(BREAK_EPS,modelTol/length)),ts=[];
+ function trimAt(o,p,cutters,{reservedIds}={}){if(o.curveFit?.kind==='spline')return root.cadFittedOperations.trim(o,p,cutters);if(o.curveFit){const frozen=root.cadPolylineFit.permanentArcs(o,{trackBoundary:true}),q=frozen&&trimAt(frozen,p,cutters,{reservedIds});return q?{...q,before:o,splitSource:o}:null;}validate(o);if(!Array.isArray(cutters))return null;const hit=nearest(o,p);if(!hit)return null;const edges=get(o).edges,index=edges.findIndex(e=>e.edgeId===hit.edgeId);if(index<0)return null;const e=edges[index],length=e.type==='cadLine'?pointDistance(e.a,e.b):Math.abs(e.sweep)*Math.PI/180*e.radius;if(!(length>BREAK_EPS))return null;const modelTol=root.geometryQuery?.tolerance?.model||1e-7,paramTol=Math.min(.1,Math.max(BREAK_EPS,modelTol/length)),ts=[];
   for(const cutter of cutters){if(!cutter||cutter.id===o.id)continue;for(const q of root.geometryQuery.intersections(e,cutter)){const t=Math.max(0,Math.min(1,parameter(e,q)));if(!(t>paramTol&&t<1-paramTol))continue;if(!ts.some(v=>Math.abs(v-t)<=paramTol))ts.push(t);}}
   if(!ts.length)return null;ts.sort((a,b)=>a-b);const cuts=[0,...ts,1],clickT=Math.max(0,Math.min(1,Number(hit.parameter)||0));let slot=cuts.length-2;for(let i=0;i<cuts.length-1;i++){if(clickT<=cuts[i+1]+paramTol){slot=i;break;}}const lo=cuts[slot],hi=cuts[slot+1];if(!(hi-lo>paramTol))return null;
-  const start=index+lo,end=index+hi,N=edges.length,fresh=breakFreshFactory(),edgeUses=new Map(),after=[];
+  const start=index+lo,end=index+hi,N=edges.length,fresh=polylineFreshFactory(o,'break',reservedIds),edgeUses=new Map(),after=[];
   if(!o.closed){const ranges=[];if(start>BREAK_EPS)ranges.push([0,start]);if(N-end>BREAK_EPS)ranges.push([end,N]);for(let i=0;i<ranges.length;i++){const ownerId=i===0?o.id:fresh('cadPolyline'),piece=buildBreakPiece(o,ranges[i][0],ranges[i][1],ownerId,fresh,edgeUses);if(piece)after.push(piece);}}
   else{const piece=buildBreakPiece(o,end,start+N,o.id,fresh,edgeUses);if(piece)after.push(piece);}
   const removed=[edgeFragment(e,lo,hi)],a=edgePoint(e,lo),b=edgePoint(e,hi),cutPoints=[...(lo>paramTol?[a]:[]),...(hi<1-paramTol?[b]:[])];
-  return{kind:'trim',topology:'cadPolyline',targetId:o.id,before:o,after,removed,previewGeometry:removed,a,b,cuts:cutPoints,edgeId:e.edgeId,t0:lo,t1:hi};
+  return{kind:'trim',topology:'cadPolyline',targetId:o.id,before:o,after,removed,previewGeometry:removed,a,b,cuts:cutPoints,edgeId:e.edgeId,t0:lo,t1:hi,splitSource:o};
  }
 
 
@@ -108,22 +108,102 @@
  // - primitive LINE JOIN remains owned by cadLinearOperations; this helper joins two distinct open cadPolyline owners only;
  // - only one coincident endpoint pair within model tolerance is accepted. JOIN never bridges a visible gap, guesses an interior attachment, or silently closes a loop;
  // - the first/source owner survives. Its coincident terminal vertex survives as the shared junction; the second owner's coincident terminal vertex is retired;
- // - every retained edge ID and every non-retired vertex ID survives, including ARC bulges. Reversal changes traversal/bulge sign but not identity;
+ // - retained IDs survive unless two old namespaces have the same ID. The source ID always wins;
  // - owner-level metadata must match so JOIN cannot silently discard layer/appearance/provenance data.
  const JOIN_META_EXCLUDE=new Set(['id','type','closed','vertices']);
  function joinMetadataEqual(a,b){const keys=new Set([...Object.keys(a||{}),...Object.keys(b||{})].filter(k=>!JOIN_META_EXCLUDE.has(k)));for(const k of keys){const av=a?.[k]??null,bv=b?.[k]??null;if(JSON.stringify(av)!==JSON.stringify(bv))return false;}return true;}
+ function reconcileJoinIds(vertices,primaryVertices,primaryEdges){
+  function reconcile(records,primary,kind){
+   const reserved=new Set(records.map(record=>record.id));
+   const used=new Set(records.filter(record=>primary.has(record)).map(record=>record.id));
+   let serial=0;
+   for(const record of records){
+    if(primary.has(record))continue;
+    if(used.has(record.id)){
+     do{record.id='__join_new_'+kind+'_namespace_'+serial+++'__';}while(reserved.has(record.id));
+     reserved.add(record.id);
+    }
+    used.add(record.id);
+   }
+  }
+  reconcile(vertices,primaryVertices,'cadVertex');
+  reconcile(vertices.flatMap(v=>v.outgoing?[v.outgoing]:[]),primaryEdges,'cadEdge');
+ }
  function straighten(o,start,end,{direction=1}={}){if(!is(o)||!Number.isInteger(start)||!Number.isInteger(end)||!o.vertices[start]||!o.vertices[end])return null;const q=clone(o);if(start===end){const v=q.vertices[start];if(!v.outgoing)return null;v.outgoing.bulge=0;}else if(!o.closed){const a=Math.min(start,end),b=Math.max(start,end),first=q.vertices[a],lastIncoming=q.vertices[b-1].outgoing;first.outgoing={id:first.outgoing.id,bulge:0,...widthData(first.outgoing.startWidth,lastIncoming.endWidth)};q.vertices.splice(a+1,b-a-1);}else{if(direction<0)[start,end]=[end,start];const n=q.vertices.length,remove=new Set();let i=(start+1)%n;while(i!==end){remove.add(i);i=(i+1)%n;if(remove.size>=n-1)return null;}const first=q.vertices[start],lastIncoming=q.vertices[(end-1+n)%n].outgoing;first.outgoing={id:first.outgoing.id,bulge:0,...widthData(first.outgoing.startWidth,lastIncoming.endWidth)};q.vertices=q.vertices.filter((_,i)=>!remove.has(i));}try{if(q.curveFit?.knots&&q.vertices.length!==o.vertices.length){delete q.curveFit.knots;if(q.closed&&pointDistance(q.vertices[0],q.vertices.at(-1))<1e-8)q.vertices.pop();}validate(q);if(q.curveFit)root.cadPolylineFit.derive(q);}catch{return null;}return{before:[o],after:[q],topology:'cadPolyline',kind:'PEDIT STRAIGHTEN'};}
 
- function breakVertices(o,start,end){if(!is(o)||!o.vertices[start]||!o.vertices[end])return null;let source=o;if(o.curveFit)source=root.cadPolylineFit.set(o,'decurve')?.after[0];if(!source)return null;const n=source.vertices.length;if(!source.closed&&(start===0&&end===n-1||end===0&&start===n-1||start===end&&(start===0||start===n-1)))return null;if(start!==end){const q=breakBetween(source,source.vertices[start],source.vertices[end]);return q?{...q,before:[o]}:null;}if(source.closed){const ps=[...source.vertices.slice(start),...source.vertices.slice(0,start+1)].map(v=>clone(v));ps.at(-1).id='__break_new_cadVertex_vertex__';delete ps.at(-1).outgoing;const q={...source,closed:false,vertices:ps};return{before:[o],after:[validate(q)],topology:'cadPolyline'};}const left={...clone(source),vertices:source.vertices.slice(0,start+1).map(v=>clone(v))},right={...clone(source),id:'__break_new_cadPolyline_vertex__',vertices:source.vertices.slice(start).map(v=>clone(v))};delete left.vertices.at(-1).outgoing;right.vertices[0].id='__break_new_cadVertex_vertex__';return{before:[o],after:[validate(left),validate(right)],topology:'cadPolyline'};}
+ function breakVertices(o,start,end){
+  if(!is(o)||!o.vertices[start]||!o.vertices[end])return null;
+  const source=o.curveFit?root.cadPolylineFit.set(o,'decurve')?.after[0]:o;
+  if(!source)return null;
+  const n=source.vertices.length,splitSource=o.curveFit?undefined:o;
+  if(!source.closed&&(start===0&&end===n-1||end===0&&start===n-1||start===end&&(start===0||start===n-1)))return null;
+  if(start!==end){
+   const q=breakBetween(source,source.vertices[start],source.vertices[end]);
+   return q?{...q,before:[o],splitSource}:null;
+  }
+  const fresh=polylineFreshFactory(source,'break');
+  if(source.closed){
+   const vertices=[...source.vertices.slice(start),...source.vertices.slice(0,start+1)].map(v=>clone(v));
+   vertices.at(-1).id=fresh('cadVertex');delete vertices.at(-1).outgoing;
+   const after=validate({...source,closed:false,vertices});
+   root.cadPolylineFit?.transferArcBoundaryDraft?.(source,after,Array.from({length:n},(_,i)=>(start+i)%n));
+   return{before:[o],after:[after],topology:'cadPolyline',splitSource};
+  }
+  const left={...clone(source),vertices:source.vertices.slice(0,start+1).map(v=>clone(v))};
+  const right={...clone(source),id:fresh('cadPolyline'),vertices:source.vertices.slice(start).map(v=>clone(v))};
+  delete left.vertices.at(-1).outgoing;right.vertices[0].id=fresh('cadVertex');
+  validate(left);validate(right);
+  root.cadPolylineFit?.transferArcBoundaryDraft?.(source,left,Array.from({length:start},(_,i)=>i));
+  root.cadPolylineFit?.transferArcBoundaryDraft?.(source,right,Array.from({length:n-1-start},(_,i)=>start+i));
+  return{before:[o],after:[left,right],topology:'cadPolyline',splitSource};
+ }
  function joinSupport(e){return e.type==='cadLine'?{...e,mode:'line'}:e.type==='cadArc'?{type:'cadCircle',center:e.center,radius:e.radius}:null;}
  function joinMoveEnd(o,p,atStart){const q=clone(o),es=get(q).edges,e=atStart?es[0]:es.at(-1),moving=atStart?q.vertices[0]:q.vertices.at(-1),fixed=atStart?q.vertices[1]:q.vertices.at(-2);if(pointDistance(fixed,p)<BREAK_EPS)return null;if(e.type==='cadLine'){const t=root.geometryQuery.parameter(e,p);if(atStart?t>=1-1e-9:t<=1e-9)return null;}else if(e.type==='cadArc'){const angle=Math.atan2(p.y-e.center.y,p.x-e.center.x)*180/Math.PI,sign=Math.sign(e.sweep),fixedAngle=atStart?e.startAngle+e.sweep:e.startAngle,mag=atStart?norm360((fixedAngle-angle)*sign):norm360((angle-fixedAngle)*sign);if(mag<1e-8||mag>=360-1e-8)return null;const vertex=atStart?q.vertices[0]:q.vertices.at(-2);vertex.outgoing.bulge=Math.tan(sign*mag*Math.PI/720);}else return null;moving.x=p.x;moving.y=p.y;try{return validate(q);}catch{return null;}}
- function joinOpen(a,b,{fuzz=0,jointype='add',inheritProperties=false}={}){const originalA=a,originalB=b;if(a?.curveFit?.knots||b?.curveFit?.knots)return null;if(a?.curveFit)a=root.cadPolylineFit.set(a,'decurve')?.after[0];if(b?.curveFit)b=root.cadPolylineFit.set(b,'decurve')?.after[0];if(!is(a)||!is(b))return null;validate(a);validate(b);if(a.id===b.id||a.closed||b.closed||!inheritProperties&&!joinMetadataEqual(a,b))return null;if(inheritProperties)b={...clone(a),id:b.id,closed:b.closed,vertices:clone(b.vertices)};const tol=Math.max(BREAK_EPS,root.geometryQuery?.tolerance?.model||1e-7,Number(fuzz)||0),ae=[['start',a.vertices[0]],['end',a.vertices.at(-1)]],be=[['start',b.vertices[0]],['end',b.vertices.at(-1)]],matches=[];
-  for(const [as,av] of ae)for(const [bs,bv] of be)if(pointDistance(av,bv)<=tol)matches.push({aSide:as,bSide:bs,a:av,b:bv});
-  if(matches.length!==1)return null;const match=matches[0],source=match.aSide==='start'?reverse(a):clone(a),target=match.bSide==='end'?reverse(b):clone(b),farA=source.vertices[0],farB=target.vertices.at(-1);
+ function joinOpen(a,b,{fuzz=0,jointype='add',inheritProperties=false}={}){
+  const originalA=a,originalB=b;
+  if(a?.curveFit?.knots||b?.curveFit?.knots)return null;
+  if(a?.curveFit)a=root.cadPolylineFit.set(a,'decurve')?.after[0];
+  if(b?.curveFit)b=root.cadPolylineFit.set(b,'decurve')?.after[0];
+  if(!is(a)||!is(b))return null;
+  validate(a);validate(b);
+  if(a.id===b.id||a.closed||b.closed||!inheritProperties&&!joinMetadataEqual(a,b))return null;
+  if(inheritProperties)b={...clone(a),id:b.id,closed:b.closed,vertices:clone(b.vertices)};
+  const modelTolerance=Math.max(BREAK_EPS,root.geometryQuery?.tolerance?.model||1e-7);
+  const tol=Math.max(modelTolerance,Number(fuzz)||0);
+  const ae=[a.vertices[0],a.vertices.at(-1)],be=[b.vertices[0],b.vertices.at(-1)],matches=[];
+  for(let i=0;i<2;i++)for(let j=0;j<2;j++)if(pointDistance(ae[i],be[j])<=tol)matches.push([i,j]);
+  if(matches.length!==1)return null;
+  const [i,j]=matches[0],sourceReversed=i===0,targetReversed=j===1;
+  const source=sourceReversed?reverse(a):clone(a),target=targetReversed?reverse(b):clone(b);
   // A loop requires an explicit Close/Open contract; do not create an open owner whose remote endpoints are already coincident.
-  if(pointDistance(farA,farB)<=tol)return null;
-  const shared=source.vertices.at(-1),incoming=target.vertices[0];if(!incoming.outgoing)return null;const gap=pointDistance(shared,incoming),exact=gap<=Math.max(BREAK_EPS,root.geometryQuery?.tolerance?.model||1e-7);if(!exact&&['extend','both'].includes(jointype)){const ea=get(source).edges.at(-1),eb=get(target).edges[0],sa=joinSupport(ea),sb=joinSupport(eb),hits=sa&&sb?root.geometryQuery.intersections(sa,sb):[];hits.sort((p,q)=>pointDistance(p,shared)+pointDistance(p,incoming)-pointDistance(q,shared)-pointDistance(q,incoming));for(const p of hits){const x=joinMoveEnd(source,p,false),y=joinMoveEnd(target,p,true);if(!x||!y)continue;const joined=joinOpen(x,y,{fuzz:0,jointype:'add',inheritProperties});if(joined)return{...joined,before:[originalA,originalB],jointype:'extend'};}if(jointype==='extend')return null;}else if(!exact&&jointype!=='add')return null;shared.outgoing=exact?{...incoming.outgoing}:{id:'__join_new_cadEdge_'+b.id+'__',bulge:0,...widthData(source.vertices.at(-2).outgoing.endWidth,incoming.outgoing.startWidth)};const vertices=[...source.vertices,...target.vertices.slice(exact?1:0).map(v=>clone(v))];const out=clone(source);out.id=a.id;out.closed=false;out.vertices=vertices;validate(out);
-  return{kind:'JOIN',topology:'cadPolyline',before:[originalA,originalB],after:[out],junction:{x:shared.x,y:shared.y},survivorOwnerId:a.id,retiredOwnerId:b.id,survivorVertexId:shared.id,retiredVertexId:incoming.id,sourceReversed:match.aSide==='start',targetReversed:match.bSide==='end'};
+  if(pointDistance(source.vertices[0],target.vertices.at(-1))<=tol)return null;
+  const shared=source.vertices.at(-1),incoming=target.vertices[0],retiredVertexId=incoming.id;
+  if(!incoming.outgoing)return null;
+  const exact=pointDistance(shared,incoming)<=modelTolerance;
+  if(!exact&&['extend','both'].includes(jointype)){
+   const sa=joinSupport(get(source).edges.at(-1)),sb=joinSupport(get(target).edges[0]);
+   const hits=sa&&sb?root.geometryQuery.intersections(sa,sb):[];
+   const distanceToTerminals=p=>pointDistance(p,shared)+pointDistance(p,incoming);
+   hits.sort((p,q)=>distanceToTerminals(p)-distanceToTerminals(q));
+   for(const p of hits){
+    const x=joinMoveEnd(source,p,false),y=joinMoveEnd(target,p,true);
+    if(!x||!y)continue;
+    const joined=joinOpen(x,y,{fuzz:0,jointype:'add',inheritProperties});
+    if(joined)return{...joined,before:[originalA,originalB],jointype:'extend'};
+   }
+   if(jointype==='extend')return null;
+  }else if(!exact&&jointype!=='add')return null;
+  const primaryVertices=new Set(source.vertices);
+  const primaryEdges=new Set(source.vertices.map(v=>v.outgoing));
+  shared.outgoing=exact?{...incoming.outgoing}:{
+   id:'__join_new_cadEdge_'+b.id+'__',bulge:0,
+   ...widthData(source.vertices.at(-2).outgoing.endWidth,incoming.outgoing.startWidth)
+  };
+  const vertices=[...source.vertices,...target.vertices.slice(exact?1:0).map(clone)];
+  reconcileJoinIds(vertices,primaryVertices,primaryEdges);
+  const out=validate({...source,vertices});
+  return{kind:'JOIN',topology:'cadPolyline',before:[originalA,originalB],after:[out],junction:{x:shared.x,y:shared.y},
+   survivorOwnerId:a.id,retiredOwnerId:b.id,survivorVertexId:shared.id,retiredVertexId,sourceReversed,targetReversed};
  }
 
  // P3.5 OFFSET topology policy:
@@ -189,16 +269,36 @@
  // - one fresh vertex and one fresh ARC edge are inserted for the fillet. Open/closed topology and owner metadata are preserved;
  // - ambiguous/non-local tangent solutions, oversize radii and degenerate loci fail closed rather than choosing an arbitrary result.
  const FILLET_EPS=Math.max(BREAK_EPS,root.geometryQuery?.tolerance?.model||1e-7),FILLET_ANGLE_EPS=1e-8;
- const filletFreshFactory=()=>{let n=0;return kind=>`__fillet_new_${kind}_${n++}__`;};
- function filletPair(o,p1,p2){const edges=get(o).edges,h1=nearest(o,p1),h2=nearest(o,p2);if(!h1||!h2||h1.edgeId===h2.edgeId)return null;const i=edges.findIndex(e=>e.edgeId===h1.edgeId),j=edges.findIndex(e=>e.edgeId===h2.edgeId);if(i<0||j<0)return null;const N=edges.length;if(!N)return null;
-  if(!o.closed){if(i+1===j)return{prevIndex:i,nextIndex:j,cornerIndex:j,prev:edges[i],next:edges[j]};if(j+1===i)return{prevIndex:j,nextIndex:i,cornerIndex:i,prev:edges[j],next:edges[i]};return null;}
+ function polylineFreshFactory(polyline, operation, reservedIds = []){
+  const used = new Set(reservedIds);
+  used.add(polyline.id);
+  for(const vertex of polyline.vertices){
+   used.add(vertex.id);
+   if(vertex.outgoing) used.add(vertex.outgoing.id);
+  }
+  let serial = 0;
+  return type=>{
+   let id;
+   do { id = `__${operation}_new_${type}_${serial++}__`; } while(used.has(id));
+   used.add(id);
+   return id;
+  };
+ }
+ function filletPair(o,p1,p2,edgeIds){
+  const edges=get(o).edges,h1=edgeIds?null:nearest(o,p1),h2=edgeIds?null:nearest(o,p2);
+  const [id1,id2]=edgeIds||[h1?.edgeId,h2?.edgeId];
+  const i=edges.findIndex(e=>e.edgeId===id1),j=edges.findIndex(e=>e.edgeId===id2),n=edges.length;
+  if(i<0||j<0||i===j)return null;
+  const pair=(prev,next)=>({cornerIndex:next,prev:edges[prev],next:edges[next],firstIsPrev:prev===i});
+  if(!o.closed){if(i+1===j)return pair(i,j);if(j+1===i)return pair(j,i);return null;}
   // A two-edge loop shares both vertices. Keep the corner near the two
   // picks, using traversal order only for equal distances (Polyline mode).
-  if(N===2){
+  if(n===2&&!edgeIds){
    const pickDistance=k=>pointDistance(h1.point,o.vertices[k])+pointDistance(h2.point,o.vertices[k]);
-   if(pickDistance(i)+FILLET_EPS<pickDistance(j))return{prevIndex:j,nextIndex:i,cornerIndex:i,prev:edges[j],next:edges[i]};
+   if(pickDistance(i)+FILLET_EPS<pickDistance(j))return pair(j,i);
   }
-  if((i+1)%N===j)return{prevIndex:i,nextIndex:j,cornerIndex:j,prev:edges[i],next:edges[j]};if((j+1)%N===i)return{prevIndex:j,nextIndex:i,cornerIndex:i,prev:edges[j],next:edges[i]};return null;}
+  if((i+1)%n===j)return pair(i,j);if((j+1)%n===i)return pair(j,i);return null;
+ }
  const edgeLength=e=>e.type==='cadLine'?pointDistance(e.a,e.b):Math.abs(e.sweep)*Math.PI/180*e.radius;
  function filletOffsetLoci(e,r){if(e.type==='cadLine'){const dx=e.b.x-e.a.x,dy=e.b.y-e.a.y,len=Math.hypot(dx,dy);if(!(len>FILLET_EPS))return[];const nx=-dy/len,ny=dx/len;return[-1,1].map(sign=>({type:'cadLine',mode:'line',a:{x:e.a.x+nx*r*sign,y:e.a.y+ny*r*sign},b:{x:e.b.x+nx*r*sign,y:e.b.y+ny*r*sign}}));}
   if(e.type==='cadArc'){const radii=[e.radius+r,Math.abs(e.radius-r)].filter(v=>v>FILLET_EPS),uniq=[];for(const radius of radii)if(!uniq.some(v=>Math.abs(v-radius)<=FILLET_EPS))uniq.push(radius);return uniq.map(radius=>({type:'cadCircle',center:{...e.center},radius}));}return[];}
@@ -210,15 +310,14 @@
  function filletCandidate(prev,next,corner,r){const lociA=filletOffsetLoci(prev,r),lociB=filletOffsetLoci(next,r),candidates=[],tol=Math.max(FILLET_EPS*20,r*1e-8);for(const la of lociA)for(const lb of lociB)for(const center of root.geometryQuery.intersections(la,lb,tol)){for(const pa of filletTangencies(prev,center,r))for(const pb of filletTangencies(next,center,r)){const tPrev=pa.t,tNext=pb.t;if(!(tPrev>FILLET_EPS&&tPrev<1-FILLET_EPS&&tNext>FILLET_EPS&&tNext<1-FILLET_EPS))continue;const arc=filletArcSweep(center,pa.point,pb.point,prev,next);if(!arc)continue;const trimPrev=edgeLength(prev)*(1-tPrev),trimNext=edgeLength(next)*tNext;if(!(trimPrev>FILLET_EPS&&trimNext>FILLET_EPS))continue;const score=trimPrev+trimNext+pointDistance(center,corner)*1e-6;candidates.push({center:{x:center.x,y:center.y},a:pa.point,b:pb.point,tPrev,tNext,trimPrev,trimNext,...arc,score});}}
   if(!candidates.length)return null;candidates.sort((x,y)=>x.score-y.score);if(candidates.length>1&&Math.abs(candidates[1].score-candidates[0].score)<=Math.max(FILLET_EPS*50,candidates[0].score*1e-9)&&pointDistance(candidates[0].center,candidates[1].center)>FILLET_EPS*50)return null;return candidates[0];}
  function filletRetainedBulge(e,t0,t1){if(e.type!=='cadArc')return 0;const sweep=e.sweep*(t1-t0),bulge=Math.tan(sweep*Math.PI/180/4);return Number.isFinite(bulge)?bulge:null;}
- function filletAt(o,p1,p2,radius){if(o.curveFit)return null;if(!is(o)||!(Number(radius)>FILLET_EPS)||!p1||!p2)return null;validate(o);const pair=filletPair(o,p1,p2);if(!pair)return null;const corner=o.vertices[pair.cornerIndex],solution=filletCandidate(pair.prev,pair.next,corner,Number(radius));if(!solution)return null;const filletBulge=Math.tan(solution.sweep*Math.PI/180/4),prevBulge=filletRetainedBulge(pair.prev,0,solution.tPrev),nextBulge=filletRetainedBulge(pair.next,solution.tNext,1);if(!Number.isFinite(filletBulge)||prevBulge===null||nextBulge===null)return null;
-  const out=clone(o),fresh=filletFreshFactory(),count=out.vertices.length,prevVertexIndex=(pair.cornerIndex-1+count)%count,oldCorner=out.vertices[pair.cornerIndex],nextEdgeId=oldCorner.outgoing?.id;if(!nextEdgeId)return null;const prevOutgoing=out.vertices[prevVertexIndex]?.outgoing;if(!prevOutgoing||prevOutgoing.id!==pair.prev.edgeId)return null;const wa=(pair.prev.startWidth||0)+((pair.prev.endWidth||0)-(pair.prev.startWidth||0))*solution.tPrev,wb=(pair.next.startWidth||0)+((pair.next.endWidth||0)-(pair.next.startWidth||0))*solution.tNext;if(wa)prevOutgoing.endWidth=wa;else delete prevOutgoing.endWidth;prevOutgoing.bulge=prevBulge;oldCorner.x=solution.a.x;oldCorner.y=solution.a.y;oldCorner.outgoing={id:fresh('cadEdge'),bulge:filletBulge,...widthData(wa,wb)};const inserted={id:fresh('cadVertex'),x:solution.b.x,y:solution.b.y,outgoing:{id:nextEdgeId,bulge:nextBulge,...widthData(wb,pair.next.endWidth)}};out.vertices.splice(pair.cornerIndex+1,0,inserted);validate(out);
+ function filletAt(o,p1,p2,radius,{reservedCornerIds,edgeIds}={}){if(o.curveFit)return null;if(!is(o)||!(Number(radius)>FILLET_EPS)||!p1||!p2)return null;validate(o);const pair=filletPair(o,p1,p2,edgeIds);if(!pair)return null;const corner=o.vertices[pair.cornerIndex],solution=filletCandidate(pair.prev,pair.next,corner,Number(radius));if(!solution)return null;const filletBulge=Math.tan(solution.sweep*Math.PI/180/4),prevBulge=filletRetainedBulge(pair.prev,0,solution.tPrev),nextBulge=filletRetainedBulge(pair.next,solution.tNext,1);if(!Number.isFinite(filletBulge)||prevBulge===null||nextBulge===null)return null;
+  const out=clone(o),fresh=polylineFreshFactory(o,'fillet',reservedCornerIds),count=out.vertices.length,prevVertexIndex=(pair.cornerIndex-1+count)%count,oldCorner=out.vertices[pair.cornerIndex],nextEdgeId=oldCorner.outgoing?.id;if(!nextEdgeId)return null;const prevOutgoing=out.vertices[prevVertexIndex]?.outgoing;if(!prevOutgoing||prevOutgoing.id!==pair.prev.edgeId)return null;const wa=(pair.prev.startWidth||0)+((pair.prev.endWidth||0)-(pair.prev.startWidth||0))*solution.tPrev,wb=(pair.next.startWidth||0)+((pair.next.endWidth||0)-(pair.next.startWidth||0))*solution.tNext;if(wa)prevOutgoing.endWidth=wa;else delete prevOutgoing.endWidth;prevOutgoing.bulge=prevBulge;oldCorner.x=solution.a.x;oldCorner.y=solution.a.y;oldCorner.outgoing={id:fresh('cadEdge'),bulge:filletBulge,...widthData(wa,wb)};const inserted={id:fresh('cadVertex'),x:solution.b.x,y:solution.b.y,outgoing:{id:nextEdgeId,bulge:nextBulge,...widthData(wb,pair.next.endWidth)}};out.vertices.splice(pair.cornerIndex+1,0,inserted);validate(out);
   return{kind:'FILLET',topology:'cadPolyline',before:[o],after:[out],ownerId:o.id,cornerVertexId:corner.id,retainedEdgeIds:[pair.prev.edgeId,pair.next.edgeId],filletEdgeId:oldCorner.outgoing.id,filletVertexId:inserted.id,radius:Number(radius),removed:[edgeFragment(pair.prev,solution.tPrev,1),edgeFragment(pair.next,0,solution.tNext)],fillet:{center:solution.center,radius:Number(radius),startAngle:solution.startAngle,sweep:solution.sweep},sourceTypes:[pair.prev.type,pair.next.type]};}
 
 
  // Build55 CHAMFER: equal-distance line-line corner cut. It preserves the owner and
  // the two retained source edge identities, adding only the straight bevel edge/vertex.
- const chamferFreshFactory=()=>{let n=0;return kind=>`__chamfer_new_${kind}_${n++}__`;};
- function chamferAt(o,p1,p2,distanceValue,{distance2=distanceValue,angle=null}={}){if(o.curveFit)return null;if(!is(o)||!Number.isFinite(Number(distanceValue))||Number(distanceValue)<0||!p1||!p2)return null;validate(o);const pair=filletPair(o,p1,p2);if(!pair||pair.prev.type!=='cadLine'||pair.next.type!=='cadLine')return null;if(angle!==null){const corner=o.vertices[pair.cornerIndex],first=nearest(o,p1)?.edgeId===pair.prev.edgeId,a=first?pair.prev.a:pair.next.b,b=first?pair.next.b:pair.prev.a,u={x:a.x-corner.x,y:a.y-corner.y},v={x:b.x-corner.x,y:b.y-corner.y},theta=Math.acos(Math.max(-1,Math.min(1,(u.x*v.x+u.y*v.y)/(Math.hypot(u.x,u.y)*Math.hypot(v.x,v.y))))),alpha=angle*Math.PI/180;if(!(alpha>1e-8&&theta+alpha<Math.PI-1e-8))return null;distance2=Number(distanceValue)*Math.sin(alpha)/Math.sin(theta+alpha);}const corner=o.vertices[pair.cornerIndex],first=nearest(o,p1)?.edgeId===pair.prev.edgeId,d0=Number(first?distanceValue:distance2),d1=Number(first?distance2:distanceValue),lp=pointDistance(pair.prev.a,pair.prev.b),ln=pointDistance(pair.next.a,pair.next.b);if(!(d0>=0&&d1>=0)||d0>=lp-FILLET_EPS||d1>=ln-FILLET_EPS)return null;const tPrev=1-d0/lp,tNext=d1/ln,a={x:pair.prev.a.x+(pair.prev.b.x-pair.prev.a.x)*tPrev,y:pair.prev.a.y+(pair.prev.b.y-pair.prev.a.y)*tPrev},b={x:pair.next.a.x+(pair.next.b.x-pair.next.a.x)*tNext,y:pair.next.a.y+(pair.next.b.y-pair.next.a.y)*tNext};if(!a||!b||pointDistance(a,b)<=FILLET_EPS)return null;const out=clone(o),fresh=chamferFreshFactory(),count=out.vertices.length,prevVertexIndex=(pair.cornerIndex-1+count)%count,oldCorner=out.vertices[pair.cornerIndex],nextEdgeId=oldCorner.outgoing?.id,prevOutgoing=out.vertices[prevVertexIndex]?.outgoing;if(!nextEdgeId||!prevOutgoing||prevOutgoing.id!==pair.prev.edgeId)return null;const wa=(pair.prev.startWidth||0)+((pair.prev.endWidth||0)-(pair.prev.startWidth||0))*tPrev,wb=(pair.next.startWidth||0)+((pair.next.endWidth||0)-(pair.next.startWidth||0))*tNext;if(wa)prevOutgoing.endWidth=wa;else delete prevOutgoing.endWidth;prevOutgoing.bulge=0;oldCorner.x=a.x;oldCorner.y=a.y;oldCorner.outgoing={id:fresh('cadEdge'),bulge:0,...widthData(wa,wb)};const inserted={id:fresh('cadVertex'),x:b.x,y:b.y,outgoing:{id:nextEdgeId,bulge:0,...widthData(wb,pair.next.endWidth)}};out.vertices.splice(pair.cornerIndex+1,0,inserted);validate(out);return{kind:'CHAMFER',topology:'cadPolyline',before:[o],after:[out],ownerId:o.id,cornerVertexId:corner.id,retainedEdgeIds:[pair.prev.edgeId,pair.next.edgeId],chamferEdgeId:oldCorner.outgoing.id,chamferVertexId:inserted.id,distance:d0,removed:[edgeFragment(pair.prev,tPrev,1),edgeFragment(pair.next,0,tNext)]};}
+ function chamferAt(o,p1,p2,distanceValue,{distance2=distanceValue,angle=null,reservedCornerIds,edgeIds}={}){if(o.curveFit)return null;if(!is(o)||!Number.isFinite(Number(distanceValue))||Number(distanceValue)<0||!p1||!p2)return null;validate(o);const pair=filletPair(o,p1,p2,edgeIds);if(!pair||pair.prev.type!=='cadLine'||pair.next.type!=='cadLine')return null;if(angle!==null){const corner=o.vertices[pair.cornerIndex],first=pair.firstIsPrev,a=first?pair.prev.a:pair.next.b,b=first?pair.next.b:pair.prev.a,u={x:a.x-corner.x,y:a.y-corner.y},v={x:b.x-corner.x,y:b.y-corner.y},theta=Math.acos(Math.max(-1,Math.min(1,(u.x*v.x+u.y*v.y)/(Math.hypot(u.x,u.y)*Math.hypot(v.x,v.y))))),alpha=angle*Math.PI/180;if(!(alpha>1e-8&&theta+alpha<Math.PI-1e-8))return null;distance2=Number(distanceValue)*Math.sin(alpha)/Math.sin(theta+alpha);}const corner=o.vertices[pair.cornerIndex],first=pair.firstIsPrev,d0=Number(first?distanceValue:distance2),d1=Number(first?distance2:distanceValue),lp=pointDistance(pair.prev.a,pair.prev.b),ln=pointDistance(pair.next.a,pair.next.b);if(!(d0>=0&&d1>=0)||d0>=lp-FILLET_EPS||d1>=ln-FILLET_EPS)return null;const tPrev=1-d0/lp,tNext=d1/ln,a={x:pair.prev.a.x+(pair.prev.b.x-pair.prev.a.x)*tPrev,y:pair.prev.a.y+(pair.prev.b.y-pair.prev.a.y)*tPrev},b={x:pair.next.a.x+(pair.next.b.x-pair.next.a.x)*tNext,y:pair.next.a.y+(pair.next.b.y-pair.next.a.y)*tNext};if(!a||!b||pointDistance(a,b)<=FILLET_EPS)return null;const out=clone(o),fresh=polylineFreshFactory(o,'chamfer',reservedCornerIds),count=out.vertices.length,prevVertexIndex=(pair.cornerIndex-1+count)%count,oldCorner=out.vertices[pair.cornerIndex],nextEdgeId=oldCorner.outgoing?.id,prevOutgoing=out.vertices[prevVertexIndex]?.outgoing;if(!nextEdgeId||!prevOutgoing||prevOutgoing.id!==pair.prev.edgeId)return null;const wa=(pair.prev.startWidth||0)+((pair.prev.endWidth||0)-(pair.prev.startWidth||0))*tPrev,wb=(pair.next.startWidth||0)+((pair.next.endWidth||0)-(pair.next.startWidth||0))*tNext;if(wa)prevOutgoing.endWidth=wa;else delete prevOutgoing.endWidth;prevOutgoing.bulge=0;oldCorner.x=a.x;oldCorner.y=a.y;oldCorner.outgoing={id:fresh('cadEdge'),bulge:0,...widthData(wa,wb)};const inserted={id:fresh('cadVertex'),x:b.x,y:b.y,outgoing:{id:nextEdgeId,bulge:0,...widthData(wb,pair.next.endWidth)}};out.vertices.splice(pair.cornerIndex+1,0,inserted);validate(out);return{kind:'CHAMFER',topology:'cadPolyline',before:[o],after:[out],ownerId:o.id,cornerVertexId:corner.id,retainedEdgeIds:[pair.prev.edgeId,pair.next.edgeId],chamferEdgeId:oldCorner.outgoing.id,chamferVertexId:inserted.id,distance:d0,removed:[edgeFragment(pair.prev,tPrev,1),edgeFragment(pair.next,0,tNext)]};}
 
  // P3.7 explicit Polyline Close/Open topology policy:
  // - this is a direct owner-level action, separate from JOIN. JOIN still never auto-closes a loop;
@@ -234,8 +333,8 @@
  // - arc insertion splits the original analytic sweep exactly instead of flattening it;
  // - delete preserves owner identity. Open endpoints may be removed, LINE↔LINE corners collapse to one LINE,
  //   and compatible same-circle ARC↔ARC segments merge analytically. Mixed/incompatible curved corners fail closed.
- const vertexEditFreshFactory=()=>{let n=0;return kind=>`__vertexedit_new_${kind}_${n++}__`;};
- function insertVertexAt(o,p){if(o.curveFit?.kind==='spline')return root.cadFittedOperations.refineAt(o,p);if(o.curveFit){const frozen=root.cadPolylineFit.permanentArcs(o),q=frozen&&insertVertexAt(frozen,p);return q?{...q,before:[o]}:null;}if(!is(o)||!p)return null;validate(o);const hit=nearest(o,p);if(!hit)return null;const t=Math.max(0,Math.min(1,Number(hit.parameter)||0));if(t<=BREAK_EPS||1-t<=BREAK_EPS)return null;const info=get(o),i=info.edges.findIndex(e=>e.edgeId===hit.edgeId);if(i<0)return null;const e=info.edges[i],out=clone(o),source=out.vertices[i],fresh=vertexEditFreshFactory(),point=edgePoint(e,t);let firstBulge=0,secondBulge=0;if(e.type==='cadArc'){firstBulge=Math.tan((e.sweep*t)*Math.PI/180/4);secondBulge=Math.tan((e.sweep*(1-t))*Math.PI/180/4);if(!Number.isFinite(firstBulge)||!Number.isFinite(secondBulge))return null;}const sw=Number(source.outgoing.startWidth)||0,ew=Number(source.outgoing.endWidth)||0,mw=sw+(ew-sw)*t;source.outgoing={id:source.outgoing.id,bulge:firstBulge,...(sw?{startWidth:sw}:{}),...(mw?{endWidth:mw}:{})};const vertex={id:fresh('cadVertex'),x:point.x,y:point.y,outgoing:{id:fresh('cadEdge'),bulge:secondBulge,...(mw?{startWidth:mw}:{}),...(ew?{endWidth:ew}:{})}};out.vertices.splice(i+1,0,vertex);validate(out);return{kind:'POLYLINE_VERTEX_INSERT',topology:'cadPolyline',before:[o],after:[out],ownerId:o.id,edgeId:e.edgeId,newVertexId:vertex.id,newEdgeId:vertex.outgoing.id,point:{...point},parameter:t,sourceType:e.type};}
+ const vertexEditFreshFactory=o=>{let n=0;const used=new Set(o.vertices.flatMap(v=>[v.id,v.outgoing?.id]).filter(Boolean));return kind=>{let id;do{id=`__vertexedit_new_${kind}_${n++}__`;}while(used.has(id));used.add(id);return id;};};
+ function insertVertexAt(o,p,{edgeId=null}={}){if(o.curveFit?.kind==='spline')return root.cadFittedOperations.refineAt(o,p);if(o.curveFit){const frozen=root.cadPolylineFit.permanentArcs(o,{trackBoundary:true}),q=frozen&&insertVertexAt(frozen,p);return q?{...q,before:[o]}:null;}if(!is(o)||!p)return null;validate(o);const selected=edgeId?get(o).edges.find(e=>e.edgeId===edgeId):null,projection=selected&&root.geometryQuery.projectNearest(selected,p),hit=edgeId?projection&&{...projection,edgeId:selected.edgeId,parameter:parameter(selected,projection.point)}:nearest(o,p);if(!hit)return null;const t=Math.max(0,Math.min(1,Number(hit.parameter)||0));if(t<=BREAK_EPS||1-t<=BREAK_EPS)return null;const info=get(o),i=info.edges.findIndex(e=>e.edgeId===hit.edgeId);if(i<0)return null;const e=info.edges[i],out=clone(o),source=out.vertices[i],fresh=vertexEditFreshFactory(o),point=edgePoint(e,t);let firstBulge=0,secondBulge=0;if(e.type==='cadArc'){firstBulge=Math.tan((e.sweep*t)*Math.PI/180/4);secondBulge=Math.tan((e.sweep*(1-t))*Math.PI/180/4);if(!Number.isFinite(firstBulge)||!Number.isFinite(secondBulge))return null;}const sw=Number(source.outgoing.startWidth)||0,ew=Number(source.outgoing.endWidth)||0,mw=sw+(ew-sw)*t;source.outgoing={id:source.outgoing.id,bulge:firstBulge,...(sw?{startWidth:sw}:{}),...(mw?{endWidth:mw}:{})};const vertex={id:fresh('cadVertex'),x:point.x,y:point.y,outgoing:{id:fresh('cadEdge'),bulge:secondBulge,...(mw?{startWidth:mw}:{}),...(ew?{endWidth:ew}:{})}};out.vertices.splice(i+1,0,vertex);validate(out);root.cadPolylineFit?.transferArcBoundaryDraft?.(o,out,Array.from({length:info.edges.length+1},(_,j)=>j>i?j-1:j));return{kind:'POLYLINE_VERTEX_INSERT',topology:'cadPolyline',before:[o],after:[out],ownerId:o.id,edgeId:e.edgeId,newVertexId:vertex.id,newEdgeId:vertex.outgoing.id,point:{...point},parameter:t,sourceType:e.type};}
  function compatibleArcMerge(prev,next){if(prev?.type!=='cadArc'||next?.type!=='cadArc')return null;const tol=Math.max(FILLET_EPS*50,Math.max(prev.radius,next.radius)*1e-8);if(pointDistance(prev.center,next.center)>tol||Math.abs(prev.radius-next.radius)>tol||Math.sign(prev.sweep)!==Math.sign(next.sweep))return null;const sweep=prev.sweep+next.sweep;if(!(Math.abs(sweep)>FILLET_ANGLE_EPS&&Math.abs(sweep)<360-1e-7))return null;const bulge=Math.tan(sweep*Math.PI/180/4);return Number.isFinite(bulge)?bulge:null;}
  function deleteVertex(o,index,{straighten=false}={}){if(!is(o)||!Number.isInteger(index))return null;validate(o);const n=o.vertices.length,min=straighten?2:o.closed?3:2;if(n<=min||index<0||index>=n)return null;const out=clone(o),info=get(o);if(o.curveFit){if(n<=(o.curveFit.kind==='spline'?o.curveFit.degree+1:min))return null;const removed=out.vertices.splice(index,1)[0];if(out.curveFit.knots)delete out.curveFit.knots;if(out.closed&&pointDistance(out.vertices[0],out.vertices.at(-1))<1e-8)out.vertices.pop();if(!out.closed)delete out.vertices.at(-1).outgoing;try{validate(out);root.cadPolylineFit.derive(out);}catch{return null;}return{before:[o],after:[out],topology:'cadPolyline',kind:'PEDIT DELETE FRAME VERTEX',removedVertexId:removed.id};}
   if(!o.closed&&index===0){const removedVertex=out.vertices.shift(),removedEdge=removedVertex.outgoing;validate(out);return{kind:'POLYLINE_VERTEX_DELETE',topology:'cadPolyline',before:[o],after:[out],ownerId:o.id,removedVertexId:removedVertex.id,removedEdgeId:removedEdge?.id||null};}
@@ -244,8 +343,20 @@
 
  function moveVertex(o,index,p){if(!is(o)||!Number.isInteger(index)||!o.vertices[index]||!p||![p.x,p.y].every(finite))return null;const out=clone(o);Object.assign(out.vertices[index],{x:p.x,y:p.y});if(o.closed&&o.curveFit?.knots&&pointDistance(o.vertices[0],o.vertices.at(-1))<1e-8&&(index===0||index===o.vertices.length-1))Object.assign(out.vertices[index===0?out.vertices.length-1:0],{x:p.x,y:p.y});try{validate(out);if(out.curveFit)root.cadPolylineFit.derive(out);}catch{return null;}return{before:[o],after:[out],topology:'cadPolyline',kind:'PEDIT MOVE VERTEX'};}
  function segment(o,index,bulge){if(!is(o)||o.curveFit||!o.vertices[index]?.outgoing||!finite(bulge))return null;const out=clone(o);out.vertices[index].outgoing.bulge=bulge;try{validate(out);}catch{return null;}return{before:[o],after:[out],topology:'cadPolyline',kind:'PEDIT SEGMENT'};}
- function insertVertex(o,index,p,{reshape=false}={}){if(!is(o)||!Number.isInteger(index)||!o.vertices[index]||!p||![p.x,p.y].every(finite))return null;const v=o.vertices[index];if(v.outgoing?.bulge&&!o.curveFit){const hit=root.geometryQuery.projectNearest(get(o).edges[index],p);if(hit?.distance<1e-7)return insertVertexAt(o,p);if(!reshape)return null;const e=get(o).edges[index],q=insertVertexAt(o,root.geometryQuery.pointAt(e,e.startAngle+e.sweep/2));const moved=q&&moveVertex(q.after[0],index+1,p);return moved?{...moved,before:[o]}:null;}const out=clone(o),fresh=vertexEditFreshFactory(),old=out.vertices[index].outgoing,w=old?.endWidth||out.vertices.at(-2)?.outgoing?.endWidth||0;out.vertices[index].outgoing={...(old||{}),id:old?.id||fresh('cadEdge'),bulge:0};out.vertices.splice(index+1,0,{id:fresh('cadVertex'),x:p.x,y:p.y,...(old?{outgoing:{id:fresh('cadEdge'),bulge:0,...widthData(w,w)}}:{})});try{if(out.curveFit?.knots)delete out.curveFit.knots;validate(out);if(out.curveFit)root.cadPolylineFit.derive(out);}catch{return null;}return{before:[o],after:[out],topology:'cadPolyline',kind:'PEDIT INSERT VERTEX'};}
- function chamferAll(o,distance,options={}){if(!is(o)||o.curveFit)return null;let current=o,changed=0,skipped=0;const corners=o.vertices.slice(o.closed?0:1,o.closed?undefined:-1).map(v=>v.id);for(const id of corners){const i=current.vertices.findIndex(v=>v.id===id),es=get(current).edges,n=es.length,prev=es[(i-1+n)%n],next=es[i%n];if(!prev||!next||prev.type!=='cadLine'||next.type!=='cadLine'){skipped++;continue;}const pa={x:(prev.a.x+prev.b.x)/2,y:(prev.a.y+prev.b.y)/2},pb={x:(next.a.x+next.b.x)/2,y:(next.a.y+next.b.y)/2},q=chamferAt(current,pa,pb,distance,options);if(!q){skipped++;continue;}current=q.after[0];for(const v of current.vertices){if(/^__chamfer_new_/.test(v.id))v.id+='step'+changed;if(v.outgoing&&/^__chamfer_new_/.test(v.outgoing.id))v.outgoing.id+='step'+changed;}changed++;}return changed?{before:[o],after:[current],topology:'cadPolyline',kind:'CHAMFER POLYLINE',changed,skipped}:null;}
+ function insertVertex(o,index,p,{reshape=false}={}){if(!is(o)||!Number.isInteger(index)||!o.vertices[index]||!p||![p.x,p.y].every(finite))return null;const v=o.vertices[index];
+  if(o.curveFit?.kind==='spline'){
+   const fitted=root.cadFittedOperations,hit=fitted.position(o,p);
+   if(hit?.distance<1e-7)return fitted.refineAt(o,p,hit);
+  }
+  if(v.outgoing&&!v.outgoing.bulge&&!o.curveFit){
+   const hit=root.geometryQuery.projectNearest(get(o).edges[index],p);
+   if(hit?.distance<1e-7){
+    const split=insertVertexAt(o,p,{edgeId:v.outgoing.id});
+    if(split)return split;
+   }
+  }
+  if(v.outgoing?.bulge&&!o.curveFit){const hit=root.geometryQuery.projectNearest(get(o).edges[index],p);if(hit?.distance<1e-7)return insertVertexAt(o,p,{edgeId:v.outgoing.id});if(!reshape)return null;const e=get(o).edges[index],q=insertVertexAt(o,root.geometryQuery.pointAt(e,e.startAngle+e.sweep/2),{edgeId:e.edgeId});const moved=q&&moveVertex(q.after[0],index+1,p);return moved?{...moved,before:[o]}:null;}const out=clone(o),fresh=vertexEditFreshFactory(o),old=out.vertices[index].outgoing,w=old?.endWidth||out.vertices.at(-2)?.outgoing?.endWidth||0;out.vertices[index].outgoing={...(old||{}),id:old?.id||fresh('cadEdge'),bulge:0};out.vertices.splice(index+1,0,{id:fresh('cadVertex'),x:p.x,y:p.y,...(old?{outgoing:{id:fresh('cadEdge'),bulge:0,...widthData(w,w)}}:{})});try{if(out.curveFit?.knots)delete out.curveFit.knots;validate(out);if(out.curveFit)root.cadPolylineFit.derive(out);}catch{return null;}return{before:[o],after:[out],topology:'cadPolyline',kind:'PEDIT INSERT VERTEX'};}
+ function chamferAll(o,distance,options={}){if(!is(o)||o.curveFit)return null;const reservedCornerIds=o.vertices.flatMap(v=>v.outgoing?[v.id,v.outgoing.id]:[v.id]);let current=o,changed=0,skipped=0;const corners=o.vertices.slice(o.closed?0:1,o.closed?undefined:-1).map(v=>v.id);for(const id of corners){const i=current.vertices.findIndex(v=>v.id===id),es=get(current).edges,n=es.length,prev=es[(i-1+n)%n],next=es[i%n];if(!prev||!next||prev.type!=='cadLine'||next.type!=='cadLine'){skipped++;continue;}const pa={x:(prev.a.x+prev.b.x)/2,y:(prev.a.y+prev.b.y)/2},pb={x:(next.a.x+next.b.x)/2,y:(next.a.y+next.b.y)/2},q=chamferAt(current,pa,pb,distance,{...options,reservedCornerIds,edgeIds:[prev.edgeId,next.edgeId]});if(!q){skipped++;continue;}current=q.after[0];changed++;}return changed?{before:[o],after:[current],topology:'cadPolyline',kind:'CHAMFER POLYLINE',changed,skipped}:null;}
  function strokeAppearance(o){
   const style={};
   for(const key of ['cadLayer','layer','color','colorIndex','adaptiveColor','linetype','linetypeScale','lineweight','transparency','transparency98']){
@@ -262,15 +373,26 @@
   }
   return style;
  }
+ function canExplode(o){return is(o)&&(o.curveFit?.kind!=='spline'||get(o).edges.length>1);}
  function explode(o,uid){
-  if(!is(o)||o.readonly||o.curveFit?.kind==='spline')throw Error('unsupported-geometry');
+  if(!canExplode(o)||o.readonly)throw Error('unsupported-geometry');
   const style=strokeAppearance(o);
   return get(o).edges.map(edge=>{
    const {type}=edge;
+   if(type==='cadBezier'){
+    const fitted=root.cadFittedOperations.fromSpans({id:uid('cadPolyline'),type:'cadPolyline',vertices:[],...style,
+     ...(o.linetypeGeneration!==undefined?{linetypeGeneration:o.linetypeGeneration}:{})},[{...edge,spanDuration:1}]);
+    if(!fitted)throw Error('unsupported-geometry');
+    for(const vertex of fitted.vertices){
+     vertex.id=uid('cadVertex');
+     if(vertex.outgoing)vertex.outgoing.id=uid('cadEdge');
+    }
+    return fitted;
+   }
    const geometry=type==='cadLine'?{a:{...edge.a},b:{...edge.b}}
     :{center:{...edge.center},radius:edge.radius,startAngle:edge.startAngle,sweep:edge.sweep};
    return {id:uid(type),type,...style,...(style.colorSource100?{colorSource100:{...style.colorSource100}}:{}),...geometry};
   });
  }
- root.cadPolyline=Object.freeze({is,capability,requiresClosed2:objects=>objects.some(o=>is(o)&&o.closed&&o.vertices.length===2||o.type==='cadHatch'&&(o.boundaryCurves||[]).some(q=>is(q)&&q.closed&&q.vertices.length===2)),validate,get,candidates,nearest,parameter,reverse,transform,deriveEdge,extensionSupport,extendTerminal,breakBetween,breakVertices,straighten,trimAt,joinOpen,offset,filletAt,chamferAt,chamferAll,setClosed,insertVertexAt,deleteVertex,moveVertex,segment,insertVertex,strokeAppearance,explode,invalidate,clear,retain,snapPoints,get stats(){return{decodes,revisions:serial,owners:byId.size};}});
+ root.cadPolyline=Object.freeze({is,capability,requiresClosed2:objects=>objects.some(o=>is(o)&&o.closed&&o.vertices.length===2||o.type==='cadHatch'&&(o.boundaryCurves||[]).some(q=>is(q)&&q.closed&&q.vertices.length===2)),validate,get,candidates,nearest,parameter,reverse,transform,deriveEdge,extensionSupport,extendTerminal,breakBetween,breakVertices,straighten,trimAt,joinOpen,reconcileJoinIds,offset,filletAt,chamferAt,chamferAll,setClosed,insertVertexAt,deleteVertex,moveVertex,segment,insertVertex,strokeAppearance,canExplode,explode,invalidate,clear,retain,snapPoints,get stats(){return{decodes,revisions:serial,owners:byId.size};}});
 })();

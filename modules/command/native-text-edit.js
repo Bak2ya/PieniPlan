@@ -1,6 +1,6 @@
 /* Native content-only TEXTEDIT. Drafts are transient; accepted edits share one inverse. */
 (() => {
- 'use strict';const M=globalThis.PieniPlanModules=globalThis.PieniPlanModules||{},ids=['TEXTEDIT','TEXTEDITMODE'],key='pieniplan-textedit-mode-v1',clone=o=>JSON.parse(JSON.stringify(o));
+ 'use strict';const M=globalThis.PieniPlanModules=globalThis.PieniPlanModules||{},ids=['TEXTEDIT','TEXTEDITMODE','ATTEDIT'],key='pieniplan-textedit-mode-v1',clone=o=>JSON.parse(JSON.stringify(o));
  const eligible=o=>Boolean(o&&['cadText','cadDimension','cadLeader'].includes(o.type)&&!o.floorId&&!o.planRole&&!o.blockOwnerId);
  const content=o=>o.type==='cadDimension'?o.textOverride??'<>':o.text??'';
  function edit(o,text){if(!eligible(o)||typeof text!=='string')throw Error('target-not-modifiable');if(text===content(o)||o.type==='cadDimension'&&!o.textOverride&&['','<>'].includes(text))return null;const after=clone(o);if(o.type==='cadDimension'){after.textOverride=text;delete after.dxfPresentation;}else after.text=text;if(o.type==='cadLeader'){if(text.length>100000||text.includes('\0'))throw Error('invalid-leader-annotation');M.cadLeaderAnnotation?.validate(after);}return after;}
@@ -31,5 +31,44 @@
    };
   }});
  }
- M.nativeTextEdit=Object.freeze({ids,key,eligible,content,edit,preferences,keyword,install});
+ function installAttributes(registry,p){
+  registry.register({id:'ATTEDIT',available:c=>c.mode==='cad',historyOwner:'document-content',create(){
+   const token=p.token();
+   let ticket=null;
+   function select(object){
+    if(!object||!p.allowed(object))return{ok:false,code:'target-not-modifiable'};
+    const fields=p.fields(object);
+    if(!fields.length)return{ok:false,code:'no-editable-block-attributes'};
+    ticket={object,fields};
+    p.select(object.id);
+    p.open(fields,{accept:changes=>p.deliver({type:'attributeValues',changes,ticket}),
+     cancel:()=>p.deliver({type:'attributeCancel',ticket})});
+    return{ok:true};
+   }
+   const close=()=>{if(ticket)p.close();ticket=null;p.clear();};
+   p.prompt();
+   const chosen=p.selected();
+   if(chosen.length===1)select(p.byId(chosen[0]));
+   return{describe:()=>ticket?{phase:'editing'}:{phase:'select',selectionMode:'single'},
+    input(event){
+     if(ticket&&event.ticket===ticket&&event.type==='attributeCancel')return{ok:true,commit:true};
+     if(!p.current(token))return{ok:false,code:'stale-context'};
+     if(ticket){
+      if(event.ticket!==ticket)return{ok:false,code:'editor-open'};
+      if(event.type!=='attributeValues')return{ok:false,code:'editor-open'};
+      if(p.byId(ticket.object.id)!==ticket.object||!p.allowed(ticket.object))return{ok:false,code:'stale-context'};
+      let after;
+      try{after=p.plan(ticket.object,event.changes);}catch(error){return{ok:false,code:error.message};}
+      return{ok:true,commit:true,value:after?{object:ticket.object,after,changes:event.changes}:null};
+     }
+     if(event.type==='enter')return{ok:true,commit:true};
+     if(event.type==='selection')return select(event.ids?.length===1?p.byId(event.ids[0]):null);
+     if(event.type==='object')return select(p.byId(event.objectId));
+     if(event.type==='point')return select(p.pick(event.point));
+     return{ok:false,code:'selection-required'};
+    },commit:value=>value?p.apply(value):true,cancel:close,finalize:close
+   };
+  }});
+ }
+ M.nativeTextEdit=Object.freeze({ids,key,eligible,content,edit,preferences,keyword,install,installAttributes});
 })();

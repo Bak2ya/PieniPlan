@@ -1,13 +1,13 @@
 (() => {
   'use strict';
 
-  const VERSION = '0.82.0';
-  const BUILD = 109;
+  const VERSION = '0.91.0';
+  const BUILD = 120;
   let activeImportJob=null;
   let stairOptions102={rotation:null,upDirection:null,direction:{version:1,arrowSense:'up',showLabel:true}};
   const INTERNAL_UNIT = 'mm';
   const PROJECT_SCHEMA = 7;
-  const PROJECT_CAPABILITIES = (objects=state.objects,definitions=state.blockDefinitions||[],styles=state.dimensionStyles||[])=>[...(objects.some(o=>Object.hasOwn(o,'label106'))?['plan.stair.label-size.v1']:[]),...(modules.cadLeaderAnnotation?.blockRequired([...objects,...definitions.flatMap(d=>d.objects||[])])?[modules.cadLeaderAnnotation.blockCapability]:[]),...(modules.cadLeaderAnnotation?.required([...objects,...definitions.flatMap(d=>d.objects||[])])?[modules.cadLeaderAnnotation.capability]:[]),...(modules.cadRadialPlacement.directionRequired([...objects,...definitions.flatMap(d=>d.objects||[])])?[modules.cadRadialPlacement.directionCapability]:[]),...(modules.cadDimensionOblique.required([...objects,...definitions.flatMap(d=>d.objects)])?[modules.cadDimensionOblique.capability]:[]),...(state.dxfArchive?.dimensionAssociations104?.nearestSources?[modules.cadDimensionAssociation.nativeDxf.nearestCapability]:[]),...(modules.cadDimensionAssociation.pointSourcesRequired([...objects,...definitions.flatMap(d=>d.objects)],state.dxfArchive)?[modules.cadDimensionAssociation.pointCapability]:[]),...(state.dxfArchive?.dimensionAssociations104?[modules.cadDimensionAssociation.nativeDxf.capability]:[]),...(objects.some(o=>o.array104?.replacement||o.array104?.recipe.sources)?[modules.cadTransformOperations.arrayReplacementCapability]:[]),...(objects.some(o=>Object.hasOwn(o,'array104'))?[modules.cadTransformOperations.arrayCapability]:[]),...(objects.some(o=>Object.hasOwn(o,'direction102'))?['plan.stair.direction.v1']:[]),...(modules.planVersions?.historyRequired(state)?[modules.planVersions.historyCapability]:[]),...(objects.some(o=>o.type==='door'&&o.doorType==='shutter')?['plan.door.shutter.v1']:[]),...(modules.planBackgrounds?.enabled(state)?[modules.planBackgrounds.capability]:[]),...(modules.cadDimensionCurrent.sizeRequired(state.toolSettings.cadDimensionOverrides100)?[modules.cadDimensionCurrent.sizeCapability]:[]),...(modules.cadDimensionCurrent.notationRequired(state.toolSettings.cadDimensionOverrides100)?[modules.cadDimensionCurrent.notationCapability]:[]),...(state.toolSettings.cadDimensionOverrides100!=null?[modules.cadDimensionCurrent.capability]:[]),...(modules.cadPrimaryUnits.required([...objects,...definitions.flatMap(d=>d.objects)],styles)?[modules.cadPrimaryUnits.capability]:[]),...(modules.cadNativeColor.required([...objects,...definitions.flatMap(d=>d.objects)])?[modules.cadNativeColor.capability]:[]),...(modules.cadPropertyWorkflows.requiresFilterAppearance(state.toolSettings.cadLayerFilters92)?[modules.cadPropertyWorkflows.filterAppearanceCapability]:[]),...(modules.cadRadialPlacement.required([...objects,...definitions.flatMap(d=>d.objects)])?[modules.cadRadialPlacement.capability]:[]),...(modules.cadLinearPlacement.required([...objects,...definitions.flatMap(d=>d.objects)])?[modules.cadLinearPlacement.capability]:[]),...(modules.cadArcLength.referenceRequired([...objects,...definitions.flatMap(d=>d.objects)])?[modules.cadArcLength.referenceCapability]:[]),...(modules.cadAngularPlacement.required([...objects,...definitions.flatMap(d=>d.objects)])?[modules.cadAngularPlacement.capability]:[]),...(modules.cadDimensionAngular.required([...objects,...definitions.flatMap(d=>d.objects)],styles)?[modules.cadDimensionAngular.capability]:[]),...(modules.plotTransparency.required(state.sheets||[])?[modules.plotTransparency.capability]:[]),...(modules.cadCreationAppearance.required(state.toolSettings)?[modules.cadCreationAppearance.capability]:[]),...(modules.cadJoggedRadius.required([...objects,...definitions.flatMap(d=>d.objects)],styles)?[modules.cadJoggedRadius.capability]:[]),...(modules.cadTransparency.required([...objects,...definitions.flatMap(d=>d.objects)],state.cadLayerDefinitions)?[modules.cadTransparency.capability]:[]),...(modules.cadDimensionChains.required([...objects,...definitions.flatMap(d=>d.objects)],styles,state.toolSettings)?[modules.cadDimensionChains.capability]:[]),...(modules.cadDimensionFit.required([...objects,...definitions.flatMap(d=>d.objects)],styles)?[modules.cadDimensionFit.capability]:[]),...(modules.cadDimensionNotation.required([...objects,...definitions.flatMap(d=>d.objects)],styles)?['cad.dimension.notation.v1']:[]),...([...objects,...definitions.flatMap(d=>d.objects)].some(o=>o.kind==='arcLength')?['cad.dimension.arclength.v1']:[]),...([...objects,...definitions.flatMap(d=>d.objects)].some(o=>o.kind==='ordinate')?['cad.dimension.ordinate.v1']:[]),...([...objects,...definitions.flatMap(d=>d.objects)].some(o=>o.association?.version===2)?['cad.dimension.partial.v1']:[]),...(state.toolSettings?.cadDimassoc96!=null?['cad.dimension.creation.v1']:[]),...(state.toolSettings?.cadUcs96?['cad.ucs.v1']:[]),...([...objects,...definitions.flatMap(d=>d.objects)].some(o=>Object.values({...o.association?.anchors,...o.association?.lost}).some(a=>a.kind==='geometry96'))?[modules.cadDimensionReferences.capability]:[]),...([...objects,...definitions.flatMap(d=>d.objects)].some(o=>o.dimText96)?['cad.dimension.text.v1']:[]),...([...objects,...definitions.flatMap(d=>d.objects)].some(o=>o.boundarySourceGroups95||o.boundaryCurves?.some(q=>q.type==='cadBoundaryLoop'))?['cad.hatch.groups.v1']:[]),...(definitions.some(d=>d.insertionUnits95)?['cad.block.units.v1']:[]),...([...objects,...definitions.flatMap(d=>d.objects)].some(o=>o.hatchDefinition94)?['cad.hatch.definition.v1']:[]),...(modules.cadPolylineFit.requiresKnots([...objects,...definitions.flatMap(d=>d.objects)])?['cad.polyline.knots.v1']:[]),...(objects.some(o=>o.componentDefinition)?['plan.components.v2']:[]),...(objects.some(o=>o.doorModel93)?['plan.door.mechanism.v1']:[]),...(modules.cadLayers.requiresFreeze(state.cadLayerDefinitions,state.toolSettings.cadLayerFilters92)?['cad.layer.freeze.v1']:[]),...([...objects,...definitions.flatMap(d=>d.objects)].some(o=>o.patternSource93==='dxf')?['cad.hatch.pattern.v1']:[]),...(state.toolSettings.cadLayerFilters92?.some(f=>f.parentId)?['cad.layerFilter.tree.v1']:[]),...(modules.cadStroke.currentRequired(state.toolSettings)?[modules.cadStroke.currentCapability]:[]),...(modules.cadStroke.required([...objects,...definitions.flatMap(d=>d.objects)],state.toolSettings)?['cad.stroke.v1']:[]),...(modules.cadPolyline.requiresClosed2(definitions.length?[...objects,...definitions.flatMap(d=>d.objects)]:objects)?['cad.polyline.closed2.v1']:[]),...((definitions.length?[...objects,...definitions.flatMap(d=>d.objects)]:objects).some(o=>o.association)?[modules.cadDimensionAssociation.capability]:[]),...((definitions.length?[...objects,...definitions.flatMap(d=>d.objects)]:objects).some(o=>modules.cadHatchCurves.multipleSplines(o))?[modules.cadHatchCurves.multiSplineCapability]:[]),...(modules.planDrawings?.enabled(state)?[modules.planVersions?.enabled(state)?modules.planVersions.capability:modules.planDrawings.capability]:[]),...((definitions.length?[...objects,...definitions.flatMap(d=>d.objects)]:objects).some(o=>modules.cadHatchCurves.is(o))?[modules.cadHatchCurves.capability]:[]),...((definitions.length?[...objects,...definitions.flatMap(d=>d.objects)]:objects).some(o=>o.textOverrides)?[modules.cadTextStyles.overrideCapability]:[]),...((definitions.length?[...objects,...definitions.flatMap(d=>d.objects)]:objects).some(o=>modules.cadPolylineFit.has(o))?[modules.cadPolylineFit.capability]:[]),...((definitions.length?[...objects,...definitions.flatMap(d=>d.objects)]:objects).some(o=>modules.cadPolylineWidth.requires(o))?[modules.cadPolylineWidth.capability]:[]),...(state.textStyles?.length?[modules.cadTextStyles.capability]:[]),...((definitions.length?[...objects,...definitions.flatMap(d=>d.objects)]:objects).some(o=>o.type==='cadEllipse')?[modules.cadEllipse.capability]:[]),...((objects.some(o=>modules.planNature.isGeometry(o))||Object.keys(state.toolSettings?.planObjectStyles||{}).length)?[modules.planNature.capability]:[]),...(objects.some(o=>o.recognitionExactBaseline)?['plan.recognition.review.v1']:[]),...(state.buildings?.some(b=>b.structuralReferences?.length)?['building.structure.v1']:[]),modules.cadPolyline.capability,'cad.annotation.v2','reference.pdf.v1',...(state.sheets?.some(s=>s.titleBlock||s.drawingNumber!=null||s.revision!=null)?['sheet.architectural.v1']:[]),...(state.dimensionStyles?.length||objects.some(o=>o.type==='cadDimension'&&(o.styleName||o.kind==='linear'))?['cad.dimstyle.v1']:[]),...(state.dxfArchive||objects.some(o=>o.type==='cadDxfRecord'||o.type==='cadPoint')||definitions.some(d=>d.objects.some(o=>o.type==='cadDxfRecord'||o.type==='cadPoint'))?['cad.dxf.roundtrip.v1']:[]),...(definitions.length||objects.some(o=>o.type==='cadInsert')?['cad.block.v1']:[]),...((definitions.length?[...objects,...definitions.flatMap(d=>d.objects)]:objects).some(o=>['cadXline','cadRay'].includes(o.type))?['cad.construction.v1']:[])];
+  const PROJECT_CAPABILITIES = (objects=state.objects,definitions=state.blockDefinitions||[],styles=state.dimensionStyles||[],dxfArchive=state.dxfArchive)=>[...(modules.rasterRecognition&&(modules.rasterRecognition.required(objects)||(state.recognitionHistory||[]).some(h=>h.referenceScan110))?[modules.rasterRecognition.capability]:[]),...(objects.some(o=>Object.hasOwn(o,'label106'))?['plan.stair.label-size.v1']:[]),...(modules.cadDimensionStyles?.sheetScaleRequired([...objects,...definitions.flatMap(d=>d.objects||[])])?[modules.cadDimensionStyles.sheetScaleCapability]:[]),...(modules.cadPlotAnnotationScales?.required([...objects,...definitions.flatMap(d=>d.objects||[])])?[modules.cadPlotAnnotationScales.capability]:[]),...(modules.cadTextStyles?.paperTextRequired([...objects,...definitions.flatMap(d=>d.objects||[])])?[modules.cadTextStyles.paperTextCapability]:[]),...(modules.cadLeaderAnnotation?.arrowRequired([...objects,...definitions.flatMap(d=>d.objects||[])])?[modules.cadLeaderAnnotation.arrowCapability]:[]),...(modules.cadLeaderAnnotation?.blockRequired([...objects,...definitions.flatMap(d=>d.objects||[])])?[modules.cadLeaderAnnotation.blockCapability]:[]),...(modules.cadLeaderAnnotation?.required([...objects,...definitions.flatMap(d=>d.objects||[])])?[modules.cadLeaderAnnotation.capability]:[]),...(modules.cadRadialPlacement.directionRequired([...objects,...definitions.flatMap(d=>d.objects||[])])?[modules.cadRadialPlacement.directionCapability]:[]),...(modules.cadDimensionOblique.required([...objects,...definitions.flatMap(d=>d.objects)])?[modules.cadDimensionOblique.capability]:[]),...(modules.cadDimensionAssociation.nativeDxf.blockSourcesRequired(definitions,dxfArchive)?[modules.cadDimensionAssociation.nativeDxf.blockCapability]:[]),...(dxfArchive?.dimensionAssociations104?.nearestSources?[modules.cadDimensionAssociation.nativeDxf.nearestCapability]:[]),...(dxfArchive?.dimensionAssociations104?.radialSources?[modules.cadDimensionAssociation.nativeDxf.radialCapability]:[]),...(dxfArchive?.dimensionAssociations104?.arcSources?[modules.cadDimensionAssociation.nativeDxf.arcCapability]:[]),...(dxfArchive?.dimensionAssociations104?.angularSources?[modules.cadDimensionAssociation.nativeDxf.angularCapability]:[]),...(dxfArchive?.dimensionAssociations104?.subedgeSources?[modules.cadDimensionAssociation.nativeDxf.subedgeCapability]:[]),...(modules.cadDimensionAssociation.pointSourcesRequired([...objects,...definitions.flatMap(d=>d.objects)],dxfArchive)?[modules.cadDimensionAssociation.pointCapability]:[]),...(dxfArchive?.dimensionAssociations104?[modules.cadDimensionAssociation.nativeDxf.capability]:[]),...(objects.some(o=>o.array104?.replacement||o.array104?.recipe.sources)?[modules.cadTransformOperations.arrayReplacementCapability]:[]),...(objects.some(o=>Object.hasOwn(o,'array104'))?[modules.cadTransformOperations.arrayCapability]:[]),...(objects.some(o=>Object.hasOwn(o,'direction102'))?['plan.stair.direction.v1']:[]),...(modules.planVersions?.historyRequired(state)?[modules.planVersions.historyCapability]:[]),...(objects.some(o=>o.type==='door'&&o.doorType==='shutter')?['plan.door.shutter.v1']:[]),...(modules.planBackgrounds?.enabled(state)?[modules.planBackgrounds.capability]:[]),...(modules.cadDimensionCurrent.sizeRequired(state.toolSettings.cadDimensionOverrides100)?[modules.cadDimensionCurrent.sizeCapability]:[]),...(modules.cadDimensionCurrent.notationRequired(state.toolSettings.cadDimensionOverrides100)?[modules.cadDimensionCurrent.notationCapability]:[]),...(state.toolSettings.cadDimensionOverrides100!=null?[modules.cadDimensionCurrent.capability]:[]),...(modules.cadPrimaryUnits.required([...objects,...definitions.flatMap(d=>d.objects)],styles)?[modules.cadPrimaryUnits.capability]:[]),...(modules.cadNativeColor.required([...objects,...definitions.flatMap(d=>d.objects)])?[modules.cadNativeColor.capability]:[]),...(modules.cadPropertyWorkflows.requiresFilterAppearance(state.toolSettings.cadLayerFilters92)?[modules.cadPropertyWorkflows.filterAppearanceCapability]:[]),...(modules.cadRadialPlacement.required([...objects,...definitions.flatMap(d=>d.objects)])?[modules.cadRadialPlacement.capability]:[]),...(modules.cadLinearPlacement.required([...objects,...definitions.flatMap(d=>d.objects)])?[modules.cadLinearPlacement.capability]:[]),...(modules.cadArcLength.referenceRequired([...objects,...definitions.flatMap(d=>d.objects)])?[modules.cadArcLength.referenceCapability]:[]),...(modules.cadArcLength.ellipseReferenceRequired(objects,definitions)?[modules.cadArcLength.ellipseReferenceCapability]:[]),...(modules.cadAngularPlacement.required([...objects,...definitions.flatMap(d=>d.objects)])?[modules.cadAngularPlacement.capability]:[]),...(modules.cadDimensionAngular.required([...objects,...definitions.flatMap(d=>d.objects)],styles)?[modules.cadDimensionAngular.capability]:[]),...(modules.plotTransparency.required(state.sheets||[])?[modules.plotTransparency.capability]:[]),...(modules.cadCreationAppearance.required(state.toolSettings)?[modules.cadCreationAppearance.capability]:[]),...(modules.cadJoggedRadius.required([...objects,...definitions.flatMap(d=>d.objects)],styles)?[modules.cadJoggedRadius.capability]:[]),...(modules.cadTransparency.required([...objects,...definitions.flatMap(d=>d.objects)],state.cadLayerDefinitions)?[modules.cadTransparency.capability]:[]),...(state.toolSettings.cadLengthPrecision!=null?[modules.cadUnits.lengthPrecisionCapability]:[]),...(modules.cadDimensionChains.required([...objects,...definitions.flatMap(d=>d.objects)],styles,state.toolSettings)?[modules.cadDimensionChains.capability]:[]),...(modules.cadDimensionFit.required([...objects,...definitions.flatMap(d=>d.objects)],styles)?[modules.cadDimensionFit.capability]:[]),...(modules.cadDimensionNotation.required([...objects,...definitions.flatMap(d=>d.objects)],styles)?['cad.dimension.notation.v1']:[]),...([...objects,...definitions.flatMap(d=>d.objects)].some(o=>o.kind==='arcLength')?['cad.dimension.arclength.v1']:[]),...([...objects,...definitions.flatMap(d=>d.objects)].some(o=>o.kind==='ordinate')?['cad.dimension.ordinate.v1']:[]),...([...objects,...definitions.flatMap(d=>d.objects)].some(o=>o.association?.version===2)?['cad.dimension.partial.v1']:[]),...(state.toolSettings?.cadDimassoc96!=null?['cad.dimension.creation.v1']:[]),...(state.toolSettings?.cadUcs96?['cad.ucs.v1']:[]),...([...objects,...definitions.flatMap(d=>d.objects)].some(o=>Object.values({...o.association?.anchors,...o.association?.lost}).some(a=>a.kind==='geometry96'))?[modules.cadDimensionReferences.capability]:[]),...([...objects,...definitions.flatMap(d=>d.objects)].some(o=>o.dimText96)?['cad.dimension.text.v1']:[]),...([...objects,...definitions.flatMap(d=>d.objects)].some(o=>o.boundarySourceGroups95||o.boundaryCurves?.some(q=>q.type==='cadBoundaryLoop'))?['cad.hatch.groups.v1']:[]),...([...objects,...definitions.flatMap(d=>d.objects)].some(o=>o.boundaryFace120)?[modules.cadHatchBoundaries.partialCapability]:[]),...(definitions.some(d=>d.insertionUnits95)?['cad.block.units.v1']:[]),...([...objects,...definitions.flatMap(d=>d.objects)].some(o=>o.hatchDefinition94)?['cad.hatch.definition.v1']:[]),...(modules.cadPolylineFit.requiresKnots([...objects,...definitions.flatMap(d=>d.objects)])?['cad.polyline.knots.v1']:[]),...(objects.some(o=>o.componentDefinition)?['plan.components.v2']:[]),...(objects.some(o=>o.doorModel93)?['plan.door.mechanism.v1']:[]),...(modules.cadLayers.requiresFreeze(state.cadLayerDefinitions,state.toolSettings.cadLayerFilters92)?['cad.layer.freeze.v1']:[]),...([...objects,...definitions.flatMap(d=>d.objects)].some(o=>o.patternSource93==='dxf')?['cad.hatch.pattern.v1']:[]),...(state.toolSettings.cadLayerFilters92?.some(f=>f.parentId)?['cad.layerFilter.tree.v1']:[]),...(modules.cadStroke.currentRequired(state.toolSettings)?[modules.cadStroke.currentCapability]:[]),...(modules.cadStroke.required([...objects,...definitions.flatMap(d=>d.objects)],state.toolSettings)?['cad.stroke.v1']:[]),...(modules.cadPolyline.requiresClosed2(definitions.length?[...objects,...definitions.flatMap(d=>d.objects)]:objects)?['cad.polyline.closed2.v1']:[]),...((definitions.length?[...objects,...definitions.flatMap(d=>d.objects)]:objects).some(o=>o.association)?[modules.cadDimensionAssociation.capability]:[]),...((definitions.length?[...objects,...definitions.flatMap(d=>d.objects)]:objects).some(o=>modules.cadHatchCurves.multipleSplines(o))?[modules.cadHatchCurves.multiSplineCapability]:[]),...(modules.planDrawings?.enabled(state)?[modules.planVersions?.enabled(state)?modules.planVersions.capability:modules.planDrawings.capability]:[]),...((definitions.length?[...objects,...definitions.flatMap(d=>d.objects)]:objects).some(o=>modules.cadHatchCurves.is(o))?[modules.cadHatchCurves.capability]:[]),...((definitions.length?[...objects,...definitions.flatMap(d=>d.objects)]:objects).some(o=>o.textOverrides)?[modules.cadTextStyles.overrideCapability]:[]),...((definitions.length?[...objects,...definitions.flatMap(d=>d.objects)]:objects).some(o=>modules.cadPolylineFit.has(o))?[modules.cadPolylineFit.capability]:[]),...((definitions.length?[...objects,...definitions.flatMap(d=>d.objects)]:objects).some(o=>modules.cadPolylineWidth.requires(o))?[modules.cadPolylineWidth.capability]:[]),...(state.textStyles?.length?[modules.cadTextStyles.capability]:[]),...(modules.cadTextStyles.facesRequired?.(state.textStyles||[])?[modules.cadTextStyles.faceCapability]:[]),...((definitions.length?[...objects,...definitions.flatMap(d=>d.objects)]:objects).some(o=>o.type==='cadEllipse')?[modules.cadEllipse.capability]:[]),...((objects.some(o=>modules.planNature.isGeometry(o))||Object.keys(state.toolSettings?.planObjectStyles||{}).length)?[modules.planNature.capability]:[]),...(objects.some(o=>o.recognitionExactBaseline)?['plan.recognition.review.v1']:[]),...(state.buildings?.some(b=>b.structuralReferences?.length)?['building.structure.v1']:[]),modules.cadPolyline.capability,'cad.annotation.v2','reference.pdf.v1',...(state.sheets?.some(s=>s.titleBlock||s.drawingNumber!=null||s.revision!=null)?['sheet.architectural.v1']:[]),...(state.dimensionStyles?.length||objects.some(o=>o.type==='cadDimension'&&(o.styleName||o.kind==='linear'))?['cad.dimstyle.v1']:[]),...(dxfArchive||objects.some(o=>o.type==='cadDxfRecord'||o.type==='cadPoint')||definitions.some(d=>d.objects.some(o=>o.type==='cadDxfRecord'||o.type==='cadPoint'))?['cad.dxf.roundtrip.v1']:[]),...(definitions.length||objects.some(o=>o.type==='cadInsert')?['cad.block.v1']:[]),...((definitions.length?[...objects,...definitions.flatMap(d=>d.objects)]:objects).some(o=>['cadXline','cadRay'].includes(o.type))?['cad.construction.v1']:[])];
   const i18n = window.PieniPlanI18n;
   const t = (key, vars) => i18n.t(key, vars);
   const modules = window.PieniPlanModules || {};
@@ -32,7 +32,7 @@
   const cadUnitsModule = modules.cadUnits;
   const componentLibrary = modules.componentLibrary;
   const contextMenuModule = modules.contextMenu;
-  if(!modules.cadDimensionCurrent||!modules.cadRadialPlacement||!modules.nativeRadialDimension||!modules.cadLinearPlacement||!modules.nativeLinearDimension||!modules.cadAngularPlacement||!modules.cadAngularSource||!modules.cadAngularAssociation||!modules.nativeAngularDimension||!modules.cadDimensionAngular||!modules.nativeDimensionAngular||!modules.plotTransparency||!modules.cadCreationAppearance||!modules.nativeCreationAppearance||!modules.cadJoggedRadius||!modules.nativeJoggedDimension||!modules.cadArcLength||!modules.nativeArcDimension||!modules.cadOrdinate||!modules.nativeOrdinate||!modules.cadHatchLoopGrips||!modules.cadSplineFillet||!modules.cadConstructionCorners||!modules.cadConicPairFillet||!modules.cadConicFillet||!modules.cadDimensionPartial||!modules.cadDimensionCreation||!modules.nativeDimassoc||!modules.cadDimensionManagement||!modules.nativeDimensionAssociation||!modules.cadUcsDxf||!modules.cadUcs||!modules.cadUcsInput||!modules.nativeUcsCommand||!modules.cadDynamicInput||!modules.cadLineConstraints||!modules.cadBlockReferences||!contextMenuModule||!cadLayerModule||!commandCore||!commandConsoleModule||!cadRegionTransform||!cadLayersModule||!cadContextModule||!cadSelectionModule||!cadUnitsModule||!modules.cadPolyline||!modules.curveReconstruction||!modules.cadAnnotation2||!modules.cadSpatialTree||!modules.commandFoundation||!modules.build25CommandAdapters||!modules.nativeLineCommand||!modules.nativePolylineCommand||!modules.nativeDrawCommands||!modules.nativeEllipseCommand||!modules.cadEllipse||!modules.cadEllipseOperations||!modules.cadPolylineWidth||!modules.cadTextStyles||!modules.textStyleUI||!modules.nativeTransformCommands||!modules.cadTransformOperations||!componentLibrary||!modules.precision||!modules.planStair||!modules.connectedSelection)throw new Error('PieniPlan core modules failed to load.');
+  if(!modules.cadDimensionCurrent||!modules.cadRadialPlacement||!modules.nativeRadialDimension||!modules.cadLinearPlacement||!modules.nativeLinearDimension||!modules.cadAngularPlacement||!modules.cadAngularSource||!modules.cadAngularAssociation||!modules.nativeAngularDimension||!modules.cadDimensionAngular||!modules.nativeDimensionAngular||!modules.plotTransparency||!modules.cadCreationAppearance||!modules.nativeCreationAppearance||!modules.cadJoggedRadius||!modules.nativeJoggedDimension||!modules.cadArcLength||!modules.nativeArcDimension||!modules.cadOrdinate||!modules.nativeOrdinate||!modules.cadHatchLoopGrips||!modules.cadSplineFillet||!modules.cadConstructionCorners||!modules.cadConicPairFillet||!modules.cadConicFillet||!modules.cadDimensionPartial||!modules.cadDimensionCreation||!modules.nativeDimassoc||!modules.cadDimensionManagement||!modules.nativeDimensionAssociation||!modules.cadUcsDxf||!modules.cadUcs||!modules.cadUcsInput||!modules.nativeUcsCommand||!modules.cadDynamicInput||!modules.cadLineConstraints||!modules.cadBlockReferences||!contextMenuModule||!cadLayerModule||!commandCore||!commandConsoleModule||!cadRegionTransform||!cadLayersModule||!cadContextModule||!cadSelectionModule||!cadUnitsModule||!modules.cadPolyline||!modules.curveReconstruction||!modules.cadAnnotation2||!modules.cadSpatialTree||!modules.commandFoundation||!modules.build25CommandAdapters||!modules.nativeLineCommand||!modules.nativePolylineCommand||!modules.nativeDrawCommands||!modules.nativeEllipseCommand||!modules.cadEllipse||!modules.cadEllipseOperations||!modules.cadPolylineWidth||!modules.cadTextStyles||!modules.cadMtextStackShape||!modules.cadMtextRichLayout||!modules.textStyleUI||!modules.nativeTransformCommands||!modules.cadTransformOperations||!componentLibrary||!modules.precision||!modules.planStair||!modules.connectedSelection)throw new Error('PieniPlan core modules failed to load.');
   i18n.apply(document);
 
   const $ = (id) => document.getElementById(id);
@@ -60,9 +60,9 @@
     dialogBackdrop: $('dialogBackdrop'), dialogTitle: $('dialogTitle'), dialogCopy: $('dialogCopy'), dialogInput: $('dialogInput'), dialogScaleFloorRow: $('dialogScaleFloorRow'), dialogScaleFloor: $('dialogScaleFloor'), dialogCancelBtn: $('dialogCancelBtn'), dialogApplyBtn: $('dialogApplyBtn'),
     confirmBackdrop: $('confirmBackdrop'), confirmTitle: $('confirmTitle'), confirmCopy: $('confirmCopy'), confirmCancelBtn: $('confirmCancelBtn'), confirmSaveBtn: $('confirmSaveBtn'), confirmApplyBtn: $('confirmApplyBtn'),
     exportSaveBackdrop: $('exportSaveBackdrop'), exportSaveTitle: $('exportSaveTitle'), exportSaveCopy: $('exportSaveCopy'), exportSaveName: $('exportSaveName'), exportSaveCancelBtn: $('exportSaveCancelBtn'), exportSaveApplyBtn: $('exportSaveApplyBtn'), startVersion: $('startVersion'), planPackageBackdrop: $('planPackageBackdrop'), planPackageBuildingName: $('planPackageBuildingName'), planPackageDiscipline: $('planPackageDiscipline'), planPackageCancelBtn: $('planPackageCancelBtn'), planPackageExportBtn: $('planPackageExportBtn'), planMergeBackdrop: $('planMergeBackdrop'), planMergeList: $('planMergeList'), planMergeAddBtn: $('planMergeAddBtn'), planMergeCancelBtn: $('planMergeCancelBtn'), planMergeExportBtn: $('planMergeExportBtn'), planMergeSummary: $('planMergeSummary'),
-    mappingBackdrop: $('mappingBackdrop'), recognitionBackdrop: $('recognitionBackdrop'), recognitionTitle: $('recognitionTitle'), recognitionCopy: $('recognitionCopy'), recognitionStats: $('recognitionStats'), recognitionBreakdown: $('recognitionBreakdown'), recognitionCountEls: {walls:$('recognitionWallsCount'),spaces:$('recognitionSpacesCount'),doors:$('recognitionDoorsCount'),stairs:$('recognitionStairsCount')}, recognitionCreateWalls: $('recognitionCreateWalls'), recognitionCreateSpaces: $('recognitionCreateSpaces'), recognitionCreateDoors: $('recognitionCreateDoors'), recognitionCreateStairs: $('recognitionCreateStairs'), recognitionCancelBtn: $('recognitionCancelBtn'), recognitionApplyBtn: $('recognitionApplyBtn'), wallRepresentation: $('wallRepresentation'), wallLayerInput: $('wallLayerInput'), doorLayerInput: $('doorLayerInput'), windowLayerInput: $('windowLayerInput'), dimensionLayerInput: $('dimensionLayerInput'), mappingCancelBtn: $('mappingCancelBtn'), mappingApplyBtn: $('mappingApplyBtn'),
+    mappingBackdrop: $('mappingBackdrop'), recognitionBackdrop: $('recognitionBackdrop'), recognitionTitle: $('recognitionTitle'), recognitionCopy: $('recognitionCopy'), recognitionStats: $('recognitionStats'), recognitionBreakdown: $('recognitionBreakdown'), recognitionCountEls: {walls:$('recognitionWallsCount'),spaces:$('recognitionSpacesCount'),doors:$('recognitionDoorsCount'),windows:$('recognitionWindowsCount'),stairs:$('recognitionStairsCount')}, recognitionCreateWalls: $('recognitionCreateWalls'), recognitionCreateSpaces: $('recognitionCreateSpaces'), recognitionCreateDoors: $('recognitionCreateDoors'), recognitionCreateWindows: $('recognitionCreateWindows'), recognitionCreateStairs: $('recognitionCreateStairs'), recognitionCancelBtn: $('recognitionCancelBtn'), recognitionApplyBtn: $('recognitionApplyBtn'), wallRepresentation: $('wallRepresentation'), wallLayerInput: $('wallLayerInput'), doorLayerInput: $('doorLayerInput'), windowLayerInput: $('windowLayerInput'), dimensionLayerInput: $('dimensionLayerInput'), mappingCancelBtn: $('mappingCancelBtn'), mappingApplyBtn: $('mappingApplyBtn'),
     settingsBackdrop: $('settingsBackdrop'), settingsCloseBtn: $('settingsCloseBtn'), settingsCloseIcon: $('settingsCloseIcon'), settingsLanguage: $('settingsLanguage'), settingsDefaultUnit: $('settingsDefaultUnit'), settingsRecoveryEnabled: $('settingsRecoveryEnabled'), settingsTextSize: $('settingsTextSize'), settingsSnapSensitivity: $('settingsSnapSensitivity'), settingsOpenRecovery: $('settingsOpenRecovery'), settingsRecoveryMeta: $('settingsRecoveryMeta'), settingsContextMenuList: $('settingsContextMenuList'), settingsContextReset: $('settingsContextReset'),
-    annotationTextBackdrop: $('annotationTextBackdrop'), annotationTextTitle: $('annotationTextTitle'), annotationTextCopy: $('annotationTextCopy'), annotationTextArea: $('annotationTextArea'), annotationTextHeight: $('annotationTextHeight'), annotationTextWidth: $('annotationTextWidth'), annotationTextCancelBtn: $('annotationTextCancelBtn'), annotationTextApplyBtn: $('annotationTextApplyBtn'),
+    annotationTextBackdrop: $('annotationTextBackdrop'), annotationTextTitle: $('annotationTextTitle'), annotationTextCopy: $('annotationTextCopy'), annotationTextArea: $('annotationTextArea'), annotationTextHeight: $('annotationTextHeight'), annotationLeaderStyleField: $('annotationLeaderStyleField'), annotationLeaderStyle: $('annotationLeaderStyle'), annotationLeaderArrowField: $('annotationLeaderArrowField'), annotationLeaderArrow: $('annotationLeaderArrow'), annotationTextWidth: $('annotationTextWidth'), annotationTextCancelBtn: $('annotationTextCancelBtn'), annotationTextApplyBtn: $('annotationTextApplyBtn'),
     uiTooltip: $('uiTooltip')
   };
 
@@ -404,12 +404,16 @@
     const raw=String(obj?.text||''),paragraphs=raw.split(/\r?\n/),limitWorld=Math.max(0,Number(obj?.width)||0),limitPx=limitWorld>0?limitWorld/Math.max(scale*face.widthFactor,1e-12):0;
     if(!limitPx)return paragraphs.length?paragraphs:[''];
     ctx.save();ctx.font=`${px}px ${face.font}`;const lines=[];
-    for(const paragraph of paragraphs){if(!paragraph){lines.push('');continue;}const words=paragraph.split(/\s+/);let line='';for(const word of words){const next=line?`${line} ${word}`:word;if(ctx.measureText(next).width<=limitPx){line=next;continue;}if(line){lines.push(line);line='';}if(ctx.measureText(word).width<=limitPx){line=word;continue;}const letters=typeof Intl.Segmenter==='function'?[...new Intl.Segmenter(undefined,{granularity:'grapheme'}).segment(word)].map(x=>x.segment):Array.from(word);for(const letter of letters){const value=line+letter;if(line&&ctx.measureText(value).width>limitPx){lines.push(line);line=letter;}else line=value;}}if(line)lines.push(line);}ctx.restore();return lines.length?lines:[''];
+    for(const paragraph of paragraphs){if(!paragraph){lines.push('');continue;}const nonbreaking=obj.mtext&&!obj.planRole,words=paragraph.split(nonbreaking?/[^\S\u00a0\u202f]+/u:/\s+/);let line='';for(const word of words){const next=line?`${line} ${word}`:word;if(ctx.measureText(next).width<=limitPx){line=next;continue;}if(line){lines.push(line);line='';}if(ctx.measureText(word).width<=limitPx||nonbreaking&&/[\u00a0\u202f]/u.test(word)){line=word;continue;}const letters=typeof Intl.Segmenter==='function'?[...new Intl.Segmenter(undefined,{granularity:'grapheme'}).segment(word)].map(x=>x.segment):Array.from(word);for(const letter of letters){const value=line+letter;if(line&&ctx.measureText(value).width>limitPx){lines.push(line);line=letter;}else line=value;}}if(line)lines.push(line);}ctx.restore();return lines.length?lines:[''];
   }
+  function cadMtextFontMeasure(text,font=modules.cadMtextRichLayout.font){const key='rich111|'+font+'|'+text,known=cadTextMetrics.get(key);if(known)return known;ctx.save();let measured;try{ctx.font='100px '+font;ctx.textBaseline='alphabetic';const value=ctx.measureText(text||' ');measured={width:value.width,left:value.actualBoundingBoxLeft??0,right:value.actualBoundingBoxRight??value.width,ascent:value.actualBoundingBoxAscent??80,descent:value.actualBoundingBoxDescent??20};}finally{ctx.restore();}if(cadTextMetrics.size>2048)cadTextMetrics.clear();cadTextMetrics.set(key,measured);return measured;}
+  function cadMtextSpaceSvg(text,height,font){return modules.cadMtextRichLayout.spaceMarkup(text,height,value=>cadMtextFontMeasure(value,font));}
   function cadTextLayout(obj,{natural=false,worldScale=1}={}){obj=modules.cadTextStyles.view(obj);const face=modules.cadTextStyles.appearance(obj);
-    const height=Math.max(1,Number(obj.height)||180),zoom=natural?1:state.camera.zoom*worldScale,px=natural?100:Math.min(height*zoom,900),scale=natural?height/100:1/zoom,lines=cadTextVisualLines(obj,px,scale),lineSpacing=Math.max(1,Number(obj.lineSpacing)||1.25),key=face.font+'|'+px+'|'+lines.join('\n');
+    const rich=modules.cadMtextRichLayout?.layout(obj,cadMtextFontMeasure);
+    if(rich){const height=Math.max(1,Number(obj.height)||180),zoom=natural?1:state.camera.zoom*worldScale;return{...rich,px:natural?100:Math.min(height*zoom,900),lineAdvancePx:rich.lineAdvance*zoom,hidden:!String(obj.text||'')||!natural&&Math.max(...rich.fragments.map(f=>f.height))*zoom<2,alignment:obj.alignment||'left'};}
+    const height=Math.max(1,Number(obj.height)||180),zoom=natural?1:state.camera.zoom*worldScale,px=natural?100:Math.min(height*zoom,900),scale=natural?height/100:1/zoom,lines=cadTextVisualLines(obj,px,scale),lineSpacing=obj.__leaderCaption107?modules.cadLeaderAnnotation.lineSpacing(obj):obj.mtext&&!obj.planRole?modules.cadTextStyles.lineSpacing(obj):Math.max(1,Number(obj.lineSpacing)||1.25),key=face.font+'|'+px+'|'+lines.join('\n');
     let m=cadTextMetrics.get(key);if(!m){ctx.save();ctx.font=`${px}px ${face.font}`;ctx.textBaseline='alphabetic';let left=0,right=0,ascent=0,descent=0;for(const line of lines){const v=ctx.measureText(line||' ');left=Math.max(left,v.actualBoundingBoxLeft||0);right=Math.max(right,v.actualBoundingBoxRight||v.width);ascent=Math.max(ascent,v.actualBoundingBoxAscent||px*.8);descent=Math.max(descent,v.actualBoundingBoxDescent||px*.2);}ctx.restore();m={left,right,ascent,descent};if(cadTextMetrics.size>2048)cadTextMetrics.clear();cadTextMetrics.set(key,m);}
-    const lineAdvance=height*lineSpacing,totalHeight=(lines.length-1)*lineAdvance+(m.ascent+m.descent)*scale;const shift=(obj.alignment==='center'?.5:obj.alignment==='right'?1:0)*(m.left+m.right)*scale,miny=-m.descent*scale-(lines.length-1)*lineAdvance,maxy=m.ascent*scale,v=obj.verticalAlignment,verticalOffset=v==null?0:obj.mtext?v===0?-maxy:v===1?-(miny+maxy)/2:-miny:v===1?-miny:v===2?-(miny+maxy)/2:v===3?-maxy:0;return modules.cadTextStyles.bounds(obj,{minx:-m.left*scale-shift,maxx:m.right*scale-shift,miny:miny+verticalOffset,maxy:maxy+verticalOffset,verticalOffset,px,lines,lineAdvancePx:lineAdvance*zoom,hidden:!String(obj.text||'')||(!natural&&height*zoom<2),totalHeight,alignment:obj.alignment||'left'});
+    const lineAdvance=modules.cadTextStyles.minimumLineSpacing(obj)!=null?Math.max(height*lineSpacing,(m.ascent+m.descent)*scale):height*lineSpacing,totalHeight=(lines.length-1)*lineAdvance+(m.ascent+m.descent)*scale;const shift=(obj.alignment==='center'?.5:obj.alignment==='right'?1:0)*(m.left+m.right)*scale,miny=-m.descent*scale-(lines.length-1)*lineAdvance,maxy=m.ascent*scale,v=obj.verticalAlignment,verticalOffset=v==null?0:obj.mtext?v===0?-maxy:v===1?-(miny+maxy)/2:-miny:v===1?-miny:v===2?-(miny+maxy)/2:v===3?-maxy:0;return modules.cadTextStyles.bounds(obj,{minx:-m.left*scale-shift,maxx:m.right*scale-shift,miny:miny+verticalOffset,maxy:maxy+verticalOffset,verticalOffset,px,lines,lineAdvancePx:lineAdvance*zoom,hidden:!String(obj.text||'')||(!natural&&height*zoom<2),totalHeight,alignment:obj.alignment||'left'});
   }
   const cadGeometry=modules.geometryQuery.create({textLayout:cadTextLayout,visible:o=>modules.cadBlockReferences.visible(o,cadLayerVisible)&&cadLayerVisible(cadLayerForObject(o))});
   const cadBroadGeometry=modules.geometryQuery.create({textLayout:o=>cadTextLayout(o,{natural:true})});
@@ -420,28 +424,67 @@
   let cadLineContinuationPoint=null,cadLineLastPoint=null,cadLastErase=null,planLastErase96=null;
   function cadPlanOverlayVisibleForPolicy(obj){if(!state.cadPlanOverlay)return false;const floor=cadPlanFloor();if(!floor||!obj)return false;if(obj.floorId&&obj.floorId!==floor.id)return false;if(obj.type==='space'||obj.type==='component')return true;return cadLayerVisible(cadLayerForObject(obj));}
   function cadSourceKind(obj){if(cadSourceObject(obj))return'cad-source';if(obj?.type==='component')return'component';if(isSemanticObject(obj)||isPlanText(obj)||isPlanGeometry(obj)||(obj?.type==='line'&&obj.floorId))return'plan-overlay';return'unknown';}
-  let textStyleFontReady=null;
-  function retainedCadToolSettings(settings,incoming={}){const keep={...settings};for(const k of ['cadCeltscale102','cadLinetypeScale93','cadPlinegen93','cadLayerFilters92','cadMatchSettings92','cadPlinewid95','cadUcs96','cadIsodraft96','cadDimassoc96','cadDimdli98','cadTransparencyDefaults98','cadDimensionOverrides100','dimensionStyleName'])if(!Object.hasOwn(incoming||{},k))delete keep[k];return keep;}
-  function initializeCadServices({newDocument=false}={}){modules.cadHatchPatterns.configure(()=>state.dxfArchive?.unitFactor||1);modules.cadProperties.configure(()=>[...modules.cadStroke.patterns(state.dxfArchive)].filter(([,values])=>values.length).map(([name])=>name));modules.cadTextStyles.configure(()=>state.textStyles);if(state.textStyles?.some(s=>s.managed)&&!textStyleFontReady&&document.fonts)textStyleFontReady=document.fonts.load('100px PieniPlanOutputSans').then(()=>{cadTextMetrics.clear();rebuildObjectSnapIndex({touch:false});render();});if(newDocument){cadLineLastPoint=null;cadUcsPrevious96=[];cadUcsPreview96=null;}
-    if(newDocument){endTransparentNavigation95({resume:false});cadCommandSession?.cancel('document-change');clearSpaceGesture94();documentWriteEpoch++;modules.cadPolyline.clear();cadLastErase=null;planLastErase96=null;cadGripInitialSelection96=null;}
+  let textStyleFontReady=null,cadSerifReady=null;
+  function loadCadSerif(){
+    if(!document.fonts||!modules.cadTextStyles?.facesRequired?.(state.textStyles||[]))return null;
+    if(!cadSerifReady)cadSerifReady=document.fonts.load('100px '+modules.cadTextStyles.serifFace.family).then(faces=>{
+      if(!faces.length)throw Error('output-font-unavailable');
+      cadTextMetrics.clear();modules.cadTextStyles.clearFitMetrics();rebuildObjectSnapIndex({touch:false});render();
+    }).catch(error=>{cadSerifReady=null;throw error;});
+    return cadSerifReady;
+  }
+  function retainedCadToolSettings(settings,incoming={}){const keep={...settings};for(const k of ['cadCeltscale102','cadLinetypeScale93','cadPlinegen93','cadLayerFilters92','cadMatchSettings92','cadPlinewid95','cadUcs96','cadIsodraft96','cadDimassoc96','cadDimdli98','cadLengthPrecision','cadTransparencyDefaults98','cadDimensionOverrides100','dimensionStyleName','textStyleName'])if(!Object.hasOwn(incoming||{},k))delete keep[k];return keep;}
+  function initializeCadServices({newDocument=false}={}){modules.cadHatchPatterns.configure(()=>state.dxfArchive?.unitFactor||1);modules.cadProperties.configure(()=>[...modules.cadStroke.patterns(state.dxfArchive)].filter(([,values])=>values.length).map(([name])=>name));modules.cadTextStyles.configure(()=>state.textStyles,cadMtextFontMeasure);loadCadSerif()?.catch(()=>{});if(!textStyleFontReady&&document.fonts)textStyleFontReady=document.fonts.load('100px PieniPlanOutputSans').then(()=>{cadTextMetrics.clear();modules.cadTextStyles.clearFitMetrics();rebuildObjectSnapIndex({touch:false});render();});if(newDocument){cadLineLastPoint=null;cadUcsPrevious96=[];cadUcsPreview96=null;}
+    if(newDocument){endTransparentNavigation95({resume:false});cadCommandSession?.cancel('document-change');clearSpaceGesture94();documentWriteEpoch++;modules.cadPolyline.clear();cadLastErase=null;planLastErase96=null;cadGripInitialSelection96=null;cadGripHot.clear();}
     state.cadLayerDefinitions=cadLayersModule.synthesize(state.cadLayerDefinitions,(state.blockDefinitions.length?[...state.objects,...state.blockDefinitions.flatMap(d=>d.objects)]:state.objects),state.cadLayerVisibility);
     cadLayerStore=cadLayersModule.create(state.cadLayerDefinitions);
     modules.cadDimensionStyles.configure(()=>state.dimensionStyles,()=>state.blockDefinitions);
-    modules.cadBlocks.configure(()=>state.blockDefinitions,name=>cadLayerStore?.get(name),()=>cadContext?.layerRevision??0);
+    modules.cadBlocks.configure(()=>state.blockDefinitions,name=>cadLayerStore?.get(name),()=>cadContext?.layerRevision??0,()=>state.dxfArchive?.unitFactor??1);
     refreshCadAppearance();
     if(!cadContext||newDocument){cadContext=cadContextModule.create({getState:()=>state,classify:cadSourceKind,inWorkScope:cadObjectInWorkScope,layerVisible:name=>cadLayerVisible(name),layerLocked:name=>Boolean(cadLayerStore.get(name)?.locked),planOverlayVisible:cadPlanOverlayVisibleForPolicy,layerForObject:cadLayerForObject});if(newDocument)cadContext.resetDocument();}
     else cadContext.rebuild();
     cadSelectionService=cadSelectionModule.create({getIds:()=>selectionIds(),setIds:setSelectionIds,policy:(id,purpose)=>state.toolset==='cad'?cadPolicy(id,purpose):({allowed:Boolean(cadContext.getById(id)),reason:null})});
     if(!cadLayerStore.has(state.activeCadLayer))state.activeCadLayer='0';
   }
-  function setSelectionIds(ids){if(state.toolset==='cad')state.trimPreview=null;const next=new Set(ids||[]),current=new Set(state.selectedObjectIds||[]);if(state.toolset==='cad'){if(!next.size)cadGripInitialSelection96=null;else if(current.size!==next.size||[...next].some(id=>!current.has(id))){if(!cadGripInitialSelection96||!['add','toggle','remove'].includes(cadGripSelectionMode96))cadGripInitialSelection96={documentId:cadContext?.documentId,initialCount:next.size};}}if(state.toolset==='cad'&&current.size){const same=current.size===next.size&&[...current].every(id=>next.has(id));if(!same)state.previousCadSelectionIds=new Set(current);}state.selectedObjectIds=next;state.selectedObjectId=next.size===1?[...next][0]:null;state.selectedReferenceId=null;state.selectedRegionId=null;if(state.toolset==='cad'&&next.size===1){const obj=cadContext?.getById(state.selectedObjectId)||state.objects.find(o=>o.id===state.selectedObjectId);state.layerRevealRequested=Boolean(obj&&cadSourceKind(obj)==='cad-source');}else if(next.size!==1)state.layerRevealRequested=false;return next;}
+  function setSelectionIds(ids){
+    const next=new Set(ids||[]),current=new Set(state.selectedObjectIds||[]);
+    if(state.toolset==='cad'){
+      state.trimPreview=null;
+      if(!next.size)cadGripInitialSelection96=null;
+      else if(current.size!==next.size||[...next].some(id=>!current.has(id))){
+        if(!cadGripInitialSelection96||!['add','toggle','remove'].includes(cadGripSelectionMode96))cadGripInitialSelection96={documentId:cadContext?.documentId,initialCount:next.size};
+      }
+      if(current.size&&(current.size!==next.size||[...current].some(id=>!next.has(id))))state.previousCadSelectionIds=new Set(current);
+      if(cadGripDraft?.objects.some(o=>!next.has(o.id))){
+        cadGripDraft=null;
+        cadOperationPreview=null;
+        cadAngleLock=null;
+        cadGripHot.clear();
+        cadPrecision.clear();
+        cadPrecisionUI?.reset();
+        setCommandStatus(t('command.cancelled'));
+      }else{
+        for(const key of cadGripHot){
+          const ownerId=key.slice(0,key.lastIndexOf('|'));
+          if(!next.has(ownerId))cadGripHot.delete(key);
+        }
+      }
+    }
+    state.selectedObjectIds=next;
+    state.selectedObjectId=next.size===1?[...next][0]:null;
+    state.selectedReferenceId=null;
+    state.selectedRegionId=null;
+    if(state.toolset==='cad'&&next.size===1){const obj=cadContext?.getById(state.selectedObjectId)||state.objects.find(o=>o.id===state.selectedObjectId);state.layerRevealRequested=Boolean(obj&&cadSourceKind(obj)==='cad-source');}
+    else if(next.size!==1)state.layerRevealRequested=false;
+    return next;
+  }
   function cadLayerDefinition(name){if(!cadLayerStore)initializeCadServices();return cadLayerStore.ensure(name||'0');}
   function cadLayerLocked(name){return Boolean(cadLayerDefinition(name).locked);}
   function cadPolicy(id,purpose='select'){
     if(!cadContext)initializeCadServices();
     const obj=cadContext.getById(id);
     if(obj?.type==='cadDxfRecord'&&purpose==='modify')return{allowed:false,reason:'preserved-dxf-readonly'};
-    if(obj?.dxfInvisible&&purpose!=='inspect')return{allowed:false,reason:'invisible-object'};
+    if(modules.architecturalDxf.isInvisible(obj)&&purpose!=='inspect')return{allowed:false,reason:'invisible-object'};
     if(obj?.type==='component'){
       const floor=cadPlanFloor(),region=activeCadWorkRegion(),inFloor=!floor||!obj.floorId||obj.floorId===floor.id,inScope=inFloor&&(!region||objectTouchesRegion(obj,region));
       if(!inScope)return{allowed:false,reason:'out-of-scope'};
@@ -454,7 +497,105 @@
   function touchCadReference(){cadContext?.touchReference();}
   function cadContextToken(){if(!cadContext)initializeCadServices();return {...cadContext.token(),floorId:state.toolset==='plan'?state.activeFloorId:null,...(state.toolset==='cad'?{ucsKey96:JSON.stringify(state.toolSettings.cadUcs96?.current||null)}:{})};}
   function cadContextTokenCurrent(token,opts){return cadContext?.isCurrent(token,opts)!==false&&token?.mode===state.toolset&&(token?.ucsKey96===undefined||token.ucsKey96===JSON.stringify(state.toolSettings.cadUcs96?.current||null))&&(token?.mode!=='plan'||token.floorId===state.activeFloorId);}
-  function cadFaultMessage(code){const messages={'spline-fillet-budget':['스플라인 필렛 접점을 계산 한도 내에서 확정하지 못해 도면을 그대로 유지했습니다.','Spline fillet contacts could not be resolved within the computation limit. Drawing retained.'], 'conic-fillet-budget':['타원 필렛 접점을 계산 한도 내에서 확정하지 못해 도면을 그대로 유지했습니다.','Ellipse fillet contacts could not be resolved within the computation limit. Drawing retained.'],'isometric-required':['ISODRAFT에서 제도 평면을 먼저 선택하세요.','Choose an isoplane with ISODRAFT first.'],'stale-block-export':['저장 중 도면이 바뀌어 원본을 유지했습니다. 다시 실행하세요.','Drawing changed during save. Originals retained; run again.'],'empty-block-export':['내보낼 CAD 객체를 선택하세요.','Select CAD objects to export.'],'current-layer-frozen':['현재 레이어는 동결할 수 없습니다.','The current layer cannot be frozen.'],'layer-frozen':['먼저 레이어를 해동한 뒤 현재 레이어로 지정하세요.','Thaw this layer before making it current.'],'no-layer-match':['일치하는 레이어가 없습니다.','No matching layer.'],'curved-fillet-trim':['직선·원·호 혼합은 현재 자르기 없음(T → N)으로 사용해 주세요.','Use No Trim (T → N) for line/arc/circle pairs.'],'block-name-required':['블록 이름을 입력해 주세요.','Enter a block name.'],'missing-block-definition':['등록된 블록을 선택해 주세요.','Choose an existing block.'],'block-name-exists':['이미 사용 중인 블록 이름입니다.','This block name is already in use.'],'reserved-block-name':['별표로 시작하는 이름은 DXF 내부 정의용입니다.','Names beginning with * are reserved for internal DXF definitions.'],'block-definition-readonly':['외부 참조 블록 정의는 읽기 전용입니다.','External reference block definitions are read-only.'],'block-content-readonly':['원본 보존 객체를 포함한 블록은 이 작업으로 변경하거나 분해할 수 없습니다.','This operation cannot alter or explode preserved source records.'],'definition-has-readonly-instances':['잠긴 레이어의 배치가 이 정의를 사용하고 있습니다.','An instance on a locked layer uses this definition.'],'explode-nonuniform-geometry-not-supported':['이 변환의 곡선·문자는 정확하게 분해할 수 없습니다. 블록으로 유지해 주세요.','These transformed curves or glyphs cannot be exploded exactly. Retain the instance.'],'preserved-dxf-record-cannot-clip':['원본 보존 객체를 영역으로 잘라 내보낼 수 없습니다. 전체 DXF 내보내기를 사용해 주세요.','Preserved source records cannot be clipped. Use full drawing DXF export.'],'block-preview-geometry-budget':['미리보기 도형 수가 안전 한도를 넘습니다. 블록을 더 작게 나눠 주세요.','Preview geometry exceeds the safety limit. Split the block into smaller definitions.'],'select-block-instances':['분해할 블록 삽입 객체를 선택해 주세요.','Select block instances to explode.'],'invalid-cad-color':['BYLAYER, BYBLOCK 또는 #RRGGBB 색상을 입력해 주세요.','Enter BYLAYER, BYBLOCK or a #RRGGBB color.'],'select-dimensions':['스타일을 적용할 치수를 선택해 주세요.','Select dimensions to apply the style.'],'dimension-style-in-use':['사용 중인 치수 스타일은 삭제할 수 없습니다.','A dimension style in use cannot be deleted.']};if(messages[code])return messages[code][i18n.language==='ko'?0:1];const key={
+  function cadAttributeCarrier(object){
+    const blocks=modules.cadBlocks,codec=modules.architecturalDxf,path=[];
+    let owner=object,transform=object?.matrix;
+    for(let level=0;level<2;level++){
+      if(!blocks.is(owner)||!/^\*U\d+$/i.test(owner.blockName)||codec.isInvisible(owner))return null;
+      const definition=blocks.get(owner.blockName);
+      if(!definition?.dxfHeader||definition.readonly||definition.objects.length!==1||
+        codec.num(definition.dxfHeader,70)!==1)return null;
+      const member=definition.objects[0];
+      path.push({owner,definition});
+      if(member.type==='cadDxfRecord'&&member.recordType==='INSERT')return {definition,member,path,transform};
+      if(!blocks.is(member)||member.cadLayer!=='0'||member.color!=='BYBLOCK'||member.linetype!=='BYBLOCK'||
+        !['BYBLOCK',-2].includes(member.lineweight)||member.transparency98!=null&&member.transparency98!=='BYBLOCK')return null;
+      transform=blocks.multiply(transform,member.matrix);
+      owner=member;
+    }
+    return null;
+  }
+  function cadAttributeOwnerAllowed(object){
+    if(!state.dxfArchive||state.toolset!=='cad'||!object||cadContext?.getById(object.id)!==object||
+      !cadPolicy(object.id,'select').allowed||!cadContext.policy(object.id,'modify').allowed)return false;
+    if(object.type==='cadDxfRecord')return object.recordType==='INSERT';
+    const child=cadAttributeCarrier(object)?.member;
+    return Boolean(child&&cadAttributeLayerAllowed(cadAttributeValueLayer(object,child.cadLayer||'0')));
+  }
+  function cadAttributeLayerAllowed(name){return cadLayerVisible(name)&&!cadLayerLocked(name);}
+  function cadAttributeValueLayer(object,layer){return layer==='0'?cadLayerForObject(object)||'0':layer;}
+  function cadAttributeFields(object){
+    if(!cadAttributeOwnerAllowed(object))return [];
+    if(modules.architecturalDxf.isInvisible(object))return [];
+    return modules.architecturalDxf.attributeValues(cadAttributeCarrier(object)?.member||object,state.dxfArchive.unitFactor)
+      .filter(field=>cadAttributeLayerAllowed(cadAttributeValueLayer(object,field.layer)));
+  }
+  function planCadAttributeValues(object,changes){
+    if(!cadAttributeOwnerAllowed(object))throw Error('target-not-modifiable');
+    return modules.architecturalDxf.planAttributeValues(cadAttributeCarrier(object)?.member||object,
+      state.dxfArchive.unitFactor,changes,layer=>cadAttributeLayerAllowed(cadAttributeValueLayer(object,layer)));
+  }
+  function commitCadAttributeValues({object,after,changes}){
+    const carrier=cadAttributeCarrier(object),index=state.objects.indexOf(object);
+    if(!carrier)return commitCadChanges('ATTEDIT',[{before:object,after,index}],{attributeValues:changes});
+    const {definition,path,transform}=carrier;
+    const codec=modules.architecturalDxf;
+    const context={objects:state.objects,definitions:state.blockDefinitions,archive:state.dxfArchive};
+    if(!path.some(part=>codec.attributeCarrierShared(part.owner,part.definition,context)))
+      return commitCadLibrary('ATTEDIT',definition,{...definition,objects:[after]},[],{object,changes});
+    const lift=codec.attributedInsertLifter({...context,keepAffine:true,factorShear:true});
+    const instance=lift(after,transform,{},false,{definition,matrix:transform,
+      appearance:modules.cadBlocks.appearance(object),keepAttributeFrame:true});
+    return commitCadChanges('ATTEDIT',[{before:object,after:{...object,blockName:instance.blockName,matrix:instance.matrix},index}],
+      {addedDefinitions:lift.definitions,dxfArchiveChange:{blockRecords:lift.blockRecords}});
+  }
+  function cadFaultMessage(code){
+    if(code==='no-editable-block-attributes')return i18n.language==='ko'
+      ?'편집할 수 있는 블록 속성값이 없습니다.' : 'This block has no editable attribute values.';
+    if(code==='invalid-block-attribute-value')return i18n.language==='ko'
+      ?'입력란에 맞는 줄 수로 작성하고 DXF 제어 코드를 제거하세요.' : 'Use the lines permitted by the field and remove DXF control codes.';
+    if(code==='invalid-block-attribute-format-edit')return i18n.language==='ko'
+      ?'원본 서식을 유지하려면 변경 범위를 줄여 다시 시도하세요.' : 'Edit a smaller text range to preserve the original formatting.';
+    if(code==='oops-dxf-owner-in-use')return i18n.language==='ko'
+      ?'이 DXF 원본은 이미 블록 또는 다른 도형에 남아 있습니다. 블록 변환을 Undo로 되돌리거나 도형을 복사하세요.'
+      :'The original DXF entity is still owned by a block or another object. Undo the block conversion or copy the geometry.';
+    if(code==='stale-dxf-erase-records')return i18n.language==='ko'
+      ? '원본 DXF 기록이 달라 이전 객체를 안전하게 복구할 수 없습니다.'
+      : 'The original DXF records have changed, so the erased objects cannot be safely restored.';
+    if(code==='wblock-dxf-reference-outside-selection')return i18n.language==='ko'
+      ?'선택한 객체의 DXF 참조 대상이 빠져 있습니다. 참조 대상도 선택하거나 전체 CAD 도면을 내보내세요.'
+      :'A selected object refers to a DXF target outside the export. Include the target or export the entire CAD drawing.';
+    if(code==='wblock-dxf-retention-protected')return i18n.language==='ko'
+      ?'다른 객체의 DXF 참조를 보호하기 위해 원본을 삭제하거나 전환할 수 없습니다. 저장 후 원본을 유지하세요.'
+      :'Deleting or converting the originals would break an external DXF reference. Choose Retain after saving.';
+    if(code==='bedit-dxf-reference-protected')return i18n.language==='ko'
+      ?'다른 객체가 이 블록의 DXF 도형을 참조하고 있습니다. 참조된 도형을 정의에 유지한 뒤 다시 적용하세요.'
+      :'Another object refers to geometry in this DXF block. Keep the referenced geometry in the definition and apply again.';
+    if(code==='bedit-dxf-ownership-protected')return i18n.language==='ko'
+      ?'연결된 DXF 데이터를 안전하게 분리할 수 없습니다. 해당 도형을 정의에 유지한 뒤 다시 적용하세요.'
+      :'The attached DXF records cannot be safely detached. Keep the geometry in the definition and apply again.';
+    if(code==='erase-dxf-reference-protected')return i18n.language==='ko'
+      ? '다른 객체의 외부 DXF 데이터가 이 객체를 참조합니다. 참조 대상을 선택에서 제외하고 다시 시도하세요.'
+      : 'Another object references this object in its external DXF data. Exclude the referenced object and try again.';
+    if(code==='explode-dxf-owner-protected')return i18n.language==='ko'
+      ? '외부 DXF 데이터가 연결된 객체를 분해하면 원본 연결을 잃습니다. 해당 객체를 선택에서 제외하거나 그대로 유지하세요.'
+      : 'Exploding this object would detach its external DXF data. Remove it from the selection or retain it whole.';
+    if(code==='explode-dxf-reference-protected')return i18n.language==='ko'
+      ? '다른 객체가 참조하는 DXF 기록이 분해로 사라집니다. 참조된 객체를 분해 대상에서 제외하세요.'
+      : 'Exploding this object would remove a DXF record referenced elsewhere. Remove the referenced object from the selection.';
+    if(code==='offset-dxf-reference-protected')return i18n.language==='ko'
+      ? '원본을 지우면 외부 DXF 연결을 잃습니다. 원본 지우기(E)를 아니요(N)로 바꾸고 다시 시도하세요.'
+      : 'Erasing the source would break an external DXF link. Set Erase (E) to No (N) and try again.';
+    if(code==='native-dimension-reference-protected')return i18n.language==='ko'
+      ? '다른 DXF 레코드가 이 치수 연결을 참조하고 있어 원본 연결을 바꿀 수 없습니다.'
+      : 'Another DXF record references this dimension association. Its original binding must be retained.';
+    if(code==='boundary-dxf-reference-protected')return i18n.language==='ko'
+      ? '편집하면 다른 객체가 참조하는 DXF 대상이 사라집니다. 해당 대상을 제외하고 다시 시도하세요.'
+      : 'This edit would remove a referenced DXF target. Exclude that target and try again.';
+    if(code==='join-dxf-owner-protected')return i18n.language==='ko'
+      ? '외부 DXF 데이터가 연결된 객체나 다른 객체가 참조하는 객체를 유지해야 합니다. 같은 유형의 결합 기준으로 선택하거나 결합 대상에서 제외하세요.'
+      : 'JOIN must retain the owner of external DXF data and any object it references. Use the object as a same-type source or exclude it from the join.';
+    const messages={'spline-fillet-budget':['스플라인 필렛 접점을 계산 한도 내에서 확정하지 못해 도면을 그대로 유지했습니다.','Spline fillet contacts could not be resolved within the computation limit. Drawing retained.'], 'conic-fillet-budget':['타원 필렛 접점을 계산 한도 내에서 확정하지 못해 도면을 그대로 유지했습니다.','Ellipse fillet contacts could not be resolved within the computation limit. Drawing retained.'],'isometric-required':['ISODRAFT에서 제도 평면을 먼저 선택하세요.','Choose an isoplane with ISODRAFT first.'],'stale-block-export':['저장 중 도면이 바뀌어 원본을 유지했습니다. 다시 실행하세요.','Drawing changed during save. Originals retained; run again.'],'empty-block-export':['내보낼 CAD 객체를 선택하세요.','Select CAD objects to export.'],'current-layer-frozen':['현재 레이어는 동결할 수 없습니다.','The current layer cannot be frozen.'],'layer-frozen':['먼저 레이어를 해동한 뒤 현재 레이어로 지정하세요.','Thaw this layer before making it current.'],'no-layer-match':['일치하는 레이어가 없습니다.','No matching layer.'],'curved-fillet-trim':['직선·원·호 혼합은 현재 자르기 없음(T → N)으로 사용해 주세요.','Use No Trim (T → N) for line/arc/circle pairs.'],'block-name-required':['블록 이름을 입력해 주세요.','Enter a block name.'],'missing-block-definition':['등록된 블록을 선택해 주세요.','Choose an existing block.'],'block-name-exists':['이미 사용 중인 블록 이름입니다.','This block name is already in use.'],'reserved-block-name':['별표로 시작하는 이름은 DXF 내부 정의용입니다.','Names beginning with * are reserved for internal DXF definitions.'],'block-definition-readonly':['외부 참조 블록 정의는 읽기 전용입니다.','External reference block definitions are read-only.'],'block-content-readonly':['원본 보존 객체를 포함한 블록은 이 작업으로 변경하거나 분해할 수 없습니다.','This operation cannot alter or explode preserved source records.'],'definition-has-readonly-instances':['잠긴 레이어의 배치가 이 정의를 사용하고 있습니다.','An instance on a locked layer uses this definition.'],'explode-nonuniform-geometry-not-supported':['이 변환의 곡선·문자는 정확하게 분해할 수 없습니다. 블록으로 유지해 주세요.','These transformed curves or glyphs cannot be exploded exactly. Retain the instance.'],'preserved-dxf-record-cannot-clip':['원본 보존 객체를 영역으로 잘라 내보낼 수 없습니다. 전체 DXF 내보내기를 사용해 주세요.','Preserved source records cannot be clipped. Use full drawing DXF export.'],'block-preview-geometry-budget':['미리보기 도형 수가 안전 한도를 넘습니다. 블록을 더 작게 나눠 주세요.','Preview geometry exceeds the safety limit. Split the block into smaller definitions.'],'select-block-instances':['분해할 블록 삽입 객체를 선택해 주세요.','Select block instances to explode.'],'invalid-cad-color':['BYLAYER, BYBLOCK 또는 #RRGGBB 색상을 입력해 주세요.','Enter BYLAYER, BYBLOCK or a #RRGGBB color.'],'select-dimensions':['스타일을 적용할 치수를 선택해 주세요.','Select dimensions to apply the style.'],'dimension-style-in-use':['사용 중인 치수 스타일은 삭제할 수 없습니다.','A dimension style in use cannot be deleted.']};if(messages[code])return messages[code][i18n.language==='ko'?0:1];const key={
     'stale-context':'cadFault.staleContext','missing-history-recorder':'cadFault.missingHistory','target-not-modifiable':'cadFault.notModifiable','locked-layer':'cadFault.lockedLayer','plan-overlay-readonly':'cadFault.planReadonly','missing-object':'cadFault.missingObject'
   }[code];return key?t(key):t('cadFault.generic');}
 
@@ -530,9 +671,11 @@
   function commandLabel(c){const special={U:'action.undo',REDO:'action.redo',SHEETMANAGER:'toolbar.sheetManager',DIMSTYLE:'toolbar.dimStyles',BLOCKS:'toolbar.blocks'};if(special[c.id]&&t(special[c.id])!==special[c.id])return`${t(special[c.id])} · ${c.name}`;const tool=Object.keys(commandToolIds).find(k=>commandToolIds[k]===c.id);return tool&&t(`tool.${tool}`)!==`tool.${tool}`?`${t(`tool.${tool}`)} · ${c.name}`:c.name;}
   function commandHint(tool){const c=commandPreferences.entries.find(c=>c.id===commandToolIds[tool]);if(!c)return SHORTCUTS[tool]||'';const aliases=commandPreferences.aliases(c,state.toolset).filter(a=>a!==c.name),key=commandPreferences.shortcut(c);return[aliases.length?`${t('controls.alias')}: ${aliases.join(', ')}`:c.aliases.length?`${t('controls.alias')}: ${c.name}`:'',key?`${t('controls.chord')}: ${key}`:''].filter(Boolean).join(' · ');}
   function refreshCommandHints(){for(const el of document.querySelectorAll('[data-binding-tool]')){const hint=commandHint(el.dataset.bindingTool);if(hint)el.dataset.shortcut=hint;else delete el.dataset.shortcut;}}
-  function handlePersonalShortcut(e){
-    if(isTyping()&&document.activeElement!==dom.commandInput||e.isComposing||state.commandComposing||!dom.settingsBackdrop.hidden)return false;
-    const c=commandPreferences.forEvent(e,state.toolset);if(!c||!c.tool&&!canvasShortcutContext())return false;
+  function handlePersonalShortcut(e,{fromDynamicInput=false}={}){
+    if(e.isComposing||state.commandComposing||!dom.settingsBackdrop.hidden)return false;
+    if(!fromDynamicInput&&isTyping()&&document.activeElement!==dom.commandInput)return false;
+    const c=commandPreferences.forEvent(e,state.toolset);
+    if(!c||fromDynamicInput&&(state.toolset!=='cad'||c.tool!=='dynamic')||!c.tool&&!canvasShortcutContext())return false;
     // A native input session owns its keyboard until it finishes or is cancelled.
     if(cadCommandSession?.activeId||state.annotationDraft||state.drawStart||state.stairDraft){if(!c.tool)return false;}
     e.preventDefault();if(e.repeat)return true;if(c.tool){toggleDraftingSetting(c.tool);return true;}
@@ -890,14 +1033,25 @@
   const cadWorkObjectCache=new Map();
   function activeCadWorkRegion(){return state.cadWorkRegionId?state.drawingRegions.find(r=>r.id===state.cadWorkRegionId)||null:null;}
   function planScopeMissing(){return state.toolset==='plan'&&Boolean(activeCadWorkRegion())&&!floorForRegion(state.cadWorkRegionId);}
-  function floorForRegion(regionId){return state.floors.find(f=>f.sourceRegionId===regionId)||state.floors.find(f=>state.references.some(r=>r.type==='linkedCadRegion'&&r.regionId===regionId&&r.floorId===f.id))||null;}
+  function isReferenceRecognitionOwner110(object){if(!object?.recognitionReference110||!modules.rasterRecognition?.validateProfile)return false;try{modules.rasterRecognition.validateProfile(object.recognitionReference110);return true;}catch{return false;}}
+  function referenceRegionFloor110(regionId){
+    const owners=state.objects.filter(object=>object.sourceRegionId===regionId&&isReferenceRecognitionOwner110(object)),ids=new Set(owners.map(object=>object.floorId).filter(id=>state.floors.some(floor=>floor.id===id)));
+    // A branched drawing may contain the same provenance in several versions. Never
+    // infer a new physical floor or select another branch over the active context.
+    if(ids.has(state.activeFloorId))return state.floors.find(floor=>floor.id===state.activeFloorId);
+    if(ids.size===1)return state.floors.find(floor=>ids.has(floor.id));
+    if(ids.size)return null;
+    const history=(state.recognitionHistory||[]).filter(item=>item.regionId===regionId&&item.referenceScan110&&isReferenceRecognitionOwner110({recognitionReference110:item.referenceScan110})),record=history.findLast(item=>item.referenceFloorId110===state.activeFloorId)||history.at(-1);
+    return record?state.floors.find(floor=>floor.id===record.referenceFloorId110)||null:null;
+  }
+  function floorForRegion(regionId){return referenceRegionFloor110(regionId)||state.floors.find(f=>f.sourceRegionId===regionId)||state.floors.find(f=>state.references.some(r=>r.type==='linkedCadRegion'&&r.regionId===regionId&&r.floorId===f.id))||null;}
   let cadRegionMemory={projectId:null,byFloor:new Map()};
   function rememberedCadRegion(floor){if(cadRegionMemory.projectId!==state.projectId)cadRegionMemory={projectId:state.projectId,byFloor:new Map()};const remembered=cadRegionMemory.byFloor.get(floor?.id);return state.drawingRegions.find(r=>r.id===remembered&&floorForRegion(r.id)?.id===floor?.id)?.id||state.drawingRegions.find(r=>r.id===floor?.sourceRegionId)?.id||null;}
   function regionPlanExists(region){const floor=floorForRegion(region.id);return Boolean(floor&&state.objects.some(o=>isSemanticObject(o)&&o.floorId===floor.id&&(o.sourceRegionId===region.id||floor.sourceRegionId===region.id)));}
   function cadSourceObject(o){return !isPlanText(o)&&!isPlanGeometry(o)&&(isCadObject(o)||(o?.type==='line'&&!o.floorId));}
   function cadRegionCacheKey(region){return region?`${region.id}:${region.minx}:${region.miny}:${region.maxx}:${region.maxy}`:'__full__';}
   function cadObjectsForRegion(region=null){const background=modules.planBackgrounds?.context();if(background?.state===state){const list=background.document.drawing.objects.filter(o=>!region||objectTouchesRegion(o,region));if(list.some(o=>Number.isFinite(o.drawOrder)))list.sort((a,b)=>(a.drawOrder||0)-(b.drawOrder||0));return list;}const rev=state.cadRenderRevision||0;if(cadWorkObjectCacheRevision!==rev||cadWorkObjectCacheSource!==state.objects||cadWorkObjectCacheLength!==state.objects.length){cadWorkObjectCacheRevision=rev;cadWorkObjectCacheSource=state.objects;cadWorkObjectCacheLength=state.objects.length;cadWorkObjectCache.clear();}const key=cadRegionCacheKey(region);if(cadWorkObjectCache.has(key))return cadWorkObjectCache.get(key);const list=state.objects.filter(o=>cadSourceObject(o)&&(!region||objectTouchesRegion(o,region)));if(list.some(o=>Number.isFinite(o.drawOrder)))list.sort((a,b)=>(a.drawOrder||0)-(b.drawOrder||0));cadWorkObjectCache.set(key,list);return list;}
-  function cadDerivedObjects(objects,{regionId=null,visibility=false,printable=false,annotations=true}={}){const result=[];function add(o,depth=0){if(depth>32)throw Error('cyclic-document-presentation');if(!modules.cadBlockReferences.visible(o,visibility?name=>cadLayerVisible(name,regionId):()=>true)||visibility&&!isPlanText(o)&&!cadLayerVisible(cadLayerForObject(o),regionId)||printable&&!cadLayerPrintable(cadLayerForObject(o)))return;if(modules.cadBlocks.is(o)){for(const q of modules.cadBlocks.expand(o))add(q,depth+1);}else if(o.type==='cadDxfRecord'){for(const q of o.preview)add(q,depth+1);}else if(o.type==='cadDimension'&&annotations){const picture=modules.cadDimensionStyles.presentation(o),scene=picture?modules.cadBlocks.expand(picture):modules.cadDimensionStyles.scene(o);if(scene)for(const q of scene)add(q,depth+1);else result.push(o);}else result.push(o);}for(const o of objects)add(o);return result;}
+  function cadDerivedObjects(objects,{regionId=null,visibility=false,printable=false,annotations=true,paperScale=null}={}){const result=[];function add(o,depth=0){if(depth>32)throw Error('cyclic-document-presentation');if(paperScale!=null&&modules.cadPlotAnnotationScales?.visible(o,paperScale)===false)return;if(!modules.cadBlockReferences.visible(o,visibility?name=>cadLayerVisible(name,regionId):()=>true)||visibility&&!isPlanText(o)&&!cadLayerVisible(cadLayerForObject(o),regionId)||printable&&!cadLayerPrintable(cadLayerForObject(o)))return;if(modules.cadBlocks.is(o)){for(const q of modules.cadBlocks.expand(o,{paperScale}))add(q,depth+1);}else if(o.type==='cadDxfRecord'){for(const q of modules.cadBlocks.recordPreview(o,{paperScale}))add(q,depth+1);}else if(o.type==='cadDimension'&&annotations){const picture=modules.cadDimensionStyles.presentation(o,{paperScale}),scene=picture?modules.cadBlocks.expand(picture):modules.cadDimensionStyles.scene(o,{paperScale});if(scene)for(const q of scene)add(q,depth+1);else result.push(o);}else result.push(o);}for(const o of objects)add(o);return result;}
   function cadRecognitionPrimitives(region=null){const out=[];for(const o of cadDerivedObjects(state.objects.filter(cadSourceObject),{regionId:region?.id||null,visibility:true,annotations:false})){if(modules.cadPolyline.is(o)){for(const e of modules.cadPolyline.get(o).edges)out.push({...e,id:o.id+'/'+e.edgeId,cadLayer:cadLayerForObject(o),sourceType:'LWPOLYLINE'});}else out.push(o);}return out;}
   function cadWorkObjects(){return cadObjectsForRegion(activeCadWorkRegion());}
   function cadObjectInWorkScope(o){if(!cadSourceObject(o))return false;const region=activeCadWorkRegion();return !region||objectTouchesRegion(o,region);}
@@ -953,7 +1107,16 @@
     });
     modules.nativeArcDimension.install(registry,{token:cadContextToken,current:cadContextTokenCurrent,byId:id=>cadContext.getById(id),worldAngle:cadUcsWorldAngle96,pick:hitObject,inspect:id=>cadPolicy(id,'inspect').allowed,parse:parseCadPointText,resolve:(point,base)=>resolveCadPoint(point,{base}).point,capture:captureDimensionAnchor,
       prompt:d=>{setCommandStatus('DIMARC · '+t('cad96.arcDim.phase.'+d.phase)+'','strong');updateContextBar();},
-      preview:data=>{if(!data){cadOperationPreview=null;render();return;}const o={id:'__ordinate_preview__',type:'cadDimension',cadLayer:state.activeCadLayer,...(modules.cadDimensionStyles.get(state.toolSettings.dimensionStyleName)?{styleName:state.toolSettings.dimensionStyleName}:{}),...data};Object.assign(o,cadNewDimensionCurrent100(o));Object.assign(o,cadNewAppearance98(o));o.segments=annotationDimensionSegments(o);cadOperationPreview={after:[o],removed:[],token:cadContextToken()};render();},
+      preview:data=>{
+        if(!data){cadOperationPreview=null;render();return;}
+        if(data.sourceGeometry){
+          const after=data.sourceGeometry.map((object,index)=>({...object,id:'__dimarc_source_preview_'+index,cadLayer:state.activeCadLayer}));
+          cadOperationPreview={after,removed:[],token:cadContextToken()};render();return;
+        }
+        const o={id:'__ordinate_preview__',type:'cadDimension',cadLayer:state.activeCadLayer,...(modules.cadDimensionStyles.get(state.toolSettings.dimensionStyleName)?{styleName:state.toolSettings.dimensionStyleName}:{}),...data};
+        Object.assign(o,cadNewDimensionCurrent100(o));Object.assign(o,cadNewAppearance98(o));o.segments=annotationDimensionSegments(o);
+        cadOperationPreview={after:[o],removed:[],token:cadContextToken()};render();
+      },
       editText:(text,point,done)=>{const style=modules.cadDimensionStyles.get(state.toolSettings.dimensionStyleName)||modules.cadDimensionStyles.defaults('Standard');textEditor.open({purpose:'arcDim96',textOnly:true,multiline:true,editingId:'__ordinate_text__',object:{id:'__ordinate_text__',type:'cadText',cadLayer:state.activeCadLayer,point:{...point},height:style.textHeight*style.overallScale,width:0,rotation:0,alignment:'left',text},commit:d=>{done(d.object.text);return true;},end:(reason)=>{if(reason!=='commit')done(null);dom.commandInput.focus();render();}});},
       commit:data=>{const result=createCadDimension(data,'DIMARC',{finish:false});if(!result)throw Error('invalid-dimension');return true;},
       clear:()=>{if(textEditor?.draft?.purpose==='arcDim96')textEditor.cancel({notify:false});cadOperationPreview=null;state.activeCommand=null;state.activeTool='select';host.dataset.tool='select';updateAll();}});
@@ -1000,10 +1163,16 @@
       commit:(data,label,options)=>{const o=createCadDimension(data,label,{finish:false,...options});return o?{object:cadContext.getById(o.id)||o,ephemeral:!cadContext.getById(o.id)}:null;},historyMark:()=>state.history.at(-1),undoOwn:mark=>state.history.at(-1)===mark&&performUndo(),finish:finishActiveCommand,clear:()=>{cadOperationPreview=null;state.annotationDraft=null;state.activeCommand=null;state.activeTool='select';host.dataset.tool='select';updateAll();}});
     modules.nativeDimassoc.install(registry,{token:cadContextToken,current:cadContextTokenCurrent,get:()=>modules.cadDimensionCreation.mode(state.toolSettings),set:value=>{const result=setCadDimassoc96(value);setCommandStatus('DIMASSOC = '+value+' · '+t('cad96.dimassoc.options'),'strong');return result;},prompt:value=>{setCommandStatus('DIMASSOC · '+t('cad96.dimassoc.options')+' <'+value+'>','strong');dom.commandInput.focus();},clear:()=>{state.activeCommand=null;updateContextBar();render();}});
     modules.nativeDimensionAssociation.install(registry,{token:cadContextToken,current:cadContextTokenCurrent,byId:id=>cadContext.getById(id),index:id=>state.objects.findIndex(o=>o.id===id),selected:()=>[...selectionIds()],candidates:()=>cadWorkObjects(),allowed:id=>cadSourceKind(cadContext.getById(id))==='cad-source'&&cadPolicy(id,'modify').allowed,inspect:id=>cadPolicy(id,'inspect').allowed,
-      pick:hitObject,resolve:(point,base)=>resolveCadPoint(point,{base}).point,parse:parseCadPointText,capture:captureDimensionAnchor,
+      pick:hitObject,picks:hitObjectsAt,resolve:(point,base)=>resolveCadPoint(point,{base}).point,parse:parseCadPointText,capture:captureDimensionAnchor,
       select:ids=>{setSelectionIds(new Set(ids));render();},preview:plan=>{cadOperationPreview=plan?{...plan,token:cadContextToken()}:null;render();},
-      commit:(id,changes,group)=>{const historyResult={};const changed=commitCadChanges(id,changes,{group,historyResult});updateAll();return{changed,mark:historyResult.entry||null};},
-      prompt:(id,d)=>{setCommandStatus(id+' · '+t(d.phase==='angularSecond'?'cad99.angular.reassociateSecond':d.slot==='angularSource'?'cad99.angular.reassociateSource':'cad96.dimLink.'+(d.phase==='select'?'select':d.phase==='source'?'sourcePrompt':d.slot)),'strong');updateContextBar();},report:(id,count,skipped)=>setCommandStatus(id+' · '+t('cad96.dimLink.result',{count,skipped}),'strong'),
+      inactiveDetachment:includeManaged=>modules.cadDimensionAssociation.nativeDxf.inactiveDetachment(state.dxfArchive,state.objects,state.blockDefinitions,{includeManaged}),
+      commit:(id,changes,group,nativeReferences)=>{
+        const historyResult={},dxfArchiveChange=nativeReferences?
+          (id==='DIMREASSOCIATE'?{nativeReassociation:nativeReferences}:{nativeDetachment:nativeReferences}):undefined;
+        const changed=commitCadChanges(id,changes,{group,historyResult,dxfArchiveChange});
+        updateAll();return{changed,mark:historyResult.entry||null};
+      },
+      prompt:(id,d)=>{setCommandStatus(id+' · '+t(d.phase==='angularSecond'?'cad99.angular.reassociateSecond':d.slot==='angularSource'?'cad99.angular.reassociateSource':'cad96.dimLink.'+(d.phase==='select'?'select':d.phase==='source'?'sourcePrompt':d.phase==='keepArc'?'keepArcPrompt':d.slot)),'strong');updateContextBar();},report:(id,count,skipped)=>setCommandStatus(id+' · '+t('cad96.dimLink.result',{count,skipped}),'strong'),
       clear:()=>{cadOperationPreview=null;state.activeCommand=null;state.activeTool='select';host.dataset.tool='select';updateAll();}});
     modules.nativeGripSettings.install(registry,{get:()=>cadGripSettings96?.get()||{limit:100,multifunctional:3},set:(k,v)=>{cadGripSettings96.set(k,v);if(k==='limit')cadGripInitialSelection96={documentId:cadContext?.documentId,initialCount:selectionIds().size};render();},prompt:(id,value)=>{setCommandStatus(id+' ['+value+']','strong');dom.commandInput.focus();},clear:()=>{state.activeCommand=null;render();}});
     modules.nativeIsometricCommand.install(registry,{plane:cadIsoplane96,token:cadContextToken,current:cadContextTokenCurrent,commit:setCadIsoplane96,prompt:()=>{setCommandStatus('ISODRAFT · Left / Top / Right / Orthographic [OFF]','strong');dom.commandInput.focus();},clear:()=>{state.activeCommand=null;render();}});
@@ -1043,7 +1212,7 @@
       prompt:(id,phase,draft)=>{if(id==='POLYSIDES'){setCommandStatus('POLYSIDES <'+draft.count+'>','strong');updateContextBar();return;}const k='cad91.draw.'+id+'.'+phase;if(t(k)!==k){setCommandStatus(id+' · '+t(k),'strong');updateContextBar();return;}if(id==='EL'){setCommandStatus('ELLIPSE · '+t('cad88.ellipse.'+phase)+(phase==='axis1'&&cadIsoplane96()!=='off'?' · Isocircle(I)':''),'strong');updateContextBar();return;}if(['points','tangent1','tangent2','tangentRadius','centerPick','centerStart','centerEnd','centerAngle','sides','method','edgeStart','edgeEnd','rectangleAngle'].includes(phase)||id==='POL'){setCommandStatus(id+' · '+t('cad87.phase.'+phase,{count:draft?.count??4}),'strong');updateContextBar();return;}if(['width','height','diameter'].includes(phase)){setCommandStatus(t('cadDraw.'+phase),'strong');updateContextBar();return;}setCommandStatus(t(id==='REC'?(phase==='first'?'command.rectangleFirst':'command.rectangleOpposite'):id==='C'?(phase==='center'?'command.circleCenter':'command.circleRadius'):(phase==='start'?'command.arcStart':phase==='through'?'command.arcThrough':'command.arcEnd')),'strong');},
       commitRectangle:(a,b)=>commitNativeCadRectangle(a,b),
       commitCircle:(center,radius)=>commitNativeCadCircle(center,radius),commitEllipse:commitNativeCadEllipse,
-      constraintPick:(owner,point)=>modules.cadTangentConstraints.pick(owner,point,{allowed:o=>modules.cadBlockReferences.visible(o,cadLayerVisible)}),
+      constraintPick:cadTangentConstraintAt,
       commitPolyline:commitNativeCadPolyline,pick:hitObject,allowed:id=>cadPolicy(id,'select').allowed,
       commitArc:geometry=>commitNativeCadArc(geometry),
       clearPreview:()=>{state.cadPrimitivePreview=null;state.snapIndicator=null;updateAll();}
@@ -1066,6 +1235,17 @@
       prompt:(id,d)=>{setCommandStatus(id+' · '+t(id==='TEXTEDITMODE'?'cad100.textedit.preference':'cad100.textedit.'+d.phase)+' <'+(d.mode===1?'Single':'Multiple')+'>','strong');if(d.phase!=='editing')queueMicrotask(()=>{if(cadCommandSession?.describe()?.phase!=='editing')dom.commandInput.focus();});},
       clear:()=>{state.activeCommand=null;state.activeTool='select';host.dataset.tool='select';updateAll();}
     });
+    modules.nativeTextEdit.installAttributes(registry,{token:cadContextToken,current:cadContextTokenCurrent,
+      byId:id=>cadContext.getById(id),selected:()=>[...selectionIds()],allowed:cadAttributeOwnerAllowed,
+      fields:cadAttributeFields,pick:point=>hitObjectsAt(point).find(o=>cadAttributeFields(o).length),
+      select:id=>{setSelectionIds(new Set([id]));renderProperties();render();},
+      prompt:()=>{setCommandStatus(i18n.language==='ko'?'ATTEDIT · 속성 블록 선택':'ATTEDIT · Select an attributed block','strong');},
+      open:(fields,actions)=>cadBlockUI.openAttributes(fields,actions),close:()=>cadBlockUI.close(),
+      plan:planCadAttributeValues,
+      apply:commitCadAttributeValues,
+      deliver:event=>{const result=reportCadCommand(dispatchCadPoint(event));if(result?.ok&&result.code==='committed')setCommandStatus(t('command.finished'),'strong');updateContextBar();render();return result;},
+      clear:()=>{state.activeCommand=null;updateAll();}
+    });
     modules.nativeMatchprop.install(registry,{token:cadContextToken,current:cadContextTokenCurrent,
       selected:()=>selectionIds(),similar:selectCadSimilar,similarSettings:()=>cadPropertyTools.similar(),
       allowed:(id,purpose)=>cadSourceKind(cadContext.getById(id))==='cad-source'&&cadPolicy(id,purpose).allowed,
@@ -1073,17 +1253,22 @@
       settings:done=>cadPropertyTools.match(done),
       apply:paintCadProperties,clear:()=>{cadPropertyTools?.close();state.activeCommand=null;state.activeTool='select';host.dataset.tool='select';updateAll();}
     });
-    modules.nativeEditCommands.install(registry,{angleToWorld:cadUcsWorldAngle96,angleSign:()=>cadUcsFrame96().handedness,resolve:(point,base)=>resolveCadPoint(point,{base}).point,parsePoint:parseCadPointText,token:cadContextToken,current:cadContextTokenCurrent,byId:id=>cadContext.getById(id),allowed:id=>cadPolicy(id,'modify').allowed,pick:hitObject,uid,
-      parseLength:text=>cadUnitsModule.parseLength(text,{defaultUnit:state.unitSystem==='imperial'?'in':'mm'}),commit:commitCadOperation,preview:plan=>{cadOperationPreview=plan?{...plan,token:cadContextToken()}:null;render();},select:ids=>{setSelectionIds(new Set(ids));renderProperties();renderCadScopeControl();render();},
+    modules.nativeEditCommands.install(registry,{joinOwnership:cadJoinDxfOwnershipContext,editReferenceProtected:cadBoundaryBreaksIncomingDxfReference,angleToWorld:cadUcsWorldAngle96,angleSign:()=>cadUcsFrame96().handedness,resolve:(point,base)=>resolveCadPoint(point,{base}).point,parsePoint:parseCadPointText,token:cadContextToken,current:cadContextTokenCurrent,byId:id=>cadContext.getById(id),allowed:id=>cadPolicy(id,'modify').allowed,pick:hitObject,uid,
+      parseLength:text=>cadUnitsModule.parseLength(text,{defaultUnit:state.unitSystem==='imperial'?'in':'mm'}),commit:commitCadOperation,
+      preview:plan=>{
+        const blocked=plan&&cadCommandSession?.activeId==='LEN'&&cadGripDropsDxfReference({...plan,kind:'LENGTHEN'});
+        cadOperationPreview=plan&&!blocked?{...plan,token:cadContextToken()}:null;render();
+      },select:ids=>{setSelectionIds(new Set(ids));renderProperties();renderCadScopeControl();render();},
       measure:(length,angle)=>setCommandStatus('LEN · '+cadLengthText(length,{precision:3})+(angle===null?'':' · '+formatNumber(angle,3)+'°'),'strong'),historyMark:()=>state.history.at(-1),undoOwn:mark=>state.history.at(-1)===mark&&performUndo(),finish:finishActiveCommand,gripHint:()=>setCommandStatus(t('cadAdvanced.vertexHint'),'strong'),
       prompt:(id,phase,d)=>{setCommandStatus(id+' · '+t(d?.messageKey||'cadAdvanced.phase.'+phase)+(d?.phase==='vertex'?' · '+(d.vertex+1):'')+(id==='PE'&&phase==='joinFuzz'?' · '+t('cad89.'+d.jointype):'')+(id==='LEN'&&phase==='value'&&Number.isFinite(d?.defaultValue)?' <'+(d.angle||d.mode==='percent'?formatNumber(d.defaultValue,3):cadLengthText(d.defaultValue,{precision:3}))+'>':''),'strong');updateContextBar();},
       clear:()=>{cadOperationPreview=null;state.activeCommand=null;state.activeTool='select';host.dataset.tool='select';updateAll();}});
-    modules.nativeModifyCommands.install(registry,{layer:()=>state.activeCadLayer||'0',
+    modules.nativeModifyCommands.install(registry,{joinOwnership:cadJoinDxfOwnershipContext,offsetEraseProtected:cadOffsetEraseProtected,
+      boundaryReferenceProtected:cadBoundaryBreaksIncomingDxfReference,layer:()=>state.activeCadLayer||'0',
       token:cadContextToken,current:cadContextTokenCurrent,allowed:id=>cadPolicy(id,'modify').allowed,
       byId:id=>cadContext.getById(id),joinSelection:()=>[...selectionIds()].map(id=>cadContext.getById(id)),
       pick:hitObject,resolve:(point,base)=>resolveCadPoint(point,{base}).point,
       parsePoint:parseCadPointText,parseLength:text=>cadUnitsModule.parseLength(text,{defaultUnit:state.unitSystem==='imperial'?'in':'mm'}),
-      prompt:(id,phase,draft)=>{setCommandStatus(id+' · '+t('cadEdit.phase.'+(id==='J'&&phase!=='joinTargets'?'join'+(phase==='source'?'Source':'Second'):phase))+(['distance','distance2','angleDistance'].includes(phase)?' · '+t(draft?.measureStart?'cad100.distance.second':'cad100.distance.first'):'')+(id==='FILLETPOLYARC'?' <'+draft.value+'>':'')+(draft&&['O','F','CH'].includes(id)?' · '+cadLengthText(draft.distance,{precision:2}):''),'strong');updateContextBar();},
+      prompt:(id,phase,draft)=>{setCommandStatus(id+' · '+t('cadEdit.phase.'+(id==='J'&&!['joinTargets','joinMultiple'].includes(phase)?'join'+(phase==='source'?'Source':'Second'):phase))+(['distance','distance2','angleDistance'].includes(phase)?' · '+t(draft?.measureStart?'cad100.distance.second':'cad100.distance.first'):'')+(id==='FILLETPOLYARC'?' <'+draft.value+'>':'')+(draft&&['O','F','CH'].includes(id)?' · '+cadLengthText(draft.distance,{precision:2}):''),'strong');updateContextBar();},
       preview:plan=>{cadOperationPreview=plan?{...plan,token:cadContextToken()}:null;render();},commit:commitCadOperation,
       historyMark:()=>state.history.at(-1),undoOwn:mark=>state.history.at(-1)===mark&&performUndo(),finish:()=>finishActiveCommand(),
       source:id=>{cadModifySourceId=id||null;render();},
@@ -1094,7 +1279,11 @@
       arrayVector:v=>modules.cadUcs.localVector(cadUcsFrame96(),v),axisAngle:()=>cadUcsWorldAngle96(0),angleToWorld:cadUcsWorldAngle96,angleSign:()=>cadUcsFrame96().handedness,origin:()=>({...cadUcsFrame96().origin}),parseDisplacement:parseCadDisplacement101,
       copyMode:()=>state.toolSettings.cadCopyMode||'multiple',setCopyMode:mode=>{state.toolSettings.cadCopyMode=mode;markDirty(true);},
       token:cadContextToken,current:cadContextTokenCurrent,
-      allowed:id=>{const o=cadContext?.getById(id)||state.objects.find(x=>x.id===id);return Boolean(o&&cadSourceKind(o)==='cad-source'&&cadPolicy(id,'modify').allowed&&modules.cadTransformOperations.supports(o));},
+      allowed:(id,command)=>{const o=cadContext?.getById(id)||state.objects.find(x=>x.id===id);
+        if(o?.type==='cadDxfRecord'&&['M','CO','RO','SC','MI'].includes(command))
+          return Boolean(cadNativePlacementAllowed(o)&&(command==='MI'?cadNativePlacementPlanner().explodableArray(o):
+            cadNativePlacementPlanner().modelPlacement(o,modules.cadTransformOperations.identity())));
+        return Boolean(o&&cadSourceKind(o)==='cad-source'&&cadPolicy(id,'modify').allowed&&modules.cadTransformOperations.supports(o));},
       preselected:()=>[...selectionIds()],pick:hitObject,resolve:(point,base)=>resolveCadPoint(point,{base}).point,parsePoint:parseCadPointText,
       parseLength:text=>cadUnitsModule.parseLength(text,{defaultUnit:state.unitSystem==='imperial'?'in':'mm'}),historyMark:()=>state.history.at(-1),undoOwn:mark=>state.history.at(-1)===mark&&performUndo(),finish:finishActiveCommand,
       rect:rectFromPoints,selectionShape:startCadSelectionShape,stretchCandidates:cadStretchCandidates,planMatrix:planCadMatrix,planArray:planCadArray,planPolarArray:planCadPolarArray,planStretch:planCadStretch,
@@ -1105,17 +1294,23 @@
         const message=t('cadTransform.'+key,{count,field:draft?.field||''});
         setCommandStatus(`${id} · ${message}${phase==='arrayType'&&draft?.editable?' · '+t('cadTransform.editableArray'):''}`,'strong');updateContextBar();
       },
-      select:ids=>{setSelectionIds(new Set(ids));render();},preview:plan=>{cadOperationPreview=plan?{...plan,token:cadContextToken()}:null;render();},
+      select:ids=>{setSelectionIds(new Set(ids));render();},
+      preview:plan=>{cadOperationPreview=plan&&!cadNativeDimensionPlanBlocked(plan)?{...plan,token:cadContextToken()}:null;render();},
       focus:()=>queueMicrotask(()=>{if([...modules.cadStroke.settingIds,...modules.nativeDimensionTextEdit.ids,...modules.nativeTextEdit.ids,...modules.nativeSetByLayer.ids,...modules.nativeDimensionChains.ids,...modules.nativeRadialDimension.ids,...modules.nativeLinearDimension.ids,...modules.nativeAngularDimension.ids,...modules.nativeArcDimension.ids,...modules.nativeJoggedDimension.ids,...modules.nativeCreationAppearance.ids,...modules.plotTransparency.ids,...modules.nativeDimensionAngular.ids,...modules.nativeOrdinate.ids,...modules.nativeDimensionAssociation.ids,...modules.nativeTransformCommands.ids,...modules.nativeArchitecturalCommands.ids,...modules.nativeEditCommands.ids].includes(cadCommandSession?.activeId)){dom.commandInput.focus();commandConsole.hideSuggestions();}}),
       commit:(id,plan)=>commitCadTransformPlan(id,plan),
       clear:()=>{cadOperationPreview=null;state.activeCommand=null;state.activeTool='select';host.dataset.tool='select';updateAll();}
+    });
+    modules.nativeArchitecturalCommands.installLengthPrecision(registry,{
+      token:cadContextToken,current:cadContextTokenCurrent,get:()=>state.toolSettings.cadLengthPrecision,set:setCadLengthPrecision,
+      prompt:(id,n)=>{setCommandStatus(id+' (0–8) <'+n+'>','strong');queueMicrotask(()=>dom.commandInput.focus());},
+      clear:()=>updateContextBar()
     });
     modules.nativeArchitecturalCommands.installUnits(registry,{get:id=>blockInsertionOptions95()[id==='INSUNITSDEFSOURCE'?'sourceDefault':'targetDefault'],set:(id,n)=>blockUnitPreferences95().set(id==='INSUNITSDEFSOURCE'?'sourceDefault':'targetDefault',n),prompt:(id,n)=>{setCommandStatus(id+' <'+n+'>','strong');queueMicrotask(()=>dom.commandInput.focus());},clear:()=>updateContextBar()});
     modules.nativeArchitecturalCommands.install(registry,{
       angleToWorld:cadUcsWorldAngle96,angleFromWorld:n=>(n-cadUcsFrame96().angle)*cadUcsFrame96().handedness,tangentReverse:()=>Boolean(state.ctrlDown),angleSign:()=>cadUcsFrame96().handedness,
       inspect:id=>cadPolicy(id,'inspect').allowed,parseLength:text=>cadUnitsModule.parseLength(text,{defaultUnit:state.unitSystem==='imperial'?'in':'mm'}),historyMark:()=>state.history.at(-1),undoOwn:mark=>state.history.at(-1)===mark&&performUndo(),finish:finishActiveCommand,
       token:cadContextToken,current:cadContextTokenCurrent,selected:()=>[...selectionIds()],
-      allowed:id=>{const o=cadContext?.getById(id);return Boolean(o&&cadSourceKind(o)==='cad-source'&&cadPolicy(id,'modify').allowed);},
+      allowed:cadArchitecturalAllowed,
       prompt:(id,ko,en)=>setCommandStatus(id+' · '+(i18n.language==='ko'?ko:en),'strong'),
       focus:()=>queueMicrotask(()=>{dom.commandInput.focus();commandConsole.hideSuggestions();}),canvas:()=>queueMicrotask(()=>{dom.commandInput.blur();host.focus();}),begin:id=>{state.activeCommand=id;reportCadCommand(cadCommands().start(id));},repeat:run=>{const token=cadContextToken();queueMicrotask(()=>{if(state.toolset==='cad'&&!cadCommandSession?.activeId&&cadContextTokenCurrent(token))run();});},
       resolve:(point,base)=>resolveCadPoint(point,{base}).point,
@@ -1124,7 +1319,19 @@
       pick:hitObject,select:ids=>{setSelectionIds(ids);render();},layer:()=>state.activeCadLayer||'0',definition:name=>modules.cadBlocks.get(name),
       instance:(name,p,r,sx,sy,preview)=>cadNewAppearance98({id:preview?'__insert_preview__':uid('cadInsert'),type:'cadInsert',blockName:modules.cadBlocks.get(name)?.name||name,matrix:modules.cadBlocks.insertionMatrix(modules.cadBlocks.get(name),p,cadUcsWorldAngle96(r),sx,sy*cadUcsFrame96().handedness,blockInsertionOptions95()),cadLayer:state.activeCadLayer||'0'}),
       canExplode:id=>cadCanExplode(cadContext.getById(id)),
-      explodePreview:(ids,all)=>[...ids].flatMap(id=>{let n=0;return cadExplosionMembers(cadContext.getById(id),()=>'__explode_preview_'+id+'_'+n++,all);}),
+      explodePreview:(ids,all)=>{
+        const plan=cadExplosionPlan(true);
+        const members=cadExplosionOwners(ids).flatMap(owner=>{
+          let n=0;
+          return cadExplosionMembers(owner,()=>'__explode_preview_'+owner.id+'_'+n++,all,plan);
+        });
+        if(!plan.definitions.length)return members;
+        const draftDefinitions=new Map(plan.definitions.map(definition=>[definition.name.toUpperCase(),definition]));
+        return members.flatMap(member=>{
+          return draftDefinitions.has(member.blockName?.toUpperCase())?modules.cadBlocks.expand(member,{draftDefinitions})
+            .filter(object=>modules.cadBlockReferences.visible(object,cadLayerVisible)):[member];
+        });
+      },
       explosionFault:code=>setCommandStatus(code==='sheared-insert-cannot-export'
         ?t('block.explodeSheared'):cadFaultMessage(code),'error'),
       preview:after=>{cadOperationPreview={after,removed:[],token:cadContextToken()};render();},commit:commitArchitecturalCommand,
@@ -1133,7 +1340,7 @@
     cadCommandSession=core.createSession({registry,transaction,context:()=>({mode:state.toolset,regionId:state.cadWorkRegionId,token:cadContextToken()})});
     return cadCommandSession;
   }
-  function reportCadCommand(result){if(result&&!result.ok){const key=({'invalid-ucs-name':'name','ucs-name-required':'name','ucs-name-exists':'exists','missing-ucs-name':'missing','invalid-ucs-axis':'axis','collinear-ucs-points':'axis','ucs-definition-budget':'budget','nothing-to-back':'previous'})[result.code];if(key&&cadCommandSession?.activeId==='UCS')setCommandStatus(t('cad96.ucs.error.'+key),'error');}if(result?.code==='exact-spline-use-join')setCommandStatus(t('cad95.exactSplineJoin'),'error');if(result&&!result.ok&&['invalid-rectangle','planar-only'].includes(result.code))setCommandStatus(t(result.code==='planar-only'?'cad91.planarOnly':'cad91.invalidRectangle'),'error');if(result&&!result.ok&&result.code==='mirror-choice-required')setCommandStatus(t('cadTransform.eraseSource'),'error');if(result&&!result.ok&&['selection-required','invalid-number','invalid-keyword'].includes(result.code))setCommandStatus(t('cadTransform.invalid'),'error');if(result&&!result.ok&&['invalid-distance','unsupported-geometry','no-valid-result','invalid-coordinate','zero-size','zero-length'].includes(result.code))setCommandStatus(t('cadModify.invalid'),'error');if(result&&!result.ok&&result.code==='polyline-too-short')setCommandStatus(t('polyline.needMore'),'error');if(result&&!result.ok&&result.code==='invalid-arc')setCommandStatus(t('polyline.invalidArc'),'error');if(result&&!result.ok&&result.code==='arc-control-required')setCommandStatus(t('polyline.arcPending'),'error');if(result?.code==='command-failed'){setTool('select','select');setCommandStatus(cadFaultMessage(result.errorCode||result.message), 'error');}else if(result&&!result.ok&&['stale-context','target-not-modifiable','locked-layer','missing-object','missing-history-recorder','block-name-required','missing-block-definition','block-name-exists','select-block-instances'].includes(result.code))setCommandStatus(cadFaultMessage(result.code),'error');return result;}
+  function reportCadCommand(result){if(result?.code==='arc-interval-outside-source')setCommandStatus(t('cad96.dimLink.keepArcMismatch'),'error');if(result&&!result.ok){const key=({'invalid-ucs-name':'name','ucs-name-required':'name','ucs-name-exists':'exists','missing-ucs-name':'missing','invalid-ucs-axis':'axis','collinear-ucs-points':'axis','ucs-definition-budget':'budget','nothing-to-back':'previous'})[result.code];if(key&&cadCommandSession?.activeId==='UCS')setCommandStatus(t('cad96.ucs.error.'+key),'error');}if(result?.code==='exact-spline-use-join')setCommandStatus(t('cad95.exactSplineJoin'),'error');if(result&&!result.ok&&['invalid-rectangle','planar-only'].includes(result.code))setCommandStatus(t(result.code==='planar-only'?'cad91.planarOnly':'cad91.invalidRectangle'),'error');if(result&&!result.ok&&result.code==='mirror-choice-required')setCommandStatus(t('cadTransform.eraseSource'),'error');if(result&&!result.ok&&['selection-required','invalid-number','invalid-keyword'].includes(result.code))setCommandStatus(t('cadTransform.invalid'),'error');if(result&&!result.ok&&['invalid-distance','unsupported-geometry','no-valid-result','invalid-coordinate','zero-size','zero-length'].includes(result.code))setCommandStatus(t('cadModify.invalid'),'error');if(result&&!result.ok&&result.code==='polyline-too-short')setCommandStatus(t('polyline.needMore'),'error');if(result&&!result.ok&&result.code==='invalid-arc')setCommandStatus(t('polyline.invalidArc'),'error');if(result&&!result.ok&&result.code==='arc-control-required')setCommandStatus(t('polyline.arcPending'),'error');if(result?.code==='command-failed'){setTool('select','select');setCommandStatus(cadFaultMessage(result.errorCode||result.message), 'error');}else if(result&&!result.ok&&['join-dxf-owner-protected','offset-dxf-reference-protected','boundary-dxf-reference-protected','native-dimension-reference-protected','stale-context','target-not-modifiable','locked-layer','missing-object','missing-history-recorder','block-name-required','missing-block-definition','block-name-exists','select-block-instances'].includes(result.code))setCommandStatus(cadFaultMessage(result.code),'error');return result;}
   function beginCadRegionRotation(){if(!activeCadWorkRegion()||state.toolset!=='cad')return false;return reportCadCommand(cadCommands().start('RR')).ok;}
   function updateCadRotatePointer(raw,{shift=false}={}){return reportCadCommand(cadCommands().preview({point:raw,shift}));}
   function commitCadRegionRotation(deltaDeg){return reportCadCommand(cadCommands().commit(deltaDeg)).ok;}
@@ -1319,7 +1526,7 @@
   function toggleTopMenu(menu,owner){const opening=menu.hidden;closeTopMenus(opening?menu:null);if(opening)positionTopMenu(menu,owner);else menu.hidden=true;}
   function helpHtml(section){const ko=i18n.language==='ko';const data={
     intro:ko?`<h2>PieniPlan 사용 안내</h2><p>PieniPlan은 하나의 실제 좌표계에서 <strong>Plan Mode</strong>와 <strong>CAD Mode</strong>를 오가며 작업하는 웹 평면도 편집기입니다.</p><h3>두 모드의 역할</h3><ul><li><strong>Plan Mode</strong>: 복잡한 CAD 표현을 층별 연결선과 문·창·공간·계단 같은 의미 요소로 단순화해 빠르게 읽고 수정합니다.</li><li><strong>CAD Mode</strong>: 원본 DXF의 실제 geometry와 layer를 확인하고 정밀하게 수정합니다.</li></ul><p>Plan Mode는 출력 용지(A4/A3)에 종속되지 않습니다. 실제 치수와 공간 구조를 보존하고, 인쇄 레이아웃은 연동 제품에서 별도로 정하는 방향입니다.</p>`:`<h2>PieniPlan User Guide</h2><p>PieniPlan is a web floor-plan editor with <strong>Plan Mode</strong> and <strong>CAD Mode</strong> sharing one real-world coordinate system.</p><h3>Two modes</h3><ul><li><strong>Plan Mode</strong>: simplifies CAD detail into connected plan lines with semantic doors, windows, spaces and stairs.</li><li><strong>CAD Mode</strong>: inspects and edits original DXF geometry and layers.</li></ul>`,
-    plan:ko?`<h2>Plan Mode</h2><p>건물의 Plan 도면과 공간을 구조화하는 모드입니다. 오른쪽 <strong>구획</strong> 탭에서 현재 도면을 바꾸고, 왼쪽 <strong>요소</strong> 도구에서 문·창·공간을 배치합니다. 각 <strong>도면</strong>을 펼치면 연결된 CAD/이미지/DXF 참조 도면의 표시와 불투명도를 바로 조절할 수 있고, 선택한 참조의 속성에서 기준 치수를 다룹니다. DXF 레이어 표시는 CAD Mode에서 관리합니다. Plan Mode에서는 사용자에게 선과 벽을 별도 객체로 나누지 않습니다. <kbd>L</kbd> 또는 <strong>그리기 → 선</strong>으로 만든 선이 평면 경계가 되고, 문·창·공간 관계와 필요한 속성을 그 선에 연결합니다. 곡선 경계도 <strong>그리기 → 곡선</strong>에서 만들 수 있습니다.</p><h3>도구와 명령</h3><p>왼쪽 도구막대는 <strong>선택 · 그리기 · 요소 · 수정</strong>으로 묶습니다. 거리는 선택 그룹에, 이동·복사·잘라내기·연장은 수정 그룹에 둡니다. Plan Mode에서도 <kbd>L</kbd>, <kbd>TR</kbd>, <kbd>EX</kbd>, <kbd>E</kbd>, <kbd>DI</kbd>, Undo/Redo 같은 공통 명령을 사용할 수 있으며 원본 DXF가 아니라 현재 층의 Plan 모델만 편집합니다. 도구별 길이·각도 입력은 캔버스 왼쪽 위의 floating HUD에 표시되어 작업 중 캔버스 높이가 바뀌지 않습니다.</p><h3>Shift와 접합</h3><ul><li>Plan Mode에서 <kbd>Shift</kbd>는 기하 제약 전용입니다. TR/EX를 서로 바꾸는 용도로 사용하지 않습니다.</li><li>그리기와 끝점 편집에서는 도면의 GLOBAL 0/45/90/…°와 연결선 기준 REF 0/45/90/…° 후보를 동시에 사용하고, 기존 선의 현재 각도도 후보에 포함합니다.</li><li>선 전체를 이동할 때는 GLOBAL 수평·수직 또는 연결선의 평행·수직 방향 중 포인터 이동에 가장 가까운 축으로 제한할 수 있습니다.</li><li>선 몸통을 끌면 선택한 선만 강체 이동하고 기존 Wall-to-Wall 접합은 해제됩니다. 접합 자체를 편집하려면 끝점 핸들을 끕니다.</li><li>끝점↔끝점 접합은 끝점 편집에서 같은 Junction으로 유지합니다. 선 끝이 다른 선의 중간에 붙는 T 접합은 Point-on-Edge 제약으로 유지되어 host의 고정 비율에 묶이지 않고 선 위를 미끄러지며, 가능한 경우 branch의 기존 방향을 유지합니다.</li></ul><h3>참조 도면 스냅</h3><p>Plan Mode의 기본 SNAP은 Plan 객체만 대상으로 합니다. <kbd>Ctrl</kbd>을 누르는 동안에만 뒤쪽 CAD/참조 도면의 끝점·중간점·교점을 임시 스냅 후보로 포함합니다. <kbd>Ctrl+Shift</kbd>는 참조 스냅과 각도 제약을 함께 사용합니다.</p><h3>문 직접 조작</h3><p>문틀/개구부 span 전체를 끌면 host 선을 따라 위치를 옮깁니다. 가운데 점은 위치 이동 affordance로 남습니다. 여닫이문의 문짝/개폐호 stroke 근처에서만 방향 gesture가 동작하며, host에 수직인 gesture는 열림 방향을, host를 따르는 gesture는 경첩 방향을 반전합니다. 개폐 부채꼴 내부는 넓게 선택할 수 있지만 그 안을 끌었다고 방향이 바뀌지는 않습니다. 방화셔터는 hinge/swing gesture를 사용하지 않습니다.</p><h3>CAD 구조 인식</h3><ul><li>여러 평행 제도선을 하나의 Wall Band로 해석한 뒤 Plan 경계선으로 단순화</li><li>작은 끝점/코너 오차를 제한적으로 연결</li><li>문 개구부와 여닫이 호를 문 후보로 인식하고, DXF에서 짧은 선분으로 분해된 여닫이 호도 보수적으로 복원</li><li>반복 계단선을 하나의 계단 의미 객체로 축약</li><li>분절된 원호/곡선은 가능한 경우 하나의 의미 곡선으로 복원</li><li>T자/끝점/L자 접합은 실제 교점까지 정규화하되 단순 X자 교차는 자동 분절하지 않음</li><li>짧은 overrun과 명확한 누락 구간만 보수적으로 정리</li></ul><h3>편집</h3><p>클릭 선택과 Window/Crossing 드래그 다중 선택을 지원합니다. TRIM에서는 마우스로 가리킨 삭제 예정 구간을 빨간 overlay로 먼저 보여줍니다. SNAP은 배치 보조이고 Constraint는 지속 관계입니다. 수평/수직/평행/직각/길이/각도/기준축 제약을 사용할 수 있습니다.</p><p><strong>재인식</strong>은 현재 층에 1:1로 연결된 CAD 영역의 <strong>자동 인식 레이어를 다시 생성</strong>합니다. 체크 해제한 자동 인식 종류는 기존 결과도 제거하며, 직접 만든 객체와 수동으로 수정한 인식 객체는 유지합니다. 다른 CAD 영역의 결과를 같은 층에 누적하지 않습니다.</p>`:`<h2>Plan Mode</h2><p>Plan Mode uses connected plan lines as the floor-plan boundary model and attaches semantic elements such as doors, windows and spaces. LINE, MOVE, COPY, TRIM, EXTEND, ERASE and DIST edit the Plan model without modifying raw DXF. A floating context HUD appears over the canvas without resizing it.</p><p>In Plan Mode, <strong>Shift</strong> is reserved for geometry constraints. Drawing and endpoint edits evaluate global 45° candidates together with 45° candidates relative to connected/reference lines, while whole-line movement can lock to global horizontal/vertical or connected-line parallel/perpendicular axes. Shift does not swap TRIM and EXTEND in Plan Mode. Dragging a line body rigidly moves only that line and detaches wall-to-wall joins; drag an endpoint handle to edit a junction. Endpoint-to-endpoint joins keep a persistent junction during endpoint editing. Endpoint-to-segment T joins use a point-on-edge constraint so the attachment can slide along its host instead of staying at a fixed percentage. Hold Ctrl to temporarily snap to CAD/reference endpoints, midpoints and intersections; Shift remains the angle modifier.</p><p>For doors, drag anywhere on the frame/opening span to move along the host line. Hinge/swing gestures are limited to the leaf or swing-arc strokes; the swing-sector interior remains selectable without becoming a flip gesture zone. Fire Door and Fire Shutter are semantic elements; current FD/FS markers are application labels rather than statutory symbols.</p><p><strong>Re-recognize</strong> rebuilds the automatic recognition layer for the linked CAD region. Unchecked automatic object types are removed, while user-created and manually changed objects are preserved.</p>`,
+    plan:ko?`<h2>Plan Mode</h2><p>건물의 Plan 도면과 공간을 구조화하는 모드입니다. 오른쪽 <strong>구획</strong> 탭에서 현재 도면을 바꾸고, 왼쪽 <strong>요소</strong> 도구에서 문·창·공간을 배치합니다. 각 <strong>도면</strong>을 펼치면 연결된 CAD/이미지/DXF 참조 도면의 표시와 불투명도를 바로 조절할 수 있고, 선택한 참조의 속성에서 기준 치수를 다룹니다. DXF 레이어 표시는 CAD Mode에서 관리합니다. Plan Mode에서는 사용자에게 선과 벽을 별도 객체로 나누지 않습니다. <kbd>L</kbd> 또는 <strong>그리기 → 선</strong>으로 만든 선이 평면 경계가 되고, 문·창·공간 관계와 필요한 속성을 그 선에 연결합니다. 곡선 경계도 <strong>그리기 → 곡선</strong>에서 만들 수 있습니다.</p><h3>도구와 명령</h3><p>왼쪽 도구막대는 <strong>선택 · 그리기 · 요소 · 수정</strong>으로 묶습니다. 거리는 선택 그룹에, 이동·복사·잘라내기·연장은 수정 그룹에 둡니다. Plan Mode에서도 <kbd>L</kbd>, <kbd>TR</kbd>, <kbd>EX</kbd>, <kbd>E</kbd>, <kbd>DI</kbd>, Undo/Redo 같은 공통 명령을 사용할 수 있으며 원본 DXF가 아니라 현재 층의 Plan 모델만 편집합니다. 도구별 길이·각도 입력은 캔버스 왼쪽 위의 floating HUD에 표시되어 작업 중 캔버스 높이가 바뀌지 않습니다.</p><h3>Shift와 접합</h3><ul><li>Plan Mode에서 <kbd>Shift</kbd>는 기하 제약 전용입니다. TR/EX를 서로 바꾸는 용도로 사용하지 않습니다.</li><li>그리기와 끝점 편집에서는 도면의 GLOBAL 0/45/90/…°와 연결선 기준 REF 0/45/90/…° 후보를 동시에 사용하고, 기존 선의 현재 각도도 후보에 포함합니다.</li><li>선 전체를 이동할 때는 GLOBAL 수평·수직 또는 연결선의 평행·수직 방향 중 포인터 이동에 가장 가까운 축으로 제한할 수 있습니다.</li><li>선 몸통을 끌면 선택한 선만 강체 이동하고 기존 Wall-to-Wall 접합은 해제됩니다. 접합 자체를 편집하려면 끝점 핸들을 끕니다.</li><li>끝점↔끝점 접합은 끝점 편집에서 같은 Junction으로 유지합니다. 선 끝이 다른 선의 중간에 붙는 T 접합은 Point-on-Edge 제약으로 유지되어 host의 고정 비율에 묶이지 않고 선 위를 미끄러지며, 가능한 경우 branch의 기존 방향을 유지합니다.</li></ul><h3>참조 도면 스냅</h3><p>Plan Mode의 기본 SNAP은 Plan 객체만 대상으로 합니다. <kbd>Ctrl</kbd>을 누르는 동안에만 뒤쪽 CAD/참조 도면의 끝점·중간점·교점을 임시 스냅 후보로 포함합니다. <kbd>Ctrl+Shift</kbd>는 참조 스냅과 각도 제약을 함께 사용합니다.</p><h3>문 직접 조작</h3><p>문틀/개구부 span 전체를 끌면 host 선을 따라 위치를 옮깁니다. 가운데 점은 위치 이동 affordance로 남습니다. 여닫이문의 문짝/개폐호 stroke 근처에서만 방향 gesture가 동작하며, host에 수직인 gesture는 열림 방향을, host를 따르는 gesture는 경첩 방향을 반전합니다. 개폐 부채꼴 내부는 넓게 선택할 수 있지만 그 안을 끌었다고 방향이 바뀌지는 않습니다. 방화셔터는 hinge/swing gesture를 사용하지 않습니다.</p><h3>CAD 구조 인식</h3><ul><li>여러 평행 제도선을 하나의 Wall Band로 해석한 뒤 Plan 경계선으로 단순화</li><li>작은 끝점/코너 오차를 제한적으로 연결</li><li>문 개구부와 여닫이 호를 문 후보로 인식하고, DXF에서 짧은 선분으로 분해된 여닫이 호도 보수적으로 복원</li><li>반복 계단선을 하나의 계단 의미 객체로 축약</li><li>분절된 원호/곡선은 가능한 경우 하나의 의미 곡선으로 복원</li><li>T자/끝점/L자 접합은 실제 교점까지 정규화하되 단순 X자 교차는 자동 분절하지 않음</li><li>짧은 overrun과 명확한 누락 구간만 보수적으로 정리</li></ul><h3>편집</h3><p>클릭 선택과 Window/Crossing 드래그 다중 선택을 지원합니다. TRIM에서는 마우스로 가리킨 삭제 예정 구간을 빨간 overlay로 먼저 보여줍니다. SNAP은 배치 보조이고 Constraint는 지속 관계입니다. 수평/수직/평행/직각/길이/각도/기준축 제약을 사용할 수 있습니다.</p><p><strong>재인식</strong>은 현재 층에 1:1로 연결된 CAD 영역의 <strong>자동 인식 레이어를 다시 생성</strong>합니다. 체크 해제한 자동 인식 종류와 그 참조 벽은 기존 결과를 유지하며, 직접 만든 객체와 수동으로 수정한 인식 객체도 유지합니다. 다른 CAD 영역의 결과를 같은 층에 누적하지 않습니다.</p>`:`<h2>Plan Mode</h2><p>Plan Mode uses connected plan lines as the floor-plan boundary model and attaches semantic elements such as doors, windows and spaces. LINE, MOVE, COPY, TRIM, EXTEND, ERASE and DIST edit the Plan model without modifying raw DXF. A floating context HUD appears over the canvas without resizing it.</p><p>In Plan Mode, <strong>Shift</strong> is reserved for geometry constraints. Drawing and endpoint edits evaluate global 45° candidates together with 45° candidates relative to connected/reference lines, while whole-line movement can lock to global horizontal/vertical or connected-line parallel/perpendicular axes. Shift does not swap TRIM and EXTEND in Plan Mode. Dragging a line body rigidly moves only that line and detaches wall-to-wall joins; drag an endpoint handle to edit a junction. Endpoint-to-endpoint joins keep a persistent junction during endpoint editing. Endpoint-to-segment T joins use a point-on-edge constraint so the attachment can slide along its host instead of staying at a fixed percentage. Hold Ctrl to temporarily snap to CAD/reference endpoints, midpoints and intersections; Shift remains the angle modifier.</p><p>For doors, drag anywhere on the frame/opening span to move along the host line. Hinge/swing gestures are limited to the leaf or swing-arc strokes; the swing-sector interior remains selectable without becoming a flip gesture zone. Fire Door and Fire Shutter are semantic elements; current FD/FS markers are application labels rather than statutory symbols.</p><p><strong>Re-recognize</strong> rebuilds the automatic recognition layer for the linked CAD region. Unchecked automatic object types and their supporting walls are retained, along with user-created and manually changed objects.</p>`,
     cad:ko?`<h2>CAD Mode</h2><p>DXF 원본의 geometry/layer를 직접 확인·수정합니다. 참조 DXF를 Plan Mode에서 보고 다시 CAD Mode로 돌아갈 때는 불필요한 변환 설정 창을 띄우지 않습니다.</p><h3>현재 주요 명령</h3><ul><li>LINE (L) / PLINE (PL)</li><li>TRIM (TR) / EXTEND (EX), Shift로 반대 명령 임시 사용</li><li>BREAK (BR) / JOIN (J) / OFFSET (O) / FILLET (F)</li><li>선택한 PLINE 속성/우클릭에서 열기·닫기</li><li>특정 작업 범위에서 ROTATE (RO)</li><li>ERASE (E), DIST (DI), ZOOM (Z), EXTENTS (E)</li><li>F3 SNAP, F7 GRID, F8 ORTHO, F10 POLAR</li></ul><p>Plan에서 새로 만든 의미 객체를 CAD/DXF로 변환할 때만 CAD 표현 설정이 필요할 수 있습니다.</p>`:`<h2>CAD Mode</h2><p>Work directly with DXF geometry and layers. Returning from a referenced CAD drawing does not require mapping settings; mapping is for Plan-to-CAD conversion.</p><h3>Current core commands</h3><ul><li>LINE (L) / PLINE (PL)</li><li>TRIM (TR) / EXTEND (EX), with Shift for the temporary opposite command</li><li>BREAK (BR) / JOIN (J) / OFFSET (O) / FILLET (F)</li><li>Open/Close selected PLINE from Properties/context menu</li><li>ROTATE (RO) in scoped workflows</li><li>ERASE (E), DIST (DI), ZOOM (Z), EXTENTS (E)</li><li>F3 SNAP, F7 GRID, F8 ORTHO, F10 POLAR</li></ul>`,
     files:ko?`<h2>파일과 프로젝트</h2><ul><li><strong>새 도면</strong>: 현재 작업을 초기화합니다.</li><li><strong>프로젝트 열기/저장</strong>: .pprj 작업 상태에 층, Plan/CAD 객체, 공간 이름/유형, 레이어, 참조, 카메라와 인식 이력을 저장합니다. 기존 .ppln/.pieniplan 파일도 계속 열 수 있으며 다음 휴대용 저장은 .pprj를 사용합니다. 쓰기 권한을 가진 파일 핸들로 연 프로젝트는 이후 저장에서 그 파일을 갱신합니다. 그 외에는 다운로드하지 않고 이 브라우저의 로컬 프로젝트 저장소에 저장합니다.</li><li><strong>프로젝트 내보내기 (PPRJ)</strong>: 다른 기기나 브라우저로 옮길 수 있는 .pprj 파일을 명시적으로 만듭니다.</li><li><strong>플랜 내보내기/가져오기 (PPKG)</strong>: CAD 원본과 참조 파일을 제외한 Plan 의미 도면만 패키지로 교환합니다.</li><li><strong>DXF 열기</strong>: CAD Mode에서 편집 가능한 DXF를 엽니다.</li><li><strong>DXF 내보내기</strong>: 현재 도면을 DXF로 생성합니다. 지원 브라우저에서는 운영체제의 저장 창에서 위치와 파일명을 직접 정하며, 지원하지 않는 브라우저에서는 파일명을 먼저 확인한 뒤 브라우저 다운로드 위치를 사용한다고 안내합니다.</li></ul><p>원본 DXF는 자동으로 덮어쓰지 않습니다.</p>`:`<h2>Files & projects</h2><p>.pprj stores the editable project state; legacy .ppln/.pieniplan files remain readable. Projects opened with a writable file handle update that file in place. Otherwise Save uses browser-local storage without silently downloading a file. Use Export Project (PPRJ) when you explicitly need a portable project file. Plan-only exchange uses PPKG. DXF export is separate and never silently overwrites the source DXF. When the browser supports a native Save As picker, you choose the location and file name; otherwise PieniPlan asks for the file name and clearly explains that the browser controls the download location.</p>`,
     shortcuts:ko?`<h2>단축키</h2><table class="help-shortcuts"><tr><td><kbd>Ctrl/Cmd+Z</kbd></td><td>실행 취소</td></tr><tr><td><kbd>Ctrl/Cmd+Shift+Z</kbd></td><td>다시 실행</td></tr><tr><td><kbd>Ctrl/Cmd+S</kbd></td><td>프로젝트 저장</td></tr><tr><td><kbd>Delete</kbd></td><td>선택 객체 삭제</td></tr><tr><td><kbd>Esc</kbd> / <kbd>⌘.</kbd></td><td>CAD 현재 명령 취소 / 선택 복귀 (⌘.는 macOS 보조키)</td></tr><tr><td><kbd>F3</kbd></td><td>SNAP</td></tr><tr><td><kbd>F7</kbd></td><td>GRID</td></tr><tr><td><kbd>F8</kbd></td><td>ORTHO</td></tr><tr><td><kbd>F10</kbd></td><td>POLAR</td></tr><tr><td><kbd>Shift</kbd></td><td>Plan: GLOBAL+REF 45° 기하 제약 / 선 이동축 제한 · CAD: ORTHO 임시 반전</td></tr><tr><td><kbd>Ctrl</kbd></td><td>Plan: 누르는 동안 뒤쪽 CAD/참조 도면 스냅 허용</td></tr><tr><td><kbd>L / PL / REC / C / A</kbd></td><td>LINE / PLINE / RECTANGLE / CIRCLE / ARC</td></tr><tr><td><kbd>TR</kbd> / <kbd>EX</kbd></td><td>TRIM / EXTEND</td></tr><tr><td><kbd>J</kbd></td><td>JOIN</td></tr><tr><td><kbd>O</kbd> / <kbd>F</kbd></td><td>OFFSET / FILLET</td></tr><tr><td><kbd>Space</kbd></td><td>Plan: 선택 복귀 · CAD: Enter와 동일 · 길게 눌러 드래그: Pan</td></tr><tr><td><kbd>Enter</kbd></td><td>빈 커맨드에서 마지막 명령 반복 / 진행 중 단계 확정</td></tr><tr><td><kbd>S</kbd></td><td>CAD: STRETCH · Plan: 직접 편집 도구 사용 · 저장은 Ctrl/Cmd+S</td></tr></table>`:`<h2>Shortcuts</h2><table class="help-shortcuts"><tr><td><kbd>Ctrl/Cmd+Z</kbd></td><td>Undo</td></tr><tr><td><kbd>Ctrl/Cmd+Shift+Z</kbd></td><td>Redo</td></tr><tr><td><kbd>Ctrl/Cmd+S</kbd></td><td>Save project</td></tr><tr><td><kbd>Esc</kbd> / <kbd>⌘.</kbd></td><td>Cancel the active CAD command and return to Select (⌘. is the macOS fallback).</td></tr><tr><td><kbd>F3/F7/F8/F10</kbd></td><td>SNAP / GRID / ORTHO / POLAR</td></tr><tr><td><kbd>Shift</kbd></td><td>Plan: GLOBAL+REF 45° geometry constraints / constrained line movement · CAD: temporary ORTHO inversion</td></tr><tr><td><kbd>Ctrl</kbd></td><td>Plan: temporarily include CAD/reference geometry in SNAP</td></tr><tr><td><kbd>L / PL / REC / C / A</kbd></td><td>LINE / PLINE / RECTANGLE / CIRCLE / ARC</td></tr><tr><td><kbd>TR</kbd> / <kbd>EX</kbd></td><td>TRIM / EXTEND</td></tr><tr><td><kbd>J</kbd></td><td>JOIN</td></tr><tr><td><kbd>O</kbd> / <kbd>F</kbd></td><td>OFFSET / FILLET</td></tr><tr><td><kbd>Space</kbd></td><td>Plan: return to Select · CAD: same as Enter · hold and drag: Pan</td></tr><tr><td><kbd>Enter</kbd></td><td>Repeat the last command when idle / confirm the current command step</td></tr><tr><td><kbd>S</kbd></td><td>CAD: STRETCH · Plan: use direct editing tools · save with Ctrl/Cmd+S</td></tr></table>`,
@@ -1926,7 +2133,7 @@
       else if(obj.type==='cadEllipse'){const e=modules.cadEllipse,a=Math.hypot(obj.major.x,obj.major.y),p=e.at(obj,0);path.moveTo(p.x,p.y);path.ellipse(obj.center.x,obj.center.y,a,a*obj.ratio,Math.atan2(obj.major.y,obj.major.x),obj.startParam,obj.startParam+obj.sweepParam,obj.sweepParam<0);}
       else if(obj.type==='cadCircle'){path.moveTo(obj.center.x+obj.radius,obj.center.y);path.arc(obj.center.x,obj.center.y,obj.radius,0,Math.PI*2);}
       else if(obj.type==='cadArc'){const a0=rad(obj.startAngle||0),a1=rad((obj.startAngle||0)+(obj.sweep||0));path.moveTo(obj.center.x+Math.cos(a0)*obj.radius,obj.center.y+Math.sin(a0)*obj.radius);path.arc(obj.center.x,obj.center.y,obj.radius,a0,a1,(obj.sweep||0)<0);}
-      else if(obj.type==='cadText')data.texts.push({...obj});
+      else if(obj.type==='cadText')data.texts.push(modules.cadMtextRichLayout.inherit({...obj},obj));
       if(alpha98<1){(data.translucent98??=[]).push({path,alpha:alpha98});for(let i=fillStart98;i<data.fills.length;i++)data.fills[i].opacity*=alpha98;for(let i=textStart98;i<data.texts.length;i++)data.texts[i].__cadAlpha98=alpha98;}
     }
     let snapIndex=buildSegmentSnapIndex(snapSegments);
@@ -1980,7 +2187,7 @@
       const color=getComputedStyle(document.documentElement).getPropertyValue('--cad-muted').trim()||'#8a8f98',cache=getLinkedCadRenderCache(ref,region),{w,h}=cssCanvasSize();
       ctx.strokeStyle=color;ctx.fillStyle=color;ctx.save();canvasPolygon(rangePolygon(region));ctx.clip();
       ctx.save();applyWorldCanvasTransform();ctx.lineWidth=1/Math.max(state.camera.zoom,.000001);for(const [layer,data] of cache.layers){if(!cadLayerVisible(layer,region.id))continue;drawLinkedCadPaths98(data);}ctx.restore();
-      for(const [layer,data] of cache.layers){if(!cadLayerVisible(layer,region.id))continue;for(const [i,e]of data.texts.entries()){const rawFontPx=Math.max(1,(Number(e.height)||180)*state.camera.zoom);if(rawFontPx<2)continue;ctx.save();ctx.globalAlpha*=e.__cadAlpha98??1;drawModelText({...e,id:e.id||'__linked_text_'+layer+'_'+i},color,state.toolset==='plan'?Math.max(1,8/rawFontPx):1);ctx.restore();}}
+      for(const [layer,data] of cache.layers){if(!cadLayerVisible(layer,region.id))continue;for(const [i,e]of data.texts.entries()){const rawFontPx=Math.max(1,(Number(e.height)||180)*state.camera.zoom),richLayout=rawFontPx<2&&e.mtext?cadTextLayout(e):null;if(rawFontPx<2&&(!richLayout?.rich||richLayout.hidden))continue;ctx.save();ctx.globalAlpha*=e.__cadAlpha98??1;drawModelText(modules.cadMtextRichLayout.inherit({...e,id:e.id||'__linked_text_'+layer+'_'+i},e),color,state.toolset==='plan'?Math.max(1,8/rawFontPx):1,{forceInk:true});ctx.restore();}}
       ctx.restore();
     } else if (ref.type === 'dxf') {
       const visibleLayers = ref.visibleLayers;
@@ -1996,6 +2203,11 @@
         ctx.stroke(path);
       }
       ctx.restore();
+      if(state.toolset==='cad')for(const node of ref.snapIndex?.nodes||[]){
+        if(!modules.referenceScene.nodeVisible(node,visibleLayers))continue;
+        const p=toScreenCss(referenceLocalToWorld(ref,node));
+        if(p.x>=-2&&p.x<=w+2&&p.y>=-2&&p.y<=h+2)ctx.fillRect(p.x-1.5,p.y-1.5,3,3);
+      }
       for (const e of ref.textEntities) {
         if (visibleLayers && !visibleLayers.has(e.layer || '0')) continue;
         const rawFontPx=Math.max(1,(Number(e.height)||180)*state.camera.zoom*ref.scale);
@@ -2111,7 +2323,10 @@
   function setCadObjectProperties(ids,patch){
     if(state.toolset!=='cad')return false;let values;try{values=modules.cadProperties.validate(patch);}catch(e){return false;}
     const objects=[...ids].map(id=>cadContext.getById(id));if(!objects.length||objects.some(o=>!o||!cadPolicy(o.id,'modify').allowed))return false;
-    const positions=new Map(state.objects.map((o,i)=>[o.id,i]));if(values.linetype&&!['CONTINUOUS','DASHED','CENTER','BYBLOCK','BYLAYER'].includes(values.linetype.toUpperCase())&&!Object.hasOwn(values,'linetypeScale'))values.linetypeScale=1;const next=objects.map(o=>modules.cadNativeColor.edit(o,values));try{for(const o of next)modules.cadStroke.validate(o);}catch{return false;}const changed=commitCadChanges('properties',objects.map((o,i)=>({before:o,after:next[i],index:positions.get(o.id)})));if(changed)updateAll();return changed;
+    const positions=new Map(state.objects.map((o,i)=>[o.id,i]));const next=objects.map(o=>{
+      const edited=modules.cadNativeColor.edit(o,values);
+      return Object.hasOwn(values,'linetype')?modules.cadStroke.activateNamedPattern(edited):edited;
+    });try{for(const o of next)modules.cadStroke.validate(o);}catch{return false;}const changed=commitCadChanges('properties',objects.map((o,i)=>({before:o,after:next[i],index:positions.get(o.id)})));if(changed)updateAll();return changed;
   }
   function matchCadProperties(sourceId,ids,{refresh=true,settings=cadMatchSettings(),throwErrors=false}={}){
     const source=cadContext.getById(sourceId);if(!source||cadSourceKind(source)!=='cad-source'||!cadPolicy(sourceId,'inspect').allowed)return false;
@@ -2119,7 +2334,7 @@
     if(!targets.length||targets.some(o=>!o||!cadPolicy(o.id,'modify').allowed))return false;
     const positions=new Map(state.objects.map((o,i)=>[o.id,i]));let changes;try{changes=targets.map(o=>({before:o,after:modules.cadPropertyWorkflows.match(source,o,settings,cadLayerForObject,{unitFactor:state.dxfArchive?.unitFactor||1}),index:positions.get(o.id)}));}catch(e){if(throwErrors)throw e;setCommandStatus(cadFaultMessage(e.code||e.message),'error');return false;}const result=commitCadChanges('MATCHPROP',changes);if(result&&refresh)updateAll();return result;
   }
-  function cadMatchSettings(){return Object.fromEntries(modules.cadPropertyWorkflows.families.map(k=>[k,state.toolSettings.cadMatchSettings92?.[k]!==false]));}
+  function cadMatchSettings(){return modules.cadPropertyWorkflows.matchSettings(state.toolSettings.cadMatchSettings92);}
   function paintCadProperties(source,ids,previous){
     const canMerge=previous&&state.history.at(-1)===previous;
     if(!matchCadProperties(source,ids,{refresh:false,throwErrors:true}))return previous;
@@ -2161,8 +2376,11 @@
   function cadObjectModifiable(obj,{notify=true}={}){if(state.toolset!=='cad')return true;if(!obj)return false;const result=cadPolicy(obj.id,'modify');if(!result.allowed&&notify)setCommandStatus(cadFaultMessage(result.reason),'error');return result.allowed;}
 
   function setCadUnitSystem(system){const next=system==='imperial'?'imperial':'metric';if(state.unitSystem===next)return;state.unitSystem=next;markDirty(true);updateAll();}
-  function cadLengthText(mm,{precision=1}={}){return cadUnitsModule.formatLength(mm,{system:state.unitSystem,precision});}
-  function cadPointText(point,{precision=1}={}){return `${cadLengthText(point?.x??0,{precision})}, ${cadLengthText(point?.y??0,{precision})}`;}
+  function cadLengthText(mm,{precision}={}){
+    const drawingPrecision=state.toolset==='cad'&&precision===undefined?state.toolSettings.cadLengthPrecision:undefined;
+    return cadUnitsModule.formatLength(mm,{system:state.unitSystem,precision:precision??drawingPrecision??1,inchPrecision:drawingPrecision});
+  }
+  function cadPointText(point,{precision}={}){return `${cadLengthText(point?.x??0,{precision})}, ${cadLengthText(point?.y??0,{precision})}`;}
 
 
   function drawComponentObject(obj,color,width=1.2){
@@ -2304,9 +2522,9 @@
   function cadArcPointAt(obj,t){const a=rad((obj.startAngle||0)+(obj.sweep||0)*clamp(t,0,1));return{x:obj.center.x+Math.cos(a)*obj.radius,y:obj.center.y+Math.sin(a)*obj.radius};}
   function projectPointToCadArc(p,obj){const start=normalizeAngle(obj.startAngle||0),sweep=Number(obj.sweep)||0,angle=normalizeAngle(deg(Math.atan2(p.y-obj.center.y,p.x-obj.center.x)));let progress=sweep>=0?deltaCcw(start,angle)/Math.max(.000001,sweep):deltaCcw(angle,start)/Math.max(.000001,-sweep);if(progress>=0&&progress<=1){const point=cadArcPointAt(obj,progress);return{t:progress,point,distance:distance(p,point)};}const a=cadArcPointAt(obj,0),b=cadArcPointAt(obj,1),da=distance(p,a),db=distance(p,b);return da<=db?{t:0,point:a,distance:da}:{t:1,point:b,distance:db};}
   function drawLeaderGeometry(obj,color){if(!obj?.leaderAnchor||!obj?.point)return;const a=toScreenCss(obj.leaderAnchor),b=toScreenCss(obj.point),ang=Math.atan2(b.y-a.y,b.x-a.x),head=8;ctx.save();ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=isSelectedId(obj.id)?2:1.15;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(a.x+Math.cos(ang+.5)*head,a.y+Math.sin(ang+.5)*head);ctx.lineTo(a.x+Math.cos(ang-.5)*head,a.y+Math.sin(ang-.5)*head);ctx.closePath();ctx.fill();ctx.restore();}
-  function drawModelText(obj,color,worldScale=1){obj=modules.cadTextStyles.view(obj);const face=modules.cadTextStyles.appearance(obj);
-    if(obj.affine){const o=modules.cadTextStyles.view(obj.affine.original),face=modules.cadTextStyles.appearance(o),m=obj.affine.matrix,layout=cadTextLayout(o,{natural:true}),angle=rad(o.rotation||0),origin=modules.cadBlocks.point(m,o.point),unitX=modules.cadBlocks.point(m,{x:o.point.x+Math.cos(angle),y:o.point.y+Math.sin(angle)}),unitY=modules.cadBlocks.point(m,{x:o.point.x-Math.sin(angle),y:o.point.y+Math.cos(angle)}),a=toScreenCss(origin),x=toScreenCss(unitX),y=toScreenCss(unitY),f=(o.height||180)/100;ctx.save();ctx.transform((x.x-a.x)*f,(x.y-a.y)*f,-(y.x-a.x)*f,-(y.y-a.y)*f,a.x,a.y);ctx.transform(face.widthFactor*face.xDirection,0,-face.skew*face.xDirection,face.yDirection,0,0);ctx.fillStyle=color;ctx.font=`100px ${face.font}`;ctx.textBaseline='alphabetic';ctx.textAlign=o.alignment==='center'?'center':o.alignment==='right'?'right':'left';for(const [i,line]of layout.lines.entries())ctx.fillText(line,0,i*(o.lineSpacing||1.25)*100-(layout.verticalOffset||0)/f);ctx.restore();return;}
-    if(textEditor?.draft?.editingId===obj.id)return;const layout=cadTextLayout(obj,{worldScale}),px=layout.px;if(layout.hidden)return;const p=toScreenCss(obj.point);ctx.save();ctx.translate(p.x,p.y);ctx.rotate(-rad((Number(obj.rotation)||0)+viewAngle()));ctx.transform(face.widthFactor*face.xDirection,0,-face.skew*face.xDirection,face.yDirection,0,0);ctx.fillStyle=color;ctx.font=`${Math.min(px,900)}px ${face.font}`;ctx.textBaseline='alphabetic';ctx.textAlign=obj.alignment==='center'?'center':obj.alignment==='right'?'right':'left';for(let i=0;i<layout.lines.length;i++)ctx.fillText(layout.lines[i],0,i*layout.lineAdvancePx-(layout.verticalOffset||0)*state.camera.zoom*worldScale);ctx.restore();
+  function drawModelText(obj,color,worldScale=1,{forceInk=false}={}){obj=modules.cadTextStyles.view(obj);const face=modules.cadTextStyles.appearance(obj),richOptions=()=>modules.cadMtextRichLayout.options(obj,color,{forceInk:forceInk||Boolean(obj.__blockHighlight)||isSelectedId(obj.id)||isSelectionPreviewId(obj.id)||obj.id===state.hoveredObjectId||obj.id===cadModifySourceId||String(obj.id).startsWith('__'),adaptiveInk:typeof getComputedStyle==='function'&&typeof document!=='undefined'?getComputedStyle(document.documentElement).getPropertyValue('--line').trim()||color:color});
+    if(obj.affine){const o=modules.cadTextStyles.view(obj.affine.original),face=modules.cadTextStyles.appearance(o),m=obj.affine.matrix,layout=cadTextLayout(o,{natural:true}),angle=rad(o.rotation||0),origin=modules.cadBlocks.point(m,o.point),unitX=modules.cadBlocks.point(m,{x:o.point.x+Math.cos(angle),y:o.point.y+Math.sin(angle)}),unitY=modules.cadBlocks.point(m,{x:o.point.x-Math.sin(angle),y:o.point.y+Math.cos(angle)}),a=toScreenCss(origin),x=toScreenCss(unitX),y=toScreenCss(unitY),f=(o.height||180)/100;ctx.save();if(layout.rich){try{ctx.transform(x.x-a.x,x.y-a.y,-(y.x-a.x),-(y.y-a.y),a.x,a.y);modules.cadMtextRichLayout.draw(ctx,layout,{ink:color,...richOptions()});}finally{ctx.restore();}return;}ctx.transform((x.x-a.x)*f,(x.y-a.y)*f,-(y.x-a.x)*f,-(y.y-a.y)*f,a.x,a.y);ctx.transform(face.widthFactor*face.xDirection,0,-face.skew*face.xDirection,face.yDirection,0,0);ctx.fillStyle=color;ctx.font='100px '+face.font;ctx.textBaseline='alphabetic';ctx.textAlign=o.alignment==='center'?'center':o.alignment==='right'?'right':'left';for(const [i,line]of layout.lines.entries())ctx.fillText(line,0,i*(o.mtext&&!o.planRole?layout.lineAdvancePx/f:(o.lineSpacing||1.25)*100)-(layout.verticalOffset||0)/f);ctx.restore();return;}
+    if(textEditor?.draft?.editingId===obj.id)return;const layout=cadTextLayout(obj,{worldScale}),px=layout.px;if(layout.hidden)return;const p=toScreenCss(obj.point);ctx.save();ctx.translate(p.x,p.y);ctx.rotate(-rad((Number(obj.rotation)||0)+viewAngle()));if(layout.rich){try{ctx.scale(state.camera.zoom*worldScale,state.camera.zoom*worldScale);modules.cadMtextRichLayout.draw(ctx,layout,{ink:color,...richOptions()});}finally{ctx.restore();}return;}ctx.transform(face.widthFactor*face.xDirection,0,-face.skew*face.xDirection,face.yDirection,0,0);ctx.fillStyle=color;ctx.font=String(Math.min(px,900))+'px '+face.font;ctx.textBaseline='alphabetic';ctx.textAlign=obj.alignment==='center'?'center':obj.alignment==='right'?'right':'left';for(let i=0;i<layout.lines.length;i++)ctx.fillText(layout.lines[i],0,i*layout.lineAdvancePx-(layout.verticalOffset||0)*state.camera.zoom*worldScale);ctx.restore();
   }
 
   function cadDimensionGeometry(obj){return modules.cadDimensionStyles.geometry(obj);}
@@ -2327,10 +2545,46 @@
   }
   function pointInPolygon2(p,pts){let inside=false;for(let i=0,j=pts.length-1;i<pts.length;j=i++){const a=pts[i],b=pts[j],hit=((a.y>p.y)!==(b.y>p.y))&&(p.x<(b.x-a.x)*(p.y-a.y)/((b.y-a.y)||1e-12)+a.x);if(hit)inside=!inside;}return inside;}
   function hatchLineFamily(ctx,sp,angleDeg,step){const xs=sp.map(p=>p.x),ys=sp.map(p=>p.y),minx=Math.min(...xs)-150,maxx=Math.max(...xs)+150,miny=Math.min(...ys)-150,maxy=Math.max(...ys)+150,c={x:(minx+maxx)/2,y:(miny+maxy)/2},diag=Math.hypot(maxx-minx,maxy-miny),a=rad(angleDeg),u={x:Math.cos(a),y:Math.sin(a)},n={x:-u.y,y:u.x};for(let off=-diag;off<=diag;off+=step){ctx.beginPath();ctx.moveTo(c.x+n.x*off-u.x*diag,c.y+n.y*off-u.y*diag);ctx.lineTo(c.x+n.x*off+u.x*diag,c.y+n.y*off+u.y*diag);ctx.stroke();}}
-  function hatchBoundaryPath(obj){return modules.cadHatchCurves.is(obj)?modules.cadHatchCurves.svgPath(obj):(obj.loops?.length?obj.loops:[obj.points||[]]).map(ps=>ps.length?'M '+ps.map(p=>`${p.x} ${-p.y}`).join(' L ')+' Z':'').join(' ');}
-  function drawSourceHatchPattern(obj,color){const source=hatchBoundaryPath(obj),origin=toScreenCss({x:0,y:0}),matrix=new DOMMatrix().translate(origin.x,origin.y).rotate(-viewAngle()).scale(state.camera.zoom,state.camera.zoom),path=new Path2D();path.addPath(new Path2D(source),matrix);ctx.save();ctx.strokeStyle=color;ctx.lineWidth=1;ctx.clip(path,'evenodd');try{const b=modules.cadHatchPatterns.bounds(obj),v=cadRenderQueryBounds||viewportLocalBounds(),rect={minx:Math.max(b.minx,v.minx),miny:Math.max(b.miny,v.miny),maxx:Math.min(b.maxx,v.maxx),maxy:Math.min(b.maxy,v.maxy)},segments=modules.cadHatchPatterns.segments(obj,{rect}),z=state.camera.zoom;for(const e of segments){const a=toScreenCss(e.a),b=toScreenCss(e.b);ctx.setLineDash(e.dash.map(n=>n*z));ctx.lineDashOffset=e.phase*z;ctx.lineCap=e.dash.includes(0)?'round':'butt';ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();}}catch(e){const key=obj.id+'/'+String(e.message);if(state.hatchPatternWarning93!==key){state.hatchPatternWarning93=key;setCommandStatus((i18n.language==='ko'?'해치 패턴을 표시하지 못했습니다: ':'Hatch pattern display unavailable: ')+e.message,'error');}}finally{ctx.restore();}if(isSelectedId(obj.id)){ctx.save();ctx.strokeStyle=color;ctx.lineWidth=2;ctx.stroke(path);ctx.restore();}}
-  function drawCadHatchObject(obj,color){const parentAlpha98=ctx.globalAlpha;if(obj.patternSource93==='dxf'){drawSourceHatchPattern(obj,color);return;}if(modules.cadHatchCurves.is(obj)){const data=modules.cadHatchCurves.svgPath(obj),b=modules.cadHatchCurves.bounds(obj),origin=toScreenCss({x:0,y:0}),m=new DOMMatrix().translate(origin.x,origin.y).rotate(-viewAngle()).scale(state.camera.zoom,state.camera.zoom),path=new Path2D();path.addPath(new Path2D(data),m);const ps=[{x:b.minx,y:b.miny},{x:b.maxx,y:b.miny},{x:b.maxx,y:b.maxy},{x:b.minx,y:b.maxy}].map(toScreenCss),pattern=String(obj.pattern||'ANSI31').toUpperCase();ctx.save();ctx.fillStyle=color;ctx.strokeStyle=color;if(pattern==='SOLID'){ctx.globalAlpha=parentAlpha98*(Number.isFinite(obj.opacity)?obj.opacity:.14);ctx.fill(path,'evenodd');}else{ctx.globalAlpha=parentAlpha98*.05;ctx.fill(path,'evenodd');ctx.clip(path,'evenodd');ctx.globalAlpha=parentAlpha98*.28;ctx.lineWidth=1;hatchLineFamily(ctx,ps,Number(obj.angle??45)+viewAngle(),Math.max(4,obj.spacingWorld?obj.spacingWorld*(obj.patternScale||1)*state.camera.zoom:Number(obj.spacingPx)||16));if(pattern==='CROSS')hatchLineFamily(ctx,ps,Number(obj.angle??45)+90+viewAngle(),Math.max(4,obj.spacingWorld?obj.spacingWorld*(obj.patternScale||1)*state.camera.zoom:Number(obj.spacingPx)||16));}ctx.restore();if(isSelectedId(obj.id)){ctx.save();ctx.strokeStyle=color;ctx.lineWidth=2;ctx.stroke(path);ctx.restore();}return;}const loops=(obj.loops?.length?obj.loops:[obj.points||[]]).filter(p=>p.length>=3);if(!loops.length)return;const paths=loops.map(loop=>loop.map(toScreenCss)),sp=paths.flat(),pattern=String(obj.pattern||'ANSI31').toUpperCase(),angle=Number(obj.angle??45),step=Math.max(6,Number(obj.spacingPx)||16),path=()=>{ctx.beginPath();for(const points of paths){points.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();}};ctx.save();path();if(pattern==='SOLID'){ctx.fillStyle=color;ctx.globalAlpha=parentAlpha98*(Number.isFinite(obj.opacity)?obj.opacity:.14);ctx.fill('evenodd');}else{ctx.fillStyle=color;ctx.globalAlpha=parentAlpha98*.05;ctx.fill('evenodd');ctx.clip('evenodd');ctx.globalAlpha=parentAlpha98*.28;ctx.strokeStyle=color;ctx.lineWidth=1;hatchLineFamily(ctx,sp,angle+viewAngle(),step);if(pattern==='CROSS')hatchLineFamily(ctx,sp,angle+90+viewAngle(),step);}ctx.restore();if(isSelectedId(obj.id)){ctx.save();ctx.strokeStyle=color;ctx.lineWidth=2;path();ctx.stroke();ctx.restore();}}
-  function drawCadLeaderObject(obj,color){const pts=obj.points||[];if(pts.length<2)return;const sp=pts.map(toScreenCss);ctx.save();ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=isSelectedId(obj.id)?2:1.15;ctx.beginPath();sp.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.stroke();if(!obj.approximation&&modules.cadLeaderAnnotation.arrowVisible(obj))drawArrowHead(sp[0],sp[1],color);ctx.restore();const textObj={...obj,type:'cadText',point:pts.at(-1),rotation:0,width:Math.max(0,Number(obj.width)||1200),height:Math.max(1,Number(obj.height)||140),lineSpacing:1.2};drawModelText(textObj,color);}
+  function modelHatchLineFamily(ctx,bounds,angleDeg,spacing){
+    const view=cadRenderQueryBounds||viewportLocalBounds();
+    const left=Math.max(bounds.minx,view.minx),right=Math.min(bounds.maxx,view.maxx);
+    const bottom=Math.max(bounds.miny,view.miny),top=Math.min(bounds.maxy,view.maxy);
+    if(!(left<right&&bottom<top))return;
+    const angle=rad(angleDeg),ux=Math.cos(angle),uy=Math.sin(angle);
+    const corners=[{x:left,y:bottom},{x:left,y:top},{x:right,y:bottom},{x:right,y:top}];
+    const along=corners.map(p=>ux*p.x+uy*p.y),across=corners.map(p=>-uy*p.x+ux*p.y);
+    // At small zoom, show a subset of the same world lines without shifting phase.
+    const step=spacing*Math.max(1,Math.ceil(4/(spacing*state.camera.zoom)));
+    const first=Math.ceil(Math.min(...across)/step),last=Math.floor(Math.max(...across)/step);
+    if(!Number.isSafeInteger(first)||!Number.isSafeInteger(last))return;
+    const start=Math.min(...along),end=Math.max(...along);
+    for(let i=first;i<=last;i++){
+      const offset=i*step;
+      const a=toScreenCss({x:ux*start-uy*offset,y:uy*start+ux*offset});
+      const b=toScreenCss({x:ux*end-uy*offset,y:uy*end+ux*offset});
+      ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
+    }
+  }
+  function hatchBoundaryPath(obj,origin=null){
+    if(modules.cadHatchCurves.is(obj))return modules.cadHatchCurves.svgPath(obj,origin);
+    const x=origin?.x||0,y=origin?.y||0,loops=obj.loops?.length?obj.loops:[obj.points||[]];
+    return loops.map(points=>points.length?'M '+points.map(p=>`${p.x-x} ${y-p.y}`).join(' L ')+' Z':'').join(' ');
+  }
+  function hatchCanvasPath(obj){
+    // Build the native path near the viewport origin before Canvas rounds it.
+    const origin={x:state.camera.cx,y:state.camera.cy},screen=toScreenCss(origin);
+    const transform=new DOMMatrix().translate(screen.x,screen.y).rotate(-viewAngle()).scale(state.camera.zoom,state.camera.zoom);
+    const path=new Path2D();
+    path.addPath(new Path2D(hatchBoundaryPath(obj,origin)),transform);
+    return path;
+  }
+  function drawSourceHatchPattern(obj,color){const path=hatchCanvasPath(obj);ctx.save();ctx.strokeStyle=color;ctx.lineWidth=1;ctx.clip(path,'evenodd');try{const b=modules.cadHatchPatterns.bounds(obj),v=cadRenderQueryBounds||viewportLocalBounds(),rect={minx:Math.max(b.minx,v.minx),miny:Math.max(b.miny,v.miny),maxx:Math.min(b.maxx,v.maxx),maxy:Math.min(b.maxy,v.maxy)},segments=modules.cadHatchPatterns.segments(obj,{rect}),z=state.camera.zoom;for(const e of segments){const a=toScreenCss(e.a),b=toScreenCss(e.b);ctx.setLineDash(e.dash.map(n=>n*z));ctx.lineDashOffset=e.phase*z;ctx.lineCap=e.dots?'round':'butt';ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();}}catch(e){const key=obj.id+'/'+String(e.message);if(state.hatchPatternWarning93!==key){state.hatchPatternWarning93=key;setCommandStatus((i18n.language==='ko'?'해치 패턴을 표시하지 못했습니다: ':'Hatch pattern display unavailable: ')+e.message,'error');}}finally{ctx.restore();}if(isSelectedId(obj.id)){ctx.save();ctx.strokeStyle=color;ctx.lineWidth=2;ctx.stroke(path);ctx.restore();}}
+  function drawCadHatchObject(obj,color){const parentAlpha98=ctx.globalAlpha;if(obj.patternSource93==='dxf'){drawSourceHatchPattern(obj,color);return;}if(modules.cadHatchCurves.is(obj)){const b=modules.cadHatchCurves.bounds(obj),path=hatchCanvasPath(obj);const ps=[{x:b.minx,y:b.miny},{x:b.maxx,y:b.miny},{x:b.maxx,y:b.maxy},{x:b.minx,y:b.maxy}].map(toScreenCss),pattern=String(obj.pattern||'ANSI31').toUpperCase();ctx.save();ctx.fillStyle=color;ctx.strokeStyle=color;if(pattern==='SOLID'){ctx.globalAlpha=parentAlpha98*(Number.isFinite(obj.opacity)?obj.opacity:.14);ctx.fill(path,'evenodd');}else{ctx.globalAlpha=parentAlpha98*.05;ctx.fill(path,'evenodd');ctx.clip(path,'evenodd');ctx.globalAlpha=parentAlpha98*.28;ctx.lineWidth=1;const angle=Number(obj.angle??45),spacing=obj.spacingWorld*(obj.patternScale||1);
+        for(const direction of pattern==='CROSS'?[angle,angle+90]:[angle]){
+          if(Number.isFinite(spacing)&&spacing>0)modelHatchLineFamily(ctx,b,direction,spacing);
+          else hatchLineFamily(ctx,ps,direction+viewAngle(),Math.max(4,Number(obj.spacingPx)||16));
+        }}ctx.restore();if(isSelectedId(obj.id)){ctx.save();ctx.strokeStyle=color;ctx.lineWidth=2;ctx.stroke(path);ctx.restore();}return;}const loops=(obj.loops?.length?obj.loops:[obj.points||[]]).filter(p=>p.length>=3);if(!loops.length)return;const paths=loops.map(loop=>loop.map(toScreenCss)),sp=paths.flat(),pattern=String(obj.pattern||'ANSI31').toUpperCase(),angle=Number(obj.angle??45),step=Math.max(6,Number(obj.spacingPx)||16),path=()=>{ctx.beginPath();for(const points of paths){points.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();}};ctx.save();path();if(pattern==='SOLID'){ctx.fillStyle=color;ctx.globalAlpha=parentAlpha98*(Number.isFinite(obj.opacity)?obj.opacity:.14);ctx.fill('evenodd');}else{ctx.fillStyle=color;ctx.globalAlpha=parentAlpha98*.05;ctx.fill('evenodd');ctx.clip('evenodd');ctx.globalAlpha=parentAlpha98*.28;ctx.strokeStyle=color;ctx.lineWidth=1;hatchLineFamily(ctx,sp,angle+viewAngle(),step);if(pattern==='CROSS')hatchLineFamily(ctx,sp,angle+90+viewAngle(),step);}ctx.restore();if(isSelectedId(obj.id)){ctx.save();ctx.strokeStyle=color;ctx.lineWidth=2;path();ctx.stroke();ctx.restore();}}
+  function drawCadLeaderObject(obj,color){const pts=obj.points||[];if(pts.length<2)return;const sp=pts.map(toScreenCss);ctx.save();ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=isSelectedId(obj.id)?2:1.15;ctx.beginPath();sp.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.stroke();if(!obj.approximation&&modules.cadLeaderAnnotation.arrowVisible(obj))drawArrowHead(sp[0],sp[1],color);ctx.restore();const textObj={...obj,type:'cadText',point:pts.at(-1),rotation:0,width:Math.max(0,Number(obj.width)||1200),height:Math.max(1,Number(obj.height)||140),lineSpacing:modules.cadLeaderAnnotation.lineSpacing(obj),__leaderCaption107:true};drawModelText(textObj,color);}
   function polylineBoundaryPoints(obj){if(!modules.cadPolyline.is(obj)||!obj.closed)return[];const out=[];for(const e of modules.cadPolyline.get(obj).edges){if(!out.length)out.push({...e.a});if(e.type==='cadLine')out.push({...e.b});else{const n=Math.max(4,Math.ceil(Math.abs(e.sweep||0)/10));for(let i=1;i<=n;i++)out.push(cadArcPointAt(e,i/n));}}if(out.length>1&&distance(out[0],out.at(-1))<1e-6)out.pop();return out;}
   function annotationDimensionSegments(obj){if(obj.angularPlacement98)return modules.cadAngularPlacement.segments(obj);if(obj.kind==='joggedRadius'){const g=modules.cadJoggedRadius.geometry(obj);return g?g.segments.map(e=>({a:{...e.a},b:{...e.b}})):[];}const g=cadDimensionGeometry(obj);if(!g)return[];if(g.kind==='aligned'||g.kind==='linear')return[[g.p1,g.d1],[g.p2,g.d2],[g.d1,g.d2]].map(([a,b])=>({a:{...a},b:{...b}}));if(g.kind==='radius'||g.kind==='diameter')return[{a:{...g.start},b:{...g.end}}];if(['ordinate','arcLength','joggedRadius'].includes(g.kind))return g.segments.map(e=>({a:{...e.a},b:{...e.b}}));if(g.kind==='angular'){const out=[{a:{...g.vertex},b:{...g.start}},{a:{...g.vertex},b:{...g.end}}],n=Math.max(4,Math.ceil(Math.abs(g.sweep)/12));let prev=modules.cadAnnotation2.pointAt(g.vertex,g.radius,g.startAngle);for(let i=1;i<=n;i++){const q=modules.cadAnnotation2.pointAt(g.vertex,g.radius,g.startAngle+g.sweep*i/n);out.push({a:prev,b:q});prev=q;}return out;}return[];}
   function createCadDimension(data,label='DIMENSION',{finish=true,inheritCurrent=true}={}){const layer=state.activeCadLayer||'0';const obj={id:uid('cadDimension'),type:'cadDimension',cadLayer:layer,source:'PieniPlan',...(modules.cadDimensionStyles.get(state.toolSettings.dimensionStyleName)?{styleName:state.toolSettings.dimensionStyleName}:{}),...data};Object.assign(obj,cadNewDimensionCurrent100(obj,{inheritCurrent}));Object.assign(obj,cadNewAppearance98(obj));obj.segments=annotationDimensionSegments(obj);if(!obj.segments.length)return false;const mode=modules.cadDimensionCreation.mode(state.toolSettings),prepared=modules.cadDimensionCreation.prepare(obj,mode),owners=mode===0?modules.cadDimensionCreation.explode(prepared,uid):[prepared];commitCadChanges(label,owners.map((after,i)=>({before:null,after,index:state.objects.length+i})));setSelectionIds(new Set(owners.map(o=>o.id)));state.lastCadObjectId=owners.at(-1).id;if(finish){state.annotationDraft=null;setTool('select','select');}setCommandStatus(t('annotation.dimensionCreated'),'strong');updateAll();return obj;}
@@ -2338,7 +2592,7 @@
     if(object&&((state.toolset==='cad'&&!cadObjectModifiable(object))||cadLayerLocked(cadLayerForObject(object))))return false;
     if(state.toolset==='plan'&&object&&!isPlanText(object))return false;
     const layer=object?.cadLayer||(state.toolset==='plan'?'PLAN_TEXT':state.activeCadLayer||'0');if((object||state.toolset!=='cad')&&cadLayerStore?.get(layer)?.locked){setCommandStatus(t('cadFault.activeLayerLocked'),'error');return false;}
-    const defaults=state.toolSettings.planTextStyle||{},value=object?{height:180,width:0,rotation:0,alignment:'left',...modules.cadChangeSet.clone(object)}:{id:uid('cadText'),type:'cadText',cadLayer:layer,point:{...point},text:'',height:state.toolset==='plan'?Number(defaults.height)||180:modules.cadTextStyles.find(state.toolSettings.textStyleName)?.height||180,rotation:Number(defaults.rotation)||0,...(state.toolset==='cad'?{textStyle:state.toolSettings.textStyleName||'Standard'}:{}),alignment:defaults.alignment||'left',width:kind==='text'?0:state.toolset==='plan'?0:1200,lineSpacing:1.25,mtext:kind!=='text',source:'PieniPlan',...(state.toolset==='plan'?{floorId:state.activeFloorId,planRole:'annotation',layerId:'drawing'}:{})};
+    const defaults=state.toolset==='plan'?(state.toolSettings.planTextStyle||{}):{},value=object?{height:180,width:0,rotation:0,alignment:'left',...modules.cadChangeSet.clone(object)}:{id:uid('cadText'),type:'cadText',cadLayer:layer,point:{...point},text:'',height:state.toolset==='plan'?Number(defaults.height)||180:modules.cadTextStyles.find(state.toolSettings.textStyleName)?.height||180,rotation:Number(defaults.rotation)||0,...(state.toolset==='cad'?{textStyle:state.toolSettings.textStyleName||'Standard'}:{}),alignment:defaults.alignment||'left',width:kind==='text'?0:state.toolset==='plan'?0:1200,lineSpacing:1.25,mtext:kind!=='text',source:'PieniPlan',...(state.toolset==='plan'?{floorId:state.activeFloorId,planRole:'annotation',layerId:'drawing'}:{})};
     if(!object)Object.assign(value,cadNewAppearance98(value));
     if(object){value.height=Number(value.height)||180;value.width=Math.max(0,Number(value.width)||0);value.rotation=Number(value.rotation)||0;}state.annotationDraft=null;
     return textEditor.open({object:value,editingId:object?.id||null,before:object?JSON.stringify(object):null,lockWidth:state.toolset==='cad'&&(Boolean(value.affine)||modules.cadTextStyles.nativeColumns(value)),lockVertical:state.toolset==='cad'&&(Boolean(value.affine)||!value.mtext&&!modules.cadTextStyles.textAttachmentSupported(value)),mode:state.toolset,floorId:state.activeFloorId,revision:captureDocumentRevision(),multiline:object?Boolean(object.mtext||String(object.text).includes('\n')||Number(object.width)>0):kind!=='text'});
@@ -2361,34 +2615,288 @@
     state.annotationDialogDraft={kind,isLeader,editingId:editing?.id||null,...data};
     dom.annotationTextTitle.textContent=t(editing?(isLeader?'annotation.editLeaderTitle':'annotation.editTextTitle'):(isLeader?'annotation.leaderTitle':'annotation.multilineTitle'));
     dom.annotationTextCopy.textContent=t(editing?'annotation.editTextCopy':(isLeader?'annotation.leaderCopy':'annotation.multilineCopy'));
+    const L=modules.cadLeaderAnnotation;
+    dom.annotationLeaderStyleField.hidden=!isLeader;
+    dom.annotationLeaderArrowField.hidden=!isLeader||Boolean(editing&&!L.arrowEditable(editing));
+    if(isLeader){
+      const fallback='Standard',preferred=(editing?editing.textStyle:state.toolSettings.textStyleName)||fallback;
+      const names=new Map([[fallback.toUpperCase(),fallback]]);
+      for(const style of state.textStyles||[])names.set(style.name.toUpperCase(),style.name);
+      if(editing&&!names.has(preferred.toUpperCase()))names.set(preferred.toUpperCase(),preferred);
+      dom.annotationLeaderStyle.replaceChildren(...[...names.values()].map(name=>new Option(name,name)));
+      dom.annotationLeaderStyle.value=names.get(preferred.toUpperCase())||names.get(fallback.toUpperCase());
+      dom.annotationLeaderArrow.checked=editing?L.arrowVisible(editing):true;
+    }
     dom.annotationTextArea.value=editing?.text||'';dom.annotationTextHeight.value=String(Number(editing?.height)||(isLeader?140:180));dom.annotationTextWidth.value=String(Math.max(0,Number(editing?.width)||(isLeader?1000:1200)));dom.annotationTextApplyBtn.textContent=t(editing?'annotation.saveText':'annotation.placeText');dom.annotationTextBackdrop.hidden=false;setTimeout(()=>{dom.annotationTextArea.focus();if(editing)dom.annotationTextArea.select();},0);
   }
+  function setMtextLineSpacing(object,value){
+    if(object?.type!=='cadText'||!object.mtext||object.planRole||object.affine||modules.cadTextStyles.nativeColumns(object)||!state.objects.includes(object))return false;
+    try{modules.cadTextStyles.nativeLineSpacing({...object,lineSpacing:value});}
+    catch{setCommandStatus(i18n.language==='ko'?'줄간격은 문자 높이의 0.4167배부터 6.6667배까지 입력하세요.':'Enter line spacing from 0.4167 to 6.6667 times the text height.','error');return false;}
+    if(object.lineSpacing===value)return false;
+    return editCadObject(object,{lineSpacing:value},'mtext-line-spacing');
+  }
+  function setLeaderLineSpacing(object,value){
+    if(!modules.cadLeaderAnnotation.captionEditable(object)||!state.objects.includes(object))return false;
+    try{modules.cadLeaderAnnotation.nativeLineSpacing({...object,lineSpacing:value});}
+    catch{setCommandStatus(i18n.language==='ko'?'줄간격은 문자 높이의 0.4167배부터 6.6667배까지 입력하세요.':'Enter line spacing from 0.4167 to 6.6667 times the text height.','error');return false;}
+    if(modules.cadLeaderAnnotation.lineSpacing(object)===value)return false;
+    return editCadObject(object,{lineSpacing:value},'leader-line-spacing');
+  }
   function openAnnotationTextEditor(obj){if(!obj||!['cadText','cadLeader'].includes(obj.type))return false;if(obj.type==='cadText')return openInlineTextAt(obj.point,{object:obj,kind:obj.mtext?'mtext':'text'});openAnnotationTextDialog('leader',{objectId:obj.id});return true;}
+  function handleCadLeaderPoint(d,point){
+    if(d.phase==='anchor'){
+      d.p1={...point};d.phase='textPoint';
+    }else if(d.phase==='textPoint'||d.phase==='bends'){
+      const end=d.points?.at(-1)||d.p1;
+      if(distance(end,point)<=1e-8){setCommandStatus(t('annotation.leaderDistinct'), 'error');return false;}
+      if(d.phase==='textPoint'){
+        openAnnotationTextDialog('leader',{points:[d.p1,{...point}]});
+        render();
+        return true;
+      }
+      d.points.push({...point});
+    }else return false;
+    updateContextBar();
+    setCommandStatus(t(d.phase==='bends'?'annotation.leaderNextBend':'annotation.leaderTextPoint'),'strong');
+    render();
+    return true;
+  }
+  function cadLeaderDraftAction(option){
+    const d=state.annotationDraft;
+    if(state.toolset!=='cad'||d?.kind!=='leader'||!dom.annotationTextBackdrop.hidden)return null;
+    if(option==='BENDS'&&d.phase==='textPoint'){
+      d.phase='bends';d.points=[d.p1];
+    }else if(d.phase==='bends'&&!option){
+      if(d.points.length<2){setCommandStatus(t('annotation.leaderNeedPoints'),'error');return{ok:false};}
+      openAnnotationTextDialog('leader',{points:d.points});
+      render();
+      return{ok:true};
+    }else if(d.phase==='bends'&&['U','BACK','UNDO'].includes(option)){
+      if(d.points.length<2)return{ok:false};
+      d.points.pop();
+    }else return null;
+    updateContextBar();
+    setCommandStatus(t('annotation.leaderNextBend'),'strong');
+    render();
+    return{ok:true};
+  }
   function applyAnnotationTextDialog(){
     const d=state.annotationDialogDraft;if(!d)return;const text=String(dom.annotationTextArea.value||'').trim(),height=Math.max(1,Number(dom.annotationTextHeight.value)||180),width=Math.max(0,Number(dom.annotationTextWidth.value)||0);if(!text)return;
-    if(d.editingId){const obj=state.objects.find(o=>o.id===d.editingId);if(!obj)return closeAnnotationTextDialog();if(!cadObjectModifiable(obj))return;const changed=editCadObject(obj,{text,height,width,mtext:obj.type==='cadText'?(obj.mtext||text.includes('\n')||width>0):undefined},obj.type==='cadLeader'?'leader-text':'mtext-edit');if(changed)setCommandStatus(t('annotation.textUpdated'),'strong');closeAnnotationTextDialog();state.annotationDraft=null;updateAll();return;}
-    const layer=state.activeCadLayer||'0';if(d.isLeader){const obj={id:uid('cadLeader'),type:'cadLeader',cadLayer:layer,points:d.points.map(p=>({...p})),text,height,width,lineSpacing:1.2,source:'PieniPlan'};commitCadCreation98('LEADER',[{before:null,after:obj,index:state.objects.length}]);setSelectionIds(new Set([obj.id]));}else{const obj={id:uid('cadText'),type:'cadText',cadLayer:layer,point:{...d.point},text,height,width,lineSpacing:1.25,rotation:0,mtext:true,source:'PieniPlan'};commitCadCreation98('MTEXT',[{before:null,after:obj,index:state.objects.length}]);setSelectionIds(new Set([obj.id]));}
+    if(d.editingId){
+      const obj=state.objects.find(o=>o.id===d.editingId);if(!obj)return closeAnnotationTextDialog();if(!cadObjectModifiable(obj))return;
+      const L=modules.cadLeaderAnnotation;
+      let changed;
+      if(obj.type==='cadLeader'){
+        if(!L.captionEditable(obj))return;
+        const oldStyle=obj.textStyle||'Standard',style=dom.annotationLeaderStyle.value;
+        if(style.toUpperCase()!==oldStyle.toUpperCase()&&style!=='Standard'&&!modules.cadTextStyles.find(style))return;
+        const after={...obj,text,height,width};
+        if(style.toUpperCase()!==oldStyle.toUpperCase())after.textStyle=style;
+        const result=L.arrowEditable(obj)?L.withArrow(after,dom.annotationLeaderArrow.checked):after;
+        changed=commitCadChanges('leader-text',[{before:obj,after:result,index:state.objects.indexOf(obj)}]);
+      }else{
+        changed=editCadObject(obj,{text,height,width,mtext:obj.mtext||text.includes('\n')||width>0},'mtext-edit');
+      }
+      if(changed)setCommandStatus(t('annotation.textUpdated'),'strong');closeAnnotationTextDialog();state.annotationDraft=null;updateAll();return;}
+    const layer=state.activeCadLayer||'0';if(d.isLeader){
+      const style=dom.annotationLeaderStyle.value, namedStyle=modules.cadTextStyles.find(style);
+      const obj=modules.cadLeaderAnnotation.withArrow({id:uid('cadLeader'),type:'cadLeader',cadLayer:layer,points:d.points.map(p=>({...p})),text,height,width,lineSpacing:1.2,...(namedStyle&&namedStyle.name.toUpperCase()!=='STANDARD'?{textStyle:namedStyle.name}:{}),source:'PieniPlan'},dom.annotationLeaderArrow.checked);
+      commitCadCreation98('LEADER',[{before:null,after:obj,index:state.objects.length}]);setSelectionIds(new Set([obj.id]));}else{const obj={id:uid('cadText'),type:'cadText',cadLayer:layer,point:{...d.point},text,height,width,lineSpacing:1.25,rotation:0,mtext:true,source:'PieniPlan'};commitCadCreation98('MTEXT',[{before:null,after:obj,index:state.objects.length}]);setSelectionIds(new Set([obj.id]));}
     closeAnnotationTextDialog();state.annotationDraft=null;setTool('select','select');setCommandStatus(t(d.isLeader?'annotation.leaderCreated':'annotation.textCreated'),'strong');updateAll();
   }
   function latestAlignedCadDimension(){const selected=[...selectionIds()].map(id=>state.objects.find(o=>o.id===id)).find(o=>o?.type==='cadDimension'&&['aligned','linear'].includes(o.kind||'aligned'));if(selected)return selected;const last=state.objects.find(o=>o.id===state.lastCadObjectId);if(last?.type==='cadDimension'&&(last.kind||'aligned')==='aligned')return last;return[...state.objects].reverse().find(o=>o.type==='cadDimension'&&['aligned','linear'].includes(o.kind||'aligned'))||null;}
-  function beginCadAnnotation(kind){if(state.toolset!=='cad'&&!['text','mtext'].includes(kind))return false;let phase='source';const d={kind,phase,p1:null,p2:null};if(kind==='alignedDim'||kind==='linearDim'){d.phase='p1';}else if(kind==='angularDim'){d.phase='vertex';}else if(kind==='leader'){d.phase='anchor';}else if(kind==='continuousDim'||kind==='baselineDim'){const base=latestAlignedCadDimension();if(!base){setCommandStatus(t('annotation.dimensionNeedsPrevious'),'error');queueMicrotask(()=>setTool('select','select'));return false;}d.base=modules.cadChangeSet.clone(base);d.phase='endpoint';d.index=1;}state.annotationDraft=d;return true;}
+  function beginCadAnnotation(kind){if(state.toolset!=='cad'&&!['text','mtext'].includes(kind))return false;let phase='source';const d={kind,phase,p1:null,p2:null};if(state.toolset==='cad'&&['text','mtext'].includes(kind)){d.phase='point';}else if(kind==='alignedDim'||kind==='linearDim'){d.phase='p1';}else if(kind==='hatch'){d.phase='point';}else if(kind==='angularDim'){d.phase='vertex';}else if(kind==='leader'){d.phase='anchor';}else if(kind==='continuousDim'||kind==='baselineDim'){const base=latestAlignedCadDimension();if(!base){setCommandStatus(t('annotation.dimensionNeedsPrevious'),'error');queueMicrotask(()=>setTool('select','select'));return false;}d.base=modules.cadChangeSet.clone(base);d.phase='endpoint';d.index=1;}state.annotationDraft=d;return true;}
   function dimensionDraftRelation(d){const anchors=Object.fromEntries(Object.entries(d.anchors||{}).filter(([,a])=>a));const kind=d.kind==='angularDim'?'angular':d.kind==='radiusDim'?'radius':d.kind==='diameterDim'?'diameter':'aligned',association=modules.cadDimensionPartial.relation({kind},anchors);return association?{association}:{};}
   function captureDimensionAnchor(p){return modules.cadDimensionAssociation.capture(p,state.snapIndicator,id=>cadContext?.getById(id));}
   function cadDimensionDraftData(d,p){const linear=d.kind==='linearDim',dx=d.p2.x-d.p1.x,dy=d.p2.y-d.p1.y,frame=cadUcsFrame96(),local=modules.cadUcs.localVector(frame,{x:p.x-(d.p1.x+d.p2.x)/2,y:p.y-(d.p1.y+d.p2.y)/2});let angle=linear?(d.dimensionAngle??cadUcsWorldAngle96(Math.abs(local.x)>Math.abs(local.y)?90:0)):Math.atan2(dy,dx)*180/Math.PI;if(linear&&d.dimensionAngle==null&&Math.abs(dx*Math.cos(rad(angle))+dy*Math.sin(rad(angle)))<1e-7)angle+=90;const nx=-Math.sin(rad(angle)),ny=Math.cos(rad(angle));return{...dimensionDraftRelation(d),kind:linear?'linear':'aligned',p1:{...d.p1},p2:{...d.p2},offset:(p.x-d.p1.x)*nx+(p.y-d.p1.y)*ny,...(state.toolset==='cad'&&cadCurrentDimensionStyle100()?.fit98?.manualText?{dimText96:{version:1,point:{...p},leader:false}}:{}),...(linear?{dimensionAngle:angle}:{})};}
   function handleCadAnnotationPoint(raw,options={}){if(state.toolset==='cad'&&[...modules.nativeRadialDimension.ids,...modules.nativeLinearDimension.ids,...modules.nativeDimensionChains.ids].includes(cadCommandSession?.activeId))return Boolean(reportCadCommand(dispatchCadPoint({type:'point',point:raw,typed:Boolean(options.typed)}))?.ok);const result=handleCadAnnotationPoint96(raw,options);if(result&&state.toolset==='cad'){cadPrecision.consume();cadAngleLock=null;}return result;}
-  function handleCadAnnotationPoint96(raw,{typed=false}={}){const d=state.annotationDraft;if(!d)return false;const p=typed?{...raw}:state.toolset==='cad'?resolveCadPoint(raw,{base:cadPointInputBase()||null}).point:nearestSnap(raw);if(d.kind==='text')return commitCadTextAt(p);if(d.kind==='mtext')return openInlineTextAt(p,{kind:'mtext'});if(d.kind==='leader'){if(d.phase==='anchor'){d.p1={...p};d.phase='textPoint';setCommandStatus(t('annotation.leaderTextPoint'),'strong');render();return true;}openAnnotationTextDialog('leader',{points:[d.p1,{...p}]});return true;}
+  function handleCadAnnotationPoint96(raw,{typed=false}={}){const d=state.annotationDraft;if(!d)return false;const p=typed?{...raw}:state.toolset==='cad'?resolveCadPoint(raw,{base:cadPointInputBase()||null}).point:nearestSnap(raw);if(d.kind==='hatch')return commitCadHatchAt(p);if(d.kind==='text')return commitCadTextAt(p);if(d.kind==='mtext')return openInlineTextAt(p,{kind:'mtext'});if(d.kind==='leader')return handleCadLeaderPoint(d,p);
     if(d.kind==='alignedDim'||d.kind==='linearDim'){if(d.phase==='p1'){d.p1={...p};d.anchors={p1:typed?null:captureDimensionAnchor(p)};d.phase='p2';setCommandStatus(t('annotation.dimensionSecond'),'strong');render();return true;}if(d.phase==='p2'){if(distance(d.p1,p)<1e-6)return false;d.p2={...p};d.anchors.p2=typed?null:captureDimensionAnchor(p);d.phase='offset';setCommandStatus(t('annotation.dimensionOffset'),'strong');render();return true;}return Boolean(createCadDimension(cadDimensionDraftData(d,p),d.kind==='linearDim'?'LINEAR DIMENSION':'ALIGNED DIMENSION'));}
 
     if(d.kind==='radiusDim'||d.kind==='diameterDim'){if(d.phase==='source'){const obj=hitObject(raw);if(!obj||!['cadCircle','cadArc'].includes(obj.type)){setCommandStatus(t('annotation.radialNeedsCurve'),'error');return false;}d.center={...obj.center};d.radius=obj.radius;d.anchors={radial:{sourceId:obj.id,kind:'radial'}};d.phase='label';setCommandStatus(t('annotation.radialLabelPoint'),'strong');render();return true;}return Boolean(createCadDimension({...dimensionDraftRelation(d),kind:d.kind==='radiusDim'?'radius':'diameter',center:{...d.center},radius:d.radius,labelPoint:{...p}},d.kind==='radiusDim'?'RADIUS DIMENSION':'DIAMETER DIMENSION'));}
     if(d.kind==='angularDim'){if(d.phase==='vertex'){d.vertex={...p};d.anchors={vertex:typed?null:captureDimensionAnchor(p)};d.phase='ray1';setCommandStatus(t('annotation.angleRay1'),'strong');render();return true;}if(d.phase==='ray1'){if(distance(d.vertex,p)<1e-6)return false;d.ray1={...p};d.anchors.ray1=typed?null:captureDimensionAnchor(p);d.phase='ray2';setCommandStatus(t('annotation.angleRay2'),'strong');render();return true;}if(distance(d.vertex,p)<1e-6)return false;d.anchors.ray2=typed?null:captureDimensionAnchor(p);const radius=Math.max(1,Math.min(distance(d.vertex,d.ray1),distance(d.vertex,p))*.72);return Boolean(createCadDimension({...dimensionDraftRelation(d),kind:'angular',vertex:{...d.vertex},ray1:{...d.ray1},ray2:{...p},radius},'ANGULAR DIMENSION'));}
     if(d.kind==='continuousDim'||d.kind==='baselineDim'){const base=d.base,p1=d.kind==='continuousDim'?base.p2:base.p1;if(distance(p1,p)<1e-6)return false;let offset=Number(base.offset)||0;if(d.kind==='baselineDim')offset+=(offset>=0?250:-250)*Math.max(1,Number(d.index)||1);const created=createCadDimension({...dimensionDraftRelation({anchors:{p1:modules.cadDimensionManagement.linked(base,d.kind==='continuousDim'?'p2':'p1',id=>cadContext?.getById(id))?base.association.anchors[d.kind==='continuousDim'?'p2':'p1']:null,p2:typed?null:captureDimensionAnchor(p)}}),kind:base.kind||'aligned',...(base.kind==='linear'?{dimensionAngle:base.dimensionAngle}:{}),...(base.styleName?{styleName:base.styleName,styleOverrides:base.styleOverrides}:{}),p1:{...p1},p2:{...p},offset,chainKind:d.kind==='continuousDim'?'continuous':'baseline',chainSourceId:base.id},d.kind==='continuousDim'?'CONTINUE DIMENSION':'BASELINE DIMENSION',{finish:false});if(!created)return false;if(d.kind==='continuousDim')d.base=modules.cadChangeSet.clone(created);else d.index=(Number(d.index)||1)+1;d.phase='endpoint';setCommandStatus(t('annotation.dimensionChainNext'),'strong');return true;}
     return false;}
-  function commitCadHatchAt(raw){const H=modules.cadHatchCurves,eligible=state.objects.filter(o=>H.closed(o)&&cadSourceKind(o)==='cad-source'&&cadPolicy(o.id,'inspect').allowed),containing=eligible.filter(o=>H.contains(H.create('__hatch_pick__',[o]),raw)).sort((a,b)=>{const x=cadGeometry.bounds(a),y=cadGeometry.bounds(b);return(x.maxx-x.minx)*(x.maxy-x.miny)-(y.maxx-y.minx)*(y.maxy-y.miny);}),picked=hitObject(raw),outer=H.closed(picked)?picked:containing[0];if(!outer){const owners=state.objects.filter(o=>selectionIds().has(o.id)&&cadSourceKind(o)==='cad-source'&&cadPolicy(o.id,'inspect').allowed&&!H.closed(o)),boundary=owners.length?modules.cadHatchBoundaries.assemble(owners,'__hatch_boundary95__'):null;if(boundary){const h=H.create(uid('cadHatch'),[boundary],{cadLayer:state.activeCadLayer||'0',pattern:'ANSI31',angle:45,spacingPx:16,spacingWorld:160,patternScale:1,source:'PieniPlan',drawOrder:-10});delete h.sourceBoundaryIds;h.sourceBoundaryId=owners[0].id;h.boundarySourceGroups95=[owners.map(o=>o.id)];if(H.contains(h,raw)){commitCadCreation98('HATCH',[{before:null,after:h,index:state.objects.length}]);setSelectionIds(new Set([h.id]));state.annotationDraft=null;setTool('select','select');setCommandStatus(t('annotation.hatchCreated'),'strong');updateAll();return true;}}setCommandStatus(t('annotation.hatchNeedsClosed'),'error');return false;}const ids=selectionIds(),holes=eligible.filter(o=>o.id!==outer.id&&ids.has(o.id));for(const hole of holes){const point=H.at(H.loops(H.create('__hole__',[hole]))[0][0],0);if(!H.contains(H.create('__outer__',[outer]),point)||cadGeometry.projectNearest(outer,point)?.distance<1e-7||cadGeometry.intersections(outer,hole).length){setCommandStatus(i18n.language==='ko'?'내부 구멍은 외곽과 교차하지 않고 완전히 안에 있어야 합니다.':'Hole loops must be fully inside and must not cross the outer boundary.','error');return false;}}try{H.validateLoopPairs([outer,...holes]);}catch(e){setCommandStatus(String(e.message),'error');return false;}const h=H.create(uid('cadHatch'),[outer,...holes],{cadLayer:state.activeCadLayer||'0',pattern:'ANSI31',angle:45,spacingPx:16,spacingWorld:160,patternScale:1,source:'PieniPlan',drawOrder:-10});commitCadCreation98('HATCH',[{before:null,after:h,index:state.objects.indexOf(outer)}]);setSelectionIds(new Set([h.id]));state.annotationDraft=null;setTool('select','select');setCommandStatus(t('annotation.hatchCreated'),'strong');updateAll();return true;}
+  const cadHatchOption120=/^(PATTERN|ANGLE|SCALE)(?:\s+(.*))?$/i;
+  const cadHatchNumber120=/^[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:e[+-]?[0-9]+)?$/i;
+  const cadHatchPrompts120={
+    PATTERN:'annotation.hatchCreationPattern',
+    ANGLE:'annotation.hatchCreationAngle',
+    SCALE:'annotation.hatchCreationScale',
+  };
+  function showCadHatchPrompt120(draft){
+    setCommandStatus(t(cadHatchPrompts120[draft.hatchOption]||
+      (draft.snapshotBoundary?'annotation.hatchSnapshotPick':'annotation.hatchPick')),'strong');
+  }
+  function openCadHatchPat120(draft){
+    const token=cadContextToken();
+    const current=()=>state.annotationDraft===draft&&cadContextTokenCurrent(token);
+    const style=draft.hatchStyle||{};
+    return cadPropertyTools.hatchPatternDraft({current,
+      initial:{...draft.hatchPatInput,angle:style.angle??0,scale:style.patternScale??1,offset:draft.hatchPatternOffset},
+      apply(pattern,options,input){
+        if(!current())return false;
+        draft.hatchPattern=pattern;
+        draft.hatchPatternOffset=options.offset;
+        draft.hatchPatInput=input;
+        draft.hatchStyle={...draft.hatchStyle,pattern:pattern.name,angle:options.angle,patternScale:options.scale};
+        draft.hatchOption=null;
+        showCadHatchPrompt120(draft);
+        render();
+        return true;
+      }});
+  }
+  function cadHatchStyleInput120(draft,text){
+    if(/^PAT$/i.test(text)){
+      const opened=openCadHatchPat120(draft);
+      return{ok:opened,code:opened?'hatch-pat-dialog':'hatch-pat-unavailable'};
+    }
+    const match=cadHatchOption120.exec(text);
+    const option=match?.[1].toUpperCase()||draft.hatchOption;
+    if(!option)return null;
+    const value=(match?match[2]||'':text).trim();
+    draft.hatchOption=option;
+    if(!value){showCadHatchPrompt120(draft);return{ok:true,code:'hatch-option-prompt'};}
+    const number=cadHatchNumber120.test(value)?Number(value):NaN;
+    const pattern=value.toUpperCase();
+    let patch;
+    if(option==='PATTERN'&&['ANSI31','CROSS','SOLID'].includes(pattern)){
+      patch={pattern};
+      delete draft.hatchPattern;
+      delete draft.hatchPatternOffset;
+      delete draft.hatchPatInput;
+    }
+    if(option==='ANGLE'&&Number.isFinite(number)){
+      const wrapped=number%360;
+      patch={angle:(wrapped<0?wrapped+360:wrapped)||0};
+    }
+    const spacing=160*number;
+    if(option==='SCALE'&&spacing>=1e-9&&Number.isFinite(spacing))patch={patternScale:number};
+    if(!patch){
+      setCommandStatus(t(cadHatchPrompts120[option]),'error');
+      return{ok:false,code:'invalid-hatch-option'};
+    }
+    draft.hatchStyle={...draft.hatchStyle,...patch};
+    draft.hatchOption=null;
+    showCadHatchPrompt120(draft);
+    render();
+    return{ok:true,code:'hatch-option-applied'};
+  }
+  function cadHatchInputPoint112(fallback=state.cursorWorld){
+    if(state.commandComposing)return null;
+    const text=String(dom.commandInput.value||'').trim();
+    if(!text||state.annotationDraft?.hatchOption||cadHatchOption120.test(text)||/^PAT$/i.test(text))return fallback;
+    const parsed=parseCadPointText(text,{base:null});
+    return parsed.ok?parsed.point:null;
+  }
+  function cadHatchPlan112(raw){
+    if(state.toolset!=='cad'||!Number.isFinite(raw?.x)||!Number.isFinite(raw?.y))return null;
+    const draft=state.annotationDraft?.kind==='hatch'?state.annotationDraft:null;
+    const H=modules.cadHatchCurves,B=modules.cadHatchBoundaries,ids=selectionIds();
+    const style={cadLayer:state.activeCadLayer||'0',pattern:'ANSI31',angle:45,spacingPx:16,spacingWorld:160,
+      patternScale:1,source:'PieniPlan',drawOrder:-10,...draft?.hatchStyle};
+    const createHatch=boundaries=>{
+      const hatch=H.create('__hatch_preview112__',boundaries,style);
+      if(draft?.hatchPattern)return modules.cadHatchPatterns.fromPAT(hatch,draft.hatchPattern,
+        {angle:style.angle,scale:style.patternScale,offset:draft.hatchPatternOffset});
+      if(!draft?.hatchStyle||style.pattern==='SOLID')return hatch;
+      // Explicit creation presets use one model-space pattern in every output.
+      const base={x:0,y:0},spacing=style.spacingWorld;
+      const families=[{angle:0,base,offset:{x:0,y:spacing},dash:[]}];
+      if(style.pattern==='CROSS')families.push({angle:90,base,offset:{x:-spacing,y:0},dash:[]});
+      return modules.cadHatchPatterns.fromPAT(hatch,{name:style.pattern,families},
+        {angle:style.angle,scale:style.patternScale});
+    };
+    try{
+      const available=state.objects.filter(o=>cadSourceKind(o)==='cad-source'&&!modules.architecturalDxf.isInvisible(o)&&cadPolicy(o.id,'inspect').allowed);
+      const eligible=available.filter(H.closed),selected=available.filter(o=>ids.has(o.id));
+      const open=o=>!H.closed(o)&&(modules.cadPolyline.is(o)||modules.cadEllipse.is(o)||o.type==='cadArc'||o.type==='cadLine'&&(!o.mode||o.mode==='segment'));
+      if(draft?.snapshotBoundary){
+        const explicit=selected.some(o=>H.closed(o)||open(o));
+        const face=B.pickWhole(explicit?selected:available,raw,{associative:false});
+        if(!face)return null;
+        const hatch=createHatch(face.boundaries);
+        delete hatch.sourceBoundaryIds;
+        hatch.sourceBoundaryId=null;
+        return{hatch,index:state.objects.length,explicit,snapshot:true};
+      }
+      const selectedOpen=selected.some(open),selectedClosed=selected.some(H.closed);
+      let useGraph=selectedOpen||!selectedClosed&&available.some(open);
+      if(!useGraph){
+        const picked=hitObject(raw);
+        try{
+          const closed=B.pickClosed(eligible,raw,{selectedIds:[...ids],pickedId:eligible.some(o=>o.id===picked?.id)?picked.id:null});
+          return closed?{hatch:createHatch(closed.owners),index:state.objects.indexOf(closed.outer),explicit:closed.explicit}:null;
+        }catch(error){
+          if(error.message!=='hatch-intersecting-boundaries')throw error;
+          useGraph=true;
+        }
+      }
+      if(useGraph){
+        let candidates=selectedOpen?selected:available;
+        if(selectedClosed&&!selectedOpen)candidates=selected;
+        if(!selectedOpen&&!selectedClosed){
+          let closedHint;
+          try{closedHint=B.pickClosed(eligible,raw);}
+          catch(error){if(error.message!=='hatch-intersecting-boundaries')throw error;}
+          if(closedHint){const bounds=cadGeometry.bounds(closedHint.outer);candidates=available.filter(o=>{const b=cadGeometry.bounds(o);return b&&b.minx<=bounds.maxx+1e-7&&b.maxx>=bounds.minx-1e-7&&b.miny<=bounds.maxy+1e-7&&b.maxy>=bounds.miny-1e-7;});}
+        }
+        const face=B.pickWhole(candidates,raw,{partial:true});
+        if(!face)return null;
+        const byId=new Map(available.map(o=>[o.id,o])),wholeClosed=!face.links&&face.groups.every(group=>group.length===1&&H.closed(byId.get(group[0])));
+        const hatch=createHatch(wholeClosed?face.groups.map(group=>byId.get(group[0])):face.boundaries);
+        if(!wholeClosed){delete hatch.sourceBoundaryIds;hatch.sourceBoundaryId=face.groups[0][0];hatch.boundarySourceGroups95=face.groups;}
+        if(face.links)hatch.boundaryFace120=face.links;
+        return{hatch,index:state.objects.length,explicit:selectedOpen||selectedClosed};
+      }
+    }catch(error){return{error:String(error.message||error)};}
+  }
+  function commitCadHatchAt(raw){
+    if(state.annotationDraft?.hatchOption){showCadHatchPrompt120(state.annotationDraft);return false;}
+    const plan=cadHatchPlan112(raw);
+    if(!plan?.hatch){
+      const boundaryError={'hatch-partial-source-boundary':'annotation.hatchPartialSnapshot',
+        'hatch-pick-interior':'annotation.hatchSnapshotInterior','hatch-pattern-budget':'annotation.hatchCreationDense',
+        'invalid-hatch-family':'annotation.hatchCreationScale'};
+      const errorKey=boundaryError[plan?.error];
+      if(errorKey){setCommandStatus(t(errorKey),'error');return false;}
+      const messages={
+        'face-intersection-budget':['경계 검사가 너무 복잡합니다. 필요한 경계만 선택한 뒤 다시 실행하세요.','Boundary inspection is too complex. Select only the needed boundaries and try again.'],
+        'face-edge-budget':['경계가 너무 많습니다. 필요한 경계만 선택하세요.','There are too many source edges. Select the needed boundaries.'],
+        'face-fragment-budget':['경계 교차가 너무 많습니다. 필요한 경계를 나누어 선택하세요.','There are too many boundary intersections. Select smaller boundary sets.'],
+        'ambiguous-tangent-node':['접하는 경계의 방향을 확정할 수 없습니다. 사용할 폐곡선을 선택하세요.','Tangent boundary direction is ambiguous. Select a complete closed boundary.'],
+        'hatch-ambiguous-duplicate-boundary':['겹치는 동일 경계가 있습니다. 사용할 경계를 선택한 뒤 다시 실행하세요.','Duplicate boundaries overlap. Select the boundaries to use and try again.'],
+        'hatch-intersecting-boundaries':['교차하거나 접하는 경계가 있습니다. 사용할 폐곡선을 선택한 뒤 다시 실행하세요.','Boundaries cross or touch. Select the closed boundaries to use and try again.'],
+        'hatch-hole-outside-boundary':['선택한 구멍 경계는 외곽 안에 있어야 합니다.','Selected hole boundaries must be inside the outer boundary.'],
+        'hatch-boundary-query-budget':['경계 검사가 너무 복잡합니다. 필요한 경계만 선택한 뒤 다시 실행하세요.','Boundary inspection is too complex. Select only the needed boundaries and try again.'],
+        'hatch-boundary-count-budget':['해치 하나의 경계가 너무 많습니다. 경계를 나누어 선택하세요.','There are too many loops for one hatch. Select smaller boundary sets.']
+      },message=messages[plan?.error];
+      setCommandStatus(message?message[i18n.language==='ko'?0:1]:plan?.error||t('annotation.hatchNeedsClosed'),'error');return false;
+    }
+    const hatch={...plan.hatch,id:uid('cadHatch')};
+    if(!commitCadCreation98('HATCH',[{before:null,after:hatch,index:plan.index}]))return false;
+    setSelectionIds(new Set([hatch.id]));state.annotationDraft=null;setTool('select','select');setCommandStatus(t(plan.snapshot?'annotation.hatchSnapshotCreated':'annotation.hatchCreated'),'strong');updateAll();return true;
+  }
   function updateHatchFromBoundary(hatch){if(modules.cadHatchCurves.is(hatch)){const after=modules.cadHatchCurves.regenerate(hatch,state.objects);return commitCadChanges('HATCH BOUNDARY',[{before:hatch,after,index:state.objects.indexOf(hatch)}]);}const boundary=state.objects.find(o=>o.id===hatch?.sourceBoundaryId);if(!modules.cadPolyline.is(boundary)||!boundary.closed){setCommandStatus(t('annotation.hatchBoundaryMissing'),'error');return false;}const points=polylineBoundaryPoints(boundary);if(points.length<3)return false;const changed=editCadObject(hatch,{points},'HATCH BOUNDARY');if(changed)setCommandStatus(t('annotation.hatchBoundaryUpdated'),'strong');return changed;}
   function drawCadNewDimensionPreview96(data,color){const o={id:'__dimension_preview__',type:'cadDimension',cadLayer:state.activeCadLayer,...(modules.cadDimensionStyles.get(state.toolSettings.dimensionStyleName)?{styleName:state.toolSettings.dimensionStyleName}:{}),...data};Object.assign(o,cadNewDimensionCurrent100(o));o.segments=annotationDimensionSegments(o);if(!o.segments.length)return;if(modules.cadDimensionCreation.mode(state.toolSettings)===0){let n=0;for(const q of modules.cadDimensionCreation.explode(o,()=>'__dimension_preview_'+n++))drawCadObject(q,color,1.2);}else drawCadObject(o,color,1.2);}
   function drawCadAnnotationPreview(){const d=state.annotationDraft;if(state.toolset!=='cad'||!d)return;const styles=getComputedStyle(document.documentElement),c=styles.getPropertyValue('--accent').trim();ctx.save();ctx.strokeStyle=c;ctx.fillStyle=c;ctx.setLineDash([5,4]);ctx.lineWidth=1.2;const cursor=state.cursorWorld&&resolveCadPoint(state.cursorWorld,{base:cadPointInputBase()||null}).point;
-    if((d.kind==='alignedDim'||d.kind==='linearDim')&&d.p1){if(d.phase==='offset'&&cursor){ctx.restore();drawCadNewDimensionPreview96(cadDimensionDraftData(d,cursor),c);return;}const a=toScreenCss(d.p1),b=toScreenCss(d.p2||cursor);ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();}
-    else if(d.kind==='leader'&&d.p1){const a=toScreenCss(d.p1),b=toScreenCss(cursor);ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();}
+    if(d.kind==='hatch'){
+      const point=cadHatchInputPoint112(),plan=point&&cadHatchPlan112(point);
+      if(plan?.hatch){
+        ctx.setLineDash([]);drawCadHatchObject(plan.hatch,c);
+        const path=hatchCanvasPath(plan.hatch);
+        ctx.setLineDash([5,4]);ctx.strokeStyle=c;ctx.lineWidth=1.2;ctx.stroke(path);
+      }
+    }
+    else if((d.kind==='alignedDim'||d.kind==='linearDim')&&d.p1){if(d.phase==='offset'&&cursor){ctx.restore();drawCadNewDimensionPreview96(cadDimensionDraftData(d,cursor),c);return;}const a=toScreenCss(d.p1),b=toScreenCss(d.p2||cursor);ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();}
+    else if(d.kind==='leader'&&d.p1){
+      const caption=state.annotationDialogDraft?.points,points=(caption||d.points||[d.p1]).slice();
+      if(!caption&&cursor)points.push(cursor);
+      const screen=points.map(toScreenCss);
+      ctx.beginPath();screen.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.stroke();
+      if(screen.length>1&&(!caption||dom.annotationLeaderArrow.checked))drawArrowHead(screen[0],screen[1],c);
+    }
     else if(d.kind==='angularDim'&&d.vertex){if(d.ray1&&cursor){ctx.restore();drawCadNewDimensionPreview96({kind:'angular',vertex:d.vertex,ray1:d.ray1,ray2:cursor,radius:Math.max(1,Math.min(distance(d.vertex,d.ray1),distance(d.vertex,cursor))*.72)},c);return;}const v=toScreenCss(d.vertex),q=toScreenCss(d.ray1||cursor);ctx.beginPath();ctx.moveTo(v.x,v.y);ctx.lineTo(q.x,q.y);if(d.ray1){const z=toScreenCss(cursor);ctx.moveTo(v.x,v.y);ctx.lineTo(z.x,z.y);}ctx.stroke();}
     else if((d.kind==='radiusDim'||d.kind==='diameterDim')&&d.center){if(cursor){ctx.restore();drawCadNewDimensionPreview96({kind:d.kind==='radiusDim'?'radius':'diameter',center:d.center,radius:d.radius,labelPoint:cursor},c);return;}const a=toScreenCss(d.center),b=toScreenCss(cursor);ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();}
     else if((d.kind==='continuousDim'||d.kind==='baselineDim')&&d.base){if(cursor){const base=d.base;let offset=Number(base.offset)||0;if(d.kind==='baselineDim')offset+=(offset>=0?250:-250)*Math.max(1,Number(d.index)||1);ctx.restore();drawCadNewDimensionPreview96({kind:base.kind||'aligned',...(base.kind==='linear'?{dimensionAngle:base.dimensionAngle}:{}),...(base.styleName?{styleName:base.styleName,styleOverrides:base.styleOverrides}:{}),p1:d.kind==='continuousDim'?base.p2:base.p1,p2:cursor,offset},c);return;}const p1=d.kind==='continuousDim'?d.base.p2:d.base.p1,a=toScreenCss(p1),b=toScreenCss(cursor);ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();}
@@ -2399,13 +2907,23 @@
   }
   function drawCadObjectShape98(obj, color, width = 1.2) {
     // Keep the established 104k plain-LINE path independent of derived block/annotation dispatch.
-    if(obj.type==='cadLine'){if(obj.dxfInvisible||!objectInViewport(obj))return;if(!cadAppearanceEnabled&&!hasCadAppearance(obj)&&!modules.cadStroke.world(obj,state.toolSettings)){const a=toScreenCss(obj.a),b=toScreenCss(obj.b);ctx.save();ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=width;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();drawSelectionHandles(obj,[a,b]);ctx.restore();return;}}
-    if(obj.dxfInvisible)return;if(modules.cadPolylineWidth.isAffine(obj)){const original=obj.original,m=obj.matrix,screen=toScreenCss({x:0,y:0}),paths=modules.cadPolylineWidth.paths(original,.2/Math.max(state.camera.zoom,1e-9));ctx.save();ctx.translate(screen.x,screen.y);ctx.rotate(-rad(viewAngle()));ctx.scale(state.camera.zoom,state.camera.zoom);ctx.transform(m.a,-m.b,-m.c,m.d,m.tx,-m.ty);ctx.fillStyle=color;ctx.strokeStyle=color;ctx.lineWidth=width/state.camera.zoom;if(paths.length)for(const data of paths)ctx.fill(new Path2D(data));for(const e of modules.cadPolyline.get(original).edges){const data=e.type==='cadBezier'?modules.cadBezier.svgPath(e):e.type==='cadLine'?`M ${e.a.x} ${-e.a.y} L ${e.b.x} ${-e.b.y}`:modules.cadEllipse.svgPath({type:'cadEllipse',center:e.center,major:{x:e.radius,y:0},ratio:1,startParam:e.startAngle*Math.PI/180,sweepParam:e.sweep*Math.PI/180});ctx.stroke(new Path2D(data));}ctx.restore();return;}if(obj.type==='cadDxfRecord'){for(const q of obj.preview||[])drawCadObject(q,color,width);return;}if(obj.type==='cadDimension'){const p=modules.cadDimensionStyles.presentation(obj);if(p){drawCadObject(p,color,width);return;}const scene=modules.cadDimensionStyles.scene(obj);if(scene){const highlight=obj.__blockHighlight||isSelectedId(obj.id)||isSelectionPreviewId(obj.id)||obj.id===state.hoveredObjectId;for(const q of scene)drawCadObject(highlight?{...q,__blockHighlight:true}:q,highlight||q.adaptiveColor||modules.cadBlocks.appearance(q).adaptiveColor||q.color==='BYLAYER'||q.color==='BYBLOCK'?color:q.color||color,width);return;}}
+    if(modules.architecturalDxf.isInvisible(obj))return;
+    if(obj.type==='cadLine'){if(!objectInViewport(obj))return;if(!cadAppearanceEnabled&&!hasCadAppearance(obj)&&!modules.cadStroke.world(obj,state.toolSettings)){const a=toScreenCss(obj.a),b=toScreenCss(obj.b);ctx.save();ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=width;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();drawSelectionHandles(obj,[a,b]);ctx.restore();return;}}
+    if(modules.cadPolylineWidth.isAffine(obj)){const original=obj.original,m=obj.matrix,screen=toScreenCss({x:0,y:0}),paths=modules.cadPolylineWidth.paths(original,.2/Math.max(state.camera.zoom,1e-9));ctx.save();ctx.translate(screen.x,screen.y);ctx.rotate(-rad(viewAngle()));ctx.scale(state.camera.zoom,state.camera.zoom);ctx.transform(m.a,-m.b,-m.c,m.d,m.tx,-m.ty);ctx.fillStyle=color;ctx.strokeStyle=color;ctx.lineWidth=width/state.camera.zoom;if(paths.length)for(const data of paths)ctx.fill(new Path2D(data));for(const e of modules.cadPolyline.get(original).edges){const data=e.type==='cadBezier'?modules.cadBezier.svgPath(e):e.type==='cadLine'?`M ${e.a.x} ${-e.a.y} L ${e.b.x} ${-e.b.y}`:modules.cadEllipse.svgPath({type:'cadEllipse',center:e.center,major:{x:e.radius,y:0},ratio:1,startParam:e.startAngle*Math.PI/180,sweepParam:e.sweep*Math.PI/180});ctx.stroke(new Path2D(data));}ctx.restore();return;}if(obj.type==='cadDxfRecord'){
+      for(const child of modules.cadBlocks.recordPreview(obj)){
+        if(state.toolset==='cad'&&(!modules.cadBlockReferences.visible(child,cadLayerVisible)||!cadLayerVisible(cadLayerForObject(child))))continue;
+        if(child.blockOwnerId===obj.id){
+          const highlight=isSelectedId(obj.id)||isSelectionPreviewId(obj.id)||obj.id===state.hoveredObjectId;
+          drawCadObject(highlight?{...child,__blockHighlight:true}:child,highlight||child.adaptiveColor?color:child.color||color,width);
+        }else drawCadObject(child,color,width);
+      }
+      return;
+    }if(obj.type==='cadDimension'){const p=modules.cadDimensionStyles.presentation(obj);if(p){drawCadObject(p,color,width);return;}const scene=modules.cadDimensionStyles.scene(obj);if(scene){const highlight=obj.__blockHighlight||isSelectedId(obj.id)||isSelectionPreviewId(obj.id)||obj.id===state.hoveredObjectId;for(const q of scene)drawCadObject(highlight?{...q,__blockHighlight:true}:q,highlight||q.adaptiveColor||modules.cadBlocks.appearance(q).adaptiveColor||q.color==='BYLAYER'||q.color==='BYBLOCK'?color:q.color||color,width);return;}}
     if(modules.cadBlocks.is(obj)){if(!objectInViewport(obj))return;const highlight=obj.__blockHighlight||isSelectedId(obj.id)||isSelectionPreviewId(obj.id)||obj.id===state.hoveredObjectId||obj.id===cadModifySourceId||obj.id.startsWith('__');for(const child of modules.cadBlocks.expand(obj)){if(!modules.cadBlockReferences.visible(child,cadLayerVisible)||!cadLayerVisible(child.cadLayer))continue;drawCadObject(highlight?{...child,__blockHighlight:true}:child,highlight?color:child.adaptiveColor?color:child.color||color,width);}return;}
     const polyRotating=modules.cadPolyline.is(obj)&&state.cadRotate?.phase==='target'&&state.cadRotate.objectIds.has(obj.id)&&state.cadRotate.base;
     if(!polyRotating&&obj.type!=='cadLine'&&!objectInViewport(obj))return;const selected=isSelectedId(obj.id),commandSource=obj.id===cadModifySourceId;ctx.save();ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=width;
     if(cadAppearanceEnabled||hasCadAppearance(obj)){const appearance=modules.cadBlocks.appearance(obj),strokeColor=(obj.adaptiveColor||appearance.adaptiveColor)?color:appearance.color,lineweight=appearance.lineweight,linetype=appearance.linetype,highlight=obj.__blockHighlight||selected||commandSource||isSelectionPreviewId(obj.id)||obj.id===state.hoveredObjectId;if(!highlight&&strokeColor){color=strokeColor;ctx.strokeStyle=color;ctx.fillStyle=color;}if(!highlight&&typeof lineweight==='number')ctx.lineWidth=Math.max(.5,lineweight*96/25.4);if(linetype==='DASHED')ctx.setLineDash([8,4]);else if(linetype==='CENTER')ctx.setLineDash([12,3,2,3]);}
-    const nativeStroke=modules.cadStroke.style(obj,modules.cadBlocks.appearance(obj).linetype,{settings:state.toolSettings,archive:state.dxfArchive,zoom:state.camera.zoom});if(nativeStroke.native){ctx.setLineDash(nativeStroke.dash);if(nativeStroke.dash.includes(0))ctx.lineCap='round';}
+    const nativeStroke=modules.cadStroke.style(obj,modules.cadBlocks.appearance(obj).linetype,{settings:state.toolSettings,archive:state.dxfArchive,zoom:state.camera.zoom,namedPattern:state.toolset==='cad'});if(nativeStroke.native){ctx.setLineDash(nativeStroke.dash);if(state.toolset==='cad'?nativeStroke.dots:nativeStroke.dash.includes(0))ctx.lineCap='round';}
     if(modules.cadPolyline.is(obj)){
       if(modules.cadPolylineWidth.has(obj)){ctx.save();const screen=toScreenCss({x:0,y:0});ctx.translate(screen.x,screen.y);ctx.rotate(-rad(viewAngle()));ctx.scale(state.camera.zoom,state.camera.zoom);for(const data of modules.cadPolylineWidth.paths(obj,.3/state.camera.zoom))ctx.fill(new Path2D(data));ctx.restore();}
       const z=state.camera.zoom,rect=cadRenderQueryBounds||viewportLocalBounds();
@@ -2419,7 +2937,7 @@
       }if(!nativeStroke.native||!nativeStroke.dash.length)ctx.stroke();if(selected&&obj.vertices.length<=500)drawSelectionHandles(obj,obj.vertices.map(toScreenCss));ctx.restore();return;
     }
     if(obj.type==='cadPoint'){const q=toScreenCss(obj.point);ctx.fillRect(q.x-1.5,q.y-1.5,3,3);}
-    else if(obj.type==='cadLine'||obj.type==='cadXline'||obj.type==='cadRay'){const clipped=obj.type==='cadLine'?obj:modules.geometryQuery.clipLine(obj,cadRenderQueryBounds||viewportLocalBounds());if(!clipped){ctx.restore();return;}const a=toScreenCss(clipped.a),b=toScreenCss(clipped.b);ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();drawSelectionHandles(obj,[a,b]);}
+    else if(obj.type==='cadLine'||obj.type==='cadXline'||obj.type==='cadRay'){const clipped=obj.type==='cadLine'?obj:modules.geometryQuery.clipLine(obj,cadRenderQueryBounds||viewportLocalBounds());if(!clipped){ctx.restore();return;}if(state.toolset==='cad'&&obj.type!=='cadLine'&&nativeStroke.native&&nativeStroke.dash.length)ctx.lineDashOffset=modules.cadStroke.clippedLinePhase(obj,clipped.a,nativeStroke.dash,state.camera.zoom);const a=toScreenCss(clipped.a),b=toScreenCss(clipped.b);ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();drawSelectionHandles(obj,[a,b]);}
     else if(obj.type==='cadEllipse'){drawNativeEllipse(obj);}
     else if(obj.type==='cadCircle'){const c=toScreenCss(obj.center);ctx.beginPath();ctx.arc(c.x,c.y,Math.max(.5,obj.radius*state.camera.zoom),0,Math.PI*2);ctx.stroke();if(selected)drawSelectionHandles(obj,[c]);}
     else if(obj.type==='cadArc'){const c=toScreenCss(obj.center),start=-rad((obj.startAngle||0)+viewAngle()),end=-rad((obj.startAngle||0)+(obj.sweep||0)+viewAngle());ctx.beginPath();ctx.arc(c.x,c.y,Math.max(.5,obj.radius*state.camera.zoom),start,end,obj.sweep>=0);ctx.stroke();if(selected)drawSelectionHandles(obj,[toScreenCss(cadArcPointAt(obj,0)),toScreenCss(cadArcPointAt(obj,1))]);}
@@ -2556,7 +3074,10 @@
     if(isSelectedId(obj.id)){const hs=[toScreenCss(obj.a),toScreenCss(obj.b)];if(isArcWall(obj))hs.push(toScreenCss(arcControlPoint(obj)));drawSelectionHandles(obj,hs);}ctx.restore();
   }
   function openingGeometry(obj) {
-    const wall=planGeometryIndex().wallsById.get(obj.wallId);if(!wall)return null;
+    const wall=planGeometryIndex().wallsById.get(obj.wallId);
+    return wall?openingGeometryOnWall109(obj,wall):null;
+  }
+  function openingGeometryOnWall109(obj,wall) {
     const total=Math.max(.000001,wallLength(wall)),t=obj.doorModel93?clamp(obj.t??.5,(obj.width||900)/total/2,1-(obj.width||900)/total/2):clamp(obj.t??.5,0,1),c=wallPointAt(wall,t),tan=wallTangentAt(wall,t),ux=tan.ux,uy=tan.uy,nx=-uy,ny=ux,width=obj.doorModel93?Math.min(obj.width||900,total):Math.min(obj.width||900,total*.9),halfT=(width/total)/2;
     const p1=wallPointAt(wall,clamp(t-halfT,0,1)),p2=wallPointAt(wall,clamp(t+halfT,0,1));
     return{wall,center:c,p1,p2,ux,uy,nx,ny,width,t1:clamp(t-halfT,0,1),t2:clamp(t+halfT,0,1)};
@@ -2709,26 +3230,203 @@
   function drawCadOperationPreview(){
     if(state.toolset!=='cad'||!cadOperationPreview)return;if(!cadContextTokenCurrent(cadOperationPreview.token)){cadOperationPreview=null;return;}
     const styles=getComputedStyle(document.documentElement);ctx.save();ctx.globalAlpha=.7;ctx.setLineDash([6,4]);
-    for(const o of cadOperationPreview.after||[])drawCadObject({...o,id:'__cad_preview__',color:styles.getPropertyValue('--accent').trim(),linetype:'CONTINUOUS',lineweight:null},styles.getPropertyValue('--accent').trim(),2);
+    const draftDefinitions=cadOperationPreview.addedDefinitions?.length?
+      new Map(cadOperationPreview.addedDefinitions.map(d=>[d.name.toUpperCase(),d])):null;
+    for(const o of cadOperationPreview.after||[]){
+      const views=draftDefinitions?.has(o.blockName?.toUpperCase())?modules.cadBlocks.expand(o,{draftDefinitions})
+        .filter(child=>modules.cadBlockReferences.visible(child,cadLayerVisible)):[o];
+      for(const view of views)drawCadObject({...view,id:'__cad_preview__',color:styles.getPropertyValue('--accent').trim(),linetype:'CONTINUOUS',lineweight:null},styles.getPropertyValue('--accent').trim(),2);
+    }
     for(const o of cadOperationPreview.removed||[])drawCadObject({...o,id:'__cad_preview__',color:styles.getPropertyValue('--danger').trim()},styles.getPropertyValue('--danger').trim(),4);
     ctx.restore();
   }
-  function materializeCadPolylineIds(obj,ownerId){const copy=modules.cadChangeSet.clone(obj);copy.id=ownerId;for(const v of copy.vertices||[]){if(/^__(?:break|offset|fillet|chamfer|topology|vertexedit|join|fit|fit_extend|boundary)_new_cadVertex_/.test(String(v.id)))v.id=uid('cadVertex');if(v.outgoing&&/^__(?:break|offset|fillet|chamfer|topology|vertexedit|join|fit|fit_extend|boundary)_new_cadEdge_/.test(String(v.outgoing.id)))v.outgoing.id=uid('cadEdge');}return modules.cadPolyline.validate(copy);}
-  function commitCadOperation(label,plan){
-    if(!plan?.after)return false;const originals=new Map((plan.before||[]).map(o=>[o.id,o])),used=new Set(),changes=[];
-    for(const o of plan.after){const before=originals.get(o.id),keep=before&&!used.has(o.id);if(keep)used.add(o.id);const ownerId=keep?o.id:uid(o.type),after=modules.cadPolyline.is(o)?materializeCadPolylineIds(o,ownerId):{...o,id:ownerId};changes.push({before:keep?before:null,after,index:keep?state.objects.indexOf(before):state.objects.length+changes.filter(c=>!c.before).length});}
-    for(const o of originals.values())if(!used.has(o.id))changes.push({before:o,after:null,index:state.objects.indexOf(o)});
-    const changed=commitCadChanges(label,changes);if(changed&&plan.topology==='cadPolyline'){setSelectionIds(new Set(changes.filter(c=>c.after).map(c=>c.after.id)));}
-    return changed;
+  function nextUnreservedCadId(kind,reserved){
+    let id;
+    do{
+      id=Number.isSafeInteger(state.nextId)&&state.nextId<Number.MAX_SAFE_INTEGER?uid(kind):stableId(kind);
+    }while(reserved.has(id));
+    reserved.add(id);
+    return id;
   }
-  function freshenCadObjectIds(obj){
-    obj=modules.cadDimensionAssociation.detached(obj);const copy=modules.cadChangeSet.clone(obj);copy.id=uid(copy.type||'cadObject');
+  function cadPolylineIdAllocator(plannedPolylines,objects=state.objects){
+    const reserved={cadVertex:new Set(),cadEdge:new Set()};
+    for(const owners of [objects,plannedPolylines])for(const owner of owners){
+      if(!modules.cadPolyline.is(owner))continue;
+      for(const vertex of owner.vertices){
+        reserved.cadVertex.add(vertex.id);
+        if(vertex.outgoing)reserved.cadEdge.add(vertex.outgoing.id);
+      }
+    }
+    return kind=>nextUnreservedCadId(kind,reserved[kind]);
+  }
+  function cadArrayEditIdAllocator(objects,planned=[]){
+    let allocatePolyline,reservedOwners,reservedGroups;
+    return kind=>{
+      if(kind==='cadVertex'||kind==='cadEdge'){
+        allocatePolyline??=cadPolylineIdAllocator(planned,objects);
+        return allocatePolyline(kind);
+      }
+      if(kind==='cadArray'){
+        if(!reservedGroups){
+          reservedGroups=new Set();
+          for(const list of [objects,planned])for(const object of list){
+            if(object.array104)reservedGroups.add(object.array104.id);
+          }
+        }
+        return nextUnreservedCadId(kind,reservedGroups);
+      }
+      if(!reservedOwners){
+        reservedOwners=new Set();
+        for(const list of [objects,planned])for(const object of list)reservedOwners.add(object.id);
+      }
+      return nextUnreservedCadId(kind,reservedOwners);
+    };
+  }
+  function materializeCadPolylineIds(obj,ownerId,before,allocateId){
+    const copy=modules.cadChangeSet.clone(obj);
+    const oldVertices=new Set((before?.vertices||[]).map(v=>v.id)),oldEdges=new Set((before?.vertices||[]).map(v=>v.outgoing?.id));
+    copy.id=ownerId;
+    for(const vertex of copy.vertices){
+      if(!oldVertices.has(vertex.id)&&/^__(?:break|offset|fillet|chamfer|topology|vertexedit|join|fit|fit_extend|boundary)_new_cadVertex_/.test(String(vertex.id)))vertex.id=allocateId('cadVertex');
+      const edge=vertex.outgoing;
+      if(edge&&!oldEdges.has(edge.id)&&/^__(?:break|offset|fillet|chamfer|topology|vertexedit|join|fit|fit_extend|boundary)_new_cadEdge_/.test(String(edge.id)))edge.id=allocateId('cadEdge');
+    }
+    return modules.cadPolyline.validate(copy);
+  }
+  function commitCadOperation(label,plan){
+    if(!plan?.after)return false;
+    const splitsEdge=plan.kind==='POLYLINE_VERTEX_INSERT';
+    const mergesEdges=plan.kind==='POLYLINE_VERTEX_DELETE'&&Boolean(plan.retainedEdgeId);
+    const peditBoundary=label==='PE'&&(plan.convert===true||Boolean(plan.splitSource));
+    const refinedSpline=plan.kind==='REFINE SPLINE';
+    const preserveBoundaryPoints=refinedSpline||label==='BR'||label==='LEN'||label==='PE'&&Boolean(plan.splitSource)||/^(?:TRIM|EXTEND)(?: |$)/i.test(label);
+    const corner=['F','CH'].includes(label);
+    const trimsCorner=corner&&Boolean(plan.before?.length);
+    const editsBoundary=splitsEdge||mergesEdges||peditBoundary||trimsCorner||preserveBoundaryPoints||plan.reverseFitted;
+    const editsVertexTopology=plan.kind==='POLYLINE_VERTEX_INSERT'||plan.kind==='POLYLINE_VERTEX_DELETE';
+    if(label==='J'&&cadJoinBreaksIncomingReference(plan)||label==='PE'&&plan.join===true&&cadEditBreaksIncomingDxfReference(plan))throw Error('join-dxf-owner-protected');
+    if(label==='O'&&cadOffsetEraseProtected(plan))throw Error('offset-dxf-reference-protected');
+    if((corner||label==='PE'&&!plan.join||editsBoundary||editsVertexTopology)&&cadBoundaryBreaksIncomingDxfReference(plan))throw Error('boundary-dxf-reference-protected');
+    const previous=state.objects,nextId=state.nextId;
+    try{
+      const originals=new Map((plan.before||[]).map(o=>[o.id,o])),used=new Set(),changes=[];
+      const polylines=plan.after.filter(modules.cadPolyline.is);
+      const allocateId=polylines.length?cadPolylineIdAllocator(polylines):null;
+      const joins=label==='J'||label==='PE'&&plan.join===true;
+      const joinedSources=joins?(plan.joinedSources??(plan.after.length===1?new Map([[plan.after[0],[...originals.keys()]]]):null)):null;
+      const retypePointSource=Boolean(joinedSources||plan.convert);
+      const boundaryFragments=editsBoundary||joinedSources?new Map([...originals.keys()].map(id=>[id,{
+        ids:[],corner:trimsCorner,preserveBoundaryPoints,retypePointSource,refinedSpline,reverseFitted:plan.reverseFitted,
+        breakSource:label==='BR',
+      }])):undefined;
+      const vertexEdit=boundaryFragments?.get(plan.ownerId);
+      if(vertexEdit&&splitsEdge)vertexEdit.splitEdgeId=plan.edgeId;
+      if(vertexEdit&&mergesEdges)vertexEdit.merge={removed:plan.removedEdgeId,retained:plan.retainedEdgeId};
+      let reservedOwners;
+      for(const o of plan.after){
+        const splitSource=plan.splitSources?.get(o)??plan.splitSource;
+        const before=originals.get(o.id),keep=before&&(!splitSource||before===splitSource)&&!used.has(o.id);
+        if(keep)used.add(o.id);
+        const identitySource=splitSource??(keep?before:null);
+        const ownerId=keep?o.id:nextUnreservedCadId(o.type,reservedOwners??=new Set(state.objects.map(owner=>owner.id)));
+        const after=modules.cadPolyline.is(o)?materializeCadPolylineIds(o,ownerId,identitySource,allocateId):{...o,id:ownerId};
+        const boundarySource=splitSource??before;
+        if(editsBoundary&&boundarySource){
+          const edit=boundaryFragments.get(boundarySource.id);
+          if(edit){
+            edit.ids.push(ownerId);
+            if(boundarySource.curveFit)(edit.fittedDrafts??=new Map()).set(ownerId,o);
+            if(boundarySource.curveFit?.kind==='arc'&&splitsEdge)edit.arcFitExactInsert=true;
+          }
+        }
+        for(const sourceId of joinedSources?.get(o)||[]){
+          const edit=boundaryFragments.get(sourceId);
+          if(!edit)continue;
+          edit.ids.push(ownerId);
+          if(originals.get(sourceId)?.curveFit)(edit.fittedJoinDrafts??=new Map()).set(ownerId,o);
+        }
+        if(trimsCorner&&plan.cornerSourceEdges?.size){
+          const publishedEdges=new Map();
+          o.vertices.forEach((vertex,index)=>{
+            if(vertex.outgoing)publishedEdges.set(vertex.outgoing.id,after.vertices[index].outgoing.id);
+          });
+          for(const [sourceId,edges] of plan.cornerSourceEdges){
+            const edit=boundaryFragments.get(sourceId);
+            edit.cornerEdges=new Map();
+            for(const [oldEdge,edge] of edges){
+              if(publishedEdges.has(edge))edit.cornerEdges.set(oldEdge,publishedEdges.get(edge));
+            }
+            if(!edit.ids.includes(ownerId))edit.ids.push(ownerId);
+          }
+        }
+        changes.push({before:keep?before:null,after,index:keep?state.objects.indexOf(before):state.objects.length+changes.filter(c=>!c.before).length});
+      }
+      for(const o of originals.values())if(!used.has(o.id))changes.push({before:o,after:null,index:state.objects.indexOf(o)});
+      const changed=commitCadChanges(label,changes,{joinBoundaries:joins,...(boundaryFragments?{boundaryFragments}:{})});if(changed&&plan.topology==='cadPolyline'){setSelectionIds(new Set(changes.filter(c=>c.after).map(c=>c.after.id)));}
+      return changed;
+    }finally{
+      // ID reservations belong to this edit only if its new object array was published.
+      if(state.objects===previous)state.nextId=nextId;
+    }
+  }
+  function freshenCadObjectIds(obj,reservedOwners,allocatePolylineId){
+    obj=modules.cadDimensionAssociation.detached(obj);const copy=modules.cadChangeSet.clone(obj);
+    copy.id=nextUnreservedCadId(copy.type||'cadObject',reservedOwners);
     delete copy.array104;
-    if(modules.cadPolyline.is(copy)){copy.id=uid('cadPolyline');copy.vertices=copy.vertices.map(v=>({...v,id:uid('cadVertex'),x:v.x,y:v.y,...(v.outgoing?{outgoing:{...v.outgoing,id:uid('cadEdge')}}:{})}));modules.cadPolyline.validate(copy);}
-    if(copy.type==='cadHatch'){copy.sourceBoundaryId=null;delete copy.sourceBoundaryIds;delete copy.boundarySourceGroups95;}return copy;
+    if(modules.cadPolyline.is(copy)){
+      for(const vertex of copy.vertices){
+        vertex.id=allocatePolylineId('cadVertex');
+        if(vertex.outgoing)vertex.outgoing.id=allocatePolylineId('cadEdge');
+      }
+      modules.cadPolyline.validate(copy);
+    }
+    if(copy.type==='cadHatch'){copy.sourceBoundaryId=null;delete copy.sourceBoundaryIds;delete copy.boundarySourceGroups95;delete copy.boundaryFace120;}return copy;
   }
   function cadTransformSelectedObjects(ids){return [...ids].map(id=>cadContext?.getById(id)||state.objects.find(o=>o.id===id)).filter(o=>o&&cadSourceKind(o)==='cad-source'&&cadPolicy(o.id,'modify').allowed&&modules.cadTransformOperations.supports(o));}
-  function planCadMatrix(ids,matrix,{copy=false}={}){if(!modules.cadTransformOperations.validMatrix(matrix))return null;const before=cadTransformSelectedObjects(ids);if(!before.length)return null;const after=before.map(o=>modules.cadTransformOperations.transform(modules.cadChangeSet.clone(o),matrix)).filter(Boolean);if(after.length!==before.length)return null;return{kind:copy?'COPY':'TRANSFORM',before,after,copy:Boolean(copy),matrix};}
+  let cadNativePlacementCache=null;
+  function cadNativePlacementAllowed(o){
+    return o?.type==='cadDxfRecord'&&o.recordType==='INSERT'&&cadSourceKind(o)==='cad-source'&&
+      cadContext.getById(o.id)===o&&cadContext.policy(o.id,'modify').allowed&&!modules.architecturalDxf.isInvisible(o);
+  }
+  function cadNativePlacementPlanner(preview=true,mirror=false){
+    const {objects,blockDefinitions:definitions,dxfArchive:archive}=state;
+    if(mirror)return modules.architecturalDxf.attributedInsertLifter({objects,definitions,archive,preview,keepAffine:true});
+    if(!preview)return modules.architecturalDxf.attributedInsertLifter({objects,definitions,archive});
+    const cache=cadNativePlacementCache;
+    if(cache?.objects===objects&&cache.definitions===definitions&&cache.archive===archive)return cache.planner;
+    const planner=modules.architecturalDxf.attributedInsertLifter({objects,definitions,archive,preview});
+    cadNativePlacementCache={objects,definitions,archive,planner};
+    return planner;
+  }
+  function planCadEllipseQuadrants(plan){
+    return modules.cadDimensionAssociation.ellipseQuadrantDependents(state.objects,plan,{
+      defer:o=>cadLayerFrozen(cadLayerForObject(o))
+    });
+  }
+  function planCadMatrix(ids,matrix,{copy=false,nativePlacement=false,allowNativeScale=false,allowNativeMirror=false,mirrorPreview=true}={}){
+    const T=modules.cadTransformOperations;
+    if(!T.validMatrix(matrix))return null;
+    const before=cadTransformSelectedObjects(ids);
+    const native=nativePlacement?[...ids].map(id=>cadContext.getById(id)).filter(o=>o?.type==='cadDxfRecord'):[];
+    if(native.some(o=>!cadNativePlacementAllowed(o)))return null;
+    if(native.length)before.push(...native);
+    if(!before.length)return null;
+    const nativeMirror=native.length>0&&allowNativeMirror;
+    const planner=native.length?cadNativePlacementPlanner(mirrorPreview,nativeMirror):null;
+    const after=before.map(o=>o.type==='cadDxfRecord'?
+      planner.modelPlacement(o,matrix,{copy,allowScale:allowNativeScale,allowMirror:nativeMirror}):
+      T.transform(modules.cadChangeSet.clone(o),matrix)).filter(Boolean);
+    if(after.length!==before.length)return null;
+    const linked=copy?[]:modules.cadDimensionAssociation.scaledArcDependents(state.objects,before,after,matrix,
+      o=>!cadLayerFrozen(cadLayerForObject(o))&&cadPolicy(o.id,'modify').allowed);
+    const primaryCount=before.length;
+    for(const change of linked){before.push(change.before);after.push(change.after);}
+    const plan={kind:copy?'COPY':'TRANSFORM',before,after,copy:Boolean(copy),matrix,
+      ...(linked.length?{primaryCount}:{}),...(native.length&&allowNativeScale?{allowNativeScale:true}:{}),
+      ...(nativeMirror?{nativeMirror:true,addedDefinitions:planner.definitions,blockRecords:planner.blockRecords}:{})};
+    const quadrants=planCadEllipseQuadrants(plan);
+    return quadrants!==plan&&cadNativeDimensionPlanBlocked(quadrants)?null:quadrants;
+  }
   function planCadArray(ids,{columns=1,rows=1,dx=0,dy=0}={}){return modules.cadTransformOperations.planRectangularArray(cadTransformSelectedObjects(ids),cadUcsFrame96(),{columns,rows,dx,dy});}
   function planCadPolarArray(ids,options){return modules.cadTransformOperations.planPolarArray(cadTransformSelectedObjects(ids),options);}
   function planCadPathArray(ids,path,options){
@@ -2737,11 +3435,26 @@
   }
   const cadPointInRect=(p,r)=>Boolean(p&&r&&p.x>=r.minx&&p.x<=r.maxx&&p.y>=r.miny&&p.y<=r.maxy);
   function cadStretchCandidates(region,options={}){return modules.cadStretch.candidates(cadTransformSelectedObjects(new Set(cadWorkObjects().map(o=>o.id))),region,{geometry:cadGeometry,...options});}
-  function planCadStretch(selection,delta){const ids=selection?.wholeIds?new Set([...selection.wholeIds,...selection.regions.flatMap(r=>r.ids)]):new Set(cadStretchCandidates(selection));return modules.cadStretch.plan(cadTransformSelectedObjects(ids),selection,delta);}
+  function planCadStretch(selection,delta){
+    const ids=selection?.wholeIds?new Set([...selection.wholeIds,...selection.regions.flatMap(r=>r.ids)]):new Set(cadStretchCandidates(selection));
+    return modules.cadStretch.plan(cadTransformSelectedObjects(ids),selection,delta,{byId:id=>cadContext?.getById(id)});
+  }
   function cadTransformPlanChanges(plan,groupId=null){
     const changes=[];
+    const allocateId=(plan.copy||plan.topology==='cadPolyline')&&plan.after.some(modules.cadPolyline.is)?cadPolylineIdAllocator(plan.after):null;
+    const reservedOwners=plan.copy?new Set(state.objects.map(owner=>owner.id)):null;
+    let nativeCopies;
     if(plan.copy){for(const [i,candidate] of plan.after.entries()){
-      const after=freshenCadObjectIds(candidate);
+      let after=freshenCadObjectIds(candidate,reservedOwners,allocateId);
+      if(candidate.type==='cadDxfRecord'&&!plan.nativeMirror){
+        const size=plan.copyGroupSize||plan.before.length,source=plan.before[i%size];
+        const matrix=plan.copyPlacements?.[Math.floor(i/size)]||plan.matrix;
+        nativeCopies??=cadNativePlacementPlanner(false);
+        const transformed=cadNativePlacementAllowed(source)&&nativeCopies.modelPlacement(source,matrix,
+          {copy:true,allowScale:plan.allowNativeScale===true});
+        if(!transformed)throw Error('target-not-modifiable');
+        after={...transformed,id:after.id};
+      }
       if(groupId){
         const {slot,matrix}=plan.placements[Math.floor(i/plan.copyGroupSize)];
         const source=plan.before[i%plan.copyGroupSize];
@@ -2750,7 +3463,7 @@
       }
       changes.push({before:null,after,index:state.objects.length+changes.length});
     }}else for(let i=0;i<plan.after.length;i++){
-      const before=plan.before[i],after=plan.after[i];changes.push({before,after,index:state.objects.indexOf(before)});
+      const before=plan.before[i],candidate=plan.after[i],after=allocateId&&modules.cadPolyline.is(candidate)?materializeCadPolylineIds(candidate,before.id,before,allocateId):candidate;changes.push({before,after,index:state.objects.indexOf(before)});
     }
     // A copied hatch may only point to boundary copies in the same placement.
     if(changes.some(c=>modules.cadHatchCurves.is(c.after)||plan.copy&&c.after?.type==='cadDimension')){
@@ -2777,8 +3490,9 @@
     if(plan.copy){
       if(groupId)return changes;
       const T=modules.cadTransformOperations;
-      if(plan.copyPlacements)return plan.copyPlacements.flatMap((matrix,i)=>T.copyArrayGroups(state.objects,plan.before,changes.slice(i*plan.copyGroupSize,(i+1)*plan.copyGroupSize),matrix,uid));
-      return T.copyArrayGroups(state.objects,plan.before,changes,plan.matrix,uid);
+      const allocateGroup=cadArrayEditIdAllocator(state.objects);
+      if(plan.copyPlacements)return plan.copyPlacements.flatMap((matrix,i)=>T.copyArrayGroups(state.objects,plan.before,changes.slice(i*plan.copyGroupSize,(i+1)*plan.copyGroupSize),matrix,allocateGroup));
+      return T.copyArrayGroups(state.objects,plan.before,changes,plan.matrix,allocateGroup);
     }
     return modules.cadTransformOperations.transformArrayGroups(state.objects,changes,plan.matrix);
   }
@@ -2824,23 +3538,59 @@
   }
   function commitCadTransformPlan(label,plan){
     if(!plan?.after?.length&&!(plan?.kind==='ARRAYEDIT'&&plan.edits?.length))return false;
-    if(plan.reset){
-      const {id,recipe,items}=plan.reset;
-      plan=planCadArrayRevision(id,recipe,{action:'reset',items,allocate:uid});
-      if(!plan)return false;
+    const gripIssue=label.startsWith('GRIP ')&&cadGripDropsDxfReference(plan);
+    if(gripIssue){
+      setCommandStatus(cadFaultMessage(gripIssue),'error');
+      return false;
     }
-    let changes;
-    if(plan.kind==='ARRAYEDIT'){
-      const groupId=plan.before[0].array104.id,positions=new Map(state.objects.map((o,i)=>[o.id,i]));
-      let insertIndex=state.objects.length;
-      changes=plan.edits.map(c=>({...c,index:c.before?positions.get(c.before.id):insertIndex++}));
-      if(plan.additions)changes.push(...cadTransformPlanChanges(plan.additions,groupId));
-    }else{
-      if(plan.editableArray&&(!plan.placements?.length||plan.after.length>modules.cadTransformOperations.arrayLimit))return false;
-      changes=cadTransformPlanChanges(plan,plan.editableArray?uid('cadArray'):null);
+    const previous=state.objects,nextId=state.nextId;
+    try{
+      if(plan.nativeMirror){
+        if(label!=='MI'||plan.before.some(o=>cadContext.getById(o.id)!==o))return false;
+        const source=plan.before.slice(0,plan.primaryCount??plan.before.length);
+        plan=planCadMatrix(new Set(source.map(o=>o.id)),plan.matrix,{copy:plan.copy,nativePlacement:true,
+          allowNativeMirror:true,mirrorPreview:false});
+        if(!plan?.nativeMirror)return false;
+      }
+      const allocate=cadArrayEditIdAllocator(state.objects);
+      if(plan.reset){
+        const {id,recipe,items}=plan.reset;
+        plan=planCadArrayRevision(id,recipe,{action:'reset',items,allocate});
+        if(!plan)return false;
+      }
+      let changes;
+      if(plan.kind==='ARRAYEDIT'){
+        const groupId=plan.before[0].array104.id,positions=new Map(state.objects.map((o,i)=>[o.id,i]));
+        let insertIndex=state.objects.length;
+        changes=plan.edits.map(c=>({...c,index:c.before?positions.get(c.before.id):insertIndex++}));
+        if(plan.additions)changes.push(...cadTransformPlanChanges(plan.additions,groupId));
+      }else{
+        if(plan.editableArray&&(!plan.placements?.length||plan.after.length>modules.cadTransformOperations.arrayLimit))return false;
+        changes=cadTransformPlanChanges(plan,plan.editableArray?allocate('cadArray'):null);
+      }
+      const linkedIds=new Set(plan.primaryCount==null?[]:plan.before.slice(plan.primaryCount).map(o=>o.id));
+      const nativeChanges=changes.filter(c=>c.before?.type==='cadDxfRecord');
+      const nativePlacement=nativeChanges.length?new Map():null;
+      if(nativePlacement){
+        if(!plan.nativeMirror&&!['M','RO','SC'].includes(label))return false;
+        for(const {before,after} of nativeChanges){
+          if(plan.nativeMirror){nativePlacement.set(before,after);continue;}
+          const expected=cadNativePlacementAllowed(before)&&cadNativePlacementPlanner().modelPlacement(before,plan.matrix,
+            {allowScale:label==='SC'});
+          if(!expected||JSON.stringify(expected)!==JSON.stringify(after))return false;
+          nativePlacement.set(before,after);
+        }
+      }
+      const resultIds=changes.flatMap(c=>c.after&&!linkedIds.has(c.after.id)?[c.after.id]:[]),changed=commitCadChanges(label,changes,{
+        arrayMembership:Boolean(plan.editableArray||plan.kind==='ARRAYEDIT'||plan.copy&&changes.some(c=>c.after?.array104)),
+        boundaryFragments:cadLengthenDimensionFragments(plan),
+        ...(nativePlacement?{nativePlacement}:{}),
+        ...(plan.nativeMirror&&plan.addedDefinitions.length?{addedDefinitions:plan.addedDefinitions,dxfArchiveChange:{blockRecords:plan.blockRecords}}:{})
+      });
+      if(changed){setSelectionIds(new Set(resultIds));recordEdit('cad-transform',{command:label,count:resultIds.length,copy:Boolean(plan.copy)});updateAll();}return changed;
+    }finally{
+      if(state.objects===previous)state.nextId=nextId;
     }
-    const resultIds=changes.flatMap(c=>c.after?[c.after.id]:[]),changed=commitCadChanges(label,changes,{arrayMembership:Boolean(plan.editableArray||plan.kind==='ARRAYEDIT'||plan.copy&&changes.some(c=>c.after?.array104))});
-    if(changed){setSelectionIds(new Set(resultIds));recordEdit('cad-transform',{command:label,count:resultIds.length,copy:Boolean(plan.copy)});updateAll();}return changed;
   }
   let connectedCadCache=null;
   function selectCadConnected(seedId=state.selectedObjectId){
@@ -2883,7 +3633,7 @@
 
   function updateContextBar(){
     const capsuleObject=state.toolset==='plan'&&state.activeTool==='select'&&selectionIds().size===1?state.objects.find(o=>o.id===[...selectionIds()][0]):null;
-    const contextTools=new Set(['stair','line','polyline','rectangle','circle','arc','polygon','ellipse','trim','extend','wall','door','window','constraint','space','move','copy','rotate','mirror','scale','stretch','array','align','lengthen','pedit','break','offset','fillet','chamfer','reconstruct']);const shouldShow=Boolean(state.calibration)||contextTools.has(state.activeTool)||Boolean(capsuleObject?.type==='stair')||Boolean(cadGripDraft)||Boolean(state.toolset==='cad'&&cadCommandSession?.describe?.()?.actions?.length);
+    const contextTools=new Set(['stair','line','polyline','rectangle','circle','arc','polygon','ellipse','trim','extend','wall','door','window','constraint','space','move','copy','rotate','mirror','scale','stretch','array','align','lengthen','pedit','break','offset','fillet','chamfer','reconstruct']);const cadCallout=state.toolset==='cad'&&state.activeTool==='leader'?state.annotationDraft:null;const shouldShow=Boolean(cadCallout)||Boolean(state.calibration)||contextTools.has(state.activeTool)||Boolean(capsuleObject?.type==='stair')||Boolean(cadGripDraft)||Boolean(state.toolset==='cad'&&cadCommandSession?.describe?.()?.actions?.length);
     const contextOwner106=[state.toolset,state.activeTool,cadCommandSession?.activeId||'',[...selectionIds()].sort().join(',')].join('|');if(shouldShow&&dom.contextBar.dataset.owner106===contextOwner106&&dom.contextFields.contains(document.activeElement)&&['INPUT','SELECT'].includes(document.activeElement.tagName)&&!state.dragEdit)return;dom.contextBar.dataset.owner106=contextOwner106;
     dom.contextBar.hidden=!shouldShow;
     if(!shouldShow){dom.contextFields.innerHTML='';return;}
@@ -2892,15 +3642,21 @@
     const contextTitleWrap=dom.contextToolName.closest('.context-title-wrap');const showContextTitle=Boolean(state.calibration)||state.activeTool==='constraint';if(contextTitleWrap)contextTitleWrap.hidden=!showContextTitle;
     dom.contextFields.innerHTML='';
     let hint=t('hint.select');
+    if(cadCallout){
+      const bends=cadCallout.phase==='bends',finish=bends&&cadCallout.points.length>=2;
+      const options=bends?[['annotation.leaderUndoBend','BACK',!finish],['annotation.leaderPlaceCaption','',!finish]]:cadCallout.phase==='textPoint'?[['annotation.leaderBends','BENDS',false]]:[];
+      for(const [label,option,disabled] of options){const b=document.createElement('button');b.type='button';b.className='context-choice';b.textContent=t(label);b.disabled=disabled;b.onclick=()=>{cadLeaderDraftAction(option);if(dom.annotationTextBackdrop.hidden)host.focus();};dom.contextFields.append(b);}
+      dom.contextHint.textContent=t(bends?'annotation.leaderNextBend':cadCallout.phase==='textPoint'?'annotation.leaderTextPoint':'annotation.leaderAnchor');return;
+    }
     if(state.calibration){dom.contextToolName.textContent=t('context.calibration');dom.contextHint.textContent=state.calibration.p1?t('hint.calibrationSecond'):t('hint.calibrationFirst');return;}
-    if(state.toolset==='cad'&&modules.nativeTransformCommands.ids.includes(cadCommandSession?.activeId)&&cadCommandSession.describe()?.actions?.length){for(const a of cadCommandSession.describe().actions){const b=document.createElement('button');b.type='button';b.className='context-choice'+(a.active?' active':'');b.textContent=t(a.labelKey);b.onclick=()=>dispatchActiveCadCommandAction(a.id);dom.contextFields.append(b);}dom.contextHint.textContent=t('cadTransform.'+cadCommandSession.describe().phase,{count:cadCommandSession.describe().count});return;}
+    if(state.toolset==='cad'&&modules.nativeTransformCommands.ids.includes(cadCommandSession?.activeId)&&cadCommandSession.describe()?.actions?.length){for(const a of cadCommandSession.describe().actions){const b=document.createElement('button');b.type='button';b.className='context-choice'+(a.active?' active':'');b.textContent=t(a.labelKey);b.onclick=()=>dispatchActiveCadCommandAction(a.id);dom.contextFields.append(b);}const hintPhase=cadCommandSession.describe().phase;dom.contextHint.textContent=t('cadTransform.'+(hintPhase==='arrayEditOption'?'arrayEditApply':hintPhase),{count:cadCommandSession.describe().count});return;}
     if(state.toolset==='cad'&&[...modules.cadStroke.settingIds,...modules.nativeDimensionTextEdit.ids,...modules.nativeTextEdit.ids,...modules.nativeSetByLayer.ids,...modules.nativeDimensionChains.ids,...modules.nativeRadialDimension.ids,...modules.nativeLinearDimension.ids,...modules.nativeAngularDimension.ids,...modules.nativeArcDimension.ids,...modules.nativeJoggedDimension.ids,...modules.nativeCreationAppearance.ids,...modules.plotTransparency.ids,...modules.nativeDimensionAngular.ids,...modules.nativeOrdinate.ids].includes(cadCommandSession?.activeId)){const desc=cadCommandSession.describe();for(const action of desc.actions||[]){const b=document.createElement('button');b.type='button';b.className='context-choice';b.textContent=t(action.labelKey);b.onclick=()=>dispatchActiveCadCommandAction(action.id);dom.contextFields.append(b);}dom.contextHint.textContent=modules.nativeDimensionTextEdit.ids.includes(cadCommandSession.activeId)?t((cadCommandSession.activeId==='DIMEDIT'?'cad101.dimedit.':'cad101.dimtext.')+desc.phase):modules.nativeTextEdit.ids.includes(cadCommandSession.activeId)?t(cadCommandSession.activeId==='TEXTEDITMODE'?'cad100.textedit.preference':'cad100.textedit.'+desc.phase):modules.cadDimensionCurrent.sizeVariable(cadCommandSession.activeId)?t('cad101.dimension.size'):cadCommandSession.activeId==='DIMSCALE'?t('cad101.dimension.scale'):modules.cadDimensionCurrent.notationTextVariable(cadCommandSession.activeId)?t(cadCommandSession.activeId==='DIMDSEP'?'cad101.dimension.separator':'cad101.dimension.post'):modules.cadDimensionCurrent.notationRealVariable(cadCommandSession.activeId)?t('cad101.dimension.factor'):modules.cadDimensionCurrent.notationSwitchVariable(cadCommandSession.activeId)?t('cad100.dimension.switch'):modules.cadDimensionCurrent.notationVariable(cadCommandSession.activeId)?t('cad101.dimension.notation'):cadCommandSession.activeId==='DIMDEC'?t('cad100.dimension.precision'):cadCommandSession.activeId==='DIMFRAC'?t('cad100.dimension.fraction'):modules.nativeRadialDimension.ids.includes(cadCommandSession.activeId)?t('cad99.radial.phase.'+desc.phase):modules.nativeLinearDimension.ids.includes(cadCommandSession.activeId)?t('cad99.linear.phase.'+desc.phase):modules.nativeAngularDimension.ids.includes(cadCommandSession.activeId)?t('cad99.angular.phase.'+desc.phase):modules.nativeDimensionChains.ids.includes(cadCommandSession.activeId)?t('cad98.chain.phase.'+desc.phase):t((modules.nativeDimensionAngular.ids.includes(cadCommandSession.activeId)?'cad98.angular.':modules.plotTransparency.ids.includes(cadCommandSession.activeId)?'cad98.plot.':modules.nativeCreationAppearance.ids.includes(cadCommandSession.activeId)?'cad98.appearance.':modules.nativeJoggedDimension.ids.includes(cadCommandSession.activeId)?'cad98.jog.phase.':cadCommandSession.activeId==='DIMARC'?'cad96.arcDim.phase.':'cad96.ordinate.phase.')+desc.phase);return;}
-    if(state.toolset==='cad'&&modules.nativeDimensionAssociation.ids.includes(cadCommandSession?.activeId)){const desc=cadCommandSession.describe();for(const a of desc.actions||[]){const b=document.createElement('button');b.type='button';b.className='context-choice';b.textContent=t(a.labelKey);b.onclick=()=>dispatchActiveCadCommandAction(a.id);dom.contextFields.append(b);}dom.contextHint.textContent=t('cad96.dimLink.'+(desc.phase==='select'?'select':desc.phase==='source'?'sourcePrompt':cadCommandSession.view?.slot));return;}
+    if(state.toolset==='cad'&&modules.nativeDimensionAssociation.ids.includes(cadCommandSession?.activeId)){const desc=cadCommandSession.describe();for(const a of desc.actions||[]){const b=document.createElement('button');b.type='button';b.className='context-choice';b.textContent=t(a.labelKey);b.onclick=()=>dispatchActiveCadCommandAction(a.id);dom.contextFields.append(b);}dom.contextHint.textContent=t('cad96.dimLink.'+(desc.phase==='select'?'select':desc.phase==='source'?'sourcePrompt':desc.phase==='keepArc'?'keepArcPrompt':cadCommandSession.view?.slot));return;}
     if(state.toolset==='cad'&&modules.nativeEditCommands.ids.includes(cadCommandSession?.activeId)){const desc=cadCommandSession.describe();for(const a of desc.actions||[]){const b=document.createElement('button');b.type='button';b.className='context-choice';b.textContent=t(a.labelKey);b.disabled=a.enabled===false;b.onclick=()=>dispatchActiveCadCommandAction(a.id);dom.contextFields.append(b);}dom.contextHint.textContent=t(cadCommandSession?.activeId==='PE'?'cad89.pe.'+desc.phase:'cadAdvanced.phase.'+desc.phase);return;}
-    if(state.toolset==='cad'&&modules.nativeModifyCommands.ids.includes(cadCommandSession?.activeId)){const desc=cadCommandSession.describe();for(const a of desc.actions||[]){const b=document.createElement('button');b.type='button';b.className='context-choice'+(a.active?' active':'');b.disabled=a.enabled===false;b.textContent=t(a.labelKey);b.onclick=()=>{const r=dispatchActiveCadCommandAction(a.id);updateContextBar();return r;};dom.contextFields.append(b);}dom.contextHint.textContent=t('cadEdit.phase.'+(desc.id==='J'&&desc.phase!=='joinTargets'?'join'+(desc.phase==='source'?'Source':'Second'):desc.phase));return;}
+    if(state.toolset==='cad'&&modules.nativeModifyCommands.ids.includes(cadCommandSession?.activeId)){const desc=cadCommandSession.describe();for(const a of desc.actions||[]){const b=document.createElement('button');b.type='button';b.className='context-choice'+(a.active?' active':'');b.disabled=a.enabled===false;b.textContent=t(a.labelKey);b.onclick=()=>{const r=dispatchActiveCadCommandAction(a.id);updateContextBar();return r;};dom.contextFields.append(b);}dom.contextHint.textContent=t('cadEdit.phase.'+(desc.id==='J'&&!['joinTargets','joinMultiple'].includes(desc.phase)?'join'+(desc.phase==='source'?'Source':'Second'):desc.phase));return;}
     if(state.toolset==='cad'&&cadTrimState&&['trim','extend'].includes(state.activeTool)){for(const [label,option]of [['quick','Q'],['standard','S'],['edge','E'],['project','P'],['fence','F'],['crossing','C'],['undo','U']]){const b=document.createElement('button');b.type='button';b.className='context-choice';b.textContent=t('cadEdit.'+label);b.onclick=()=>cadTrimOption(option);dom.contextFields.append(b);}dom.contextHint.textContent=t(cadTrimState.phase==='boundaries'?'cadEdit.boundaries':'cadEdit.targets');return;}
     if(state.toolset==='cad'&&modules.nativeDrawCommands.ids.includes(cadCommandSession?.activeId)){for(const a of cadCommandSession.describe()?.actions||[]){const b=document.createElement('button');b.type='button';b.className='context-choice'+(a.active?' active':'');b.textContent=t(a.labelKey);b.onclick=()=>dispatchActiveCadCommandAction(a.id);dom.contextFields.append(b);}dom.contextHint.textContent=t('cadDraw.hint');return;}
-    if(cadGripDraft){for(const mode of modules.cadGrips.modes){const b=document.createElement('button');b.type='button';b.className='context-choice'+(cadGripDraft.mode===mode?' active':'');b.textContent=t('cadGrip.'+mode);b.onclick=()=>cadGripMode(mode);dom.contextFields.append(b);}const copy=document.createElement('button');copy.type='button';copy.className='context-choice'+(cadGripDraft.copy?' active':'');copy.textContent=t('tool.copy');copy.onclick=()=>cadGripText('COPY');dom.contextFields.append(copy);dom.contextHint.textContent=t('cadGrip.hint');return;}
+    if(cadGripDraft){for(const mode of modules.cadGrips.modes){const b=document.createElement('button');b.type='button';b.className='context-choice'+(cadGripDraft.mode===mode?' active':'');b.textContent=t('cadGrip.'+mode);b.disabled=Boolean(cadGripDraft.pickingBase);b.onclick=()=>cadGripMode(mode);dom.contextFields.append(b);}const copy=document.createElement('button');copy.type='button';copy.className='context-choice'+(cadGripDraft.copy?' active':'');copy.textContent=t('tool.copy');copy.disabled=Boolean(cadGripDraft.pickingBase);copy.onclick=()=>cadGripText('COPY');dom.contextFields.append(copy);if(modules.cadGrips.modes.includes(cadGripDraft.mode)){const base=document.createElement('button');base.type='button';base.className='context-choice'+(cadGripDraft.pickingBase?' active':'');base.textContent=t('cadGrip.basePoint');base.title=t('cadGrip.baseShortcut');base.disabled=Boolean(cadGripDraft.pickingBase);base.onclick=()=>beginCadGripBasePoint();dom.contextFields.append(base);}dom.contextHint.textContent=t(cadGripDraft.pickingBase?'cadGrip.pickBase':'cadGrip.hint');return;}
     if(capsuleObject){
       const o=capsuleObject;dom.contextToolName.textContent=localizedObjectType(o.type);dom.contextHint.textContent='';
       const action=(title,fn)=>{const b=document.createElement('button');b.type='button';b.className='context-choice';b.textContent=title;b.addEventListener('click',fn);dom.contextFields.append(b);};
@@ -3048,10 +3804,17 @@
 
   function visibleCadLines(excludeId=null){return cadWorkObjects().filter(o=>o.type==='cadLine'&&o.id!==excludeId&&cadLayerVisible(cadLayerForObject(o)));}
   function cadTrimOption(key){const tr=cadTrimState;if(!tr)return false;key=String(key||'').toUpperCase();
-    if(tr.phase==='edgeChoice'){if(!['E','EXTEND','N','NO','NOEXTEND'].includes(key))return false;tr.edgeExtend=['E','EXTEND'].includes(key);tr.phase='targets';}
-    else if(tr.phase==='projectChoice'){if(!['N','NONE','U','UCS','V','VIEW'].includes(key))return false;tr.project=key.startsWith('N')?'none':key.startsWith('U')?'ucs':'view';tr.phase='targets';}
-    else if(['E','EDGE'].includes(key)){tr.phase='edgeChoice';}
-    else if(['P','PROJECT'].includes(key)){tr.phase='projectChoice';}
+    if(tr.phase==='edgeChoice'||tr.phase==='projectChoice'){
+      if(tr.phase==='edgeChoice'){
+        if(key&&!['E','EXTEND','N','NO','NOEXTEND'].includes(key))return false;
+        if(key)tr.edgeExtend=['E','EXTEND'].includes(key);
+      }else{
+        if(key&&!['N','NONE','U','UCS','V','VIEW'].includes(key))return false;
+        if(key)tr.project=key.startsWith('N')?'none':key.startsWith('U')?'ucs':'view';
+      }
+      tr.phase=tr.optionFrom||'targets';delete tr.optionFrom;
+    }
+    else if(['E','EDGE','P','PROJECT'].includes(key)){tr.optionFrom=tr.phase;tr.phase=key.startsWith('E')?'edgeChoice':'projectChoice';}
     else if(['C','CROSSING'].includes(key)){tr.fenceRole=tr.phase==='boundaries'?'boundaries':'targets';tr.phase='crossing';tr.fencePoints=[];}
     else if(['F','FENCE'].includes(key)){tr.fenceRole=tr.phase==='boundaries'?'boundaries':'targets';tr.phase='fence';tr.fencePoints=[];}
     else if(['Q','QUICK','S','STANDARD'].includes(key)){tr.mode=['Q','QUICK'].includes(key)?'quick':'standard';tr.phase=tr.mode==='standard'?'boundaries':'targets';tr.ids.clear();}
@@ -3059,9 +3822,36 @@
     else if(!key){if(tr.phase==='fence')return applyCadTrimFence();if(tr.phase==='boundaries'){if(!tr.ids.size)tr.mode='quick';tr.phase='targets';}else return finishActiveCommand();}else return false;
     state.trimPreview=null;setCommandStatus(t(tr.phase==='boundaries'?'cadEdit.boundaries':tr.phase==='edgeChoice'?'cad89.trim.edgeChoice':tr.phase==='projectChoice'?'cad89.trim.projectChoice':tr.phase==='fence'?'cad89.trim.fence':'cadEdit.targets'),'strong');updateContextBar();render();return true;
   }
-  function cadTrimFencePoint(point){const tr=cadTrimState;if(!['fence','crossing'].includes(tr?.phase))return false;tr.fencePoints.push({...point});if(tr.phase==='crossing'&&tr.fencePoints.length===2)return applyCadTrimCrossing();render();return true;}
+  function cadTrimFencePoint(point){
+    const tr=cadTrimState;if(!['fence','crossing'].includes(tr?.phase))return false;
+    tr.fencePoints.push({...point});
+    if(tr.phase==='crossing'&&tr.fencePoints.length===2){
+      const ok=applyCadTrimCrossing();
+      if(!ok){tr.fencePoints=[];state.trimPreview=null;render();}
+      return ok;
+    }
+    render();return true;
+  }
   function applyCadTrimCrossing(){const tr=cadTrimState;if(tr?.phase!=='crossing'||tr.fencePoints.length<2)return false;const [a,b]=tr.fencePoints,r={minx:Math.min(a.x,b.x),miny:Math.min(a.y,b.y),maxx:Math.max(a.x,b.x),maxy:Math.max(a.y,b.y)},corners=(b.x-a.x)*(b.y-a.y)>=0?[a,{x:a.x,y:b.y},b,{x:b.x,y:a.y},a]:[a,{x:b.x,y:a.y},b,{x:a.x,y:b.y},a],objects=cadSelectableObjects().filter(o=>(tr.fenceRole==='boundaries'?cadPolicy(o.id,'snap'):cadPolicy(o.id,'modify')).allowed&&!tr.ids.has(o.id)&&cadGeometry.crossesWindow(o,r)),hits=modules.cadBoundaryEditing.fenceHits(objects,corners,cadGeometry),seen=new Set(hits.map(h=>h.object.id));for(const o of objects)if(!seen.has(o.id)){const p=cadGeometry.projectNearest(o,{x:(a.x+b.x)/2,y:(a.y+b.y)/2})?.point;if(p)hits.push({object:o,point:p,points:[p]});}return applyCadTrimBatch(hits,{single:true});}
-  function applyCadTrimBatch(hits,{single=false}={}){const tr=cadTrimState;if(tr.fenceRole==='boundaries'){for(const h of hits)tr.ids.add(h.object.id);tr.phase='boundaries';tr.fencePoints=[];applySelectionSet([...tr.ids]);updateAll();return true;}const plans=hits.map(h=>modules.cadBoundaryEditing.modify(state.activeTool,h.object,h.points||[h.point],cadTrimCutters(cadWorkObjects(),h.object.id),{single})).filter(Boolean);if(!plans.length){setCommandStatus(t('command.trimNoBoundary'),'error');return false;}const ok=commitCadOperation(state.activeTool.toUpperCase()+' '+(single?'CROSSING':'FENCE'),{before:plans.flatMap(p=>p.before),after:plans.flatMap(p=>p.after),...(plans.some(p=>p.topology==='cadPolyline')?{topology:'cadPolyline'}:{})});if(ok){tr.history.push(state.history.at(-1));tr.fencePoints=[];tr.phase='targets';state.trimPreview=null;updateAll();}return ok;}
+  function applyCadTrimBatch(hits,{single=false}={}){
+    const tr=cadTrimState;
+    if(tr.fenceRole==='boundaries'){
+      for(const h of hits)tr.ids.add(h.object.id);
+      tr.phase='boundaries';tr.fencePoints=[];applySelectionSet([...tr.ids]);updateAll();return true;
+    }
+    const plans=hits.map(h=>modules.cadBoundaryEditing.modify(state.activeTool,h.object,h.points||[h.point],cadTrimCutters(cadWorkObjects(),h.object.id),{single})).filter(Boolean);
+    if(!plans.length){setCommandStatus(t(state.activeTool==='extend'?'command.extendNoBoundary':'command.trimNoBoundary'),'error');return false;}
+    const splitSources=new Map(plans.flatMap(p=>{
+      const source=p.splitSource||(p.before[0]?.type==='cadArc'?p.before[0]:null);
+      return source?p.after.map(part=>[part,source]):[];
+    }));
+    const ok=commitCadBoundaryOperation(state.activeTool.toUpperCase()+' '+(single?'CROSSING':'FENCE'),{
+      before:plans.flatMap(p=>p.before),after:plans.flatMap(p=>p.after),splitSources,
+      ...(plans.some(p=>p.topology==='cadPolyline')?{topology:'cadPolyline'}:{})
+    });
+    if(ok){tr.history.push(state.history.at(-1));tr.fencePoints=[];tr.phase='targets';state.trimPreview=null;updateAll();}
+    return ok;
+  }
   function applyCadTrimFence(){const tr=cadTrimState;if(!tr||tr.fencePoints.length<2)return false;const objects=cadSelectableObjects().filter(o=>!tr.ids.has(o.id)&&(tr.fenceRole==='boundaries'?cadPolicy(o.id,'snap'):cadPolicy(o.id,'modify')).allowed);return applyCadTrimBatch(modules.cadBoundaryEditing.fenceHits(objects,tr.fencePoints,cadGeometry));}
   function cadTrimCutters(raw,targetId){const tr=cadTrimState,source=tr?.mode==='standard'?[...tr.ids].map(id=>cadContext?.getById(id)).filter(Boolean):tr?.edgeExtend?cadWorkObjects():raw,eligible=source.filter(o=>o.id!==targetId&&cadPolicy(o.id,'snap').allowed);return tr?.edgeExtend?eligible.flatMap(modules.cadBoundaryEditing.supports):eligible;}
   function computeCadModifyPlan(mode,target,click){
@@ -3080,20 +3870,19 @@
     if(state.toolset==='plan'){if(!['trim','extend'].includes(state.activeTool))return;const obj=hitObject(raw);if(!obj||(obj.type!=='line'&&!(obj.type==='wall'&&!isArcWall(obj))))return;state.trimPreview=state.activeTool==='extend'?computePlanExtend(obj,raw):computePlanTrimSegment(obj,raw);if(state.trimPreview?.kind==='extend')updateSmartGuides(state.trimPreview.b,obj[ state.trimPreview.endpoint==='a'?'b':'a' ],obj.id);return;}
     if(!['trim','extend'].includes(state.activeTool))return;
     const mode=shift?(state.activeTool==='trim'?'extend':'trim'):state.activeTool;
-    state.trimPreview=cadTrimState&&cadTrimState.phase!=='targets'?null:computeCadModifyPlan(mode,hitObject(raw),raw);
+    const plan=cadTrimState&&cadTrimState.phase!=='targets'?null:computeCadModifyPlan(mode,hitObject(raw),raw);
+    state.trimPreview=plan&&!cadBoundaryBreaksIncomingDxfReference({...plan,before:[plan.before]})?plan:null;
+  }
+  function commitCadBoundaryOperation(label,plan){
+    state.trimPreview=null;
+    try{return commitCadOperation(label,plan);}
+    catch(error){setCommandStatus(cadFaultMessage(error.message),'error');return false;}
   }
   function commitCadModifyPlan(plan){
     if(!cadModifyPreviewCurrent(plan))return false;
-    const index=state.objects.indexOf(plan.before),after=plan.after.map((o,i)=>({...o,id:i?uid(o.type):plan.before.id}));
-    const changes=[{before:plan.before,after:after[0]||null,index}];for(const o of after.slice(1))changes.push({before:null,after:o,index:state.objects.length});
-    try{const ok=commitCadChanges(plan.kind,changes);state.trimPreview=null;if(ok)updateAll();return ok;}catch(error){state.trimPreview=null;setCommandStatus(cadFaultMessage(error.message),'error');return false;}
+    const ok=commitCadBoundaryOperation(plan.kind,{...plan,before:[plan.before]});
+    if(ok)updateAll();return ok;
   }
-  function commitCadPolylineTrimPlan(plan){
-    if(!cadModifyPreviewCurrent(plan))return false;
-    try{const ok=commitCadOperation('trim',{...plan,before:[plan.before]});state.trimPreview=null;if(ok)updateAll();return ok;}catch(error){state.trimPreview=null;setCommandStatus(cadFaultMessage(error.message),'error');return false;}
-  }
-  function trimCadLineAtClick(target,click){const plan=computeCadModifyPlan('trim',target,click);return modules.cadPolyline.is(target)?commitCadPolylineTrimPlan(plan):commitCadModifyPlan(plan);}
-  function extendCadLineAtClick(target,click){const plan=computeCadModifyPlan('extend',target,click);return modules.cadPolyline.is(target)?commitCadPolylineTrimPlan(plan):commitCadModifyPlan(plan);}
   function planLinearObjects(excludeId=null){return state.objects.filter(o=>o.id!==excludeId&&objectOnActiveFloor(o)&&((o.type==='line'&&!isPlanDisplayArc(o))||(o.type==='wall'&&!isArcWall(o))));}
   function linearEnds(o){return o&&((o.type==='line'&&!isPlanDisplayArc(o))||(o.type==='wall'&&!isArcWall(o)))?[o.a,o.b]:null;}
   function remapWallDependentsAfterTrim(wall,{mode,t0,t1,newWall=null}){const remove=[];for(const dep of state.objects){if(dep.wallId!==wall.id)continue;if(dep.type==='door'||dep.type==='window'){const ot=Number(dep.t??.5);if(mode==='head'){if(ot<t1){remove.push(dep.id);continue;}dep.t=(ot-t1)/Math.max(1e-9,1-t1);}else if(mode==='tail'){if(ot>t0){remove.push(dep.id);continue;}dep.t=ot/Math.max(1e-9,t0);}else{if(ot<t0)dep.t=ot/Math.max(1e-9,t0);else if(ot>t1&&newWall){dep.wallId=newWall.id;dep.t=(ot-t1)/Math.max(1e-9,1-t1);}else remove.push(dep.id);}}else if(dep.type==='dimension'){const a=Number(dep.t1??0),b=Number(dep.t2??1),lo=Math.min(a,b),hi=Math.max(a,b);if(mode==='head'){if(hi<t1){remove.push(dep.id);continue;}dep.t1=(a-t1)/Math.max(1e-9,1-t1);dep.t2=(b-t1)/Math.max(1e-9,1-t1);}else if(mode==='tail'){if(lo>t0){remove.push(dep.id);continue;}dep.t1=a/Math.max(1e-9,t0);dep.t2=b/Math.max(1e-9,t0);}else if(hi<=t0){dep.t1=a/Math.max(1e-9,t0);dep.t2=b/Math.max(1e-9,t0);}else if(lo>=t1&&newWall){dep.wallId=newWall.id;dep.t1=(a-t1)/Math.max(1e-9,1-t1);dep.t2=(b-t1)/Math.max(1e-9,1-t1);}else remove.push(dep.id);}}if(remove.length)state.objects=state.objects.filter(o=>!remove.includes(o.id));}
@@ -3141,7 +3930,25 @@
     state.trimPreview=null;recordEdit('extend',{targetId:target.id,endpoint:plan.endpoint,boundaryId:plan.boundaryId,before:plan.a,after:plan.b});markDirty(true);refreshSpaces();rebuildObjectSnapIndex();updateAll();return true;
   }
 
-  function applyTrimExtendAtPoint(raw,mode,{shift=state.shiftDown}={}){if(state.toolset==='cad'&&cadTrimState&&cadTrimState.phase!=='targets')return false;const obj=hitObject(raw);if(!obj)return false;if(state.toolset==='cad'&&!cadObjectModifiable(obj))return false;const actual=state.toolset==='plan'?mode:(Boolean(shift)?(mode==='trim'?'extend':'trim'):mode);let ok=false;if(state.toolset==='cad'&&(['cadLine','cadCircle','cadArc','cadEllipse'].includes(obj.type)||modules.cadPolyline.is(obj)))ok=actual==='trim'?trimCadLineAtClick(obj,raw):extendCadLineAtClick(obj,raw);else if(state.toolset==='plan'&&((obj.type==='line'&&!isPlanDisplayArc(obj))||(obj.type==='wall'&&!isArcWall(obj))))ok=actual==='trim'?trimPlanLinearAtClick(obj,raw):extendPlanLinearAtClick(obj,raw);if(ok){if(state.toolset==='cad'&&cadTrimState)cadTrimState.history.push(state.history.at(-1));recordEdit(actual,{targetId:obj.id,toolset:state.toolset});}setCommandStatus(ok?t(actual==='trim'?'command.trimApplied':'command.extendApplied'):t(actual==='trim'?'command.trimNoBoundary':'command.extendNoBoundary'),ok?'strong':'error');return ok;}
+  function applyTrimExtendAtPoint(raw,mode,{shift=state.shiftDown}={}){
+    const cad=state.toolset==='cad';
+    if(cad&&cadTrimState&&cadTrimState.phase!=='targets')return false;
+    const obj=hitObject(raw);if(!obj||cad&&!cadObjectModifiable(obj))return false;
+    const actual=cad&&shift?(mode==='trim'?'extend':'trim'):mode;
+    let ok=false;
+    if(cad&&(['cadLine','cadCircle','cadArc','cadEllipse'].includes(obj.type)||modules.cadPolyline.is(obj))){
+      const plan=computeCadModifyPlan(actual,obj,raw);
+      if(cadModifyPreviewCurrent(plan)){
+        ok=commitCadModifyPlan(plan);
+        if(!ok)return false; // Keep the commit error displayed in the command status.
+      }
+    }else if(state.toolset==='plan'&&((obj.type==='line'&&!isPlanDisplayArc(obj))||(obj.type==='wall'&&!isArcWall(obj)))){
+      ok=actual==='trim'?trimPlanLinearAtClick(obj,raw):extendPlanLinearAtClick(obj,raw);
+    }
+    if(ok){if(cad&&cadTrimState)cadTrimState.history.push(state.history.at(-1));recordEdit(actual,{targetId:obj.id,toolset:state.toolset});}
+    setCommandStatus(ok?t(actual==='trim'?'command.trimApplied':'command.extendApplied'):t(actual==='trim'?'command.trimNoBoundary':'command.extendNoBoundary'),ok?'strong':'error');
+    return ok;
+  }
 
   function cadDimensionContinueMode98(){try{const raw=localStorage.getItem('pieniplan-dimcontinue-mode-v1');return raw==='0'?0:1;}catch{return 1;}}
   function cadDimensionChainBase98(){const eligible=o=>modules.cadDimensionChains.eligible(o)&&cadPolicy(o.id,'inspect').allowed&&cadWorkObjects().some(q=>q.id===o.id);return [...selectionIds()].map(id=>cadContext.getById(id)).find(eligible)||[cadContext.getById(state.lastCadObjectId)].find(eligible)||null;}
@@ -3174,6 +3981,23 @@
   function setCadCeltscale102(value,{explicit=true}={}){const S=modules.cadStroke,key=S.currentKey;if(!S.positive(value))throw Error('invalid-current-linetype-scale');const own=Object.hasOwn(state.toolSettings,key);if(own&&state.toolSettings[key]===value||!own&&!explicit)return true;const next={...state.toolSettings,[key]:value};modules.projectStaging.validate({format:'PieniPlan',schemaVersion:PROJECT_SCHEMA,requiredCapabilities:[S.currentCapability],drawing:{objects:[],toolSettings:{[key]:value}}});pushHistory();state.toolSettings=next;markDirty(true);updateAll();return true;}
   function cadNewAppearance98(object){return modules.cadStroke.applyCurrent(modules.cadCreationAppearance.apply(object,state.toolSettings,{mode:state.toolset}),state.toolSettings,{mode:state.toolset});}
   function commitCadCreation98(label,changes){for(const c of changes)if(!c.before&&c.after)Object.assign(c.after,cadNewAppearance98(c.after));return commitCadChanges(label,changes);}
+  function applyCadLengthPrecisionHistory(entry,inverse){
+    const expected=inverse?entry.after:entry.before,next=inverse?entry.before:entry.after;
+    if((state.toolSettings.cadLengthPrecision??null)!==expected)throw Error('stale-length-precision');
+    if(next===null)delete state.toolSettings.cadLengthPrecision;
+    else state.toolSettings.cadLengthPrecision=next;
+    markDirty(true);
+  }
+  function setCadLengthPrecision(value){
+    if(!cadUnitsModule.isLengthPrecision(value))throw Error('invalid-length-precision');
+    const before=state.toolSettings.cadLengthPrecision??null;
+    if(before===value)return true;
+    const entry={kind:'cad-length-precision-setting',label:'LUPREC',before,after:value};
+    applyCadLengthPrecisionHistory(entry,false);
+    appendHistoryEntry(entry);
+    updateAll();
+    return true;
+  }
   function applyCadDimdliHistory98(entry,inverse){const expected=inverse?entry.after:entry.before,value=inverse?entry.before:entry.after;if((state.toolSettings.cadDimdli98??null)!==expected)throw Error('stale-dimension-spacing');if(value===null)delete state.toolSettings.cadDimdli98;else state.toolSettings.cadDimdli98=modules.cadDimensionChains.validateSpacing(value);markDirty(true);}
   function setCadDimdli98(value){modules.cadDimensionChains.validateSpacing(value);const before=state.toolSettings.cadDimdli98??null;if(before===value)return true;const entry={kind:'cad-dimension-spacing-setting',label:'DIMDLI',before,after:value};applyCadDimdliHistory98(entry,false);appendHistoryEntry(entry);updateAll();return true;}
   function applyCadDimassocHistory96(entry,inverse){const expected=inverse?entry.after:entry.before,value=inverse?entry.before:entry.after;if(modules.cadDimensionCreation.mode(state.toolSettings)!==expected)throw Error('stale-dimassoc');modules.cadDimensionCreation.validate(value);if(value===2)delete state.toolSettings.cadDimassoc96;else state.toolSettings.cadDimassoc96=value;markDirty(true);}
@@ -3197,7 +4021,13 @@
     const text=String(raw??'').trim();if(!text)return{ok:false,code:'empty-coordinate'};
     if(state.toolset==='cad'&&base&&!direction&&state.cursorWorld&&cadPointInputBase()&&distance(base,cadPointInputBase())<1e-8)direction={x:state.cursorWorld.x-base.x,y:state.cursorWorld.y-base.y};
     if(state.toolset==='cad'&&base&&direction&&!/[,@<]/.test(text)){const p=resolveCadPoint({x:base.x+direction.x,y:base.y+direction.y},{base,shift:state.shiftDown}).point;direction={x:p.x-base.x,y:p.y-base.y};}
-    if(state.toolset==='cad'&&base&&Number.isFinite(cadAngleLock)&&!/[,@<]/.test(text)){const n=cadUnitsModule.parseLength(text,{defaultUnit:state.unitSystem==='imperial'?'in':'mm'});if(n.ok){const angle=rad(cadUcsWorldAngle96(cadAngleLock));return{ok:true,kind:'point',point:{x:base.x+n.mm*Math.cos(angle),y:base.y+n.mm*Math.sin(angle)}};}}
+    if(state.toolset==='cad'&&base&&Number.isFinite(cadAngleLock)&&!/[,@<]/.test(text)){
+      const length=cadUnitsModule.parseLength(text,{defaultUnit:state.unitSystem==='imperial'?'in':'mm'});
+      if(length.ok&&length.mm>=0){
+        const angle=rad(cadUcsWorldAngle96(cadAngleLock));
+        return{ok:true,kind:'point',point:{x:base.x+length.mm*Math.cos(angle),y:base.y+length.mm*Math.sin(angle)}};
+      }
+    }
     const plain=modules.commandFoundation.parseInput(text,{expect:'point',base,direction});if(plain.ok&&plain.kind==='point'&&state.unitSystem!=='imperial')return plain;
     const relative=text.startsWith('@'),body=relative?text.slice(1):text,origin=relative?(base||null):{x:0,y:0};if(relative&&!origin)return{ok:false,code:'base-required'};
     if(body.includes(',')){const parts=body.split(',').map(v=>v.trim());if(parts.length!==2)return{ok:false,code:'invalid-coordinate'};const x=cadUnitsModule.parseLength(parts[0],{defaultUnit:state.unitSystem==='imperial'?'in':'mm'}),y=cadUnitsModule.parseLength(parts[1],{defaultUnit:state.unitSystem==='imperial'?'in':'mm'});if(!x.ok||!y.ok)return{ok:false,code:'invalid-coordinate'};return{ok:true,kind:'point',point:{x:origin.x+x.mm,y:origin.y+y.mm},relative};}
@@ -3459,7 +4289,7 @@
   function applySheetChange(entry,inverse){const expected=inverse?entry.after:entry.before,value=inverse?entry.before:entry.after,index=state.sheets.findIndex(s=>s.id===entry.id),actual=index<0?null:state.sheets[index];if(JSON.stringify(actual)!==JSON.stringify(expected))throw Error('stale-sheet');const next=state.sheets.slice();if(value){if(index<0)next.splice(Math.min(entry.index,next.length),0,modules.cadChangeSet.clone(value));else next[index]=modules.cadChangeSet.clone(value);}else next.splice(index,1);state.sheets=next;markDirty(true);}
   function commitTextLibrary101(result){
     const snapshot=historySnapshot(),label=historyActionLabel97(),previous={styles:state.textStyles,objects:state.objects,definitions:state.blockDefinitions,dimensions:state.dimensionStyles,current:state.toolSettings.textStyleName,hasCurrent:Object.hasOwn(state.toolSettings,'textStyleName'),layers:state.cadLayerDefinitions,activeLayer:state.activeCadLayer,drawingModel:state.drawingModel,dirty:state.dirty};
-    state.textStyles=result.styles;state.objects=result.objects;state.blockDefinitions=result.definitions;state.dimensionStyles=result.dimensions;if(Object.hasOwn(result,'current'))state.toolSettings.textStyleName=result.current;
+    state.textStyles=result.styles;state.objects=result.objects;state.blockDefinitions=result.definitions;state.dimensionStyles=result.dimensions;if(Object.hasOwn(result,'current'))state.toolSettings.textStyleName=result.current==='Standard'&&previous.current==null?previous.current:result.current;
     try{cadTextMetrics.clear();initializeCadServices();rebuildObjectSnapIndex();}
     catch(error){state.textStyles=previous.styles;state.objects=previous.objects;state.blockDefinitions=previous.definitions;state.dimensionStyles=previous.dimensions;if(previous.hasCurrent)state.toolSettings.textStyleName=previous.current;else delete state.toolSettings.textStyleName;state.cadLayerDefinitions=previous.layers;state.activeCadLayer=previous.activeLayer;state.drawingModel=previous.drawingModel;state.dirty=previous.dirty;cadTextMetrics.clear();try{initializeCadServices();rebuildObjectSnapIndex({touch:false});}catch(rollbackError){error.rollbackError=rollbackError;}throw error;}
     appendHistoryEntry(snapshot,{label});markDirty(true);updateAll();return true;
@@ -3478,47 +4308,282 @@
     const old={objects:state.objects,styles:state.dimensionStyles,current:currentBefore,running:state.toolSettings.cadDimensionOverrides100};state.objects=objects;state.dimensionStyles=styles;state.toolSettings.dimensionStyleName=currentAfter;if(runningAfter===null)delete state.toolSettings.cadDimensionOverrides100;else state.toolSettings.cadDimensionOverrides100=modules.cadChangeSet.clone(runningAfter);try{touchCadLayer();rebuildObjectSnapIndex();}catch(e){state.objects=old.objects;state.dimensionStyles=old.styles;state.toolSettings.dimensionStyleName=old.current;if(old.running===undefined)delete state.toolSettings.cadDimensionOverrides100;else state.toolSettings.cadDimensionOverrides100=old.running;rebuildObjectSnapIndex({touch:false});throw e;}appendHistoryEntry(entry);markDirty(true);updateAll();return true;
   }
   function applyDimensionStyleHistory(entry,inverse){if(Object.hasOwn(entry,'runningBefore')&&JSON.stringify(state.toolSettings.cadDimensionOverrides100??null)!==JSON.stringify(inverse?entry.runningAfter:entry.runningBefore))throw Error('stale-current-dimension-setting');const expected=inverse?entry.after:entry.before,value=inverse?entry.before:entry.after,name=expected?.name||value?.name,index=state.dimensionStyles.findIndex(d=>d.name.toUpperCase()===name.toUpperCase()),actual=index<0?null:state.dimensionStyles[index];if(JSON.stringify(actual)!==JSON.stringify(expected))throw Error('stale-dimension-style');const objects=modules.cadChangeSet.apply(entry.objects,state.objects,{inverse}),styles=state.dimensionStyles.slice();if(value){if(index<0)styles.push(modules.cadChangeSet.clone(value));else styles[index]=modules.cadChangeSet.clone(value);}else styles.splice(index,1);const previous={objects:state.objects,styles:state.dimensionStyles,current:state.toolSettings.dimensionStyleName,running:state.toolSettings.cadDimensionOverrides100};state.objects=objects;state.dimensionStyles=styles;state.toolSettings.dimensionStyleName=inverse?entry.currentBefore:entry.currentAfter;if(Object.hasOwn(entry,'runningBefore')){const value=inverse?entry.runningBefore:entry.runningAfter;if(value===null)delete state.toolSettings.cadDimensionOverrides100;else state.toolSettings.cadDimensionOverrides100=modules.cadChangeSet.clone(value);}try{touchCadLayer();rebuildObjectSnapIndex();}catch(e){state.objects=previous.objects;state.dimensionStyles=previous.styles;state.toolSettings.dimensionStyleName=previous.current;if(previous.running===undefined)delete state.toolSettings.cadDimensionOverrides100;else state.toolSettings.cadDimensionOverrides100=previous.running;rebuildObjectSnapIndex({touch:false});throw e;}markDirty(true);clearMultiSelection();}
-  function commitCadLibrary(label,before,after,changes=[]){changes=modules.cadDimensionAssociation.augment(state.objects,modules.cadHatchCurves.augment(state.objects,changes));
+  function commitCadLibrary(label,before,after,changes=[],attributeEdit=null){changes=modules.cadDimensionAssociation.augment(state.objects,modules.cadHatchCurves.augment(state.objects,changes));
     if(state.toolset!=='cad')throw Error('cad-mode-required');
+    if(!before&&after&&(label==='BLOCK'||label==='WBLOCK')&&state.dxfArchive&&
+      modules.cadDimensionAssociation.nativeDxf.breaksBlockScope(state.dxfArchive,state.objects,state.blockDefinitions,after,changes))
+      throw Error('native-dimension-reference-protected');
     if(before?.readonly)throw Error('block-definition-readonly');
-    if(before){const dependent=name=>{const seen=new Set();function has(n){const k=n.toUpperCase();if(k===before.name.toUpperCase())return true;if(seen.has(k))return false;seen.add(k);return modules.cadBlocks.get(n)?.objects.some(o=>modules.cadBlocks.is(o)&&has(o.blockName))||false;}return has(name);};
-      for(const definition of state.blockDefinitions)if(definition.readonly&&dependent(definition.name))throw Error('block-definition-readonly');for(const o of state.objects)if(modules.cadBlocks.is(o)&&dependent(o.blockName)&&cadLayerLocked(cadLayerForObject(o)))throw Error('definition-has-readonly-instances');
-      if(before.objects.some(o=>cadLayerLocked(o.cadLayer||'0')))throw Error('locked-layer');for(const o of before.objects)if(o.readonly||o.type==='cadDxfRecord'){const q=after?.objects.find(q=>q.id===o.id);if(JSON.stringify(o)!==JSON.stringify(q))throw Error('block-content-readonly');}
+    if(label==='BEDIT'&&before&&after){
+      const members=modules.cadHatchCurves.refreshDefinition(before.objects,after.objects);
+      after={...after,objects:modules.cadDimensionAssociation.refreshDefinition(before.objects,members)};
     }
-    if(after?.objects.some(o=>cadLayerLocked(o.cadLayer||'0')))throw Error('locked-layer');for(const o of after?.objects||[])if(o.color!=null&&!['BYLAYER','BYBLOCK'].includes(o.color)&&!(typeof o.color==='string'&&/^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(o.color)))throw Error('invalid-cad-color');for(const c of changes)if(c.before&&!cadPolicy(c.before.id,'modify').allowed)throw Error('target-not-modifiable');
+    const nativeArraysWithinBudget=[];
+    if(before){
+      const refName=object=>modules.cadBlocks.is(object)?object.blockName.toUpperCase():
+        object.type==='cadDxfRecord'&&object.recordType==='INSERT'?modules.architecturalDxf.insertBlockName(object.rawGroups)?.toUpperCase():null;
+      const parents=new Map();
+      for(const definition of state.blockDefinitions)for(const object of definition.objects){
+        const name=refName(object);
+        if(!name)continue;
+        if(!parents.has(name))parents.set(name,[]);
+        parents.get(name).push({definition,object});
+      }
+      const dependents=new Set([before.name.toUpperCase()]);
+      let nestedLocked=false;
+      // Each added parent is visited once, including cycles through preserved INSERT records.
+      for(const name of dependents)for(const {definition,object} of parents.get(name)||[]){
+        dependents.add(definition.name.toUpperCase());
+        const layer=cadLayerForObject(object);
+        if(label==='BEDIT'&&layer!=='0'&&cadLayerLocked(layer))nestedLocked=true;
+      }
+      if(state.blockDefinitions.some(definition=>definition.readonly&&dependents.has(definition.name.toUpperCase())))
+        throw Error('block-definition-readonly');
+      if(nestedLocked||state.objects.some(o=>dependents.has(refName(o))&&cadLayerLocked(cadLayerForObject(o))))
+        throw Error('definition-has-readonly-instances');
+      if(label==='BEDIT')for(const owner of state.objects){
+        if(!dependents.has(refName(owner))||!modules.cadBlocks.nativeInsertion?.(owner)?.grid)continue;
+        try{modules.cadBlocks.previewBudget(owner);nativeArraysWithinBudget.push(owner);}
+        catch(error){if(error.message!=='block-preview-geometry-budget')throw error;}
+      }
+      const scoped=label==='ATTEDIT'&&attributeEdit&&cadAttributeCarrier(attributeEdit.object)?.definition===before&&
+        planCadAttributeValues(attributeEdit.object,attributeEdit.changes);
+      const attributeValuesOnly=scoped&&JSON.stringify(after)===JSON.stringify({...before,objects:[scoped]});
+      if(before.objects.some(o=>cadLayerLocked(o.cadLayer||'0'))&&!attributeValuesOnly)throw Error('locked-layer');
+      for(const o of before.objects)if((o.readonly||o.type==='cadDxfRecord')&&!attributeValuesOnly){
+        const q=after?.objects.find(q=>q.id===o.id);
+        if(JSON.stringify(o)!==JSON.stringify(q))throw Error('block-content-readonly');
+      }
+    }
+    if(label!=='ATTEDIT'&&after?.objects.some(o=>cadLayerLocked(o.cadLayer||'0')))throw Error('locked-layer');for(const o of after?.objects||[]){
+      const color=o.color;
+      if(color==null||['BYLAYER','BYBLOCK'].includes(color)||modules.cadNativeColor.rgb(color)!==null)continue;
+      if(!Number.isInteger(color)||color< -2||color>256)throw Error('invalid-cad-color');
+    }for(const c of changes)if(c.before&&!cadPolicy(c.before.id,'modify').allowed)throw Error('target-not-modifiable');
+    const previousArchive=state.dxfArchive,codec=modules.architecturalDxf;
+    let nextArchive=previousArchive,removed=[],dimensionRemoval=null;
+    if(label==='BEDIT'&&before&&previousArchive){
+      const members=after?.objects||[],native=modules.cadDimensionAssociation.nativeDxf;
+      if(native.breaksOpaqueArcWitness?.(previousArchive,before.objects,{before:before.objects,after:members}))
+        throw Error('native-dimension-reference-protected');
+      const nextById=new Map(members.map(o=>[o.id,o]));
+      removed=before.objects.filter(o=>!nextById.has(o.id)).map(before=>({before,after:null}));
+      if(native.blockSourcesRequired([before],previousArchive)){
+        const oldById=new Map(before.objects.map(o=>[o.id,o]));
+        const others=state.blockDefinitions.filter(d=>d!==before);
+        const protection=native.inactiveDetachment(previousArchive,before.objects,others,
+          {includeManaged:true,definitionReactors:true,externalObjects:state.objects});
+        const edits=[];
+        for(const [id,object] of oldById){
+          const edited=nextById.get(id);
+          if(JSON.stringify(edited)!==JSON.stringify(object))edits.push({before:object,after:edited||null});
+        }
+        if(native.breaksBinding(edits,protection,id=>oldById.get(id)))throw Error('native-dimension-reference-protected');
+        dimensionRemoval=native.planBlockDimensionRemoval(previousArchive,removed,members);
+        if(dimensionRemoval?.blocked)throw Error('bedit-dxf-ownership-protected');
+        if(dimensionRemoval&&after)after={...after,objects:dimensionRemoval.members};
+      }
+    }
     const entry=modules.cadLibraryChange.create(label,before,after,changes),old={objects:state.objects,definitions:state.blockDefinitions},next=modules.cadLibraryChange.apply(entry,old);
+    if(label==='BEDIT'&&before){
+      const members=after?.objects||[];
+      if(cadEditBreaksIncomingDxfReference({before:before.objects,after:members},
+        {retainNativePolyline:true,referenceDefinitions:next.definitions}))throw Error('bedit-dxf-reference-protected');
+      if(previousArchive){
+        const plan=codec.planErasedExtensions(removed,next.objects,next.definitions,previousArchive,
+          {blockMembers:true,dimensionPackets:dimensionRemoval?.packets});
+        if(plan?.blocked||dimensionRemoval&&!plan)throw Error('bedit-dxf-ownership-protected');
+        if(plan){
+          entry.dxfArchiveChange={entries:plan.entries,restore:false,
+            ...(dimensionRemoval?{nativeDetachment:dimensionRemoval.provenance}:{})};
+          nextArchive=applyCadArchiveHistoryChange(previousArchive,entry.dxfArchiveChange);
+        }
+      }
+    }
     modules.projectStaging.validate({format:'PieniPlan',schemaVersion:PROJECT_SCHEMA,requiredCapabilities:[...new Set([...PROJECT_CAPABILITIES(next.objects,next.definitions),'cad.block.v1'])],drawing:{objects:changes.filter(c=>c.after).map(c=>c.after),blockDefinitions:next.definitions,dimensionStyles:state.dimensionStyles}});
     state.objects=next.objects;state.blockDefinitions=next.definitions;
-    try{for(const o of state.objects)if(modules.cadBlocks.is(o))modules.cadBlocks.previewBudget(o);rebuildObjectSnapIndex();}catch(e){state.objects=old.objects;state.blockDefinitions=old.definitions;rebuildObjectSnapIndex({touch:false});throw e;}
+    if(entry.dxfArchiveChange)state.dxfArchive=nextArchive;
+    try{
+      for(const o of state.objects)if(modules.cadBlocks.is(o))modules.cadBlocks.previewBudget(o);
+      for(const owner of nativeArraysWithinBudget)modules.cadBlocks.previewBudget(owner);
+      rebuildObjectSnapIndex();
+    }catch(e){state.objects=old.objects;state.blockDefinitions=old.definitions;if(entry.dxfArchiveChange)state.dxfArchive=previousArchive;rebuildObjectSnapIndex({touch:false});throw e;}
     appendHistoryEntry(entry);if(label==='BLOCK'||label==='WBLOCK')rememberCadErase95(entry.objects,old.objects);markDirty(true);updateAll();return true;
   }
   let blockUnitPrefs95=null;
   function blockUnitPreferences95(){return blockUnitPrefs95||(blockUnitPrefs95=modules.cadBlocks.unitPreferences());}
   function blockInsertionOptions95(){return{targetUnit:state.dxfArchive?.unitCode??4,targetCoordinateFactor:state.dxfArchive?.unitFactor||1,...blockUnitPreferences95().get()};}
-  function cadCanExplode(o){
-    return Boolean(modules.cadBlocks.is(o)||o?.type==='cadDimension'||modules.cadPolyline.is(o)&&o.curveFit?.kind!=='spline');
+  function cadDxfOwnershipContext(){
+    return {unitFactor:state.dxfArchive?.unitFactor||1,knownReactors:()=>state.objects
+      .filter(o=>modules.cadHatchCurves.is(o)&&modules.cadHatchBoundaries.groups(o)?.length)
+      .map(o=>modules.architecturalDxf.first(o.dxf?.raw||[],5)).filter(Boolean)};
   }
-  function cadExplosionMembers(o,idFactory,all=false){
-    if(modules.cadBlocks.is(o))return modules.cadBlocks.explode(o,idFactory,{oneLevel:!all});
+  function cadJoinDxfOwnershipContext(){
+    return {...cadDxfOwnershipContext(),breaksIncomingReference:cadJoinBreaksIncomingReference};
+  }
+  function cadJoinBreaksIncomingReference(plan){
+    return cadEditBreaksIncomingDxfReference(plan)||
+      Boolean(modules.cadDimensionAssociation?.nativeDxf?.breaksOpaqueArcWitness?.(state.dxfArchive,state.objects,plan));
+  }
+  function cadOffsetEraseProtected(plan){
+    return Boolean(plan.before?.length&&modules.cadJoin.dropsDxfOwnership(plan,cadJoinDxfOwnershipContext()));
+  }
+  let cadDxfReferenceCheckCache=null;
+  function cadBoundaryBreaksIncomingDxfReference(plan){
+    return cadEditBreaksIncomingDxfReference(plan,{retainNativePolyline:true})||
+      Boolean(modules.cadDimensionAssociation?.nativeDxf?.breaksOpaqueArcWitness?.(state.dxfArchive,state.objects,plan));
+  }
+  function cadEditBreaksIncomingDxfReference(plan,{retainNativePolyline=false,referenceDefinitions}={}){
+    const codec=modules.architecturalDxf;
+    const output=new Map(plan.after.map(object=>[object.id,object]));
+    const handle=object=>{
+      if(!object?.dxf?.raw?.length||object.dxf.ownerId&&object.dxf.ownerId!==object.id)return '';
+      return String(codec.first(object.dxf.raw,5,'')).trim().toUpperCase();
+    };
+    const changes=[],subentities=[];
+    for(const before of plan.before||[]){
+      const sourceHandle=handle(before),after=output.get(before.id);
+      if(!sourceHandle)continue;
+      if(after?.type!==before.type||handle(after)!==sourceHandle){changes.push({before,after:null});continue;}
+      // Editing imported POLYLINE topology can regenerate the native VERTEX and SEQEND records.
+      const raw=before.dxf.raw;
+      if(codec.first(raw,0)!=='POLYLINE'||codec.signature(before)===codec.signature(after))continue;
+      const retained=retainNativePolyline?codec.nativePolylineRetainedHandles(
+        codec.nativePolylineIdentity(before,state.dxfArchive?.unitFactor||1),after):null;
+      let subentity=false;
+      for(const [code,value] of raw){
+        if(code===0)subentity=value==='VERTEX'||value==='SEQEND';
+        else if(subentity&&code===5&&!retained?.has(String(value).toUpperCase()))subentities.push(value);
+      }
+    }
+    if(!changes.length&&!subentities.length)return false;
+    const {objects,blockDefinitions,dxfArchive,cadRenderRevision}=state;
+    if(referenceDefinitions){
+      // Member IDs are scoped to their definition. Scan surviving block members
+      // without excluding model-space objects with the same IDs.
+      for(const {before} of changes)for(const [code,value] of before.dxf.raw)if(code===5)subentities.push(value);
+      return codec.hasForeignEraseDependency([],objects,referenceDefinitions,dxfArchive,subentities);
+    }
+    if(!cadDxfReferenceCheckCache||cadDxfReferenceCheckCache.objects!==objects||cadDxfReferenceCheckCache.blockDefinitions!==blockDefinitions||
+      cadDxfReferenceCheckCache.dxfArchive!==dxfArchive||cadDxfReferenceCheckCache.revision!==cadRenderRevision){
+      cadDxfReferenceCheckCache={objects,blockDefinitions,dxfArchive,revision:cadRenderRevision,results:new Map()};
+    }
+    const key=JSON.stringify([changes.map(({before})=>before.id).sort(),subentities.sort()]),{results}=cadDxfReferenceCheckCache;
+    if(results.has(key))return results.get(key);
+    const blocked=codec.hasForeignEraseDependency(changes,objects,blockDefinitions,dxfArchive,subentities);
+    if(results.size>=64)results.clear();
+    results.set(key,blocked);
+    return blocked;
+  }
+  function cadCanExplode(o){
+    return Boolean(modules.cadBlocks.is(o)||o?.type==='cadDimension'||modules.cadPolyline.canExplode(o)||
+      cadCanExplodeNativeArray(o));
+  }
+  function cadCanExplodeNativeArray(o){
+    return cadNativePlacementAllowed(o)&&Boolean(cadNativePlacementPlanner().explodableArray(o));
+  }
+  function cadArchitecturalAllowed(id,command){
+    const o=cadContext?.getById(id);
+    return Boolean(o&&cadSourceKind(o)==='cad-source'&&
+      (cadPolicy(id,'modify').allowed||command==='EXPLODE'&&cadCanExplodeNativeArray(o)));
+  }
+  function cadExplosionOwners(ids){
+    const owners=[...ids].map(id=>cadContext.getById(id));
+    if(!owners.length||owners.some(owner=>!cadCanExplode(owner)))throw Error('unsupported-geometry');
+    if(owners.some(owner=>!cadArchitecturalAllowed(owner.id,'EXPLODE')))throw Error('target-not-modifiable');
+    if(cadEditBreaksIncomingDxfReference({before:owners,after:[]}))throw Error('explode-dxf-reference-protected');
+    return owners;
+  }
+  function cadExplosionPlan(preview=false){
+    let lift;
+    const working=()=>lift??=modules.architecturalDxf.attributedInsertLifter({
+      objects:state.objects,definitions:state.blockDefinitions,archive:state.dxfArchive,
+      preview,keepAffine:true,factorShear:true
+    });
+    return {
+      lift:(...args)=>working()(...args),
+      wrapInsert:(...args)=>working().wrapInsert(...args),
+      arrayPieces:(...args)=>working().modelArrayPieces(...args),
+      get definitions(){return lift?.definitions||[];},
+      get blockRecords(){return lift?.blockRecords||[];}
+    };
+  }
+  function cadExplosionMembers(o,idFactory,all=false,plan=null){
+    if(o?.type==='cadDxfRecord'&&plan){
+      const pieces=plan.arrayPieces(o,idFactory);
+      if(!all||!modules.cadBlocks.is(pieces[0]))return pieces;
+      const codec=modules.architecturalDxf;
+      if(!codec.canFlattenArray(o.rawGroups,codec.arrayInsert(o.rawGroups,state.dxfArchive.unitFactor)))
+        throw Error('explode-dxf-owner-protected');
+      return pieces.flatMap(piece=>modules.cadBlocks.explode(piece,idFactory,{liftAttributed:plan.lift,
+        wrapInsert:plan.wrapInsert,preserveAttributes:true}));
+    }
+    if(o?.dxf?.raw?.length&&modules.cadJoin.dropsDxfOwnership({before:[o],after:[]},{...cadDxfOwnershipContext(),
+      managedDrop:(owner,group)=>modules.cadDimensionCreation.releasesDxfGroup(owner,group,state.dxfArchive)}))
+      throw Error('explode-dxf-owner-protected');
+    if(modules.cadBlocks.is(o)){
+      const carrier=all&&cadAttributeCarrier(o);
+      if(carrier){
+        const codec=modules.architecturalDxf,raw=carrier.member.rawGroups;
+        if(!codec.canFlattenArray(raw,codec.arrayInsert(raw,state.dxfArchive?.unitFactor)))
+          throw Error('block-content-readonly');
+      }
+      return modules.cadBlocks.explode(o,idFactory,{oneLevel:!all,liftAttributed:plan?.lift,
+        wrapInsert:plan?.wrapInsert,preserveAttributes:all&&Boolean(plan)});
+    }
     if(o?.type==='cadDimension')return modules.cadDimensionCreation.explode(o,idFactory);
     if(modules.cadPolyline.is(o))return modules.cadPolyline.explode(o,idFactory);
     throw Error('unsupported-geometry');
   }
   function commitArchitecturalCommand(id,d){
-    if(id==='BLOCK'){const objects=[...d.ids].map(id=>cadContext.getById(id));if(!objects.length||objects.some(o=>!o||cadSourceKind(o)!=='cad-source'||!cadPolicy(o.id,'modify').allowed))throw Error('target-not-modifiable');const frame=cadUcsFrame96(),matrix=modules.cadBlocks.matrix(d.base,frame.angle,1,frame.handedness),inverse=modules.cadBlocks.inverse(matrix),local=objects.map(o=>modules.cadBlocks.transformLeaf(modules.cadChangeSet.clone(o),inverse,{approximate:false})),definition=modules.cadBlocks.definition(d.name,local,{x:0,y:0}),instance={id:uid('cadInsert'),type:'cadInsert',blockName:definition.name,matrix,cadLayer:state.activeCadLayer||'0'};const changes=objects.map(o=>({before:o,after:null,index:state.objects.indexOf(o)}));changes.push({before:null,after:instance,index:Math.min(...changes.map(c=>c.index))});if(d.unitCode!=null)definition.insertionUnits95={version:1,unitCode:d.unitCode,coordinateFactor:1};const result=commitCadLibrary('BLOCK',null,definition,changes);setSelectionIds([instance.id]);return result;}
+    if(id==='BLOCK'){
+      const objects=[...d.ids].map(id=>cadContext.getById(id));
+      if(!objects.length||objects.some(o=>!o||cadSourceKind(o)!=='cad-source'||!cadPolicy(o.id,'modify').allowed))
+        throw Error('target-not-modifiable');
+      const frame=cadUcsFrame96(),B=modules.cadBlocks,matrix=B.matrix(d.base,frame.angle,1,frame.handedness),inverse=B.inverse(matrix);
+      const local=objects.map(o=>B.transformLeaf(modules.cadChangeSet.clone(o),inverse,{approximate:false}));
+      const definition=B.definition(d.name,local,{x:0,y:0});
+      definition.objects=modules.cadHatchCurves.keepTransformedLinks(objects,definition.objects);
+      if(d.unitCode!=null)definition.insertionUnits95={version:1,unitCode:d.unitCode,coordinateFactor:1};
+      const changes=objects.map(o=>({before:o,after:null,index:state.objects.indexOf(o)}));
+      const previous=state.objects,nextId=state.nextId;
+      try{
+        const instance={id:uid('cadInsert'),type:'cadInsert',blockName:definition.name,matrix,cadLayer:state.activeCadLayer||'0'};
+        changes.push({before:null,after:instance,index:Math.min(...changes.map(c=>c.index))});
+        const result=commitCadLibrary('BLOCK',null,definition,changes);
+        if(result)setSelectionIds([instance.id]);
+        return result;
+      }finally{if(state.objects===previous)state.nextId=nextId;}
+    }
     if(id==='INSERT'){const o={id:uid('cadInsert'),type:'cadInsert',blockName:modules.cadBlocks.get(d.name).name,matrix:modules.cadBlocks.insertionMatrix(modules.cadBlocks.get(d.name),d.base,cadUcsWorldAngle96(d.rotation),d.scaleX,d.scaleY*cadUcsFrame96().handedness,blockInsertionOptions95()),cadLayer:state.activeCadLayer||'0'};modules.cadBlocks.previewBudget(o);modules.cadBlocks.expand(o);return commitCadCreation98(id,[{before:null,after:o,index:state.objects.length}]);}
     if(id==='EXPLODE'){
-      const originals=[...d.ids].map(id=>cadContext.getById(id));
-      if(!originals.length||originals.some(o=>!cadCanExplode(o)))throw Error('unsupported-geometry');
-      if(originals.some(o=>cadSourceKind(o)!=='cad-source'||!cadPolicy(o.id,'modify').allowed))throw Error('target-not-modifiable');
-      const changes=[];
-      for(const o of originals){
-        changes.push({before:o,after:null,index:state.objects.indexOf(o)});
-        for(const member of cadExplosionMembers(o,uid,d.explodeAll))changes.push({before:null,after:member,index:state.objects.length+changes.length});
+      const originals=cadExplosionOwners(d.ids);
+      const previous=state.objects,nextId=state.nextId;
+      const allocate=cadArrayEditIdAllocator(previous),changes=[];
+      const plan=cadExplosionPlan();
+      try{
+        for(const o of originals){
+          changes.push({before:o,after:null,index:previous.indexOf(o)});
+          for(const member of cadExplosionMembers(o,allocate,d.explodeAll,plan))changes.push({before:null,after:member,index:previous.length+changes.length});
+        }
+        const nativeArrays=new Set(originals.filter(o=>o.type==='cadDxfRecord'));
+        return commitCadChanges(id,changes,{
+          ...(plan.definitions.length?{addedDefinitions:plan.definitions}:{}),
+          ...(plan.blockRecords.length?{dxfArchiveChange:{blockRecords:plan.blockRecords}}:{}),
+          ...(nativeArrays.size?{nativeArrays}:{})
+        });
+      }finally{
+        if(state.objects===previous)state.nextId=nextId;
       }
-      return commitCadChanges(id,changes);
     }
     const o={id:uid(id==='XLINE'?'cadXline':'cadRay'),type:id==='XLINE'?'cadXline':'cadRay',a:d.base,b:d.pointer,mode:id==='XLINE'?'line':'ray',cadLayer:state.activeCadLayer||'0'};return commitCadCreation98(id,[{before:null,after:o,index:state.objects.length}]);
+  }
+  function applyCadArchiveHistoryChange(archive,change,inverse=false){
+    if(!change)return archive;
+    if(change.blockRecords)return modules.architecturalDxf.applyAddedBlockRecords(archive,change.blockRecords,inverse);
+    const nativeReferences=change.nativeDetachment||change.nativeReassociation;
+    const records=change.entries?modules.architecturalDxf.applyErasedExtensions(archive,change.entries,change.restore!==inverse):archive;
+    return nativeReferences?modules.cadDimensionAssociation.nativeDxf.applyInactiveDetachment(records,nativeReferences,inverse):records;
   }
   function commitCadChanges(label,changes,options={}){
     if(!options.arrayMembership)changes=changes.map(c=>{
@@ -3527,37 +4592,96 @@
     });
     changes=augmentCadOwnedChanges(state.objects,changes,options);
     if(state.toolset!=='cad')throw new Error('cad-mode-required');
-    for(const c of changes){if(c.before&&!cadPolicy(c.before.id,'modify').allowed)throw new Error('target-not-modifiable');if(c.after&&cadSourceKind(c.after)!=='cad-source'&&!(label==='OOPS'&&c.after.type==='component'))throw new Error('target-not-modifiable');}
-    const afterObjects=changes.filter(c=>c.after).map(c=>c.after);for(const o of afterObjects)if(modules.cadBlocks.is(o)){modules.cadBlocks.previewBudget(o);modules.cadBlocks.expand(o);}modules.projectStaging.validate({format:'PieniPlan',schemaVersion:PROJECT_SCHEMA,requiredCapabilities:PROJECT_CAPABILITIES(afterObjects),drawing:{objects:afterObjects,blockDefinitions:state.blockDefinitions,dimensionStyles:state.dimensionStyles}});
+    if(state.dxfArchive){
+      const arcs=changes.filter(({before,after})=>before?.type==='cadArc'&&before.dxf?.raw&&after?.type==='cadArc'&&after.id===before.id);
+      if(arcs.length&&modules.cadDimensionAssociation.nativeDxf?.breaksOpaqueArcWitness?.(state.dxfArchive,state.objects,{
+        before:arcs.map(change=>change.before),after:arcs.map(change=>change.after)
+      }))throw Error('native-dimension-reference-protected');
+    }
+    if(state.dxfArchive?.dimensionAssociations104?.managed?.length&&changes.some(c=>c.before?.dxf?.raw)){
+      const {native,protection}=cadNativeDimensionBindingContext();
+      if(native.breaksBinding(changes,protection,id=>cadContext.getById(id)))throw Error('native-dimension-reference-protected');
+    }
+    for(const c of changes){
+      if(c.before&&!cadPolicy(c.before.id,'modify').allowed){
+        const scoped=label==='ATTEDIT'&&changes.length===1&&options.attributeValues&&
+          planCadAttributeValues(c.before,options.attributeValues);
+        const placement=['M','RO','SC','MI'].includes(label)&&options.nativePlacement?.get(c.before)===c.after&&c.after;
+        const nativeArray=label==='EXPLODE'&&!c.after&&options.nativeArrays?.has(c.before)&&cadCanExplodeNativeArray(c.before);
+        if(!placement&&!nativeArray&&(!scoped||JSON.stringify(scoped)!==JSON.stringify(c.after)))throw Error('target-not-modifiable');
+      }
+      if(c.after&&cadSourceKind(c.after)!=='cad-source'&&!(label==='OOPS'&&c.after.type==='component'))throw Error('target-not-modifiable');
+    }
+    const afterObjects=changes.filter(c=>c.after).map(c=>c.after),previousDefinitions=state.blockDefinitions;
+    const additions=options.addedDefinitions||[];
+    const definitions=additions.length?previousDefinitions.concat(additions):previousDefinitions;
+    const pendingDefinitions=new Map(additions.map(o=>[o.name.toUpperCase(),o]));
+    for(const o of afterObjects)if(modules.cadBlocks.is(o)){
+      const planned=pendingDefinitions.has(o.blockName.toUpperCase());
+      if(!planned)modules.cadBlocks.previewBudget(o);
+      modules.cadBlocks.expand(o,planned?{draftDefinitions:pendingDefinitions}:undefined);
+    }
+    modules.projectStaging.validate({format:'PieniPlan',schemaVersion:PROJECT_SCHEMA,
+      requiredCapabilities:PROJECT_CAPABILITIES(afterObjects,definitions),
+      drawing:{objects:afterObjects,blockDefinitions:definitions,dimensionStyles:state.dimensionStyles}});
     for(const o of afterObjects){if(o.a&&o.b&&!['line','ray'].includes(o.mode)){const cells=[o.a.x,o.a.y,o.b.x,o.b.y].map(v=>Math.floor(v/1000));if(cells.some(v=>!Number.isSafeInteger(v))||(Math.abs(cells[0]-cells[2])+1)*(Math.abs(cells[1]-cells[3])+1)>100000)throw new Error('snap-index-budget-exceeded');}}
-    const entry=modules.cadChangeSet.create(label,changes);if(!entry.ops.length){if(options?.historyResult)options.historyResult.entry=options.group||null;return false;}
+    const entry=modules.cadChangeSet.create(label,changes),archiveChange=options.dxfArchiveChange;
+    if(!entry.ops.length&&!archiveChange?.nativeDetachment){if(options?.historyResult)options.historyResult.entry=options.group||null;return false;}
     const group=options?.group||null;if(group&&(state.history.at(-1)!==group||state.future.length||group.label!==label))throw Error('stale-command-history');
-    const published=group?modules.cadChangeSet.composeEdits(label,[group,entry]):entry;
-    
-    const previous=state.objects,next=modules.cadChangeSet.apply(entry,state.objects);
+    const {dxfArchiveChange:groupArchive,...groupEdits}=group||{};
+    const first=groupArchive?.nativeReassociation,last=archiveChange?.nativeReassociation;
+    if(group&&(groupArchive||archiveChange)&&(label!=='DIMREASSOCIATE'||groupArchive&&!first||archiveChange&&!last))
+      throw Error('invalid-edit-history-group');
+    if(additions.length){
+      const codec=modules.architecturalDxf,records=archiveChange?.blockRecords||[];
+      const nativeNames=new Set(additions.filter(d=>d.objects.some(o=>o.type==='cadDxfRecord')).map(d=>d.name));
+      if(group||!['EXPLODE','ATTEDIT','MI'].includes(label)||records.length!==nativeNames.size||
+        records.some(record=>!nativeNames.has(codec.first(record,2))))throw Error('invalid-library-change');
+    }
+    const published=additions.length?modules.cadLibraryChange.createAdded(label,additions,entry):
+      group?modules.cadChangeSet.composeEdits(label,[groupEdits,entry]):entry;
+    if(group&&(first||last)){
+      published.dxfArchiveChange={nativeReassociation:{before:(first||last).before,after:(last||first).after}};
+    }else if(archiveChange)published.dxfArchiveChange=archiveChange;
+    const publishedEdits=additions.length?published.objects:published;
+    const hasHistory=publishedEdits.ops.length||published.dxfArchiveChange;
+    const previous=state.objects,next=modules.cadChangeSet.apply(entry,state.objects),previousArchive=state.dxfArchive;
+    const nextArchive=applyCadArchiveHistoryChange(previousArchive,archiveChange);
     // Validate the proposed document before publication when topology identity is involved.
-    if(changes.some(c=>modules.cadPolyline.is(c.before)||modules.cadPolyline.is(c.after)||c.before?.array104||c.after?.array104))modules.projectStaging.validate({format:'PieniPlan',schemaVersion:PROJECT_SCHEMA,requiredCapabilities:PROJECT_CAPABILITIES(next),drawing:{objects:next,blockDefinitions:state.blockDefinitions,dimensionStyles:state.dimensionStyles}});
+    if(additions.length||changes.some(c=>modules.cadPolyline.is(c.before)||modules.cadPolyline.is(c.after)||c.before?.array104||c.after?.array104))
+      modules.projectStaging.validate({format:'PieniPlan',schemaVersion:PROJECT_SCHEMA,
+        requiredCapabilities:PROJECT_CAPABILITIES(next,definitions),
+        drawing:{objects:next,blockDefinitions:definitions,dimensionStyles:state.dimensionStyles,
+         ...(additions.length?{dxfArchive:nextArchive}:{})}});
     state.objects=next;
-    try{rebuildObjectSnapIndex();}catch(error){state.objects=previous;rebuildObjectSnapIndex({touch:false});throw error;}
-    if(group){state.history.pop();if(published.ops.length)state.history.push(published);state.future=[];trimHistoryRetention();updateUndoRedo();}else appendHistoryEntry(entry);
-    if(options?.historyResult)options.historyResult.entry=published.ops.length?published:null;
+    if(additions.length)state.blockDefinitions=definitions;
+    if(archiveChange)state.dxfArchive=nextArchive;
+    try{rebuildObjectSnapIndex();}catch(error){
+      state.objects=previous;
+      if(additions.length)state.blockDefinitions=previousDefinitions;
+      if(archiveChange)state.dxfArchive=previousArchive;
+      rebuildObjectSnapIndex({touch:false});throw error;
+    }
+    if(group){state.history.pop();if(hasHistory)state.history.push(published);state.future=[];trimHistoryRetention();updateUndoRedo();}else appendHistoryEntry(published);
+    if(options?.historyResult)options.historyResult.entry=hasHistory?published:null;
     if(label==='ERASE'||label==='WBLOCK')rememberCadErase95(entry,previous);const created=changes.filter(c=>!c.before&&c.after).map(c=>c.after.id);if(created.length)state.lastCadObjectId=created.at(-1);
     markDirty(true);return true;
   }
-  function augmentCadOwnedChanges(objects,changes,{arrayMembership=false}={}){
+  function augmentCadOwnedChanges(objects,changes,{arrayMembership=false,joinBoundaries=false,boundaryFragments}={}){
     const T=modules.cadTransformOperations;
     const dependent=(edits,automatic=false)=>{
-      const regen={defer:o=>cadLayerFrozen(cadLayerForObject(o))||automatic&&!cadPolicy(o.id,'modify').allowed};
+      const regen={joinBoundaries,boundaryFragments,defer:o=>cadLayerFrozen(cadLayerForObject(o))||automatic&&!cadPolicy(o.id,'modify').allowed};
       return modules.cadDimensionAssociation.augment(objects,modules.cadHatchCurves.augment(objects,edits,regen),regen);
     };
     const base=dependent(arrayMembership?changes:T.markArrayOverrides(changes));
-    const next=T.augmentArraySources(objects,base,{allowed:o=>cadPolicy(o.id,'modify').allowed,uid});
+    const allocate=cadArrayEditIdAllocator(objects,base.flatMap(c=>c.after?[c.after]:[]));
+    const next=T.augmentArraySources(objects,base,{allowed:o=>cadPolicy(o.id,'modify').allowed,uid:allocate});
     const related=next===base?base:dependent(next,true);
     if(arrayMembership)return related;
-    const paths=augmentCadArrayPaths(objects,related);
+    const paths=augmentCadArrayPaths(objects,related,changes);
     return paths===related?related:dependent(paths,true);
   }
-  function augmentCadArrayPaths(objects,changes){
+  function augmentCadArrayPaths(objects,changes,directChanges=changes){
     const changed=new Map(changes.map(c=>[(c.before||c.after).id,c])),groups=new Map();
     for(const o of objects){
       const m=o.array104,recipe=m?.recipe;
@@ -3566,29 +4690,83 @@
       groups.get(m.id).push(o);
     }
     if(!groups.size)return changes;
+    const directIds=new Set(directChanges.map(c=>(c.before||c.after).id));
     const current=new Map(objects.map(o=>[o.id,o])),positions=new Map(objects.map((o,i)=>[o.id,i]));
     for(const [id,c] of changed){if(c.after)current.set(id,c.after);else current.delete(id);}
-    const result=changes.slice();let added=0;
+    const result=new Map(changed),created=[];let revised=false;
     for(const members of groups.values()){
-      if(members.some(o=>changed.has(o.id)||!cadPolicy(o.id,'modify').allowed))continue;
+      if(members.some(o=>directIds.has(o.id)||!current.has(o.id)||!cadPolicy(o.id,'modify').allowed))continue;
       const recipe=members[0].array104.recipe,edit=changed.get(recipe.guideId);
       if(!edit.before||JSON.stringify(edit.before)===JSON.stringify(edit.after))continue;
       if(!cadObjectInWorkScope(edit.after)||!cadPolicy(edit.after.id,'inspect').allowed)continue;
       const ids=[...new Set(members[0].array104.recipe.sources||members.map(o=>o.array104.sourceId))],sources=ids.map(id=>current.get(id));
       if(sources.some(o=>!o||!modules.cadTransformOperations.supports(o)))continue;
-      const plan=modules.cadTransformOperations.planArrayRevision(members,sources,recipe,edit.after);
+      // Reposition the geometry already regenerated from edited sources, but
+      // record each member against its original state for a single undo step.
+      const plan=modules.cadTransformOperations.planArrayRevision(members.map(o=>current.get(o.id)),sources,recipe,edit.after);
       if(!plan)continue;
-      result.push(...plan.edits.map(c=>({...c,index:positions.get(c.before.id)})));
+      for(const c of plan.edits){
+        const id=c.before.id,index=positions.get(id);
+        result.set(id,{before:objects[index],after:c.after,index});
+      }
       const additions=cadTransformPlanChanges(plan.additions,members[0].array104.id);
-      for(const c of additions)c.index+=added;
-      added+=additions.length;result.push(...additions);
+      const added=created.length;
+      created.push(...additions.map(c=>({...c,index:c.index+added})));
+      revised=true;
     }
-    return result.length===changes.length?changes:result;
+    return revised?[...result.values(),...created]:changes;
+  }
+  function editCadHatchPattern112(ids,pattern,options,token,snapshots){
+    if(state.toolset!=='cad'||!cadContextTokenCurrent(token)||!Array.isArray(ids)||!ids.length||
+        new Set(ids).size!==ids.length||!Array.isArray(snapshots)||snapshots.length!==ids.length)return false;
+    const objects=ids.map(id=>cadContext.getById(id));
+    if(objects.some((o,i)=>!o||o.type!=='cadHatch'||cadSourceKind(o)!=='cad-source'||
+        !cadPolicy(o.id,'modify').allowed||state.objects.indexOf(o)<0||JSON.stringify(o)!==snapshots[i]))return false;
+    const changes=[];
+    try{
+      for(const before of objects){
+        const after=modules.cadHatchPatterns.applyPATEdit(before,pattern,options);
+        if(after!==before&&JSON.stringify(after)!==JSON.stringify(before))changes.push({before,after,index:state.objects.indexOf(before)});
+      }
+    }catch{return false;}
+    if(!changes.length)return true;
+    const changed=commitCadChanges('HATCH PATTERN',changes);
+    if(changed)updateAll();
+    return changed;
   }
   function editCadObject(obj,patch,label='properties'){
     if(!obj||!cadPolicy(obj.id,'modify').allowed)return false;
     const before=modules.cadChangeSet.clone(obj),after=modules.cadNativeColor.edit(before,patch);
     const changed=commitCadChanges(label,[{before,after,index:state.objects.indexOf(obj)}]);if(changed)updateAll();return changed;
+  }
+  function setCadPaperTextHeight(obj,height){
+    if(!cadObjectModifiable(obj)||!state.objects.includes(obj))return false;
+    const textStyles=modules.cadTextStyles;
+    let after;
+    try{after=textStyles.withPaperTextHeight(obj,height);}
+    catch(error){setCommandStatus(t('cadModify.invalid'),'error');return false;}
+    if(after===obj)return false;
+    const changed=commitCadChanges('paper-text-height',[{before:obj,after,index:state.objects.indexOf(obj)}]);
+    if(changed)updateAll();
+    return changed;
+  }
+  function setCadDimensionSheetScale(obj,enabled){
+    if(!cadObjectModifiable(obj)||!state.objects.includes(obj))return false;
+    const after=modules.cadDimensionStyles.withSheetScale(obj,enabled);
+    if(after===obj)return false;
+    const changed=commitCadChanges('dimension-sheet-scale',[{before:obj,after,index:state.objects.indexOf(obj)}]);
+    if(changed)updateAll();
+    return changed;
+  }
+  function setCadPlotAnnotationScales(obj,input){
+    if(!cadObjectModifiable(obj)||!state.objects.includes(obj))return false;
+    let after;
+    try{after=modules.cadPlotAnnotationScales.edit(obj,input);}
+    catch{setCommandStatus(t('annotation.plotScalesInvalid'),'error');return false;}
+    if(after===obj)return false;
+    const changed=commitCadChanges('annotation-plot-scales',[{before:obj,after,index:state.objects.indexOf(obj)}]);
+    if(changed)updateAll();
+    return changed;
   }
   function rememberCadErase95(entry,previous=[]){
     const ops=entry?.ops?.filter(op=>op.before&&!op.after)||[];
@@ -3598,35 +4776,120 @@
     // Frozen dependents can detach later at Thaw. Remember their expected detach
     // state too, without forcing a hidden regeneration or overwriting a later edit.
     const afterById=new Map(state.objects.map(o=>[o.id,o])),knownRelations=new Set(relations.map(r=>r.id));for(let index=0;index<previous.length;index++){const before=previous[index];if(knownRelations.has(before.id)||!afterById.has(before.id))continue;const linked=(before.boundarySourceGroups95?.flat()||before.sourceBoundaryIds)?.some(id=>removed.has(id))||modules.cadDimensionAssociation.sourceIds(before).some(id=>removed.has(id));if(!linked)continue;const after=modules.cadHatchCurves.is(before)?modules.cadHatchCurves.regenerate(before,state.objects):before.association?modules.cadDimensionAssociation.regenerate(before,id=>afterById.get(id)):before;if(JSON.stringify(after)!==JSON.stringify(before))relations.push({id:before.id,before,after,index});}
-    cadLastErase=historyEntryRetentionBytes({...entry,recoveryRelations:relations})<=HISTORY_RETENTION_BUDGET_BYTES?{documentId:cadContext.documentId,ops:modules.cadChangeSet.clone(ops),relations:modules.cadChangeSet.clone(relations)}:null;
+    const retained={...entry,recoveryRelations:relations};
+    cadLastErase=null;
+    if(historyEntryRetentionBytes(retained)>HISTORY_RETENTION_BUDGET_BYTES)return;
+    const survivors=new Map(),witnessIds=new Set();
+    for(const {before} of ops){
+      const member=before.array104;
+      if(!member)continue;
+      survivors.set(member.id,[]);
+      if(member.follow)witnessIds.add(member.sourceId);
+      if(member.recipe.type==='path')witnessIds.add(member.recipe.guideId);
+    }
+    const witnesses=[];
+    if(survivors.size)for(const o of previous){
+      if(witnessIds.has(o.id))witnesses.push(o);
+      const group=survivors.get(o.array104?.id);
+      if(group&&!removed.has(o.id))group.push(o.id);
+    }
+    const arrays={survivors:[...survivors],witnesses};
+    const canKeepArrays=survivors.size&&historyEntryRetentionBytes({...retained,recoveryArrays:arrays})<=HISTORY_RETENTION_BUDGET_BYTES;
+    cadLastErase=modules.cadChangeSet.clone({documentId:cadContext.documentId,ops,relations,
+      ...(canKeepArrays?{arrays}:{}),...(entry.dxfArchiveChange?{dxferase:entry.dxfArchiveChange.entries}:{})});
   }
-  function restoreLastCadErase(){
+  function reconcileRecoveredCadArrays95(changes,objects,byId,record){
+    const recovered=new Map();
+    for(const change of changes){
+      const m=change.after.array104;
+      if(!m)continue;
+      if(!recovered.has(m.id))recovered.set(m.id,[]);
+      recovered.get(m.id).push(change.after);
+    }
+    if(!recovered.size)return false;
+    const survivors=new Map(record?.survivors||[]),witnesses=new Map((record?.witnesses||[]).map(o=>[o.id,o]));
+    const live=new Map();
+    for(const o of objects){
+      const m=o.array104;
+      if(!m||!recovered.has(m.id))continue;
+      if(!live.has(m.id))live.set(m.id,[]);
+      live.get(m.id).push(o);
+    }
+    const unchanged=id=>witnesses.has(id)&&byId.has(id)&&JSON.stringify(witnesses.get(id))===JSON.stringify(byId.get(id));
+    let restored=false;
+    for(const [groupId,members] of recovered){
+      const current=live.get(groupId)||[],known=new Set(survivors.get(groupId)||[]);
+      const recipe=members[0].array104.recipe,recipeKey=JSON.stringify(recipe);
+      const occupied=new Set(),matrices=new Map();
+      for(const {array104:m} of current){
+        occupied.add(m.slot+'\u0000'+m.sourceId);
+        matrices.set(m.slot,JSON.stringify(m.matrix));
+      }
+      const sameGroup=survivors.has(groupId)&&(current.length?current.some(o=>known.has(o.id)):known.size===0);
+      const compatible=sameGroup&&current.length+members.length<=modules.cadTransformOperations.arrayLimit&&
+        current.every(o=>JSON.stringify(o.array104.recipe)===recipeKey)&&
+        (recipe.type!=='path'||unchanged(recipe.guideId))&&(recipe.sources||[]).every(id=>byId.has(id))&&
+        members.every(({array104:m})=>(m.replacement||byId.has(m.sourceId))&&!occupied.has(m.slot+'\u0000'+m.sourceId)&&
+          (!matrices.has(m.slot)||matrices.get(m.slot)===JSON.stringify(m.matrix)));
+      for(const o of members){
+        const m=o.array104;
+        if(!compatible){delete o.array104;continue;}
+        // OOPS restores the erased shape. A source changed in the meantime,
+        // so retain that shape as a local override instead of a live follower.
+        if(m.follow&&!unchanged(m.sourceId))o.array104={...m,follow:false};
+        restored=true;
+      }
+    }
+    return restored;
+  }
+  function restoreLastCadErase(onProtected=()=>{}){
     if(state.toolset!=='cad'||!cadLastErase||cadLastErase.documentId!==cadContext.documentId)return false;
     const ops=cadLastErase.ops;
     // Preflight every owner before publication: never merge a partial restoration.
     if(ops.some(op=>cadContext.getById(op.id)||!cadLayerStore.has(cadLayerForObject(op.before))))return false;
+    if(modules.architecturalDxf.hasRestorationHandleConflict(ops.map(op=>op.before),state.objects,state.blockDefinitions)){
+      onProtected('oops-dxf-owner-in-use');return false;
+    }
     try{
       const changes=ops.map(op=>({before:null,after:modules.cadChangeSet.clone(op.before),index:op.index})),next=state.objects.concat(changes.map(c=>c.after)),nextById=new Map(next.map(o=>[o.id,o]));
+      const arrayMembership=reconcileRecoveredCadArrays95(changes,state.objects,nextById,cadLastErase.arrays);
       // Repair only dependencies detached by this deletion, still byte-for-byte unchanged.
       // A later edit or an independently detached relation must never be overwritten.
       for(const relation of cadLastErase.relations||[]){const current=cadContext.getById(relation.id);if(!current||JSON.stringify(current)!==JSON.stringify(relation.after)||!cadPolicy(current.id,'modify').allowed)continue;let after=modules.cadChangeSet.clone(relation.before);if(modules.cadHatchCurves.is(after))after=modules.cadHatchCurves.regenerate(after,next);else if(after.association)after=modules.cadDimensionAssociation.regenerate(after,id=>nextById.get(id));changes.push({before:current,after,index:state.objects.indexOf(current)});}
-      const result=commitCadChanges('OOPS',changes);if(result){clearMultiSelection();updateAll();}return result;
+      const result=commitCadChanges('OOPS',changes,{arrayMembership,...(cadLastErase.dxferase?
+        {dxfArchiveChange:{entries:cadLastErase.dxferase,restore:true}}:{})});
+      if(result){clearMultiSelection();updateAll();}return result;
     }catch(error){setCommandStatus(cadFaultMessage(error.code||error.message),'error');return false;}
   }
   function applyCadHistory(entry,inverse){
-    if(entry.kind==='cad-dimension-current-setting'){applyCadDimensionCurrentHistory100(entry,inverse);return;}if(entry.kind==='cad-creation-appearance-setting'){applyCadCreationAppearanceHistory98(entry,inverse);return;}if(entry.kind==='cad-dimension-spacing-setting'){applyCadDimdliHistory98(entry,inverse);return;}if(entry.kind==='cad-dimassoc-setting'){applyCadDimassocHistory96(entry,inverse);return;}if(entry.kind==='cad-drafting-change'){applyCadIsoplaneHistory96(entry,inverse);return;}
+    if(entry.kind==='cad-dimension-current-setting'){applyCadDimensionCurrentHistory100(entry,inverse);return;}if(entry.kind==='cad-creation-appearance-setting'){applyCadCreationAppearanceHistory98(entry,inverse);return;}if(entry.kind==='cad-length-precision-setting'){applyCadLengthPrecisionHistory(entry,inverse);return;}if(entry.kind==='cad-dimension-spacing-setting'){applyCadDimdliHistory98(entry,inverse);return;}if(entry.kind==='cad-dimassoc-setting'){applyCadDimassocHistory96(entry,inverse);return;}if(entry.kind==='cad-drafting-change'){applyCadIsoplaneHistory96(entry,inverse);return;}
     if(entry.kind==='cad-ucs-change'){applyCadUcsHistory96(entry,inverse);return;}
     if(entry.kind==='floor-structure-change'){applyStructureHistory(entry,inverse);return;}
     if(entry.kind==='sheet-change'){applySheetChange(entry,inverse);return;}
     if(entry.kind==='cad-dimstyle-change'){applyDimensionStyleHistory(entry,inverse);return;}
-    if(entry.kind==='cad-library-change'){const previous={objects:state.objects,definitions:state.blockDefinitions},next=modules.cadLibraryChange.apply(entry,previous,{inverse});state.objects=next.objects;state.blockDefinitions=next.definitions;try{rebuildObjectSnapIndex();}catch(error){state.objects=previous.objects;state.blockDefinitions=previous.definitions;rebuildObjectSnapIndex({touch:false});throw error;}clearMultiSelection();markDirty(true);return;}
+    if(entry.kind==='cad-library-change'){
+      const previous={objects:state.objects,definitions:state.blockDefinitions},next=modules.cadLibraryChange.apply(entry,previous,{inverse});
+      const previousArchive=state.dxfArchive,change=entry.dxfArchiveChange;
+      const nextArchive=applyCadArchiveHistoryChange(previousArchive,change,inverse);
+      state.objects=next.objects;state.blockDefinitions=next.definitions;
+      if(change)state.dxfArchive=nextArchive;
+      try{rebuildObjectSnapIndex();}catch(error){
+        state.objects=previous.objects;state.blockDefinitions=previous.definitions;
+        if(change)state.dxfArchive=previousArchive;
+        rebuildObjectSnapIndex({touch:false});throw error;
+      }
+      clearMultiSelection();markDirty(true);return;
+    }
     if(entry.kind==='cad-layer-change'){
       const expected=inverse?entry.after:entry.before,value=inverse?entry.before:entry.after;
       if(JSON.stringify(cadLayerStore.get(entry.name))!==JSON.stringify(expected))throw new Error('stale-layer-change');
       state.cadLayerDefinitions.set(entry.name,modules.cadChangeSet.clone(value));refreshCadAppearance();touchCadLayer();state.cadRenderRevision++;clearMultiSelection();markDirty(true);return;
     }
-    const previous=state.objects;state.objects=modules.cadChangeSet.apply(entry,state.objects,{inverse});
-    try{rebuildObjectSnapIndex();}catch(error){state.objects=previous;rebuildObjectSnapIndex({touch:false});throw error;}
+    const previous=state.objects,next=modules.cadChangeSet.apply(entry,state.objects,{inverse}),previousArchive=state.dxfArchive;
+    const archiveChange=entry.dxfArchiveChange,nextArchive=applyCadArchiveHistoryChange(previousArchive,archiveChange,inverse);
+    state.objects=next;
+    if(archiveChange)state.dxfArchive=nextArchive;
+    try{rebuildObjectSnapIndex();}catch(error){state.objects=previous;if(archiveChange)state.dxfArchive=previousArchive;rebuildObjectSnapIndex({touch:false});throw error;}
     if(entry.polylineDefault95){const value=inverse?entry.polylineDefault95.before:entry.polylineDefault95.after;if(value===null)delete state.toolSettings.cadPlinewid95;else state.toolSettings.cadPlinewid95=value;}
     clearMultiSelection();markDirty(true);
   }
@@ -3662,11 +4925,12 @@
   }
   function historyActionLabel97(){const key='tool.'+state.activeTool,value=t(key);return state.activeCommand||value!==key&&value||t('history97.edit');}
   function appendHistoryEntry(entry,{clearFuture=true,label=null}={}){historyLabels97.set(entry,label||entry?.label||historyActionLabel97());state.history.push(entry);if(clearFuture)state.future=[];trimHistoryRetention();updateUndoRedo();return entry;}
-  function historySnapshot(){return JSON.stringify({...((modules.planBackgrounds&&state.references)?{versionReferences:planVersionReferenceSnapshot()}:{}),cadDimensionOverrides100:state.toolSettings.cadDimensionOverrides100??null,dimensionStyleName:state.toolSettings.dimensionStyleName||'',cadDimassoc96:state.toolSettings.cadDimassoc96??null,cadIsodraft96:state.toolSettings.cadIsodraft96??null,cadUcs96:state.toolSettings.cadUcs96??null,cadUcsPrevious96,cadCeltscale102:state.toolSettings.cadCeltscale102??null,cadPlinewid95:state.toolSettings.cadPlinewid95??null,cadLinetypeScale93:state.toolSettings.cadLinetypeScale93??null,cadPlinegen93:state.toolSettings.cadPlinegen93??null,cadLayerFilter92:state.cadLayerFilter92,cadLayerFilters92:state.toolSettings.cadLayerFilters92??null,drawingModel:state.drawingModel,textStyles:state.textStyles,textStyleName:state.toolSettings.textStyleName,dimensionStyles:state.dimensionStyles,dxfArchive:state.dxfArchive,blockDefinitions:state.blockDefinitions,cadMapping:state.cadMapping,objects:state.objects,drawingRegions:state.drawingRegions,linkedReferences:state.references.filter(r=>r.type==='linkedCadRegion').map(serializeReference),referenceViews:state.references.map(r=>({id:r.id,visible:r.visible!==false,opacity:Number(r.opacity??.5),scale:Number(r.scale??1),origin:r.origin?{...r.origin}:{x:0,y:0},floorId:r.floorId||null,clip:r.clip?{...r.clip}:null})),cadLayerDefinitions:cadLayerStore?cadLayerStore.serialize():cadLayersModule.serialize(state.cadLayerDefinitions),cadLayerVisibility:[...state.cadLayerVisibility],cadRegionLayerVisibility:serializeCadRegionLayerVisibility(),activeCadLayer:state.activeCadLayer,unitSystem:state.unitSystem,sheets:state.sheets,baseAxisAngle:state.baseAxisAngle,baseAxisWallId:state.baseAxisWallId,dirty:state.dirty,buildings:state.buildings,activeBuildingId:state.activeBuildingId,floors:state.floors,activeFloorId:state.activeFloorId,planLineAppearance:planLineAppearance(),planObjectStyles:state.toolSettings.planObjectStyles||{}});}
-  function restoreHistorySnapshot(raw){const parsed=JSON.parse(raw);if(Array.isArray(parsed)){state.objects=parsed;state.drawingRegions=[];}else{if(Object.hasOwn(parsed,'cadDimassoc96')){if(parsed.cadDimassoc96===null)delete state.toolSettings.cadDimassoc96;else state.toolSettings.cadDimassoc96=modules.cadDimensionCreation.validate(parsed.cadDimassoc96);}if(Object.hasOwn(parsed,'cadIsodraft96')){if(parsed.cadIsodraft96)state.toolSettings.cadIsodraft96=parsed.cadIsodraft96;else delete state.toolSettings.cadIsodraft96;}if(Object.hasOwn(parsed,'cadUcs96')){if(parsed.cadUcs96)state.toolSettings.cadUcs96=modules.cadUcs.validate(parsed.cadUcs96);else delete state.toolSettings.cadUcs96;cadUcsPrevious96=modules.cadUcs.create(parsed.cadUcs96,parsed.cadUcsPrevious96||[]).history();cadUcsSource96=undefined;}for(const k of ['cadCeltscale102','cadPlinewid95','cadLinetypeScale93','cadPlinegen93'])if(Object.hasOwn(parsed,k)){if(parsed[k]===null)delete state.toolSettings[k];else state.toolSettings[k]=parsed[k];}if(Object.hasOwn(parsed,'cadLayerFilter92'))state.cadLayerFilter92=parsed.cadLayerFilter92;if(Object.hasOwn(parsed,"cadLayerFilters92")){if(parsed.cadLayerFilters92===null)delete state.toolSettings.cadLayerFilters92;else state.toolSettings.cadLayerFilters92=parsed.cadLayerFilters92;}if(!cadLayerFilters().some(f=>f.id===state.cadLayerFilter92))state.cadLayerFilterInverted100=false;state.drawingModel=parsed.drawingModel||null;if(Object.hasOwn(parsed,'cadMapping'))state.cadMapping=parsed.cadMapping;state.blockDefinitions=parsed.blockDefinitions||[];state.dimensionStyles=parsed.dimensionStyles||[];if(Object.hasOwn(parsed,'dimensionStyleName'))state.toolSettings.dimensionStyleName=parsed.dimensionStyleName;if(Object.hasOwn(parsed,'cadDimensionOverrides100')){if(parsed.cadDimensionOverrides100===null)delete state.toolSettings.cadDimensionOverrides100;else state.toolSettings.cadDimensionOverrides100=parsed.cadDimensionOverrides100;}state.textStyles=parsed.textStyles||[];state.toolSettings.textStyleName=parsed.textStyleName||'Standard';state.dxfArchive=parsed.dxfArchive||null;state.objects=parsed.objects||[];state.drawingRegions=parsed.drawingRegions||[];if(Array.isArray(parsed.cadLayerVisibility))state.cadLayerVisibility=new Map(parsed.cadLayerVisibility);restoreCadRegionLayerVisibility(parsed.cadRegionLayerVisibility);state.cadLayerDefinitions=cadLayersModule.synthesize(parsed.cadLayerDefinitions,state.objects,state.cadLayerVisibility);state.unitSystem=parsed.unitSystem==='imperial'?'imperial':'metric';state.sheets=Array.isArray(parsed.sheets)?parsed.sheets:[];state.toolSettings.planObjectStyles=parsed.planObjectStyles||{};if(parsed.planLineAppearance)state.toolSettings.planLineAppearance={...parsed.planLineAppearance};if(parsed.activeCadLayer)state.activeCadLayer=parsed.activeCadLayer;initializeCadServices();state.baseAxisAngle=Number(parsed.baseAxisAngle)||0;state.baseAxisWallId=parsed.baseAxisWallId||null;if('dirty' in parsed)state.dirty=Boolean(parsed.dirty);if(Array.isArray(parsed.buildings)&&parsed.buildings.length)state.buildings=parsed.buildings;if(parsed.activeBuildingId)state.activeBuildingId=parsed.activeBuildingId;if(Array.isArray(parsed.floors)&&parsed.floors.length)state.floors=parsed.floors;if(parsed.activeFloorId)state.activeFloorId=parsed.activeFloorId;if(Array.isArray(parsed.linkedReferences)){const nonLinked=state.references.filter(r=>r.type!=='linkedCadRegion'),linked=parsed.linkedReferences.map(raw=>({...raw,origin:raw.origin?{...raw.origin}:{x:0,y:0},clip:raw.clip?{...raw.clip}:null,layers:Array.isArray(raw.layers)?raw.layers:[],visibleLayers:new Set(Array.isArray(raw.visibleLayers)?raw.visibleLayers:(raw.layers||[]))}));state.references=[...nonLinked,...linked];}if(Array.isArray(parsed.referenceViews)){const byId=new Map(parsed.referenceViews.map(v=>[v.id,v]));for(const r of state.references){const v=byId.get(r.id);if(!v)continue;r.visible=v.visible!==false;r.opacity=Number(v.opacity??r.opacity??.5);r.scale=Number(v.scale??r.scale??1);r.origin=v.origin?{...v.origin}:r.origin;r.floorId=v.floorId||null;r.clip=v.clip?{...v.clip}:null;}}if(parsed.versionReferences&&modules.planBackgrounds)state.references=modules.planBackgrounds.restoreReferences(parsed.versionReferences,state.references);ensureFloorModel();}state.selectedObjectId=null;state.selectedObjectIds.clear();state.selectedRegionId=null;planVersionSession?.adopt();rebuildObjectSnapIndex();if(!modules.planVersions?.enabled(state))refreshSpaces();}
+  function historySnapshot(){return JSON.stringify({...((modules.planBackgrounds&&state.references)?{versionReferences:planVersionReferenceSnapshot()}:{}),cadDimensionOverrides100:state.toolSettings.cadDimensionOverrides100??null,dimensionStyleName:state.toolSettings.dimensionStyleName||'',cadLengthPrecision:state.toolSettings.cadLengthPrecision??null,cadDimassoc96:state.toolSettings.cadDimassoc96??null,cadIsodraft96:state.toolSettings.cadIsodraft96??null,cadUcs96:state.toolSettings.cadUcs96??null,cadUcsPrevious96,cadCeltscale102:state.toolSettings.cadCeltscale102??null,cadPlinewid95:state.toolSettings.cadPlinewid95??null,cadLinetypeScale93:state.toolSettings.cadLinetypeScale93??null,cadPlinegen93:state.toolSettings.cadPlinegen93??null,cadLayerFilter92:state.cadLayerFilter92,cadLayerFilters92:state.toolSettings.cadLayerFilters92??null,drawingModel:state.drawingModel,textStyles:state.textStyles,textStyleName:state.toolSettings.textStyleName,dimensionStyles:state.dimensionStyles,dxfArchive:state.dxfArchive,blockDefinitions:state.blockDefinitions,cadMapping:state.cadMapping,objects:state.objects,drawingRegions:state.drawingRegions,linkedReferences:state.references.filter(r=>r.type==='linkedCadRegion').map(serializeReference),referenceViews:state.references.map(r=>({id:r.id,visible:r.visible!==false,opacity:Number(r.opacity??.5),scale:Number(r.scale??1),origin:r.origin?{...r.origin}:{x:0,y:0},floorId:r.floorId||null,clip:r.clip?{...r.clip}:null})),cadLayerDefinitions:cadLayerStore?cadLayerStore.serialize():cadLayersModule.serialize(state.cadLayerDefinitions),cadLayerVisibility:[...state.cadLayerVisibility],cadRegionLayerVisibility:serializeCadRegionLayerVisibility(),activeCadLayer:state.activeCadLayer,unitSystem:state.unitSystem,sheets:state.sheets,baseAxisAngle:state.baseAxisAngle,baseAxisWallId:state.baseAxisWallId,dirty:state.dirty,buildings:state.buildings,activeBuildingId:state.activeBuildingId,floors:state.floors,activeFloorId:state.activeFloorId,planLineAppearance:planLineAppearance(),planObjectStyles:state.toolSettings.planObjectStyles||{}});}
+  function restoreHistorySnapshot(raw){const parsed=JSON.parse(raw);if(Array.isArray(parsed)){state.objects=parsed;state.drawingRegions=[];}else{if(Object.hasOwn(parsed,'cadLengthPrecision')){if(parsed.cadLengthPrecision===null)delete state.toolSettings.cadLengthPrecision;else state.toolSettings.cadLengthPrecision=parsed.cadLengthPrecision;}if(Object.hasOwn(parsed,'cadDimassoc96')){if(parsed.cadDimassoc96===null)delete state.toolSettings.cadDimassoc96;else state.toolSettings.cadDimassoc96=modules.cadDimensionCreation.validate(parsed.cadDimassoc96);}if(Object.hasOwn(parsed,'cadIsodraft96')){if(parsed.cadIsodraft96)state.toolSettings.cadIsodraft96=parsed.cadIsodraft96;else delete state.toolSettings.cadIsodraft96;}if(Object.hasOwn(parsed,'cadUcs96')){if(parsed.cadUcs96)state.toolSettings.cadUcs96=modules.cadUcs.validate(parsed.cadUcs96);else delete state.toolSettings.cadUcs96;cadUcsPrevious96=modules.cadUcs.create(parsed.cadUcs96,parsed.cadUcsPrevious96||[]).history();cadUcsSource96=undefined;}for(const k of ['cadCeltscale102','cadPlinewid95','cadLinetypeScale93','cadPlinegen93'])if(Object.hasOwn(parsed,k)){if(parsed[k]===null)delete state.toolSettings[k];else state.toolSettings[k]=parsed[k];}if(Object.hasOwn(parsed,'cadLayerFilter92'))state.cadLayerFilter92=parsed.cadLayerFilter92;if(Object.hasOwn(parsed,"cadLayerFilters92")){if(parsed.cadLayerFilters92===null)delete state.toolSettings.cadLayerFilters92;else state.toolSettings.cadLayerFilters92=parsed.cadLayerFilters92;}if(!cadLayerFilters().some(f=>f.id===state.cadLayerFilter92))state.cadLayerFilterInverted100=false;state.drawingModel=parsed.drawingModel||null;if(Object.hasOwn(parsed,'cadMapping'))state.cadMapping=parsed.cadMapping;state.blockDefinitions=parsed.blockDefinitions||[];state.dimensionStyles=parsed.dimensionStyles||[];if(Object.hasOwn(parsed,'dimensionStyleName'))state.toolSettings.dimensionStyleName=parsed.dimensionStyleName;if(Object.hasOwn(parsed,'cadDimensionOverrides100')){if(parsed.cadDimensionOverrides100===null)delete state.toolSettings.cadDimensionOverrides100;else state.toolSettings.cadDimensionOverrides100=parsed.cadDimensionOverrides100;}state.textStyles=parsed.textStyles||[];state.toolSettings.textStyleName=parsed.textStyleName;state.dxfArchive=parsed.dxfArchive||null;state.objects=parsed.objects||[];state.drawingRegions=parsed.drawingRegions||[];if(Array.isArray(parsed.cadLayerVisibility))state.cadLayerVisibility=new Map(parsed.cadLayerVisibility);restoreCadRegionLayerVisibility(parsed.cadRegionLayerVisibility);state.cadLayerDefinitions=cadLayersModule.synthesize(parsed.cadLayerDefinitions,state.objects,state.cadLayerVisibility);state.unitSystem=parsed.unitSystem==='imperial'?'imperial':'metric';state.sheets=Array.isArray(parsed.sheets)?parsed.sheets:[];state.toolSettings.planObjectStyles=parsed.planObjectStyles||{};if(parsed.planLineAppearance)state.toolSettings.planLineAppearance={...parsed.planLineAppearance};if(parsed.activeCadLayer)state.activeCadLayer=parsed.activeCadLayer;initializeCadServices();state.baseAxisAngle=Number(parsed.baseAxisAngle)||0;state.baseAxisWallId=parsed.baseAxisWallId||null;if('dirty' in parsed)state.dirty=Boolean(parsed.dirty);if(Array.isArray(parsed.buildings)&&parsed.buildings.length)state.buildings=parsed.buildings;if(parsed.activeBuildingId)state.activeBuildingId=parsed.activeBuildingId;if(Array.isArray(parsed.floors)&&parsed.floors.length)state.floors=parsed.floors;if(parsed.activeFloorId)state.activeFloorId=parsed.activeFloorId;if(Array.isArray(parsed.linkedReferences)){const nonLinked=state.references.filter(r=>r.type!=='linkedCadRegion'),linked=parsed.linkedReferences.map(raw=>({...raw,origin:raw.origin?{...raw.origin}:{x:0,y:0},clip:raw.clip?{...raw.clip}:null,layers:Array.isArray(raw.layers)?raw.layers:[],visibleLayers:new Set(Array.isArray(raw.visibleLayers)?raw.visibleLayers:(raw.layers||[]))}));state.references=[...nonLinked,...linked];}if(Array.isArray(parsed.referenceViews)){const byId=new Map(parsed.referenceViews.map(v=>[v.id,v]));for(const r of state.references){const v=byId.get(r.id);if(!v)continue;r.visible=v.visible!==false;r.opacity=Number(v.opacity??r.opacity??.5);r.scale=Number(v.scale??r.scale??1);r.origin=v.origin?{...v.origin}:r.origin;r.floorId=v.floorId||null;r.clip=v.clip?{...v.clip}:null;}}if(parsed.versionReferences&&modules.planBackgrounds)state.references=modules.planBackgrounds.restoreReferences(parsed.versionReferences,state.references);ensureFloorModel();}state.selectedObjectId=null;state.selectedObjectIds.clear();state.selectedRegionId=null;planVersionSession?.adopt();rebuildObjectSnapIndex();// Modern snapshots already own exact reviewed room geometry. Only legacy arrays need reconstruction.
+    if(Array.isArray(parsed)&&!modules.planVersions?.enabled(state))refreshSpaces();}
   function pushHistory(label=null){if(state.toolset==='plan'&&modules.planVersions?.enabled(state))planVersionSession?.beforeEdit([...selectionIds()],{creation:!['select','move','copy','delete','trim','extend','measure'].includes(state.activeTool)});appendHistoryEntry(historySnapshot(),{label});return true;}
-  function performUndo({refresh=true}={}){if(!state.history.length)return false;documentWriteEpoch++;const entry=state.history.at(-1);if(['cad-change-set','cad-layer-change','cad-library-change','cad-dimstyle-change','sheet-change','floor-structure-change','cad-ucs-change','cad-drafting-change','cad-dimassoc-setting','cad-dimension-spacing-setting','cad-creation-appearance-setting','cad-dimension-current-setting'].includes(entry?.kind)){applyCadHistory(entry,true);state.history.pop();state.future.push(entry);}else{const current=historySnapshot();historyLabels97.set(current,historyLabels97.get(entry)||t('history97.edit'));restoreHistorySnapshot(entry);state.history.pop();state.future.push(current);}trimHistoryRetention();if(refresh)updateAll();return true;}
-  function performRedo({refresh=true}={}){if(!state.future.length)return false;documentWriteEpoch++;const entry=state.future.at(-1);if(['cad-change-set','cad-layer-change','cad-library-change','cad-dimstyle-change','sheet-change','floor-structure-change','cad-ucs-change','cad-drafting-change','cad-dimassoc-setting','cad-dimension-spacing-setting','cad-creation-appearance-setting','cad-dimension-current-setting'].includes(entry?.kind)){applyCadHistory(entry,false);state.future.pop();state.history.push(entry);}else{const current=historySnapshot();historyLabels97.set(current,historyLabels97.get(entry)||t('history97.edit'));restoreHistorySnapshot(entry);state.future.pop();state.history.push(current);}trimHistoryRetention();if(refresh)updateAll();return true;}
+  function performUndo({refresh=true}={}){if(!state.history.length)return false;documentWriteEpoch++;const entry=state.history.at(-1);if(['cad-change-set','cad-layer-change','cad-library-change','cad-dimstyle-change','sheet-change','floor-structure-change','cad-ucs-change','cad-drafting-change','cad-dimassoc-setting','cad-length-precision-setting','cad-dimension-spacing-setting','cad-creation-appearance-setting','cad-dimension-current-setting'].includes(entry?.kind)){applyCadHistory(entry,true);state.history.pop();state.future.push(entry);}else{const current=historySnapshot();historyLabels97.set(current,historyLabels97.get(entry)||t('history97.edit'));restoreHistorySnapshot(entry);state.history.pop();state.future.push(current);}trimHistoryRetention();if(refresh)updateAll();return true;}
+  function performRedo({refresh=true}={}){if(!state.future.length)return false;documentWriteEpoch++;const entry=state.future.at(-1);if(['cad-change-set','cad-layer-change','cad-library-change','cad-dimstyle-change','sheet-change','floor-structure-change','cad-ucs-change','cad-drafting-change','cad-dimassoc-setting','cad-length-precision-setting','cad-dimension-spacing-setting','cad-creation-appearance-setting','cad-dimension-current-setting'].includes(entry?.kind)){applyCadHistory(entry,false);state.future.pop();state.history.push(entry);}else{const current=historySnapshot();historyLabels97.set(current,historyLabels97.get(entry)||t('history97.edit'));restoreHistorySnapshot(entry);state.future.pop();state.history.push(current);}trimHistoryRetention();if(refresh)updateAll();return true;}
   function prepareHistoryNavigation97(reason){endTransparentNavigation95({resume:false});cadGripDraft=null;cadGripHot.clear();cadOperationPreview=null;cadCommandSession?.cancel(reason);}
   function undo(){prepareHistoryNavigation97('undo');return performUndo();}
   function redo(){prepareHistoryNavigation97('redo');return performRedo();}
@@ -3852,7 +5116,7 @@
     const walls=getPlanObjects().filter(o=>o.type==='wall'),raw=[];for(const wall of walls)for(const endpoint of['a','b']){if(wall.attachments?.[endpoint])continue;if(endpointTouchesOtherBoundary(wall,endpoint,walls,touchTol))continue;const a=wall[endpoint];let best=null;for(const other of walls){if(other.id===wall.id)continue;const pr=wallProjectPoint(a,other),d=pr.distance;if(d<=touchTol||d>maxGap)continue;if(!best||d<best.distance)best={a:{...a},b:{...pr.point},distance:d,wallId:wall.id,otherWallId:other.id,endpoint,targetT:pr.t};}if(best){best.score=pointToSegmentDistance(p,best.a,best.b)*.08+best.distance;raw.push(best);}}
     const unique=[];for(const g of raw.sort((a,b)=>a.score-b.score)){if(unique.some(u=>(u.wallId===g.otherWallId&&u.otherWallId===g.wallId)||(distance(u.a,g.a)<touchTol&&distance(u.b,g.b)<touchTol)))continue;unique.push(g);if(unique.length>=limit)break;}return unique;
   }
-  function refreshSpaces(){if(modules.planVersions?.enabled(state)&&modules.planVersions.readonly(state))return;const spaces=state.objects.filter(o=>o.type==='space'&&objectOnActiveFloor(o)&&(!modules.planVersions?.enabled(state)||modules.planVersions.editable(state,o)));if(!spaces.length)return;const faces=detectClosedWallFaces();for(const space of spaces){const face=faces.find(f=>pointInPolygon(space.seed||polygonCentroid(space.polygon||[]),f.polygon));if(face){space.polygon=face.polygon.map(p=>({...p}));space.wallIds=[...face.wallIds];space.areaM2=face.area/1e6;space.invalid=false;}else space.invalid=true;}}
+  function refreshSpaces({missingOnly=false}={}){if(modules.planVersions?.enabled(state)&&modules.planVersions.readonly(state))return;const spaces=state.objects.filter(o=>o.type==='space'&&objectOnActiveFloor(o)&&(!missingOnly||!Array.isArray(o.polygon)||o.polygon.length<3)&&(!modules.planVersions?.enabled(state)||modules.planVersions.editable(state,o)));if(!spaces.length)return;const faces=detectClosedWallFaces();for(const space of spaces){const face=faces.find(f=>pointInPolygon(space.seed||polygonCentroid(space.polygon||[]),f.polygon));if(face){space.polygon=face.polygon.map(p=>({...p}));space.wallIds=[...face.wallIds];space.areaM2=face.area/1e6;space.invalid=false;}else space.invalid=true;}}
   function commitSpace(p){const face=faceAtPoint(p);if(!face){const candidates=findSpaceBoundaryGapCandidates(p);state.spaceGapDiagnostic={origin:{...p},candidates};setCommandStatus(candidates.length?t('space.openBoundaryDiagnostic',{count:candidates.length}):t('space.openBoundaryUnknown'),'error');render();return;}clearSpaceGapDiagnostic({silent:true});const existing=state.objects.find(o=>o.type==='space'&&objectOnActiveFloor(o)&&o.polygon?.length&&pointInPolygon(p,o.polygon));if(existing){state.spaceHoverPreview=null;selectOnly(existing.id);renderPrimaryPanel();renderProperties();render();return;}pushHistory();const floor=activeFloor(),obj={id:uid('space'),type:'space',layerId:'spaces',spaceUuid:makeStableUuid(),name:nextSpaceName(floor?.id),spaceType:'unspecified',floorId:floor?.id||state.activeFloorId,seed:{...p},polygon:face.polygon.map(q=>({...q})),wallIds:[...face.wallIds],areaM2:face.area/1e6,managedAreaM2:null,managedAreaSource:null,areaMode:'calculated',manualAreaM2:null,invalid:false};state.objects.push(obj);state.spaceHoverPreview=null;selectOnly(obj.id);markDirty(true);updateAll();}
   function commitOpening(kind,projection){if(kind==='door'&&modules.doorMechanisms.types.includes(state.toolSettings.doorType)&&projection&&(isArcWall(projection.wall)||state.toolSettings.doorWidth>wallLength(projection.wall))){setCommandStatus(t('door93.straight'),'error');return;}if(!projection){alert(t('alert.noWallForOpening'));return;}pushHistory();const width=kind==='door'?state.toolSettings.doorWidth:state.toolSettings.windowWidth,obj={id:uid(kind),type:kind,layerId:kind==='door'?'doors':'windows',wallId:projection.wall.id,t:projection.t,width};if(kind==='door'){obj.doorType=state.toolSettings.doorType||'hingedSingle';if(modules.doorMechanisms.types.includes(obj.doorType))obj.doorModel93=modules.doorMechanisms.defaults(obj.doorType);obj.hinge='start';obj.swing=1;obj.swingSide=1;obj.slideDirection=1;if(obj.doorType==='fireDoor'){obj.elementKind='door';obj.fireProtection='fireDoor';obj.fireRating=null;}else if(obj.doorType==='fireShutter'){obj.elementKind='fireShutter';obj.fireProtection='fireShutter';obj.fireRating=null;}}if(kind==='door')Object.assign(obj,modules.doorKind.patch(obj,modules.doorKind.protection(obj)));obj.floorId=projection.wall.floorId||state.activeFloorId;state.objects.push(obj);state.selectedObjectId=obj.id;state.selectedObjectIds=new Set([obj.id]);markDirty(true);rebuildObjectSnapIndex();updateAll();}
   let planArcSnapTree=null;
@@ -3867,7 +5131,17 @@
   }
   function collectObjectSnapPoints(objects=state.objects){
     const pts=[];for(const o of objects||[]){
-      if(o.dxfInvisible)continue;if(o.blockSnapPoints){for(const q of o.blockSnapPoints)pts.push({...q,objectId:o.id});continue;}if(o.type==='cadDxfRecord'){for(const q of collectObjectSnapPoints(o.preview))pts.push({...q,objectId:o.id});continue;}
+      if(modules.architecturalDxf.isInvisible(o))continue;if(o.blockSnapPoints){for(const q of o.blockSnapPoints)pts.push({...q,objectId:o.id});continue;}if(o.type==='cadDxfRecord'){
+        for(const child of modules.cadBlocks.recordPreview(o)){
+          const layer=cadLayerForObject(child),info=modules.cadBlockReferences.info(child);
+          if(info?.invisible)continue;
+          for(const point of collectObjectSnapPoints([child])){
+            // The layer controls can change without rebuilding the snap index.
+            pts.push({...point,objectId:o.id,referenceLayers:[...new Set([layer,...(info?.layers||[]),...(point.referenceLayers||[])])]});
+          }
+        }
+        continue;
+      }
       if(modules.cadBlocks.is(o)){pts.push({x:o.matrix.tx,y:o.matrix.ty,objectId:o.id,kind:'point'});continue;}
       if(['cadXline','cadRay'].includes(o.type)){pts.push({...o.a,objectId:o.id,kind:'point'});continue;}
       if(modules.cadPolyline.is(o)){for(const q of modules.cadPolyline.snapPoints(o))pts.push(q);continue;}
@@ -3882,7 +5156,11 @@
   }
   function collectBlockSnapPoints(instance,rect){const out=[];for(const leaf of modules.cadBlockReferences.query(instance,rect,cadBroadGeometry.bounds)){if(!modules.cadBlockReferences.visible(leaf,cadLayerVisible)||!cadLayerVisible(leaf.cadLayer)||!boundsOverlap(cadBroadGeometry.bounds(leaf)||{minx:Infinity,miny:Infinity,maxx:-Infinity,maxy:-Infinity},rect))continue;
     if(modules.cadPolyline.is(leaf)){for(const edge of modules.cadPolyline.candidates(leaf,rect)){const at=t=>edge.type==='cadBezier'?modules.cadBezier.at(edge,t):edge.type==='cadLine'?{x:edge.a.x+(edge.b.x-edge.a.x)*t,y:edge.a.y+(edge.b.y-edge.a.y)*t}:modules.geometryQuery.pointAt(edge,edge.startAngle+edge.sweep*t),a=at(0),b=at(1),mid=at(.5);for(const q of [{...a,kind:'endpoint'},{...b,kind:'endpoint'},{...mid,kind:'midpoint'}])out.push({...q,objectId:instance.id,edgeId:edge.edgeId,referenceLayers:modules.cadBlockReferences.info(leaf)?.layers});}continue;}
-    for(const q of collectObjectSnapPoints([leaf]))out.push({...q,objectId:instance.id,referenceLayers:modules.cadBlockReferences.info(leaf)?.layers});if(leaf.a&&leaf.b&&!leaf.mode)out.push({...leaf.a,objectId:instance.id,kind:'endpoint',referenceLayers:modules.cadBlockReferences.info(leaf)?.layers},{...leaf.b,objectId:instance.id,kind:'endpoint',referenceLayers:modules.cadBlockReferences.info(leaf)?.layers},{x:(leaf.a.x+leaf.b.x)/2,y:(leaf.a.y+leaf.b.y)/2,objectId:instance.id,kind:'midpoint',referenceLayers:modules.cadBlockReferences.info(leaf)?.layers});
+    const ancestry=modules.cadBlockReferences.info(leaf)?.layers;
+    for(const q of collectObjectSnapPoints([leaf])){
+      out.push({...q,objectId:instance.id,referenceLayers:q.referenceLayers?[...(ancestry||[]),...q.referenceLayers]:ancestry});
+    }
+    if(leaf.a&&leaf.b&&!leaf.mode)out.push({...leaf.a,objectId:instance.id,kind:'endpoint',referenceLayers:modules.cadBlockReferences.info(leaf)?.layers},{...leaf.b,objectId:instance.id,kind:'endpoint',referenceLayers:modules.cadBlockReferences.info(leaf)?.layers},{x:(leaf.a.x+leaf.b.x)/2,y:(leaf.a.y+leaf.b.y)/2,objectId:instance.id,kind:'midpoint',referenceLayers:modules.cadBlockReferences.info(leaf)?.layers});
     }return out;}
   function snapIndexForObjects(objects,{cad=false}={}){
     const segments=[];let objectOrder=0;for(const o of objects||[]){objectOrder++;if(!['line','ray'].includes(o.mode)&&o.a&&o.b&&((cad&&cadSourceObject(o))||(!cad&&((o.type==='line'&&!isPlanDisplayArc(o))||(o.type==='wall'&&!isArcWall(o))))))segments.push({a:{...o.a},b:{...o.b},layer:cadLayerForObject(o),objectId:o.id,objectOrder});}
@@ -3908,11 +5186,20 @@
   }
 
   function snapReferenceVisible96(q){return !q.referenceInvisible&&(!q.referenceLayers||q.referenceLayers.every(name=>cadLayerVisible(name)));}
+  function cadTangentConstraintAt(owner,point,rect=null){
+    const threshold=(modules.precision.radius[state.snapSensitivity]||10)/state.camera.zoom;
+    const area=rect||{minx:point.x-threshold,maxx:point.x+threshold,miny:point.y-threshold,maxy:point.y+threshold};
+    const hit=modules.cadTangentConstraints.pick(owner,point,{
+      allowed:q=>modules.cadBlockReferences.visible(q,cadLayerVisible),
+      leaves:q=>modules.cadBlockReferences.query(q,area,cadBroadGeometry.bounds)
+    });
+    return hit&&(hit.distance??0)<=threshold?hit:null;
+  }
   function nearestSnap(p,excludeObjectId=null,base=null,{ignoreBaseTracking=false,candidateAllowed=null}={}){
     if(state.toolset==='plan'&&modules.planBackgrounds?.enabled(state)&&modules.planBackgrounds.context()?.drawingId!==state.activeFloorId)return withPlanBackground(activeFloor(),()=>nearestSnap(p,excludeObjectId,base,{ignoreBaseTracking,candidateAllowed}));
     if(planScopeMissing()){state.snapIndicator=null;state.smartGuides=[];return p;}if(state.toolset==='cad'&&!state.snap&&!cadPrecision.status().oneShot&&cadPrecision.status().grid){const step=cadPrecision.status().gridSpacing,q=cadUcsGrid96(p,step);state.snapIndicator={...q,kind:'grid'};return q;}
     state.snapIndicator=null;state.smartGuides=[];if((!state.snap&&!(state.toolset==='cad'&&cadPrecision.status().oneShot))||temporarySnapOverride())return p;if(state.toolset==='cad'&&cadPrecision.status().oneShot==='none')return p;const pixels=modules.precision.radius[state.snapSensitivity]||10,threshold=pixels/state.camera.zoom,candidates=[],acquisition=[];let best=null,bestD=threshold;
-    const test=(q,kind=q.kind||'endpoint',source='plan')=>{if(candidateAllowed&&!candidateAllowed(q))return;if(ignoreBaseTracking&&kind==='tracking'&&q.anchor&&base&&!q.objectId&&distance(q.anchor,base)<1e-7)return;if(state.toolset==='cad'&&source==='cad'&&!snapReferenceVisible96(q))return;if(state.toolset==='cad'&&distance(p,q)<=threshold&&q.objectId!==excludeObjectId)acquisition.push({...q,kind,source});if(state.toolset==='cad'&&!cadPrecision.enabled(kind))return;if(excludeObjectId&&(q.objectId===excludeObjectId||q.objectIds?.includes(excludeObjectId)))return;if(distance(p,q)>threshold)return;candidates.push({...q,kind,source,objectId:q.objectId||null,ownerId:q.ownerId||q.objectId||null});bestD=Math.min(bestD,distance(p,q));};
+    const test=(q,kind=q.kind||'endpoint',source='plan')=>{if(candidateAllowed&&!candidateAllowed(q))return;if(ignoreBaseTracking&&kind==='tracking'&&q.anchor&&base&&!q.objectId&&distance(q.anchor,base)<1e-7)return;if(state.toolset==='cad'&&source==='cad'&&!snapReferenceVisible96(q))return;if(state.toolset==='cad'&&distance(p,q)<=threshold&&q.objectId!==excludeObjectId)acquisition.push({...q,kind,source});if(state.toolset==='cad'&&!cadPrecision.enabled(kind))return;if(excludeObjectId&&(q.objectId===excludeObjectId||q.objectIds?.includes(excludeObjectId)))return;if(distance(p,q)>threshold)return;candidates.push({...q,kind,source,objectId:q.objectId||null,ownerId:q.ownerId||q.objectId||null});bestD=Math.min(bestD,distance(p,q));return true;};
     const activeIndex=state.toolset==='cad'?state.cadSnapIndex:state.planSnapIndex;
     if(activeIndex)queryObjectSnapIndex(p,threshold,q=>test(q,q.kind,state.toolset==='cad'?'cad':'plan'),{index:activeIndex,candidateAllowed:state.toolset==='cad'?(item=>{const ids=item.objectIds||[item.objectId].filter(Boolean);return snapReferenceVisible96(item)&&ids.every(id=>cadPolicy(id,'snap').allowed);}):null});
     if(state.toolset==='plan'&&drawingBaseSnapIndex)queryObjectSnapIndex(p,threshold,q=>test({...q,objectId:null},q.kind,'drawing-reference'),{index:drawingBaseSnapIndex});
@@ -3921,7 +5208,22 @@
     if(wantsWallProjection){for(const wall of getPlanObjects()){if(wall.type!=='wall'||wall.id===excludeObjectId)continue;const pr=wallProjectPoint(p,wall);if(pr.distance<=threshold)test({...pr.point,objectId:wall.id},'wall','plan');}}
     const allowReferenceSnap=state.toolset!=='plan'||state.ctrlDown;
     if(allowReferenceSnap){for(const ref of referencesForRender()){
-      if(ref.type==='dxf'&&ref.snapIndex){const local=referenceWorldToLocal(ref,p),lt=threshold/Math.max(.000001,ref.scale),visible=layer=>!ref.visibleLayers||ref.visibleLayers.has(layer),insideClip=q=>!ref.clip||(q.x>=ref.clip.minx&&q.x<=ref.clip.maxx&&q.y>=ref.clip.miny&&q.y<=ref.clip.maxy);queryReferenceSnapIndex(ref.snapIndex,local,lt,visible,(q,kind)=>{if(!insideClip(q))return;const w=referenceLocalToWorld(ref,q);test({...w,objectId:null},kind,'reference');});}
+      if(ref.type==='dxf'&&ref.snapIndex){
+        const local=referenceWorldToLocal(ref,p),lt=threshold/Math.max(.000001,ref.scale),visible=layer=>!ref.visibleLayers||ref.visibleLayers.has(layer);
+        if(state.toolset==='cad'){
+          const localBase=base&&referenceWorldToLocal(ref,base),curveModes=['quadrant','tangent','perpendicular','nearest'].filter(kind=>cadPrecision.enabled(kind));
+          const deferred=['L','XLINE','RAY'].includes(cadCommandSession?.activeId)&&(['start','base'].includes(cadCommandSession.view?.phase)||cadCommandSession.view?.constraint);
+          const constraintKinds=deferred?['tangent','perpendicular'].filter(kind=>cadPrecision.enabled(kind)):[];
+          const submit=(q,kind)=>test({...referenceLocalToWorld(ref,q),objectId:null,...(q.constraint?{constraint:referenceConstraintWorld114(ref,q.constraint)}:{})},kind,'reference')===true;
+          queryReferenceSnapIndex(ref.snapIndex,local,lt,visible,submit,localBase,{clip:ref.clip,curveModes,constraintKinds});
+        }else{
+          queryReferenceSnapIndex(ref.snapIndex,local,lt,visible,(q,kind)=>{
+            if(kind==='node')return false;
+            if(ref.clip&&(q.x<ref.clip.minx||q.x>ref.clip.maxx||q.y<ref.clip.miny||q.y>ref.clip.maxy))return;
+            test({...referenceLocalToWorld(ref,q),objectId:null},kind,'reference');
+          });
+        }
+      }
       else if(ref.type==='linkedCadRegion'){const region=modules.planBackgrounds?.enabled(state)?planReferenceRegion(ref):state.drawingRegions.find(r=>r.id===ref.regionId);if(!region)continue;const idx=getLinkedCadRenderCache(ref,region).snapIndex,visible=layer=>cadLayerVisible(layer,region.id);queryReferenceSnapIndex(idx,p,threshold,visible,(q,kind)=>test({...q,objectId:null},kind,'reference'),base);}
     }}
     if(state.toolset==='cad'&&cadQueryIndex){
@@ -3929,9 +5231,16 @@
       for(const o of owners)if(modules.cadBlocks.is(o))for(const q of collectBlockSnapPoints(o,rect))test(q,q.kind,'cad');
       if(['L','XLINE','RAY'].includes(cadCommandSession?.activeId)&&(['start','base'].includes(cadCommandSession.view?.phase)||cadCommandSession.view?.constraint))for(const kind of ['tangent','perpendicular'])if(cadPrecision.enabled(kind))for(const o of owners){const constraint=modules.cadLineConstraints.pick(o,p,{kind,allowed:q=>modules.cadBlockReferences.visible(q,cadLayerVisible),leaves:q=>modules.cadBlockReferences.query(q,rect,cadBroadGeometry.bounds)});if(constraint)test({...constraint.point,objectId:o.id,constraint,referenceLayers:constraint.referenceLayers,referenceInvisible:constraint.referenceInvisible},kind,'cad');}
 
-      if(cadCommandSession?.activeId==='C'&&cadCommandSession.view?.phase==='points'&&cadCommandSession.view?.method==='3P'&&(cadCommandSession.view?.pendingTangent||cadPrecision.status().oneShot==='tangent'))for(const o of owners){const constraint=modules.cadTangentConstraints.pick(o,p,{allowed:q=>modules.cadBlockReferences.visible(q,cadLayerVisible),leaves:q=>modules.cadBlockReferences.query(q,rect,cadBroadGeometry.bounds)});if(constraint)test({...modules.geometryQuery.projectNearest(constraint.object,p).point,objectId:o.id,referenceLayers:constraint.referenceLayers},'tangent','cad');}
-      if(base)for(const o of owners)for(const q of cadGeometry.projectPerpendicular(o,base,rect))test({...q,objectId:o.id},'perpendicular','cad');
-      for(const q of modules.cadPrecision.candidates(p,owners,{base,modes:cadPrecision.status().oneShot?[cadPrecision.status().oneShot]:cadPrecision.status().modes,nearest:cadGeometry.projectNearest,rect,revision:state.cadRenderRevision,allowed:o=>modules.cadBlockReferences.visible(o,cadLayerVisible),blockCandidates:(o,r)=>modules.cadBlockReferences.query(o,r,cadBroadGeometry.bounds)}))test(q,q.kind,'cad');
+      const precisionState=cadPrecision.status(),circleView=cadCommandSession?.activeId==='C'?cadCommandSession.view:null;
+      const circleTangent=circleView?.phase==='points'&&circleView.method==='3P'&&(circleView.pendingTangent||precisionState.oneShot==='tangent');
+      if(circleTangent)for(const o of owners){const constraint=cadTangentConstraintAt(o,p,rect);if(constraint)test({...modules.geometryQuery.projectNearest(constraint.object,p).point,objectId:o.id,referenceLayers:constraint.referenceLayers},'tangent','cad');}
+      if(base&&cadPrecision.enabled('perpendicular'))for(const o of owners){
+        const parts=modules.cadBlocks?.nativeInsertion?.(o)?modules.cadBlockReferences.query(o,rect,cadBroadGeometry.bounds):[o];
+        for(const part of parts)if(modules.cadBlockReferences.visible(part,cadLayerVisible))
+          for(const q of cadGeometry.projectPerpendicular(part,base,rect))test({...q,objectId:o.id},'perpendicular','cad');
+      }
+      const modes=precisionState.oneShot?[precisionState.oneShot]:precisionState.modes;
+      for(const q of modules.cadPrecision.candidates(p,owners,{base,modes:circleTangent?modes.filter(kind=>kind!=='tangent'):modes,nearest:cadGeometry.projectNearest,rect,revision:state.cadRenderRevision,allowed:o=>modules.cadBlockReferences.visible(o,cadLayerVisible),blockCandidates:(o,r)=>modules.cadBlockReferences.query(o,r,cadBroadGeometry.bounds)}))test(q,q.kind,'cad');
     }
     best=modules.precision.choose(p,candidates,state.camera.zoom,pixels);
     if(state.toolset==='cad'||state.toolset==='plan'&&state.activeTool==='stair'){
@@ -3949,9 +5258,9 @@
   function dispatchCadPoint(event){if(transparentNavigation95)return event.type==='point'?transparentNavigationPoint95(event.point):transparentNavigationInput95(event.text||'');const pointInput=cadPointInputBase()!==undefined&&(event.type==='point'||event.type==='text'&&/^[@#*+\-\d.]/.test(event.text||''));const result=cadCommands().dispatch(event);if(result?.ok&&pointInput){cadPrecision.consume();cadAngleLock=null;}return result;}
   function cadDynamicContext96(){const id=cadCommandSession?.activeId,v=cadCommandSession?.view,base=cadPointInputBase();return JSON.stringify([state.toolset,id,v?.phase,v?.token||null,base,cadCommandSession?.describe?.().pointInputRole||null,state.annotationDraft?.kind||null,state.annotationDraft?.phase||null,cadGripDraft?.mode||null,state.toolSettings.cadUcs96?.current||null,cadIsoplane96()]);}
   function cadPointInputBase(){
-    if(state.toolset==='cad'&&cadGripDraft)return cadGripDraft.base;
+    if(state.toolset==='cad'&&cadGripDraft)return cadGripDraft.pickingBase?null:cadGripDraft.base;
     if(state.toolset!=='cad')return undefined;
-    if(state.annotationDraft){const d=state.annotationDraft;if(d.phase==='source'&&!['text','mtext'].includes(d.kind))return undefined;return d.p2||d.p1||d.vertex||d.center||d.base?.p2||null;}
+    if(state.annotationDraft){const d=state.annotationDraft;if(d.phase==='source'&&!['text','mtext'].includes(d.kind))return undefined;return d.points?.at(-1)||d.p2||d.p1||d.vertex||d.center||d.base?.p2||null;}
     if(state.activeTool==='measure')return state.measureStart||null;
     const descriptor=cadCommandSession?.describe?.();if(descriptor&&Object.hasOwn(descriptor,'pointBase')){const point=descriptor.pointBase;return point?{x:point.x,y:point.y}:point;}
     const id=cadCommandSession?.activeId,v=cadCommandSession?.view;
@@ -3961,7 +5270,14 @@
   }
   function toggleDraftingSetting(tool){
     if(tool==='commandHistory'){dom.commandLogExpand.click();return;}
-    if(state.toolset==='cad'&&['tracking','dynamic','gridSnap'].includes(tool)){const key=tool==='gridSnap'?'grid':tool;cadPrecision.configure({[key]:!cadPrecision.status()[key]});setCommandStatus(t('cadPrecision.'+key)+' · '+(cadPrecision.status()[key]?'ON':'OFF'),'strong');render();return;}
+    if(state.toolset==='cad'&&['tracking','dynamic','gridSnap'].includes(tool)){
+      const key=tool==='gridSnap'?'grid':tool;
+      const releaseDynamic=key==='dynamic'&&cadPrecision.status().dynamic&&cadPrecisionUI?.status().values.some(value=>value!==null);
+      cadPrecision.configure({[key]:!cadPrecision.status()[key]});
+      setCommandStatus(t('cadPrecision.'+key)+' · '+(cadPrecision.status()[key]?'ON':'OFF'),'strong');
+      if(releaseDynamic)refreshCadPreview();
+      render();return;
+    }
     state[tool]=!state[tool];if(state.toolset==='cad'&&state[tool]&&['ortho','polar'].includes(tool))state[tool==='ortho'?'polar':'ortho']=false;
     for(const k of ['grid','snap','ortho','polar'])dom[k+'Toggle']?.classList.toggle('active',state[k]);refreshCadPreview();render();
   }
@@ -3969,8 +5285,8 @@
     hideContextMenu();for(const kind of [...cadPrecision.kinds,'none'])addContextMenuItem(t('snap.'+kind),()=>{cadPrecision.arm(kind);host.focus();setCommandStatus(t('cadPrecision.once')+' · '+t('snap.'+kind),'strong');});
     addContextMenuDivider();addContextMenuItem(t('cadPrecision.settings'),()=>cadPrecisionUI.open());contextMenu.hidden=false;contextMenu.style.left=Math.max(8,Math.min(e.clientX,window.innerWidth-240))+'px';contextMenu.style.top=Math.max(8,Math.min(e.clientY,window.innerHeight-440))+'px';
   }
-  function arrayInputPreview101(point,shift=false){const text=String(dom.commandInput.value??''),acceptsText=state.toolset==='cad'&&((cadCommandSession?.activeId==='DAN'&&['vertex','ray1','ray2','quadrant','location'].includes(cadCommandSession.view?.phase))||(cadCommandSession?.activeId==='DIMORDINATE'&&['feature','leader'].includes(cadCommandSession.view?.phase))||(cadCommandSession?.activeId==='DIMARC'&&['partialStart','partialEnd','location'].includes(cadCommandSession.view?.phase))||(cadCommandSession?.activeId==='DIMJOGGED'&&['origin','location','jog'].includes(cadCommandSession.view?.phase))||(['DLI','DIMLINEAR'].includes(cadCommandSession?.activeId)&&['p2','offset'].includes(cadCommandSession.view?.phase))||(['DRA','DDI'].includes(cadCommandSession?.activeId)&&cadCommandSession.view?.phase==='location')||(['DCO','DBA'].includes(cadCommandSession?.activeId)&&cadCommandSession.view?.phase==='endpoint')||(cadCommandSession?.activeId==='DIMTEDIT'&&['location','angle'].includes(cadCommandSession.view?.phase))||(cadCommandSession?.activeId==='DIMEDIT'&&cadCommandSession.view?.phase==='angle')||(cadCommandSession?.activeId==='DIMREASSOCIATE'&&cadCommandSession.view?.phase==='anchor'&&['p1','p2','feature','vertex','ray1','ray2'].includes(cadCommandSession.view?.slot))||(cadCommandSession?.activeId==='AR'&&['rowSpacing','polarAngle','polarStep','arrayCellCorner','pathSpacing'].includes(cadCommandSession.view?.phase))||(cadCommandSession?.activeId==='ARRAYEDIT'&&['arrayEditValue','arrayReplaceTarget'].includes(cadCommandSession.view?.phase))||(['M','CO','S'].includes(cadCommandSession?.activeId)&&['displacement','target','copyArrayTarget'].includes(cadCommandSession.view?.phase))||(['RO','SC'].includes(cadCommandSession?.activeId)&&cadCommandSession.view?.phase==='target')||(cadCommandSession?.activeId==='SC'&&cadCommandSession.view?.phase==='newLength2')||(cadCommandSession?.activeId==='MI'&&cadCommandSession.view?.phase==='axis2')||(cadCommandSession?.activeId==='PE'&&['moveVertex','insertVertex','prependVertex94','arcMidVertex94','width','widthEnd','bulge','joinFuzz','tangent'].includes(cadCommandSession.view?.phase))||(cadCommandSession?.activeId==='LEN'&&cadCommandSession.view?.phase==='dynamicEnd')||(cadCommandSession?.activeId==='O'&&cadCommandSession.view?.phase==='result'))&&!state.commandComposing;return acceptsText&&text.trim()?{type:'text',text,...(['DIMREASSOCIATE','DIMTEDIT','DLI','DIMLINEAR','DRA','DDI','DCO','DBA','DAN','DIMORDINATE','DIMARC','DIMJOGGED'].includes(cadCommandSession?.activeId)?{pointer:point}:{})}:{point,shift,acceptsText};}
-  function refreshTypedCadCommandPreview102(){const event=arrayInputPreview101(state.cursorWorld??{x:0,y:0},state.shiftDown);if(event.type==='text'||event.acceptsText){cadCommands().preview(event);render();}}
+  function arrayInputPreview101(point,shift=false){const text=String(dom.commandInput.value??''),acceptsText=state.toolset==='cad'&&((cadCommandSession?.activeId==='DAN'&&['vertex','ray1','ray2','quadrant','location'].includes(cadCommandSession.view?.phase))||(cadCommandSession?.activeId==='DIMORDINATE'&&['feature','leader'].includes(cadCommandSession.view?.phase))||(cadCommandSession?.activeId==='DIMARC'&&['partialStart','partialEnd','location'].includes(cadCommandSession.view?.phase))||(cadCommandSession?.activeId==='DIMJOGGED'&&['origin','location','jog'].includes(cadCommandSession.view?.phase))||(['DLI','DIMLINEAR'].includes(cadCommandSession?.activeId)&&['p2','offset'].includes(cadCommandSession.view?.phase))||(['DRA','DDI'].includes(cadCommandSession?.activeId)&&cadCommandSession.view?.phase==='location')||(['DCO','DBA'].includes(cadCommandSession?.activeId)&&cadCommandSession.view?.phase==='endpoint')||(cadCommandSession?.activeId==='DIMTEDIT'&&['location','angle'].includes(cadCommandSession.view?.phase))||(cadCommandSession?.activeId==='DIMEDIT'&&cadCommandSession.view?.phase==='angle')||(cadCommandSession?.activeId==='DIMREASSOCIATE'&&cadCommandSession.view?.phase==='anchor'&&['p1','p2','feature','vertex','ray1','ray2'].includes(cadCommandSession.view?.slot))||(cadCommandSession?.activeId==='AR'&&['rowSpacing','polarAngle','polarStep','arrayCellCorner','pathSpacing'].includes(cadCommandSession.view?.phase))||(cadCommandSession?.activeId==='ARRAYEDIT'&&['arrayEditValue','arrayEditPolarBase','arrayReplaceTarget'].includes(cadCommandSession.view?.phase))||(['M','CO','S'].includes(cadCommandSession?.activeId)&&['displacement','target','copyArrayTarget'].includes(cadCommandSession.view?.phase))||(['RO','SC'].includes(cadCommandSession?.activeId)&&cadCommandSession.view?.phase==='target')||(cadCommandSession?.activeId==='SC'&&cadCommandSession.view?.phase==='newLength2')||(cadCommandSession?.activeId==='MI'&&cadCommandSession.view?.phase==='axis2')||(cadCommandSession?.activeId==='PE'&&['moveVertex','insertVertex','prependVertex94','arcMidVertex94','width','widthEnd','bulge','joinFuzz','tangent'].includes(cadCommandSession.view?.phase))||(cadCommandSession?.activeId==='LEN'&&cadCommandSession.view?.phase==='dynamicEnd')||(cadCommandSession?.activeId==='O'&&cadCommandSession.view?.phase==='result'))&&!state.commandComposing;return acceptsText&&text.trim()?{type:'text',text,...(['DIMREASSOCIATE','DIMTEDIT','DLI','DIMLINEAR','DRA','DDI','DCO','DBA','DAN','DIMORDINATE','DIMARC','DIMJOGGED'].includes(cadCommandSession?.activeId)?{pointer:point}:{})}:{point,shift,acceptsText};}
+  function refreshTypedCadCommandPreview102(){if(state.toolset==='cad'&&state.annotationDraft?.kind==='hatch'){render();return;}const event=arrayInputPreview101(state.cursorWorld??{x:0,y:0},state.shiftDown);if(event.type==='text'||event.acceptsText){cadCommands().preview(event);render();}}
   function refreshCadPreview(){if(state.toolset!=='cad'||!state.cursorWorld)return;if(cadGripDraft){cadGripPreview(state.cursorWorld);return;}if(cadCommandSession?.activeId)cadCommands().preview(arrayInputPreview101(state.cursorWorld,state.shiftDown));else if(['trim','extend'].includes(state.activeTool))updateTrimPreview(state.cursorWorld);}
   function cycleCadSnap(){if(!cadSnapCandidates.length||!cadSnapPointer)return false;cadSnapCycle=(cadSnapCycle+1)%cadSnapCandidates.length;const point=nearestSnap(cadSnapPointer,null,state.toolset==='plan'?state.stairDraft:cadPointInputBase());if(state.toolset==='plan'&&state.activeTool==='stair')state.previewEnd=point;else refreshCadPreview();render();return true;}
   function temporarySnapOverride(){return Boolean(state.altDown&&(state.dragEdit||['line','wall','polyline','rectangle','circle','arc','move','copy','rotate','mirror','scale','stretch','array','align','region-rotate','measure','stair','floor-refine'].includes(state.activeTool)));}
@@ -4032,20 +5348,193 @@
   function cadGripDisplay96(){if(state.toolset!=='cad'||state.activeTool!=='select')return{handles:[],reason:null};const ids=[...selectionIds()],limit=cadGripSettings96?.get().limit??100;if(limit&&ids.length>limit&&(!cadGripInitialSelection96||cadGripInitialSelection96.documentId!==cadContext.documentId||cadGripInitialSelection96.initialCount>limit))return{handles:[],reason:'GRIPOBJLIMIT '+limit};const handles=[];for(const id of ids){const o=cadContext?.getById(id);if(o&&cadPolicy(id,'modify').allowed)handles.push(...modules.cadGrips.handles(o));if(handles.length>50000)return{handles:[],reason:'Grip display exceeds 50,000 handles; reduce selection.'};}return{handles,reason:null};}
   function cadGripHandles(){return cadGripDisplay96().handles;}
   function cadGripKey(h){return h.objectId+'|'+h.key;}
-  function cadGripHit(p){return cadGripHandles().map(h=>({...h,d:distance(h.point,p)})).filter(h=>h.d<=9/state.camera.zoom).sort((a,b)=>a.d-b.d)[0]||null;}
+  function cadGripHit(p){
+    const tolerance=9/state.camera.zoom;
+    let nearest=null;
+    for(const grip of cadGripHandles()){
+      const d=distance(grip.point,p);
+      if(d<=tolerance&&(!nearest||d<nearest.d))nearest={...grip,d};
+    }
+    return nearest;
+  }
   function drawCadGrips(){if(state.toolset!=='cad'||state.activeTool!=='select')return;const display=cadGripDisplay96();if(display.reason){ctx.save();ctx.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--muted').trim()||'#808080';ctx.font='12px system-ui';ctx.fillText(display.reason,16,30);ctx.restore();return;}ctx.save();const css=getComputedStyle(document.documentElement);ctx.lineWidth=1.5;ctx.strokeStyle=css.getPropertyValue('--canvas').trim();for(const h of display.handles){const p=toScreenCss(h.point);ctx.fillStyle=cadGripHot.has(cadGripKey(h))?css.getPropertyValue('--accent').trim():css.getPropertyValue('--selection').trim();ctx.beginPath();if(h.key==='hatchControl')ctx.arc(p.x,p.y,4,0,Math.PI*2);else ctx.rect(p.x-4,p.y-4,8,8);ctx.fill();ctx.stroke();}ctx.restore();}
-  function cadGripCoincident96(h){const byOwner=new Map();for(const q of cadGripHandles()){if(distance(q.point,h.point)>1e-7)continue;const old=byOwner.get(q.objectId);if(!old||q.objectId===h.objectId&&q.key===h.key||q.kind===h.kind&&old.kind!==h.kind)byOwner.set(q.objectId,q);}return[...byOwner.values()];}
+  function cadGripCoincident96(h,handles=cadGripHandles()){const byOwner=new Map();for(const q of handles){if(distance(q.point,h.point)>1e-7)continue;const old=byOwner.get(q.objectId);if(!old||q.objectId===h.objectId&&q.key===h.key||q.kind===h.kind&&old.kind!==h.kind)byOwner.set(q.objectId,q);}return[...byOwner.values()];}
   function toggleCadGripHot96(h){const grips=cadGripCoincident96(h),remove=grips.every(q=>cadGripHot.has(cadGripKey(q)));for(const q of grips)remove?cadGripHot.delete(cadGripKey(q)):cadGripHot.add(cadGripKey(q));render();return true;}
   function cadGripStart(h){
-    const all=cadGripHandles();cadGripHot=new Set([...cadGripHot].filter(key=>all.some(q=>cadGripKey(q)===key)));for(const q of cadGripCoincident96(h))cadGripHot.add(cadGripKey(q));const hot=all.filter(q=>cadGripHot.has(cadGripKey(q))),objects=[...new Set(hot.map(q=>q.objectId))].map(id=>cadContext.getById(id));
+    const all=cadGripHandles(),visibleKeys=new Set(all.map(cadGripKey));
+    cadGripHot=new Set([...cadGripHot].filter(key=>visibleKeys.has(key)));
+    for(const q of cadGripCoincident96(h,all))cadGripHot.add(cadGripKey(q));
+    const hot=all.filter(q=>cadGripHot.has(cadGripKey(q)));
+    const objects=[...new Set(hot.map(q=>q.objectId))].map(id=>cadContext.getById(id));
     const referenceLength=Math.max(1,...all.filter(q=>q.objectId===h.objectId).map(q=>distance(h.point,q.point)));
-    cadGripDraft={hot,objects,base:{...h.point},pointer:{...h.point},mode:h.kind==='dimensionText'&&objects.length===1&&modules.cadDimensionStyles.style(objects[0])?.fit98?(['dimensionLine','textLeader','textOnly'][modules.cadDimensionFit.validate(modules.cadDimensionStyles.style(objects[0]).fit98).textMovement]):h.kind==='move'?'move':'stretch',copy:false,referenceLength,token:cadContextToken()};setCommandStatus(t('cadGrip.prompt',{mode:t('cadGrip.'+cadGripDraft.mode)}),'strong');updateContextBar();render();return true;
+    cadGripDraft={hot,objects,base:{...h.point},pointer:{...h.point},mode:h.kind==='dimensionText'&&objects.length===1&&modules.cadDimensionStyles.style(objects[0])?.fit98?(['dimensionLine','textLeader','textOnly'][modules.cadDimensionFit.validate(modules.cadDimensionStyles.style(objects[0]).fit98).textMovement]):h.kind==='move'?'move':'stretch',copy:false,referenceLength,token:cadContextToken()};setCommandStatus(t('cadGrip.prompt',{mode:cadGripModeLabel114(cadGripDraft.mode)}),'strong');updateContextBar();render();return true;
+  }
+  function beginCadGripBasePoint(){
+    const g=cadGripDraft;
+    if(!g||g.pickingBase||!modules.cadGrips.modes.includes(g.mode)||!cadContextTokenCurrent(g.token))return false;
+    g.pickingBase=true;
+    cadOperationPreview=null;
+    cadAngleLock=null;
+    cadPrecisionUI?.reset();
+    setCommandStatus(t('cadGrip.pickBase'),'strong');
+    updateContextBar();
+    render();
+    return true;
+  }
+  function completeCadGripBasePoint(point=null){
+    const g=cadGripDraft;
+    if(!g?.pickingBase||!cadContextTokenCurrent(g.token)||g.objects.some(o=>!cadPolicy(o.id,'modify').allowed))return false;
+    if(point&&!modules.commandFoundation.finitePoint(point))return false;
+    g.pickingBase=false;
+    if(point){
+      g.base={...point};
+      g.pointer={...point};
+      cadPrecision.consume();
+    }
+    cadOperationPreview=null;
+    cadPrecisionUI?.reset();
+    setCommandStatus(t('cadGrip.prompt',{mode:t('cadGrip.'+g.mode)}),'strong');
+    updateContextBar();
+    render();
+    return true;
   }
   function cadGripRotation96(g,target,value=null){return g.mode!=='rotate'?value:value??(angleDeg(g.base,target)-cadUcsWorldAngle96(0));}
-  function cadGripPreview(point){if(!cadGripDraft)return null;const g=cadGripDraft;if(!cadContextTokenCurrent(g.token)||g.objects.some(o=>!cadPolicy(o.id,'modify').allowed)){cadGripDraft=null;cadOperationPreview=null;setCommandStatus(t('cadFault.staleContext'),'error');render();return null;}g.pointer={...point};const target=resolveCadPoint(point,{base:g.base}).point,plan=modules.cadGrips.plan(g.objects,g.hot,{...g,target,value:cadGripRotation96(g,target)});cadOperationPreview=plan?{...plan,token:g.token}:null;render();return plan;}
-  function cadGripCommit(point,{typed=false,value=null,copy=false}={}){const g=cadGripDraft;if(!g||!cadContextTokenCurrent(g.token)||g.objects.some(o=>!cadPolicy(o.id,'modify').allowed))return false;const target=typed?point:resolveCadPoint(point,{base:g.base}).point,plan=modules.cadGrips.plan(g.objects,g.hot,{...g,target,value:cadGripRotation96(g,target,value),copy:g.copy||copy});if(!plan){setCommandStatus(cadFaultMessage('no-valid-result'),'error');return false;}cadGripDraft=null;cadGripHot.clear();cadOperationPreview=null;const ok=commitCadTransformPlan('GRIP '+g.mode.toUpperCase(),plan);cadPrecision.consume();cadAngleLock=null;if(ok){dom.commandInput.blur();host.focus();setCommandStatus(t('cadGrip.applied'),'strong');}updateContextBar();render();return ok;}
-  function cadGripMode(mode=null){if(!cadGripDraft)return false;const modes=modules.cadGrips.modes;cadGripDraft.mode=mode||modes[(modes.indexOf(cadGripDraft.mode)+1)%modes.length];cadGripPreview(cadGripDraft.pointer);setCommandStatus(t('cadGrip.prompt',{mode:t('cadGrip.'+cadGripDraft.mode)}),'strong');updateContextBar();return true;}
-  function cadGripText(text){const g=cadGripDraft,upper=String(text).toUpperCase();if(!g)return false;if(['STRETCH','MOVE','ROTATE','SCALE','MIRROR','LENGTHEN'].includes(upper))return cadGripMode(upper.toLowerCase());if(['C','COPY'].includes(upper)){g.copy=!g.copy;updateContextBar();return true;}if(!text)return cadGripMode();if(g.mode==='stretch'&&g.hot.length===1&&g.objects.length===1&&['radius','ellipseAxis','dimensionRadius'].includes(g.hot[0].kind)&&!/[,@<#*]/.test(text)){const parsed=cadUnitsModule.parseLength(text,{defaultUnit:state.unitSystem==='imperial'?'in':'mm'}),o=g.objects[0],center=o.center||o.vertex;if(!parsed.ok||!(parsed.mm>0)||!center)return false;const vector={x:g.hot[0].point.x-center.x,y:g.hot[0].point.y-center.y},length=Math.hypot(vector.x,vector.y);if(length<1e-8)return false;return cadGripCommit({x:center.x+vector.x*parsed.mm/length,y:center.y+vector.y*parsed.mm/length},{typed:true});}if(['rotate','scale'].includes(g.mode)&&!/[,@<#*]/.test(text)){const value=g.mode==='rotate'?cadUnitsModule.parseAngle(text).degrees*cadUcsFrame96().handedness:Number(text);if(!Number.isFinite(value)||(g.mode==='scale'&&value<=0))return false;return cadGripCommit(g.pointer,{typed:true,value});}const direction={x:g.pointer.x-g.base.x,y:g.pointer.y-g.base.y},q=parseCadPointText(text,{base:g.base,direction});if(!q.ok){setCommandStatus(t('command.invalidCoordinate'),'error');return false;}return cadGripCommit(q.point,{typed:true});}
+  let cadNativeDimensionBindingCache=null;
+  function cadNativeDimensionBindingContext(){
+    const {objects,blockDefinitions,dxfArchive,cadRenderRevision}=state;
+    if(!cadNativeDimensionBindingCache||cadNativeDimensionBindingCache.objects!==objects||
+      cadNativeDimensionBindingCache.blockDefinitions!==blockDefinitions||cadNativeDimensionBindingCache.dxfArchive!==dxfArchive||
+      cadNativeDimensionBindingCache.revision!==cadRenderRevision){
+      const native=modules.cadDimensionAssociation.nativeDxf;
+      cadNativeDimensionBindingCache={objects,blockDefinitions,dxfArchive,revision:cadRenderRevision,native,
+        protection:native.inactiveDetachment(dxfArchive,objects,blockDefinitions,{includeManaged:true})};
+    }
+    return cadNativeDimensionBindingCache;
+  }
+  function cadLengthenDimensionFragments(plan){
+    if(plan.kind!=='LENGTHEN'||plan.copy)return undefined;
+    return new Map(plan.before.map((o,index)=>[o.id,{ids:[o.id],preserveBoundaryPoints:true,
+      ...(o.curveFit?.kind==='spline'?{fittedDrafts:new Map([[o.id,plan.after[index]]])}:{})}]));
+  }
+  function cadNativeDimensionPlanBlocked(plan){
+    if(!plan||plan.copy||!state.dxfArchive||!plan.before?.some(o=>o.dxf?.raw))return false;
+    if(modules.cadDimensionAssociation.nativeDxf?.breaksOpaqueArcWitness?.(state.dxfArchive,state.objects,plan))return true;
+    if(!state.dxfArchive.dimensionAssociations104?.managed?.length)return false;
+    const {native,protection}=cadNativeDimensionBindingContext();
+    return native.gripBreaksBinding(plan,protection,id=>cadContext.getById(id),{boundaryFragments:cadLengthenDimensionFragments(plan)});
+  }
+  function cadGripDropsDxfReference(plan){
+    if(!plan||plan.copy)return false;
+    if(cadBoundaryBreaksIncomingDxfReference(plan))return 'boundary-dxf-reference-protected';
+    return cadNativeDimensionPlanBlocked(plan)?'native-dimension-reference-protected':false;
+  }
+  function cadGripPreview(point,{copy=state.ctrlDown}={}){
+    const g=cadGripDraft;
+    if(!g)return null;
+    if(!cadContextTokenCurrent(g.token)||g.objects.some(o=>!cadPolicy(o.id,'modify').allowed)){
+      cadGripDraft=null;
+      cadOperationPreview=null;
+      setCommandStatus(t('cadFault.staleContext'),'error');
+      render();
+      return null;
+    }
+    g.pointer={...point};
+    if(g.pickingBase){
+      cadOperationPreview=null;
+      render();
+      return null;
+    }
+    const target=resolveCadPoint(point,{base:g.base}).point;
+    const plan=planCadEllipseQuadrants(modules.cadGrips.plan(g.objects,g.hot,{
+      ...g,target,value:cadGripRotation96(g,target),copy:g.copy||Boolean(copy),byId:id=>cadContext?.getById(id)
+    }));
+    const preview=cadGripDropsDxfReference(plan)?null:plan;
+    cadOperationPreview=preview?{...preview,token:g.token}:null;
+    render();
+    return preview;
+  }
+  function cadGripCommit(point,{typed=false,value=null,copy=false}={}){
+    const g=cadGripDraft;
+    if(!g||!cadContextTokenCurrent(g.token)||g.objects.some(o=>!cadPolicy(o.id,'modify').allowed))return false;
+    const target=typed?point:resolveCadPoint(point,{base:g.pickingBase?null:g.base}).point;
+    if(g.pickingBase)return completeCadGripBasePoint(target);
+    const plan=planCadEllipseQuadrants(modules.cadGrips.plan(g.objects,g.hot,{
+      ...g,target,value:cadGripRotation96(g,target,value),copy:g.copy||copy,byId:id=>cadContext?.getById(id)
+    }));
+    if(!plan){
+      setCommandStatus(cadFaultMessage('no-valid-result'),'error');
+      return false;
+    }
+    const issue=cadGripDropsDxfReference(plan);
+    if(issue){
+      cadOperationPreview=null;
+      setCommandStatus(cadFaultMessage(issue),'error');
+      render();
+      return false;
+    }
+    cadGripDraft=null;
+    cadGripHot.clear();
+    cadOperationPreview=null;
+    const ok=commitCadTransformPlan('GRIP '+g.mode.toUpperCase(),plan);
+    cadPrecision.consume();
+    cadAngleLock=null;
+    if(ok){
+      dom.commandInput.blur();
+      host.focus();
+      setCommandStatus(t('cadGrip.applied'),'strong');
+    }
+    updateContextBar();
+    render();
+    return ok;
+  }
+  function cadGripModeLabel114(mode){return t(({polyAdd:'cad94.vertex.add',polyRemove:'cad94.vertex.remove',polyArc:'cad94.vertex.arc',polyLine:'cad94.vertex.line'})[mode]||'cadGrip.'+mode);}
+  function cadGripMode(mode=null){if(!cadGripDraft||cadGripDraft.pickingBase)return false;const modes=modules.cadGrips.modes;cadGripDraft.mode=mode||modes[(modes.indexOf(cadGripDraft.mode)+1)%modes.length];cadGripPreview(cadGripDraft.pointer);setCommandStatus(t('cadGrip.prompt',{mode:cadGripModeLabel114(cadGripDraft.mode)}),'strong');updateContextBar();return true;}
+  function cadGripText(text){
+    const g=cadGripDraft;
+    if(!g)return false;
+    const upper=String(text).trim().toUpperCase();
+    if(g.pickingBase){
+      if(!upper)return completeCadGripBasePoint();
+      const position=parseCadPointText(text,{base:null});
+      if(!position.ok||position.kind!=='point'){
+        setCommandStatus(t('command.invalidCoordinate'),'error');
+        return false;
+      }
+      return completeCadGripBasePoint(position.point);
+    }
+    if(['B','BASE','BASEPOINT','BASE POINT'].includes(upper))return beginCadGripBasePoint();
+    if(['STRETCH','MOVE','ROTATE','SCALE','MIRROR','LENGTHEN'].includes(upper))return cadGripMode(upper.toLowerCase());
+    if(['C','COPY'].includes(upper)){
+      g.copy=!g.copy;
+      cadGripPreview(g.pointer);
+      updateContextBar();
+      return true;
+    }
+    if(!upper)return cadGripMode();
+    const scalar=!/[,@<#*]/.test(text);
+    if(scalar&&g.mode==='stretch'&&g.hot.length===1&&g.objects.length===1&&['radius','ellipseAxis','dimensionRadius'].includes(g.hot[0].kind)){
+      const parsed=cadUnitsModule.parseLength(text,{defaultUnit:state.unitSystem==='imperial'?'in':'mm'});
+      const owner=g.objects[0],center=owner.center||owner.vertex,grip=g.hot[0].point;
+      if(!parsed.ok||!(parsed.mm>0)||!center)return false;
+      const dx=grip.x-center.x,dy=grip.y-center.y,length=Math.hypot(dx,dy);
+      if(length<1e-8)return false;
+      // Numeric radius describes the shape, independently of the displacement base.
+      const factor=parsed.mm/length-1;
+      return cadGripCommit({x:g.base.x+dx*factor,y:g.base.y+dy*factor},{typed:true});
+    }
+    if(scalar&&['rotate','scale'].includes(g.mode)){
+      const value=g.mode==='rotate'?cadUnitsModule.parseAngle(text).degrees*cadUcsFrame96().handedness:Number(text);
+      if(!Number.isFinite(value)||(g.mode==='scale'&&value<=0))return false;
+      return cadGripCommit(g.pointer,{typed:true,value});
+    }
+    const direction={x:g.pointer.x-g.base.x,y:g.pointer.y-g.base.y};
+    const position=parseCadPointText(text,{base:g.base,direction});
+    if(!position.ok){
+      setCommandStatus(t('command.invalidCoordinate'),'error');
+      return false;
+    }
+    return cadGripCommit(position.point,{typed:true});
+  }
   function cadLineOption(upper){
     if(!['U','UNDO','C','CLOSE'].includes(upper))return false;
     if(['C','CLOSE'].includes(upper)){if(cadLineChain.length<2)return{ok:false,code:'line-too-short'};const a=cadLineContinuationPoint,b=cadLineChain[0].a;if(distance(a,b)>1e-8)commitNativeCadLine(a,b);finishContinuousCommand();return{ok:true};}
@@ -4158,14 +5647,14 @@
   function moveViewerPointer(e,s){if(!state.viewerPointers.has(e.pointerId))return false;state.viewerPointers.set(e.pointerId,s);if(state.viewerPointers.size>=2&&state.viewerGesture){const pts=[...state.viewerPointers.values()].slice(0,2),c={x:(pts[0].x+pts[1].x)/2,y:(pts[0].y+pts[1].y)/2},dist=Math.max(1,Math.hypot(pts[1].x-pts[0].x,pts[1].y-pts[0].y)),g=state.viewerGesture;state.camera.zoom=clamp(g.startZoom*(dist/g.startDistance),.002,8);const after=screenCssToWorld(c);state.camera.cx+=g.worldAtCenter.x-after.x;state.camera.cy+=g.worldAtCenter.y-after.y;render();return true;}if(state.pan&&state.pan.pointerId===e.pointerId){const dx=(s.x-state.pan.startScreen.x)/state.camera.zoom,dy=(s.y-state.pan.startScreen.y)/state.camera.zoom;const v=modules.floorAlignment.inverse({x:-dx,y:dy},{version:1,x:0,y:0,rotation:viewAngle()});state.camera.cx=state.pan.startCamera.cx+v.x;state.camera.cy=state.pan.startCamera.cy+v.y;render();return true;}return true;}
   function endViewerPointer(e){state.viewerPointers.delete(e.pointerId);if(state.viewerPointers.size<2)state.viewerGesture=null;if(!state.viewerPointers.size){state.pan=null;host.dataset.pan='false';}try{canvas.releasePointerCapture?.(e.pointerId);}catch(_){}return true;}
 
-  function onPointerMove(e){if(transparentNavigationMove95(e))return;if(fitWindowDraft){fitWindowDraft.current=screenCssToWorld(fromPointerEvent(e));render();return;}state.altDown=Boolean(e.altKey);state.lastCanvasPointer={clientX:e.clientX,clientY:e.clientY,pointerId:e.pointerId,buttons:e.buttons,shiftKey:e.shiftKey,ctrlKey:e.ctrlKey,altKey:e.altKey};if(featureFill?.pointerMove(e))return;state.shiftDown=Boolean(e.shiftKey);if(state.toolset==='plan')state.ctrlDown=Boolean(e.ctrlKey);const s=fromPointerEvent(e);let p=screenCssToWorld(s);state.cursorWorld=p;scheduleCadVertexMenu94(p,e);if(cadSelectionShape){cadSelectionShape.pointer=p;render();return;}const displayPoint=state.toolset==='cad'?modules.cadUcs.toLocal(cadUcsFrame96(),p):p;dom.statusX.textContent=`X ${state.toolset==='cad'?cadLengthText(displayPoint.x,{precision:1}):formatNumber(p.x,1)}`;dom.statusY.textContent=`Y ${state.toolset==='cad'?cadLengthText(displayPoint.y,{precision:1}):formatNumber(p.y,1)}`;if(dom.statusUnits)dom.statusUnits.textContent=state.toolset==='cad'?(state.unitSystem==='imperial'?'ft/in':'mm'):'mm';
+  function onPointerMove(e){if(transparentNavigationMove95(e))return;if(fitWindowDraft){fitWindowDraft.current=screenCssToWorld(fromPointerEvent(e));render();return;}state.altDown=Boolean(e.altKey);state.lastCanvasPointer={clientX:e.clientX,clientY:e.clientY,pointerId:e.pointerId,buttons:e.buttons,shiftKey:e.shiftKey,ctrlKey:e.ctrlKey,altKey:e.altKey};if(featureFill?.pointerMove(e))return;state.shiftDown=Boolean(e.shiftKey);if(state.toolset==='plan')state.ctrlDown=Boolean(e.ctrlKey);const s=fromPointerEvent(e);let p=screenCssToWorld(s);state.cursorWorld=p;scheduleCadVertexMenu94(p,e);if(cadSelectionShape){cadSelectionShape.pointer=p;render();return;}const displayPoint=state.toolset==='cad'?modules.cadUcs.toLocal(cadUcsFrame96(),p):p;dom.statusX.textContent=`X ${state.toolset==='cad'?cadLengthText(displayPoint.x):formatNumber(p.x,1)}`;dom.statusY.textContent=`Y ${state.toolset==='cad'?cadLengthText(displayPoint.y):formatNumber(p.y,1)}`;if(dom.statusUnits)dom.statusUnits.textContent=state.toolset==='cad'?(state.unitSystem==='imperial'?'ft/in':'mm'):'mm';
     if(isCompactViewer()&&moveViewerPointer(e,s))return;
     if(state.referenceClipDraft){const ref=state.references.find(r=>r.id===state.referenceClipDraft.refId);if(ref){state.referenceClipDraft.current=referenceWorldToLocal(ref,p);render();return;}}
     if(state.regionDrag&&state.regionDrag.pointerId===e.pointerId){state.regionDrag.current={...p};render();return;}
     if(state.selectionDrag&&state.selectionDrag.pointerId===e.pointerId){state.selectionDrag.current={...p};updateSelectionDragPreview();render();return;}
     if(state.pan){const dx=(s.x-state.pan.startScreen.x)/state.camera.zoom,dy=(s.y-state.pan.startScreen.y)/state.camera.zoom;const v=modules.floorAlignment.inverse({x:-dx,y:dy},{version:1,x:0,y:0,rotation:viewAngle()});state.camera.cx=state.pan.startCamera.cx+v.x;state.camera.cy=state.pan.startCamera.cy+v.y;render();return;}
     if(state.toolset==='cad'&&cadCommandSession?.activeId==='UCS'){cadCommands().preview({point:p});render();return;}
-    if(state.toolset==='cad'&&cadGripDraft){cadGripPreview(p);return;}
+    if(state.toolset==='cad'&&cadGripDraft){cadGripPreview(p,{copy:Boolean(e.ctrlKey||e.metaKey)});return;}
     if(state.dragEdit){const dragged=cadContext?.getById(state.dragEdit.objectId)||state.objects.find(o=>o.id===state.dragEdit.objectId);applyObjectDrag(dragged?.type==='stair'?stairDragPoint106(p,state.dragEdit):(dragged?.type==='door'||dragged?.type==='window')?p:nearestSnap(p,state.dragEdit.objectId));return;}
     if(state.activeTool==='region-rotate'&&state.toolset==='cad'&&state.cadRotate){updateCadRotatePointer(p,{shift:e.shiftKey});state.hoveredObjectId=null;render();return;}
     if(state.activeTool==='line'&&state.toolset==='cad'){
@@ -4267,16 +5756,61 @@
   function planDeletionSnapshot96(){return{objects:modules.cadChangeSet.clone(state.objects),axis:planDeletionAxis96()};}
   function rememberPlanErase96(before){const record=modules.planDeletionRecovery.capture(before.objects,state.objects,{documentId:cadContext.documentId,floorId:state.activeFloorId,axisBefore:before.axis,axisAfter:planDeletionAxis96()});planLastErase96=record&&historyEntryRetentionBytes(record)<=HISTORY_RETENTION_BUDGET_BYTES?record:null;}
   function restoreLastPlanErase96(){if(state.toolset!=='plan')return false;try{const restored=modules.planDeletionRecovery.restore(planLastErase96,state.objects,{documentId:cadContext.documentId,floorId:state.activeFloorId,axis:planDeletionAxis96(),floors:state.floors});pushHistory();state.objects=restored.objects;state.baseAxisWallId=restored.axis.wallId;state.baseAxisAngle=restored.axis.angle;clearMultiSelection();markDirty(true);rebuildObjectSnapIndex();updateAll();return true;}catch(e){setCommandStatus(i18n.language==='ko'?'복원할 삭제가 없거나 관련 도면이 변경되었습니다.':'No recoverable deletion, or related drawing data has changed.','error');return false;}}
-  function deleteObjectById(id){const target=cadContext?.getById(id)||state.objects.find(o=>o.id===id);if(!target)return false;if(state.toolset==='plan'&&!allowPlanVersionEdit([id]))return false;if(state.toolset==='cad'){if(!cadObjectModifiable(target))return false;commitCadChanges('ERASE',[{before:target,after:null,index:state.objects.indexOf(target)}]);clearMultiSelection();updateAll();return true;}const deletionBefore96=planDeletionSnapshot96();pushHistory();const childIds=target.type==='wall'?new Set(state.objects.filter(o=>(o.type==='door'||o.type==='window'||o.type==='dimension')&&o.wallId===id).map(o=>o.id)):new Set();state.objects=state.objects.filter(o=>o.id!==id&&!childIds.has(o.id));if(target.type==='wall'){for(const wall of getPlanObjects().filter(o=>o.type==='wall')){for(const endpoint of['a','b'])if(wall.attachments?.[endpoint]?.wallId===id)delete wall.attachments[endpoint];const c=wall.constraints;if(c?.reference?.wallId===id)c.reference=null;}if(state.baseAxisWallId===id){state.baseAxisWallId=null;state.baseAxisAngle=0;}refreshSpaces();}state.selectedObjectId=null;state.selectedObjectIds.delete(id);for(const childId of childIds)state.selectedObjectIds.delete(childId);rememberPlanErase96(deletionBefore96);markDirty(true);rebuildObjectSnapIndex();updateAll();return true;}
+  function eraseCadObjects(changes){
+    if(!changes.length)return false;
+    let options;
+    try{options=cadEraseArchiveOptions(changes,'erase-dxf-reference-protected');}
+    catch(error){if(error.message!=='erase-dxf-reference-protected')throw error;setCommandStatus(cadFaultMessage(error.message),'error');return false;}
+    if(!commitCadChanges('ERASE',changes,options))return false;
+    clearMultiSelection();updateAll();return true;
+  }
+  function cadEraseArchiveOptions(changes,code){
+    const codec=modules.architecturalDxf;
+    const archivePlan=codec.planErasedExtensions(changes,state.objects,state.blockDefinitions,state.dxfArchive);
+    if(archivePlan?.blocked||codec.hasForeignEraseDependency(changes,state.objects,state.blockDefinitions,state.dxfArchive))throw Error(code);
+    return archivePlan?{dxfArchiveChange:{entries:archivePlan.entries,restore:false}}:undefined;
+  }
+  function planCadWblockRetention(action,objects,definition=null){
+    const changes=objects.map(o=>({before:o,after:null,index:state.objects.indexOf(o)}));
+    if(changes.some(change=>change.index<0||!cadObjectModifiable(change.before)))throw Error('target-not-modifiable');
+    const code='wblock-dxf-retention-protected';
+    if(action==='delete')return {changes,options:cadEraseArchiveOptions(changes,code)};
+    if(definition&&state.dxfArchive){
+      const A=modules.cadDimensionAssociation,updated=A.augment(state.objects,changes);
+      if(A.nativeDxf.breaksBlockScope(state.dxfArchive,state.objects,state.blockDefinitions,definition,updated))
+        throw Error('native-dimension-reference-protected');
+    }
+    if(cadEditBreaksIncomingDxfReference({before:objects,after:[]}))throw Error(code);
+    return {changes};
+  }
+  function commitCadWblockRetention(action,objects,definition,base){
+    const {changes,options}=planCadWblockRetention(action,objects,definition);
+    if(action==='delete')return commitCadChanges('WBLOCK',changes,options);
+    const previous=state.objects,nextId=state.nextId;
+    try{
+      const instance={id:uid('cadInsert'),type:'cadInsert',blockName:definition.name,matrix:modules.cadBlocks.matrix(base),cadLayer:state.activeCadLayer||'0'};
+      changes.push({before:null,after:instance,index:Math.min(...changes.map(change=>change.index))});
+      const result=commitCadLibrary('WBLOCK',null,definition,changes);
+      if(result)setSelectionIds([instance.id]);
+      return result;
+    }finally{if(state.objects===previous)state.nextId=nextId;}
+  }
+  function deleteObjectById(id){const target=cadContext?.getById(id)||state.objects.find(o=>o.id===id);if(!target)return false;if(state.toolset==='plan'&&!allowPlanVersionEdit([id]))return false;if(state.toolset==='cad'){if(!cadObjectModifiable(target))return false;return eraseCadObjects([{before:target,after:null,index:state.objects.indexOf(target)}]);}const deletionBefore96=planDeletionSnapshot96();pushHistory();const childIds=target.type==='wall'?new Set(state.objects.filter(o=>(o.type==='door'||o.type==='window'||o.type==='dimension')&&o.wallId===id).map(o=>o.id)):new Set();state.objects=state.objects.filter(o=>o.id!==id&&!childIds.has(o.id));if(target.type==='wall'){for(const wall of getPlanObjects().filter(o=>o.type==='wall')){for(const endpoint of['a','b'])if(wall.attachments?.[endpoint]?.wallId===id)delete wall.attachments[endpoint];const c=wall.constraints;if(c?.reference?.wallId===id)c.reference=null;}if(state.baseAxisWallId===id){state.baseAxisWallId=null;state.baseAxisAngle=0;}refreshSpaces();}state.selectedObjectId=null;state.selectedObjectIds.delete(id);for(const childId of childIds)state.selectedObjectIds.delete(childId);rememberPlanErase96(deletionBefore96);markDirty(true);rebuildObjectSnapIndex();updateAll();return true;}
   function deleteSelectedObjects(){
     const ids=selectionIds();if(!ids.size)return false;if(state.toolset==='plan'&&!allowPlanVersionEdit([...ids]))return false;
     if(state.toolset==='cad'){const denied=[...ids].map(id=>cadContext?.getById(id)).filter(Boolean).find(o=>!cadPolicy(o.id,'modify').allowed);if(denied){setCommandStatus(cadFaultMessage(cadPolicy(denied.id,'modify').reason),'error');return false;}}
-    if(state.toolset==='cad'){const changes=state.objects.flatMap((o,index)=>ids.has(o.id)?[{before:o,after:null,index}]:[]);if(!changes.length)return false;commitCadChanges('ERASE',changes);clearMultiSelection();updateAll();return true;}
+    if(state.toolset==='cad'){const changes=state.objects.flatMap((o,index)=>ids.has(o.id)?[{before:o,after:null,index}]:[]);return eraseCadObjects(changes);}
     const deletionBefore96=planDeletionSnapshot96();pushHistory();const remove=new Set(ids);for(const id of ids){const target=state.objects.find(o=>o.id===id);if(target?.type==='wall')for(const o of state.objects)if((o.type==='door'||o.type==='window'||o.type==='dimension')&&o.wallId===id)remove.add(o.id);}state.objects=state.objects.filter(o=>!remove.has(o.id));for(const wall of getPlanObjects().filter(o=>o.type==='wall')){for(const endpoint of['a','b'])if(remove.has(wall.attachments?.[endpoint]?.wallId))delete wall.attachments[endpoint];const c=wall.constraints;if(c&&remove.has(c.reference?.wallId))c.reference=null;}if(remove.has(state.baseAxisWallId)){state.baseAxisWallId=null;state.baseAxisAngle=0;}clearMultiSelection();refreshSpaces();rememberPlanErase96(deletionBefore96);markDirty(true);rebuildObjectSnapIndex();updateAll();return true;
   }
 
   function referenceLocalBounds(ref,{main=false,ignoreClip=false}={}){let b=null;if(ref.type==='linkedCadRegion'){const r=modules.planBackgrounds?.enabled(state)?planReferenceRegion(ref):state.drawingRegions.find(x=>x.id===ref.regionId);return r?{minx:r.minx,miny:r.miny,maxx:r.maxx,maxy:r.maxy}:{minx:0,miny:0,maxx:1000,maxy:1000};}if(ref.type==='image'||ref.type==='pdf')b={minx:0,miny:0,maxx:Number(ref.width)||1,maxy:Number(ref.height)||1};else b=(main&&ref.mainBounds)||ref.bounds||{minx:0,miny:0,maxx:1000,maxy:1000};if(!ignoreClip&&ref.clip){const c=ref.clip;b={minx:Math.max(b.minx,c.minx),miny:Math.max(b.miny,c.miny),maxx:Math.min(b.maxx,c.maxx),maxy:Math.min(b.maxy,c.maxy)};if(b.minx>=b.maxx||b.miny>=b.maxy)return referenceLocalBounds(ref,{main,ignoreClip:true});}return b;}
-  function referenceBounds(ref,{main=false}={}){if(ref.type==='linkedCadRegion')return referenceLocalBounds(ref,{main});const b=referenceLocalBounds(ref,{main}),a=referenceLocalToWorld(ref,{x:b.minx,y:b.miny}),c=referenceLocalToWorld(ref,{x:b.maxx,y:b.maxy});return{minx:Math.min(a.x,c.x),miny:Math.min(a.y,c.y),maxx:Math.max(a.x,c.x),maxy:Math.max(a.y,c.y)};}
+  function referenceBounds(ref,{main=false}={}){
+    if(ref.type==='linkedCadRegion')return referenceLocalBounds(ref,{main});
+    const includeNodes=state.toolset==='cad'&&ref.type==='dxf'&&!main&&ref.snapIndex?.nodes?.length;
+    const local=includeNodes?{...ref,bounds:boundsEntities(ref.entities,{includeNodes:true})}:ref;
+    const b=referenceLocalBounds(local,{main}),a=referenceLocalToWorld(ref,{x:b.minx,y:b.miny}),c=referenceLocalToWorld(ref,{x:b.maxx,y:b.maxy});
+    return{minx:Math.min(a.x,c.x),miny:Math.min(a.y,c.y),maxx:Math.max(a.x,c.x),maxy:Math.max(a.y,c.y)};
+  }
   function allBounds({full=false}={}){let minx=Infinity,miny=Infinity,maxx=-Infinity,maxy=-Infinity;const add=p=>{if(!p)return;minx=Math.min(minx,p.x);miny=Math.min(miny,p.y);maxx=Math.max(maxx,p.x);maxy=Math.max(maxy,p.y);};for(const r of state.references){const b=referenceBounds(r,{main:!full});add({x:b.minx,y:b.miny});add({x:b.maxx,y:b.maxy});}if(state.sourceDxfName&&state.objects.length&&state.sourceDxfMainBounds&&!full){const b=state.sourceDxfMainBounds;add({x:b.minx,y:b.miny});add({x:b.maxx,y:b.maxy});}else for(const o of state.objects){if(state.toolset==='plan'&&(isSemanticObject(o)||isPlanGeometry(o))&&!objectOnActiveFloor(o))continue;if(['cadXline','cadRay'].includes(o.type))continue;if(o.type==='cadEllipse'){const b=modules.cadEllipse.bounds(o);add({x:b.minx,y:b.miny});add({x:b.maxx,y:b.maxy});continue;}if(modules.cadPolyline.is(o)||modules.cadBlocks.is(o)){const b=cadGeometry.bounds(o);if(!b)continue;add({x:b.minx,y:b.miny});add({x:b.maxx,y:b.maxy});}if(o.a)add(o.a);if(o.b)add(o.b);if(o.type==='wall')for(const polygon of planWallPolygons93(o))polygon.forEach(add);if(o.type==='stair')for(const q of o.polygon||[])add(q);if(o.center){add({x:o.center.x-o.radius,y:o.center.y-o.radius});add({x:o.center.x+o.radius,y:o.center.y+o.radius});}if(o.type==='component'){const cb=componentLibrary.bounds(o);if(cb){add({x:cb.minx,y:cb.miny});add({x:cb.maxx,y:cb.maxy});}}else if(o.point)add(o.point);const g=(o.type==='door'||o.type==='window')?openingGeometry(o):null;if(g){add(g.p1);add(g.p2);if(o.doorModel93)for(const e of modules.doorMechanisms.segments(o,g)){add(e.a);add(e.b);}}if(o.type==='dimension'){const d=dimensionGeometry(o);if(d){add(d.p1);add(d.p2);add(d.d1);add(d.d2);}}}return Number.isFinite(minx)?{minx,miny,maxx,maxy}:null;}
   function fitAll(){if(executeViewportFit('main'))return true;state.camera={cx:0,cy:0,zoom:.12};render();return false;}
   function fitBounds(b){if(!applyingViewportFit)viewportFit?.manual('direct-fit');const{w,h}=cssCanvasSize(),frame=projectionFrame(),points=frame?rangePolygon(b).map(p=>modules.floorAlignment.point(p,frame)):rangePolygon(b),bw=Math.max(100,Math.max(...points.map(p=>p.x))-Math.min(...points.map(p=>p.x))),bh=Math.max(100,Math.max(...points.map(p=>p.y))-Math.min(...points.map(p=>p.y)));state.camera.cx=(b.minx+b.maxx)/2;state.camera.cy=(b.miny+b.maxy)/2;state.camera.zoom=clamp(Math.min((w-90)/bw,(h-90)/bh),.002,8);render();}
@@ -4291,13 +5825,19 @@
   function viewportFitStatus(){return viewportFit?.status()||{mode:'manual',choice:'main'};}
   function visibleViewportObjects({full=false}={}){
     const list=state.toolset==='plan'?[...getPlanObjects(),...drawingReferenceObjects()]:[...cadObjectsForRegion(full?null:activeCadWorkRegion()),...componentObjectsForCad(),...cadPlanOverlayObjects()];
-    return list.filter(o=>!o.dxfInvisible&&!['cadXline','cadRay'].includes(o.type)&&(state.toolset==='cad'?cadLayerVisible(cadLayerForObject(o),full?null:state.cadWorkRegionId):layerVisible(o.layerId)));
+    return list.filter(o=>!(state.toolset==='cad'?modules.architecturalDxf.isInvisible(o):o.dxfInvisible)&&!['cadXline','cadRay'].includes(o.type)&&(state.toolset==='cad'?cadLayerVisible(cadLayerForObject(o),full?null:state.cadWorkRegionId):layerVisible(o.layerId)));
   }
   function viewportObjectsBounds(objects){return modules.viewportFit.union(objects.map(o=>{let b=o.type==='cadText'?cadGeometry.bounds(o):objectBoundsWorld(o);if(b&&state.toolset==='plan'&&o.floorId&&o.floorId!==state.activeFloorId){const floor=state.floors.find(f=>f.id===o.floorId),points=rangePolygon(b).map(p=>mapDrawingPoint(p,floor,activeFloor()));b=rectFromPoints({x:Math.min(...points.map(p=>p.x)),y:Math.min(...points.map(p=>p.y))},{x:Math.max(...points.map(p=>p.x)),y:Math.max(...points.map(p=>p.y))});}return b;}));}
   function visibleViewportReferenceBounds(ref){
     if(state.toolset==='plan'&&modules.planBackgrounds?.enabled(state)&&modules.planBackgrounds.context()?.drawingId!==state.activeFloorId)return withPlanBackground(activeFloor(),()=>visibleViewportReferenceBounds(ref));
     if(ref.type==='linkedCadRegion'){const region=state.drawingRegions.find(r=>r.id===ref.regionId);if(!region)return null;const bounds=viewportObjectsBounds(cadObjectsForRegion(region).filter(o=>cadLayerVisible(cadLayerForObject(o),region.id)&&(!ref.visibleLayers||ref.visibleLayers.has(cadLayerForObject(o)))));if(!bounds)return null;const clipped={minx:Math.max(bounds.minx,region.minx),miny:Math.max(bounds.miny,region.miny),maxx:Math.min(bounds.maxx,region.maxx),maxy:Math.min(bounds.maxy,region.maxy)};return modules.viewportFit.valid(clipped)?clipped:null;}
-    if(ref.type==='dxf'){const entities=(ref.entities||[]).filter(e=>!ref.visibleLayers||ref.visibleLayers.has(e.layer||'0'));if(!entities.length)return null;const bounds=boundsEntities(entities);return bounds?referenceBounds({...ref,bounds,mainBounds:null},{main:false}):null;}
+    if(ref.type==='dxf'){
+      const includeNodes=state.toolset==='cad';
+      const entities=(ref.entities||[]).filter(e=>e.type==='point'?includeNodes&&modules.referenceScene.nodeVisible(e,ref.visibleLayers):!ref.visibleLayers||ref.visibleLayers.has(e.layer||'0'));
+      if(!entities.length)return null;
+      const bounds=boundsEntities(entities,{includeNodes});
+      return referenceBounds({...ref,entities,bounds,mainBounds:null},{main:false});
+    }
     return referenceBounds(ref,{main:false});
   }
   function nativeZoomExtentsBounds(){if(state.toolset==='plan'&&modules.planBackgrounds?.enabled(state)&&modules.planBackgrounds.context()?.drawingId!==state.activeFloorId)return withPlanBackground(activeFloor(),nativeZoomExtentsBounds);const objects=state.toolset==='cad'?[...state.objects.filter(cadSourceObject),...componentObjectsForCad(),...cadPlanOverlayObjects()]:getPlanObjects();return modules.viewportFit.union([viewportObjectsBounds(objects),...state.references.filter(r=>state.toolset==='cad'?r.type!=='linkedCadRegion':referenceBelongsToFloor(r,activeFloor())).map(r=>referenceBounds(r,{main:false}))]);}
@@ -4414,6 +5954,19 @@
 
   async function sha256Hex(buffer){if(!globalThis.crypto?.subtle)return null;try{return[...new Uint8Array(await crypto.subtle.digest('SHA-256',buffer))].map(b=>b.toString(16).padStart(2,'0')).join('');}catch(_){return null;}}
   async function sourceMetaForFile(file,buffer=null){const bytes=buffer||await file.arrayBuffer();return{name:file.name,size:file.size,lastModified:Number(file.lastModified)||0,hash:await sha256Hex(bytes)};}
+  async function pdfFirstPageSize109(buffer,{signal=null}={}){
+    const cancelled=()=>{if(signal?.aborted)throw new DOMException('Import cancelled.','AbortError');};
+    cancelled();const library=await modules.outputDocument.renderer();cancelled();
+    const task=library.getDocument({data:new Uint8Array(buffer.slice(0)),isEvalSupported:false,stopAtErrors:true,useSystemFonts:false});
+    let disposal=null;const dispose=()=>disposal||(disposal=Promise.resolve().then(()=>task.destroy())),abort=()=>{void dispose().catch(()=>{});};
+    signal?.addEventListener('abort',abort,{once:true});
+    try{
+      const pdf=await task.promise;cancelled();const page=await pdf.getPage(1);cancelled();const viewport=page.getViewport({scale:1}),width=viewport.width*25.4/72,height=viewport.height*25.4/72;
+      if(!Number.isFinite(width)||!Number.isFinite(height)||width<=0||height<=0||width>1_000_000||height>1_000_000)throw Error('pdf-page-size');
+      return{width,height};
+    }catch(error){cancelled();throw error;}
+    finally{signal?.removeEventListener('abort',abort);await dispose();}
+  }
   function pdfMediaBoxSize(buffer){try{const bytes=new Uint8Array(buffer),slice=bytes.slice(0,Math.min(bytes.length,1024*1024)),text=new TextDecoder('latin1').decode(slice),m=text.match(/\/MediaBox\s*\[\s*(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s*\]/);if(m){const w=Math.abs(Number(m[3])-Number(m[1]))*25.4/72,h=Math.abs(Number(m[4])-Number(m[2]))*25.4/72;if(w>1&&h>1)return{width:w,height:h};}}catch(_){}return{width:210,height:297};}
   function referenceSourceState(ref){if(!ref.sourceMeta)return'embedded';return ref.sourceState||'embedded';}
   function cancelImportJob(){const job=activeImportJob;if(!job)return false;activeImportJob=null;if(job.awaitingReplacement&&job.confirmCancelAction===state.confirmCancelAction&&!dom.confirmBackdrop.hidden)hideAppConfirm({cancel:true});job.controller.abort();hideProgress();return true;}
@@ -4437,8 +5990,8 @@
   async function openReferenceFile(file){if(!file)return false;const lower=file.name.toLowerCase();try{if(lower.endsWith('.dxf'))return await addDxfReference(file);else if(lower.endsWith('.pdf')||file.type==='application/pdf')return await addPdfReference(file);else if(file.type.startsWith('image/'))return await addImageReference(file);else{alert(t('alert.unsupportedReference'));return false;}}finally{dom.referenceFileInput.value='';}}
   async function addDxfReferenceImpl(file,job){job.progress(t('progress.readingDxf'),0,file.name);const buffer=await file.arrayBuffer(),text=new TextDecoder().decode(buffer);job.check();const parsed=await window.PieniPlanDXF.parseAndAnalyze(text,p=>job.progress(p.stage||t('progress.readingDxf'),p.ratio||0,p.detail||''),{signal:job.controller.signal});const factor=unitFactorToMm(parsed.unit),entities=parsed.entities.map(e=>normalizeEntityToMm(e,factor)),b=boundsEntities(entities),main=scaleBounds(parsed.analysis?.mainBounds,factor);const meta=await sourceMetaForFile(file,buffer);job.check();const ref={id:uid('ref'),type:'dxf',name:file.name,visible:true,opacity:.48,scale:1,origin:{x:0,y:0},floorId:state.toolset==='plan'?(activeFloor()?.id||null):null,entities,bounds:b,mainBounds:main||b,outlierCount:parsed.analysis?.outlierCount||0,sourceUnit:parsed.unit?.label||'unspecified',sourceUnitSpecified:parsed.unit?.metersPerUnit!=null,layers:parsed.layers||[],visibleLayers:new Set(parsed.layers||[]),pathsByLayer:buildDxfPaths(entities),textEntities:entities.filter(e=>e.type==='text'),snapIndex:buildSnapIndex(entities,b),sourceMeta:meta,sourceState:'embedded'};job.check();state.references.push(ref);state.selectedReferenceId=ref.id;if(state.toolset==='plan')initializeBuildingNameFromReference();touchCadReference();markDirty(true);updateAll();openInspector(state.toolset==='plan'?'primary':'reference');fitReference(ref);reportDxfDiagnostics(parsed,job);return true;}
   async function addImageReferenceImpl(file,job){const buffer=await file.arrayBuffer(),dataUrl=await readDataUrl(new Blob([buffer],{type:file.type||'application/octet-stream'})),image=await loadImage(dataUrl);const meta=await sourceMetaForFile(file,buffer);job.check();const ref={id:uid('ref'),type:'image',name:file.name,visible:true,opacity:.55,scale:1,origin:{x:0,y:0},floorId:state.toolset==='plan'?(activeFloor()?.id||null):null,image,width:image.naturalWidth,height:image.naturalHeight,sourceUnit:'px',dataUrl,sourceMeta:meta,sourceState:'embedded'};job.check();state.references.push(ref);state.selectedReferenceId=ref.id;if(state.toolset==='plan')initializeBuildingNameFromReference();touchCadReference();markDirty(true);updateAll();openInspector(state.toolset==='plan'?'primary':'reference');fitReference(ref);}
-  async function addPdfReferenceImpl(file,job){job.progress(t('reference.pdfReading'),0,file.name);const buffer=await file.arrayBuffer(),dataUrl=await readDataUrl(new Blob([buffer],{type:'application/pdf'})),size=pdfMediaBoxSize(buffer);const meta=await sourceMetaForFile(file,buffer);job.check();const ref={id:uid('ref'),type:'pdf',name:file.name,visible:true,opacity:.62,scale:1,origin:{x:0,y:0},floorId:state.toolset==='plan'?(activeFloor()?.id||null):null,width:size.width,height:size.height,sourceUnit:'mm',dataUrl,sourceMeta:meta,sourceState:'embedded'};job.check();state.references.push(ref);state.selectedReferenceId=ref.id;if(state.toolset==='plan')initializeBuildingNameFromReference();touchCadReference();markDirty(true);updateAll();openInspector(state.toolset==='plan'?'primary':'reference');fitReference(ref);setCommandStatus(t('reference.pdfAdded'),'strong');}
-  async function reconnectReferenceFileImpl(ref,file,job){if(!ref||!file)return false;const lower=file.name.toLowerCase(),expected=ref.type==='dxf'?lower.endsWith('.dxf'):ref.type==='pdf'?(lower.endsWith('.pdf')||file.type==='application/pdf'):file.type.startsWith('image/');if(!expected){setCommandStatus(t('reference.reconnectWrongType'),'error');return false;}const buffer=await file.arrayBuffer(),meta=await sourceMetaForFile(file,buffer),same=Boolean(ref.sourceMeta?.hash&&meta.hash&&ref.sourceMeta.hash===meta.hash);if(!same&&!confirm(t('reference.changedConfirm',{name:file.name})))return false;const keep={id:ref.id,visible:ref.visible,opacity:ref.opacity,scale:ref.scale,origin:{...ref.origin},floorId:ref.floorId||null,clip:ref.clip?{...ref.clip}:null};if(ref.type==='dxf'){job.progress(t('progress.readingDxf'),0,file.name);const text=new TextDecoder().decode(buffer),parsed=await window.PieniPlanDXF.parseAndAnalyze(text,p=>job.progress(p.stage||t('progress.readingDxf'),p.ratio||0,p.detail||''),{signal:job.controller.signal}),factor=unitFactorToMm(parsed.unit),entities=parsed.entities.map(e=>normalizeEntityToMm(e,factor)),b=boundsEntities(entities),main=scaleBounds(parsed.analysis?.mainBounds,factor);job.check();Object.assign(ref,keep,{name:file.name,entities,bounds:b,mainBounds:main||b,outlierCount:parsed.analysis?.outlierCount||0,sourceUnit:parsed.unit?.label||'unspecified',sourceUnitSpecified:parsed.unit?.metersPerUnit!=null,layers:parsed.layers||[],visibleLayers:new Set(parsed.layers||[]),pathsByLayer:buildDxfPaths(entities),textEntities:entities.filter(e=>e.type==='text'),snapIndex:buildSnapIndex(entities,b)});reportDxfDiagnostics(parsed,job);}else if(ref.type==='image'){const dataUrl=await readDataUrl(new Blob([buffer],{type:file.type||'application/octet-stream'})),image=await loadImage(dataUrl);job.check();Object.assign(ref,keep,{name:file.name,dataUrl,image,width:image.naturalWidth,height:image.naturalHeight,sourceUnit:'px'});}else{const dataUrl=await readDataUrl(new Blob([buffer],{type:'application/pdf'})),size=pdfMediaBoxSize(buffer);job.check();Object.assign(ref,keep,{name:file.name,dataUrl,width:size.width,height:size.height,sourceUnit:'mm'});}job.check();ref.sourceMeta=meta;ref.sourceState=same?'matched':'updated';markDirty(true);touchCadReference();renderReferences();render();setCommandStatus(t(same?'reference.sourceMatched':'reference.sourceUpdated'),'strong');return true;}
+  async function addPdfReferenceImpl(file,job){job.progress(t('reference.pdfReading'),0,file.name);const buffer=await file.arrayBuffer(),dataUrl=await readDataUrl(new Blob([buffer],{type:'application/pdf'})),size=await pdfFirstPageSize109(buffer,{signal:job.controller.signal});const meta=await sourceMetaForFile(file,buffer);job.check();const ref={id:uid('ref'),type:'pdf',name:file.name,visible:true,opacity:.62,scale:1,origin:{x:0,y:0},floorId:state.toolset==='plan'?(activeFloor()?.id||null):null,width:size.width,height:size.height,sourceUnit:'mm',dataUrl,sourceMeta:meta,sourceState:'embedded'};job.check();state.references.push(ref);state.selectedReferenceId=ref.id;if(state.toolset==='plan')initializeBuildingNameFromReference();touchCadReference();markDirty(true);updateAll();openInspector(state.toolset==='plan'?'primary':'reference');fitReference(ref);setCommandStatus(t('reference.pdfAdded'),'strong');}
+  async function reconnectReferenceFileImpl(ref,file,job){if(!ref||!file)return false;const lower=file.name.toLowerCase(),expected=ref.type==='dxf'?lower.endsWith('.dxf'):ref.type==='pdf'?(lower.endsWith('.pdf')||file.type==='application/pdf'):file.type.startsWith('image/');if(!expected){setCommandStatus(t('reference.reconnectWrongType'),'error');return false;}const buffer=await file.arrayBuffer(),meta=await sourceMetaForFile(file,buffer),same=Boolean(ref.sourceMeta?.hash&&meta.hash&&ref.sourceMeta.hash===meta.hash);if(!same&&!confirm(t('reference.changedConfirm',{name:file.name})))return false;const keep={id:ref.id,visible:ref.visible,opacity:ref.opacity,scale:ref.scale,origin:{...ref.origin},floorId:ref.floorId||null,clip:ref.clip?{...ref.clip}:null};if(ref.type==='dxf'){job.progress(t('progress.readingDxf'),0,file.name);const text=new TextDecoder().decode(buffer),parsed=await window.PieniPlanDXF.parseAndAnalyze(text,p=>job.progress(p.stage||t('progress.readingDxf'),p.ratio||0,p.detail||''),{signal:job.controller.signal}),factor=unitFactorToMm(parsed.unit),entities=parsed.entities.map(e=>normalizeEntityToMm(e,factor)),b=boundsEntities(entities),main=scaleBounds(parsed.analysis?.mainBounds,factor);job.check();Object.assign(ref,keep,{name:file.name,entities,bounds:b,mainBounds:main||b,outlierCount:parsed.analysis?.outlierCount||0,sourceUnit:parsed.unit?.label||'unspecified',sourceUnitSpecified:parsed.unit?.metersPerUnit!=null,layers:parsed.layers||[],visibleLayers:new Set(parsed.layers||[]),pathsByLayer:buildDxfPaths(entities),textEntities:entities.filter(e=>e.type==='text'),snapIndex:buildSnapIndex(entities,b)});reportDxfDiagnostics(parsed,job);}else if(ref.type==='image'){const dataUrl=await readDataUrl(new Blob([buffer],{type:file.type||'application/octet-stream'})),image=await loadImage(dataUrl);job.check();Object.assign(ref,keep,{name:file.name,dataUrl,image,width:image.naturalWidth,height:image.naturalHeight,sourceUnit:'px'});}else{const dataUrl=await readDataUrl(new Blob([buffer],{type:'application/pdf'})),size=await pdfFirstPageSize109(buffer,{signal:job.controller.signal});job.check();Object.assign(ref,keep,{name:file.name,dataUrl,width:size.width,height:size.height,sourceUnit:'mm'});}job.check();ref.sourceMeta=meta;ref.sourceState=same?'matched':'updated';markDirty(true);touchCadReference();renderReferences();render();setCommandStatus(t(same?'reference.sourceMatched':'reference.sourceUpdated'),'strong');return true;}
   function beginReferenceReconnect(ref){if(!ref||ref.type==='linkedCadRegion'||modules.planBackgrounds?.enabled(state)&&protectedPlanReference(ref))return;state.referenceReconnectId=ref.id;dom.referenceReconnectFileInput.accept=ref.type==='dxf'?'.dxf':ref.type==='pdf'?'.pdf,application/pdf':'image/*';dom.referenceReconnectFileInput.click();}
   function beginReferenceClip(ref){if(!ref||ref.type==='linkedCadRegion'||modules.planBackgrounds?.enabled(state)&&protectedPlanReference(ref))return;state.referenceClipDraft={refId:ref.id,p1:null,current:null};setCommandStatus(t('reference.clipFirst'),'strong');host.focus();render();}
   function handleReferenceClipPoint(world){const d=state.referenceClipDraft;if(!d)return false;const ref=state.references.find(r=>r.id===d.refId);if(!ref){state.referenceClipDraft=null;return false;}const local=referenceWorldToLocal(ref,world);if(!d.p1){d.p1=local;d.current=local;setCommandStatus(t('reference.clipSecond'),'strong');render();return true;}const clip={minx:Math.min(d.p1.x,local.x),miny:Math.min(d.p1.y,local.y),maxx:Math.max(d.p1.x,local.x),maxy:Math.max(d.p1.y,local.y)};if(clip.maxx-clip.minx<1e-6||clip.maxy-clip.miny<1e-6)return false;pushHistory();ref.clip=clip;state.referenceClipDraft=null;markDirty(true);renderReferences();render();setCommandStatus(t('reference.clipApplied'),'strong');return true;}
@@ -4455,15 +6008,15 @@
       const semantic=await modules.architecturalDxfBridge.parse(buffer.slice(0),{signal:job.controller.signal});job.check();
       const fingerprint=await sha256Hex(buffer);job.check();
       const editable=semantic.objects,nextId=semantic.nextId,visibility=new Map([['0',true],...semantic.layerDefinitions.map(l=>[l.name,l.visible!==false])]),definitions=cadLayersModule.synthesize(semantic.layerDefinitions,[...editable,...semantic.blockDefinitions.flatMap(d=>d.objects)],visibility);
-      const capabilities=[...new Set([...PROJECT_CAPABILITIES(editable,semantic.blockDefinitions,semantic.dimensionStyles),...(semantic.dimensionCurrent?.overrides?[modules.cadDimensionCurrent.capability]:[]),...(modules.cadDimensionCurrent.sizeRequired(semantic.dimensionCurrent?.overrides)?[modules.cadDimensionCurrent.sizeCapability]:[]),...(modules.cadDimensionCurrent.notationRequired(semantic.dimensionCurrent?.overrides)?[modules.cadDimensionCurrent.notationCapability]:[]),...(semantic.dimassoc!=null?['cad.dimension.creation.v1']:[]),...(semantic.dimdli!=null?[modules.cadDimensionChains.capability]:[]),...(semantic.appearanceDefaults?[modules.cadCreationAppearance.capability]:[]),...(semantic.currentLinetypeScale!=null?[modules.cadStroke.currentCapability]:[]),...(semantic.ucs?['cad.ucs.v1']:[]),...(semantic.layerDefinitions.some(l=>l.frozen)?['cad.layer.freeze.v1']:[]),...(modules.cadTransparency.required([],semantic.layerDefinitions)?[modules.cadTransparency.capability]:[]),'cad.stroke.v1','cad.dxf.roundtrip.v1',...(semantic.dimensionStyles.length?['cad.dimstyle.v1']:[]),...(semantic.textStyles?.length?[modules.cadTextStyles.capability]:[])])];
-      modules.projectStaging.validate({format:'PieniPlan',schemaVersion:PROJECT_SCHEMA,requiredCapabilities:capabilities,drawing:{toolSettings:{dimensionStyleName:semantic.dimensionCurrent?.styleName||semantic.dimensionStyles.find(d=>!d.readonly)?.name||'',...(semantic.dimensionCurrent?.overrides?{cadDimensionOverrides100:semantic.dimensionCurrent.overrides}:{}),...(semantic.dimassoc!=null?{cadDimassoc96:semantic.dimassoc}:{}),...(semantic.dimdli!=null?{cadDimdli98:semantic.dimdli}:{}),...(semantic.appearanceDefaults?{cadTransparencyDefaults98:semantic.appearanceDefaults}:{}),...(semantic.currentLinetypeScale!=null?{cadCeltscale102:semantic.currentLinetypeScale}:{}),...(semantic.polylineGeneration!=null?{cadPlinegen93:semantic.polylineGeneration}:{}),...(semantic.isoplane?{cadIsodraft96:semantic.isoplane}:{}),...(semantic.ucs?{cadUcs96:semantic.ucs}:{})},objects:editable,blockDefinitions:semantic.blockDefinitions,dimensionStyles:semantic.dimensionStyles,textStyles:semantic.textStyles,dxfArchive:semantic.archive,cadLayerDefinitions:[...definitions.values()]}});
+      const capabilities=[...new Set([...PROJECT_CAPABILITIES(editable,semantic.blockDefinitions,semantic.dimensionStyles,semantic.archive),...(semantic.dimensionCurrent?.overrides?[modules.cadDimensionCurrent.capability]:[]),...(modules.cadDimensionCurrent.sizeRequired(semantic.dimensionCurrent?.overrides)?[modules.cadDimensionCurrent.sizeCapability]:[]),...(modules.cadDimensionCurrent.notationRequired(semantic.dimensionCurrent?.overrides)?[modules.cadDimensionCurrent.notationCapability]:[]),...(semantic.dimassoc!=null?['cad.dimension.creation.v1']:[]),...(semantic.cadLengthPrecision!=null?[modules.cadUnits.lengthPrecisionCapability]:[]),...(semantic.dimdli!=null?[modules.cadDimensionChains.capability]:[]),...(semantic.appearanceDefaults?[modules.cadCreationAppearance.capability]:[]),...(semantic.currentLinetypeScale!=null?[modules.cadStroke.currentCapability]:[]),...(semantic.ucs?['cad.ucs.v1']:[]),...(semantic.layerDefinitions.some(l=>l.frozen)?['cad.layer.freeze.v1']:[]),...(modules.cadTransparency.required([],semantic.layerDefinitions)?[modules.cadTransparency.capability]:[]),'cad.stroke.v1','cad.dxf.roundtrip.v1',...(semantic.dimensionStyles.length?['cad.dimstyle.v1']:[]),...(semantic.textStyles?.length?[modules.cadTextStyles.capability]:[]),...(modules.cadTextStyles.facesRequired?.(semantic.textStyles||[])?[modules.cadTextStyles.faceCapability]:[])])];
+      modules.projectStaging.validate({format:'PieniPlan',schemaVersion:PROJECT_SCHEMA,requiredCapabilities:capabilities,drawing:{toolSettings:{dimensionStyleName:semantic.dimensionCurrent?.styleName||semantic.dimensionStyles.find(d=>!d.readonly)?.name||'',...(semantic.dimensionCurrent?.overrides?{cadDimensionOverrides100:semantic.dimensionCurrent.overrides}:{}),...(semantic.dimassoc!=null?{cadDimassoc96:semantic.dimassoc}:{}),...(semantic.cadLengthPrecision!=null?{cadLengthPrecision:semantic.cadLengthPrecision}:{}),...(semantic.dimdli!=null?{cadDimdli98:semantic.dimdli}:{}),...(semantic.appearanceDefaults?{cadTransparencyDefaults98:semantic.appearanceDefaults}:{}),...(semantic.currentLinetypeScale!=null?{cadCeltscale102:semantic.currentLinetypeScale}:{}),...(semantic.polylineGeneration!=null?{cadPlinegen93:semantic.polylineGeneration}:{}),...(semantic.isoplane?{cadIsodraft96:semantic.isoplane}:{}),...(semantic.ucs?{cadUcs96:semantic.ucs}:{})},objects:editable,blockDefinitions:semantic.blockDefinitions,dimensionStyles:semantic.dimensionStyles,textStyles:semantic.textStyles,dxfArchive:semantic.archive,cadLayerDefinitions:[...definitions.values()]}});
       // Validate segment-grid costs before replacing the workspace. Opaque records and
       // native polylines use bounded queries rather than a world-span segment grid.
       for(const o of editable)if(o.type==='cadLine'){const n=(Math.abs(Math.floor(o.a.x/1000)-Math.floor(o.b.x/1000))+1)*(Math.abs(Math.floor(o.a.y/1000)-Math.floor(o.b.y/1000))+1);if(n>100000)throw Error('snap-index-budget-exceeded');}
       job.check();job.committing=true;const previous={...state,selectedObjectIds:new Set(state.selectedObjectIds),toolSettings:JSON.parse(JSON.stringify(state.toolSettings))},services={cadLayerStore,cadContext,cadSelectionService,cadAppearanceEnabled,cadQueryIndex,planObjectCache,planGeometryCache,sampleReturnWorkspace};
       try{
       state.objects=[];state.references=[];state.drawingRegions=[];state.selectedRegionId=null;state.wallRecognitionPreview=null;state.curveReconstruction=null;state.annotationDraft=null;state.recognitionHistory=[];state.selectedObjectId=null;state.selectedObjectIds.clear();state.previousCadSelectionIds=new Set();state.lastCadObjectId=null;state.overlapCycle=null;state.selectionDrag=null;state.selectedReferenceId=null;state.layerFilter='';state.cadLayerFilter92=null;state.cadLayerFilterInverted100=false;state.layerRevealRequested=false;state.baseAxisAngle=0;state.baseAxisWallId=null;state.history=[];state.future=[];state.editLog=[];state.activeCommand=null;state.spaceHoverPreview=null;state.cadWorkRegionId=null;state.cadPlanOverlay=false;state.cadRotate=null;state.nextId=1;state.cadMapping=null;state.cadLayerVisibility=new Map([['0',true]]);state.cadRegionLayerVisibility=new Map();state.cadLayerDefinitions=new Map([['0',cadLayersModule.defaults('0')]]);state.activeCadLayer='0';state.unitSystem=safeReadDefaultUnit();state.sheets=[];state.blockDefinitions=[];state.dimensionStyles=[];state.textStyles=[];state.toolSettings.textStyleName='Standard';state.dxfArchive=null;state.buildings=[{id:'building_1',name:t('building.defaultName'),order:0}];state.activeBuildingId='building_1';state.floors=[{id:'floor_1',name:'1F',sourceRegionId:null,discipline:'architectural',buildingId:'building_1',order:0}];state.activeFloorId='floor_1';state.expandedBuildingIds=new Set(['building_1']);state.expandedFloorIds=new Set();state.projectId=stableId('project');state.projectFileName=null;state.projectDisplayName=null;state.projectFileHandle=null;state.projectLocalKey=null;state.sessionKind='normal';sampleReturnWorkspace=null;
-      state.objects=editable;state.blockDefinitions=semantic.blockDefinitions;state.dimensionStyles=semantic.dimensionStyles;state.textStyles=semantic.textStyles||[];state.dxfArchive=semantic.archive;state.toolSettings={...retainedCadToolSettings(state.toolSettings),dimensionStyleName:semantic.dimensionCurrent?.styleName||semantic.dimensionStyles.find(d=>!d.readonly)?.name||'',...(semantic.dimensionCurrent?.overrides?{cadDimensionOverrides100:semantic.dimensionCurrent.overrides}:{}),cadLinetypeScale93:semantic.linetypeScale||1,cadPlinewid95:semantic.polylineWidth??0,...(semantic.dimassoc!=null?{cadDimassoc96:semantic.dimassoc}:{}),...(semantic.dimdli!=null?{cadDimdli98:semantic.dimdli}:{}),...(semantic.appearanceDefaults?{cadTransparencyDefaults98:semantic.appearanceDefaults}:{}),...(semantic.currentLinetypeScale!=null?{cadCeltscale102:semantic.currentLinetypeScale}:{}),...(semantic.polylineGeneration!=null?{cadPlinegen93:semantic.polylineGeneration}:{}),...(semantic.isoplane?{cadIsodraft96:semantic.isoplane}:{}),...(semantic.ucs?{cadUcs96:semantic.ucs}:{})};state.nextId=nextId;state.cadLayerVisibility=visibility;state.cadLayerDefinitions=definitions;initializeCadServices({newDocument:true});state.projectFileName=null;state.projectDisplayName=null;state.projectFileHandle=null;state.sourceDxfName=file.name;state.sourceDxfFingerprint=fingerprint;state.sourceDxfSize=file.size||buffer.byteLength;state.sourceDxfLastModified=file.lastModified||0;state.sourceDxfFullBounds=semantic.bounds;state.sourceDxfMainBounds=semantic.bounds;state.sourceDxfOutlierCount=0;state.activeCadLayer=semantic.layerDefinitions.find(l=>l.name===semantic.currentLayer&&!l.frozen)?.name||semantic.layerDefinitions.find(l=>!l.frozen)?.name||'0';state.dirty=false;rebuildObjectSnapIndex();switchToolset('cad',{skipMapping:true});updateAll();fitAll();if(activeImportJob===job)hideProgress();
+      state.objects=editable;state.blockDefinitions=semantic.blockDefinitions;state.dimensionStyles=semantic.dimensionStyles;state.textStyles=semantic.textStyles||[];state.dxfArchive=semantic.archive;state.toolSettings={...retainedCadToolSettings(state.toolSettings),textStyleName:semantic.currentTextStyle,dimensionStyleName:semantic.dimensionCurrent?.styleName||semantic.dimensionStyles.find(d=>!d.readonly)?.name||'',...(semantic.dimensionCurrent?.overrides?{cadDimensionOverrides100:semantic.dimensionCurrent.overrides}:{}),cadLinetypeScale93:semantic.linetypeScale||1,cadPlinewid95:semantic.polylineWidth??0,...(semantic.dimassoc!=null?{cadDimassoc96:semantic.dimassoc}:{}),...(semantic.cadLengthPrecision!=null?{cadLengthPrecision:semantic.cadLengthPrecision}:{}),...(semantic.dimdli!=null?{cadDimdli98:semantic.dimdli}:{}),...(semantic.appearanceDefaults?{cadTransparencyDefaults98:semantic.appearanceDefaults}:{}),...(semantic.currentLinetypeScale!=null?{cadCeltscale102:semantic.currentLinetypeScale}:{}),...(semantic.polylineGeneration!=null?{cadPlinegen93:semantic.polylineGeneration}:{}),...(semantic.isoplane?{cadIsodraft96:semantic.isoplane}:{}),...(semantic.ucs?{cadUcs96:semantic.ucs}:{})};state.nextId=nextId;state.cadLayerVisibility=visibility;state.cadLayerDefinitions=definitions;initializeCadServices({newDocument:true});state.projectFileName=null;state.projectDisplayName=null;state.projectFileHandle=null;state.sourceDxfName=file.name;state.sourceDxfFingerprint=fingerprint;state.sourceDxfSize=file.size||buffer.byteLength;state.sourceDxfLastModified=file.lastModified||0;state.sourceDxfFullBounds=semantic.bounds;state.sourceDxfMainBounds=semantic.bounds;state.sourceDxfOutlierCount=0;state.activeCadLayer=semantic.layerDefinitions.find(l=>l.name===semantic.currentLayer&&!l.frozen)?.name||semantic.layerDefinitions.find(l=>!l.frozen)?.name||'0';state.dirty=false;rebuildObjectSnapIndex();switchToolset('cad',{skipMapping:true});updateAll();fitAll();if(activeImportJob===job)hideProgress();
       if(semantic.diagnostics.length||semantic.warnings.length){const kinds=Object.entries(semantic.diagnostics.reduce((n,d)=>(n[d.type]=(n[d.type]||0)+1,n),{})).map(([k,n])=>k+': '+n).join(', ');alert(i18n.language==='ko'?`DXF 객체 ${semantic.archive.sourceObjectCount}개를 읽었습니다. 읽기 전용으로 원본을 보존한 항목(블록 내부 포함): ${semantic.diagnostics.length}개 · ${kinds}. ${semantic.warnings.join(' ')}`:`Read ${semantic.archive.sourceObjectCount} DXF entities. Read-only source records retained (including block members): ${semantic.diagnostics.length} · ${kinds}. ${semantic.warnings.join(' ')}`);}
       resetViewportNavigation('dxf-load');return true;
 
@@ -4473,7 +6026,7 @@
     finally{dom.dxfEditFileInput.value='';}
   }
 
-  function normalizeEntityToMm(e,factor){const out={...e};if(e.type==='line'){out.x1=e.x1*factor;out.y1=e.y1*factor;out.x2=e.x2*factor;out.y2=e.y2*factor;}else if(e.type==='polyline')out.points=(e.points||[]).map(p=>[p[0]*factor,p[1]*factor]);else if(e.type==='circle'||e.type==='arc'){out.cx=e.cx*factor;out.cy=e.cy*factor;out.r=e.r*factor;}else if(e.type==='text'){out.x=e.x*factor;out.y=e.y*factor;out.height=(e.height||180)*factor;}return out;}
+  function normalizeEntityToMm(e,factor){const out={...e};if(e.type==='line'){out.x1=e.x1*factor;out.y1=e.y1*factor;out.x2=e.x2*factor;out.y2=e.y2*factor;}else if(e.type==='polyline')out.points=(e.points||[]).map(p=>[p[0]*factor,p[1]*factor]);else if(e.type==='circle'||e.type==='arc'){out.cx=e.cx*factor;out.cy=e.cy*factor;out.r=e.r*factor;}else if(e.type==='text'||e.type==='point'){out.x=e.x*factor;out.y=e.y*factor;if(e.type==='text')out.height=(e.height||180)*factor;}return out;}
   function buildDxfPaths(entities){const paths=new Map(),get=layer=>{const key=layer||'0';if(!paths.has(key))paths.set(key,new Path2D());return paths.get(key);};for(const e of entities){const path=get(e.layer);if(e.type==='line'){path.moveTo(e.x1,e.y1);path.lineTo(e.x2,e.y2);}else if(e.type==='polyline'&&e.points?.length){path.moveTo(e.points[0][0],e.points[0][1]);for(let i=1;i<e.points.length;i++)path.lineTo(e.points[i][0],e.points[i][1]);if(e.closed)path.closePath();}else if(e.type==='circle'&&e.r>0){path.moveTo(e.cx+e.r,e.cy);path.arc(e.cx,e.cy,e.r,0,Math.PI*2);}else if(e.type==='arc'&&e.r>0){const a0=rad(e.startAngle||0),a1=rad((e.startAngle||0)+(e.sweep||0));path.moveTo(e.cx+Math.cos(a0)*e.r,e.cy+Math.sin(a0)*e.r);path.arc(e.cx,e.cy,e.r,a0,a1,(e.sweep||0)<0);}}return paths;}
   function buildSegmentSnapIndex(segments){
     const cellW=1000,cellH=1000,cells=new Map(),segmentCells=new Map(),clean=[];
@@ -4482,12 +6035,64 @@
     for(const seg of segments||[])addSeg(seg);return{minx:0,miny:0,cellW,cellH,cells,segmentCells,segments:clean};
   }
   function buildSnapIndex(entities,bounds){
-    const segments=[],extra=[];let seq=0;const seg=(a,b,layer='0')=>segments.push({a,b,layer,id:`s${++seq}`});
-    for(const e of entities){const layer=e.layer||'0';if(e.type==='line')seg({x:e.x1,y:e.y1},{x:e.x2,y:e.y2},layer);else if(e.type==='polyline'){const pts=e.points||[];for(let i=1;i<pts.length;i++)seg({x:pts[i-1][0],y:pts[i-1][1]},{x:pts[i][0],y:pts[i][1]},layer);if(e.closed&&pts.length>1)seg({x:pts[pts.length-1][0],y:pts[pts.length-1][1]},{x:pts[0][0],y:pts[0][1]},layer);}else if(e.type==='circle'){extra.push({x:e.cx,y:e.cy,layer,kind:'center'});extra.push({x:e.cx-e.r,y:e.cy,layer,kind:'quadrant'},{x:e.cx+e.r,y:e.cy,layer,kind:'quadrant'},{x:e.cx,y:e.cy-e.r,layer,kind:'quadrant'},{x:e.cx,y:e.cy+e.r,layer,kind:'quadrant'});}else if(e.type==='arc'){extra.push({x:e.cx,y:e.cy,layer,kind:'center'});const a0=rad(e.startAngle||0),a1=rad((e.startAngle||0)+(e.sweep||0));extra.push({x:e.cx+Math.cos(a0)*e.r,y:e.cy+Math.sin(a0)*e.r,layer,kind:'endpoint'},{x:e.cx+Math.cos(a1)*e.r,y:e.cy+Math.sin(a1)*e.r,layer,kind:'endpoint'});}}
-    const idx=buildSegmentSnapIndex(segments);for(const q of extra){const gx=Math.floor(q.x/idx.cellW),gy=Math.floor(q.y/idx.cellH),key=`${gx},${gy}`;if(!idx.cells.has(key))idx.cells.set(key,[]);idx.cells.get(key).push(q);}return idx;
+    const segments=[],extra=[],curves=[],nodes=[];
+    let seq=0;
+    const seg=(a,b,layer)=>segments.push({a,b,layer,id:`s${++seq}`});
+    for(const e of entities){
+      const layer=e.layer||'0';
+      if(e.type==='point'&&modules.referenceScene.nodeVisible(e)){
+        const node={...e,kind:'node'};
+        nodes.push(node);
+        extra.push(node);
+      }else if(e.type==='line')seg({x:e.x1,y:e.y1},{x:e.x2,y:e.y2},layer);
+      else if(e.type==='polyline'){
+        const pts=e.points||[];
+        for(let i=1;i<pts.length;i++)seg({x:pts[i-1][0],y:pts[i-1][1]},{x:pts[i][0],y:pts[i][1]},layer);
+        if(e.closed&&pts.length>1)seg({x:pts.at(-1)[0],y:pts.at(-1)[1]},{x:pts[0][0],y:pts[0][1]},layer);
+      }else if(e.type==='circle'||e.type==='arc'){
+        const center={x:e.cx,y:e.cy},startAngle=e.startAngle||0,sweep=e.sweep||0;
+        extra.push({...center,layer,kind:'center'});
+        const curve={type:e.type==='circle'?'cadCircle':'cadArc',center,radius:e.r,cadLayer:layer,startAngle,sweep};
+        if(e.type==='circle'){
+          extra.push({x:e.cx-e.r,y:e.cy,layer,kind:'quadrant'},{x:e.cx+e.r,y:e.cy,layer,kind:'quadrant'},
+            {x:e.cx,y:e.cy-e.r,layer,kind:'quadrant'},{x:e.cx,y:e.cy+e.r,layer,kind:'quadrant'});
+        }else{
+          for(const angle of [startAngle,startAngle+sweep])extra.push({...modules.geometryQuery.pointAt(curve,angle),layer,kind:'endpoint'});
+        }
+        if([e.cx,e.cy,e.r,startAngle,sweep].every(Number.isFinite)&&e.r>0&&(e.type==='circle'||sweep!==0))curves.push(curve);
+      }
+    }
+    const idx=buildSegmentSnapIndex(segments);
+    for(const q of extra){
+      const key=`${Math.floor(q.x/idx.cellW)},${Math.floor(q.y/idx.cellH)}`;
+      if(!idx.cells.has(key))idx.cells.set(key,[]);
+      idx.cells.get(key).push(q);
+    }
+    idx.curves=curves;
+    idx.nodes=nodes;
+    return idx;
   }
-  function queryReferenceSnapIndex(idx,p,threshold,visibleLayer,test,base=null){
-    if(!idx)return;let discrete=false;const emit=(q,kind)=>{discrete=true;test(q,kind);};const gx=Math.floor(p.x/idx.cellW),gy=Math.floor(p.y/idx.cellH),rx=Math.max(1,Math.ceil(threshold/idx.cellW)),ry=Math.max(1,Math.ceil(threshold/idx.cellH)),segments=new Map();
+  function nearestReferenceCurve113(curve,p,clip,inside){
+    const G=modules.geometryQuery,nearest=G.projectNearest(curve,p);
+    if(!clip||nearest&&inside(nearest.point))return nearest;
+    const corners=rangePolygon(clip);
+    const points=corners.flatMap((a,i)=>G.intersections(curve,{type:'cadLine',a,b:corners[(i+1)%corners.length]}));
+    if(curve.type==='cadArc')points.push(G.pointAt(curve,curve.startAngle),G.pointAt(curve,curve.startAngle+curve.sweep));
+    return points.filter(inside).map(point=>({point,distance:distance(point,p)})).sort((a,b)=>a.distance-b.distance)[0]||null;
+  }
+  function referenceConstraintWorld114(ref,constraint){
+    const local=constraint.object,world=p=>referenceLocalToWorld(ref,p);
+    const object=local.center?{...local,center:world(local.center),radius:local.radius*Math.abs(ref.scale),startAngle:local.startAngle+(ref.scale<0?180:0)}:{...local,a:world(local.a),b:world(local.b)};
+    const corners=constraint.clip&&rangePolygon(constraint.clip).map(world);
+    const clip=corners?{minx:Math.min(...corners.map(p=>p.x)),miny:Math.min(...corners.map(p=>p.y)),maxx:Math.max(...corners.map(p=>p.x)),maxy:Math.max(...corners.map(p=>p.y))}:null;
+    return{...constraint,object,point:world(constraint.point),clip,ownerId:null,key:`reference:${ref.id||''}:${constraint.key}`};
+  }
+  function queryReferenceSnapIndex(idx,p,threshold,visibleLayer,test,base=null,{clip=null,curveModes=[],constraintKinds=[]}={}){
+    if(!idx)return;
+    const eps=1e-8,inside=q=>!clip||(q.x>=clip.minx-eps&&q.x<=clip.maxx+eps&&q.y>=clip.miny-eps&&q.y<=clip.maxy+eps);
+    let discrete=false;
+    const emit=(q,kind)=>{if(inside(q)&&test(q,kind)!==false)discrete=true;};
+    const gx=Math.floor(p.x/idx.cellW),gy=Math.floor(p.y/idx.cellH),rx=Math.max(1,Math.ceil(threshold/idx.cellW)),ry=Math.max(1,Math.ceil(threshold/idx.cellH)),segments=new Map();
     for(let dx=-rx;dx<=rx;dx++)for(let dy=-ry;dy<=ry;dy++){const key=`${gx+dx},${gy+dy}`;for(const q of idx.cells.get(key)||[]){if(q.referenceInvisible||visibleLayer&&(!visibleLayer(q.layer||'0')||q.referenceLayers?.some(name=>!visibleLayer(name))))continue;if(distance(p,q)<=threshold)emit(q,q.kind||'endpoint');}for(const seg of idx.segmentCells?.get(key)||[]){if(visibleLayer&&!visibleLayer(seg.layer||'0'))continue;if(pointSegmentDistance(p,seg.a,seg.b)<=threshold)segments.set(seg.index,seg);}}
     if(state.toolset==='cad'&&idx===state.cadSnapIndex){const rect={minx:p.x-threshold,maxx:p.x+threshold,miny:p.y-threshold,maxy:p.y+threshold},list=cadQueryCandidates(rect,'snap').filter(o=>o.id!==null&&cadGeometry.hitDistance(o,p)<=threshold&&o.type!=='cadText');for(let i=0;i<list.length;i++)for(let j=i+1;j<list.length;j++)for(const q of cadGeometry.intersections(list[i],list[j],undefined,rect))if(distance(p,q)<=threshold)test({...q,kind:'intersection',objectIds:[list[i].id,list[j].id]});return;}
     if(state.toolset==='plan'&&idx===state.planSnapIndex){const rect={minx:p.x-threshold,maxx:p.x+threshold,miny:p.y-threshold,maxy:p.y+threshold},arcs=(planArcSnapTree?.query(rect)||[]).map(x=>x.o).filter(o=>o.id!==null),lines=[...segments.values()];for(let i=0;i<arcs.length;i++){const a=arcs[i];if(!allowed({objectId:a.id}))continue;for(const b of lines){if(!allowed(b))continue;for(const q of cadGeometry.intersections(planArcGeometry(a),b))if(distance(p,q)<=threshold)test({...q,kind:'intersection',objectIds:[a.id,b.objectId]});}for(let j=i+1;j<arcs.length;j++)if(allowed({objectId:arcs[j].id}))for(const q of cadGeometry.intersections(planArcGeometry(a),planArcGeometry(arcs[j])))if(distance(p,q)<=threshold)test({...q,kind:'intersection',objectIds:[a.id,arcs[j].id]});}}
@@ -4497,25 +6102,71 @@
         for(let j=i+1;j<owners.length;j++)if(modules.cadPolyline.is(o)||modules.cadPolyline.is(owners[j]))for(const q of cadGeometry.intersections(o,owners[j],undefined,rect))if(distance(p,q)<=threshold)emit(q,'intersection');}
       if(!discrete)for(const o of owners)if(modules.cadPolyline.is(o)){const q=cadGeometry.projectNearest(o,p);if(q&&q.distance<=threshold)test({...q.point,ownerId:o.id,edgeId:q.edgeId,parameter:q.parameter},'nearest');}
     }
-    // Preserve discrete snaps; nearest is a local indexed-edge fallback.
-    if(!discrete)for(const seg of list){const q=modules.geometryQuery.projectNearest(seg,p);if(q&&q.distance<=threshold)test({...q.point,layer:seg.layer},'nearest');}
+    let curves=[];
+    if((curveModes.length||constraintKinds.length)&&idx.curves?.length){
+      idx.curveTree??=modules.cadSpatialTree.create(idx.curves.map(o=>({o,b:cadBroadGeometry.bounds(o)}))
+        .filter(item=>item.b&&Object.values(item.b).every(Number.isFinite)));
+      const rect={minx:p.x-threshold,maxx:p.x+threshold,miny:p.y-threshold,maxy:p.y+threshold};
+      curves=idx.curveTree.query(rect).map(item=>item.o).filter(o=>!visibleLayer||visibleLayer(o.cadLayer));
+    }
+    const discreteCurveModes=curveModes.filter(kind=>kind!=='nearest');
+    if(discreteCurveModes.length)for(const q of modules.cadPrecision.candidates(p,curves,{base,modes:discreteCurveModes})){
+      if(distance(q,p)<=threshold)emit(q,q.kind);
+    }
+    if(base&&curveModes.includes('perpendicular'))for(const object of [...list,...curves])for(const q of modules.geometryQuery.projectPerpendicular(object,base)){
+      if(distance(q,p)<=threshold)emit({...q,layer:object.layer||object.cadLayer},'perpendicular');
+    }
+    for(const kind of constraintKinds){
+      const targets=[...curves,...(kind==='perpendicular'?list.map(seg=>({...seg,type:'cadLine'})):[])];
+      for(const object of targets){
+        const G=modules.geometryQuery,segment=object.type==='cadLine',visible=segment?(clip?G.clipLine(object,clip):object):null;
+        const q=segment?(visible&&G.projectNearest(visible,p)):nearestReferenceCurve113(object,p,clip,inside);
+        if(q&&q.distance<=threshold)emit({...q.point,constraint:{kind,object,point:{...q.point},clip:clip?{...clip}:null,
+          ownerId:null,key:segment?`segment:${object.index}`:`curve:${idx.curves.indexOf(object)}`}},kind);
+      }
+    }
+    // Nearest is a fallback when no eligible discrete snap was emitted.
+    if(!discrete){
+      const G=modules.geometryQuery;
+      for(const seg of list){
+        const visible=clip?G.clipLine(seg,clip):seg,q=visible&&G.projectNearest(visible,p);
+        if(q&&q.distance<=threshold&&inside(q.point))test({...q.point,layer:seg.layer},'nearest');
+      }
+      if(curveModes.includes('nearest'))for(const curve of curves){
+        const q=nearestReferenceCurve113(curve,p,clip,inside);
+        if(q&&q.distance<=threshold)test({...q.point,layer:curve.cadLayer},'nearest');
+      }
+    }
   }
-  function boundsEntities(entities){let minx=Infinity,miny=Infinity,maxx=-Infinity,maxy=-Infinity;const add=(x,y)=>{if(Number.isFinite(x)&&Number.isFinite(y)){minx=Math.min(minx,x);maxx=Math.max(maxx,x);miny=Math.min(miny,y);maxy=Math.max(maxy,y);}};for(const e of entities){if(e.type==='line'){add(e.x1,e.y1);add(e.x2,e.y2);}else if(e.type==='polyline')for(const p of e.points||[])add(p[0],p[1]);else if(e.type==='circle'||e.type==='arc'){add(e.cx-e.r,e.cy-e.r);add(e.cx+e.r,e.cy+e.r);}else if(e.type==='text')add(e.x,e.y);}return Number.isFinite(minx)?{minx,miny,maxx,maxy}:{minx:0,miny:0,maxx:1000,maxy:1000};}
+  function boundsEntities(entities,{includeNodes=false}={}){
+    let minx=Infinity,miny=Infinity,maxx=-Infinity,maxy=-Infinity;
+    const add=(x,y)=>{if(Number.isFinite(x)&&Number.isFinite(y)){minx=Math.min(minx,x);maxx=Math.max(maxx,x);miny=Math.min(miny,y);maxy=Math.max(maxy,y);}};
+    const nodes=[];
+    for(const e of entities){
+      if(e.type==='point')nodes.push(e);
+      else if(e.type==='line'){add(e.x1,e.y1);add(e.x2,e.y2);}
+      else if(e.type==='polyline')for(const p of e.points||[])add(p[0],p[1]);
+      else if(e.type==='circle'||e.type==='arc'){add(e.cx-e.r,e.cy-e.r);add(e.cx+e.r,e.cy+e.r);}
+      else if(e.type==='text')add(e.x,e.y);
+    }
+    if(includeNodes||!Number.isFinite(minx))for(const node of nodes)if(modules.referenceScene.nodeVisible(node))add(node.x,node.y);
+    return Number.isFinite(minx)?{minx,miny,maxx,maxy}:{minx:0,miny:0,maxx:1000,maxy:1000};
+  }
   function readDataUrl(file){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(file);});}
   function loadImage(src){return new Promise((res,rej)=>{const img=new Image();img.onload=()=>res(img);img.onerror=rej;img.src=src;});}
 
 
   function downloadBlob(blob,name,{revision=captureDocumentRevision()}={}){
-    const kind=/\.pprj$/i.test(name)?'download':/\.(?:dxf|ppkg|pdf)$/i.test(name)?'export':null;
+    const kind=/\.pprj$/i.test(name)?'download':/\.(?:dxf|ppkg|pdf|svg)$/i.test(name)?'export':null;
     const ticket=kind?saveFeedback108?.start(kind,revision):null,a=document.createElement('a');
     let url;
     try{url=URL.createObjectURL(blob);a.href=url;a.download=name;document.body.appendChild(a);a.click();if(kind==='download')downloadNamePolicy108?.record(name);if(ticket)saveFeedback108.update(ticket,'requested',{name});}
-    catch(error){if(ticket)saveFeedback108.update(ticket,'error',{name});throw error;}
+    catch(error){if(ticket)saveFeedback108.update(ticket,'error',{name,detail:modules.saveFeedback.failureDetail(error,t)});throw error;}
     finally{a.remove();if(url)setTimeout(()=>URL.revokeObjectURL(url),1200);}
   }
   function normalizeDxfFilename(name){let clean=sanitizeFilename(String(name||'PieniPlan').trim());if(!/\.dxf$/i.test(clean))clean+=`.dxf`;return clean;}
   function dxfFilePickerTypes(){return[{description:'DXF Drawing',accept:{'application/dxf':['.dxf'],'text/plain':['.dxf']}}];}
-  async function writeDxfToHandle(handle,blob,name){const ticket=saveFeedback108?.start('export'),savedName=handle.name||name;try{const writable=await handle.createWritable();await writable.write(blob);await writable.close();if(ticket)saveFeedback108.update(ticket,'success',{name:savedName});return savedName;}catch(error){if(ticket)saveFeedback108.update(ticket,'error',{name:savedName});throw error;}}
+  async function writeDxfToHandle(handle,blob,name){const ticket=saveFeedback108?.start('export'),savedName=handle.name||name;try{const writable=await handle.createWritable();await writable.write(blob);await writable.close();if(ticket)saveFeedback108.update(ticket,'success',{name:savedName});return savedName;}catch(error){if(ticket)saveFeedback108.update(ticket,'error',{name:savedName,detail:modules.saveFeedback.failureDetail(error,t)});throw error;}}
   function closeDxfFallbackSaveDialog(saved=false){const pending=state.pendingDxfExport;if(dom.exportSaveBackdrop)dom.exportSaveBackdrop.hidden=true;state.pendingDxfExport=null;pending?.settle?.(saved===true);}
   function openDxfFallbackSaveDialog(blob,name,settle=null){closeDxfFallbackSaveDialog();state.pendingDxfExport={blob,name:normalizeDxfFilename(name),settle};if(!dom.exportSaveBackdrop){downloadBlob(blob,state.pendingDxfExport.name);setCommandStatus(t('exportDxf.downloadedFallback',{name:state.pendingDxfExport.name}),'strong');closeDxfFallbackSaveDialog(true);return;}dom.exportSaveName.value=state.pendingDxfExport.name;dom.exportSaveBackdrop.hidden=false;setTimeout(()=>{dom.exportSaveName.focus();dom.exportSaveName.select();},0);}
   function applyDxfFallbackSave(){const pending=state.pendingDxfExport;if(!pending)return closeDxfFallbackSaveDialog();const name=normalizeDxfFilename(dom.exportSaveName?.value||pending.name);downloadBlob(pending.blob,name);closeDxfFallbackSaveDialog(true);setCommandStatus(t('exportDxf.downloadedFallback',{name}),'strong');}
@@ -4572,7 +6223,7 @@
       const accepted=finalizeSuccessfulProjectSave(revision,{handle:null,localKey:LOCAL_PROJECT_KEY,name,browserMeta:meta,displayName});
       if(ticket)saveFeedback108.update(ticket,accepted?'success':'saved-older',{name,acceptedEpoch:accepted?captureDocumentRevision().epoch:null});
       return accepted;
-    }catch(error){if(ticket)saveFeedback108.update(ticket,'error',{name});throw error;}
+    }catch(error){if(ticket)saveFeedback108.update(ticket,'error',{name,detail:modules.saveFeedback.failureDetail(error,t)});throw error;}
   }
   async function readBrowserStoredProject(){const db=await openLocalProjectDb();try{return await new Promise((resolve,reject)=>{const tx=db.transaction(LOCAL_PROJECT_STORE,'readonly'),req=tx.objectStore(LOCAL_PROJECT_STORE).get(LOCAL_PROJECT_KEY);req.onsuccess=()=>resolve(req.result||null);req.onerror=()=>reject(req.error||new Error('IndexedDB read failed'));});}finally{db.close();}}
   async function writeProjectToHandle(handle,json,name,revision,{displayName=null}={}){
@@ -4584,7 +6235,7 @@
       downloadNamePolicy108?.record(savedName);
       if(ticket)saveFeedback108.update(ticket,accepted?'success':'saved-older',{name:savedName,acceptedEpoch:accepted?captureDocumentRevision().epoch:null});
       return accepted;
-    }catch(error){if(ticket)saveFeedback108.update(ticket,'error',{name:savedName});throw error;}
+    }catch(error){if(ticket)saveFeedback108.update(ticket,'error',{name:savedName,detail:modules.saveFeedback.failureDetail(error,t)});throw error;}
   }
   async function saveProjectFile(options={}){return modules.documentSave.create({identity:()=>state.projectId,localSave:saveProjectFileLocal106,cloud:()=>googleDriveUI}).save(options);}
   async function saveProjectFileLocal106({saveAs=false}={}){
@@ -4595,7 +6246,7 @@
       json=JSON.stringify(makeProjectPayload(),null,2);
     }catch(error){
       const ticket=saveFeedback108?.start(handle?.createWritable?'file':'browser',revision);
-      if(ticket)saveFeedback108.update(ticket,'error',{name});
+      if(ticket)saveFeedback108.update(ticket,'error',{name,detail:modules.saveFeedback.failureDetail(error,t)});
       console.error(error);
       return false;
     }
@@ -4629,7 +6280,7 @@
       const displayName=state.projectDisplayName||normalizedProjectName(modules.saveFeedback.baseName(projectBaseName()));
       let json;
       try{const payload=makeProjectPayload();payload.projectName=displayName;json=JSON.stringify(payload,null,2);}
-      catch(error){const ticket=saveFeedback108?.start(handle?'file':'download',revision);if(ticket)saveFeedback108.update(ticket,'error',{name});throw error;}
+      catch(error){const ticket=saveFeedback108?.start(handle?'file':'download',revision);if(ticket)saveFeedback108.update(ticket,'error',{name,detail:modules.saveFeedback.failureDetail(error,t)});throw error;}
       if(handle){if(!await writeProjectToHandle(handle,json,name,revision,{displayName}))return false;}
       else{
         // Anchor activation is a download request, never an OS disk-write receipt.
@@ -4658,17 +6309,17 @@
       cancelImportJob();featureFill?.discardTransient();saved={...state};oldPlanVisibility=planLayers.map(l=>l.visible);savedServices={cadLayerStore,cadContext,cadSelectionService,cadAppearanceEnabled,cadQueryIndex,planObjectCache,planGeometryCache,sampleReturnWorkspace};
       state.selectedObjectIds=new Set();state.spaceFaceCache={revision:-1,floorId:null,faces:[]};planObjectCache={revision:-1,count:-1,floorId:null,objects:[]};
       state.editLog=Array.isArray(raw.debug?.editLog)?raw.debug.editLog.slice(-100):[];
-      state.drawingModel=d.drawingModel||null;state.blockDefinitions=d.blockDefinitions||[];state.dimensionStyles=d.dimensionStyles||[];state.textStyles=d.textStyles||[];state.dxfArchive=d.dxfArchive||null;state.objects=Array.isArray(d.objects)?d.objects:[];state.drawingRegions=Array.isArray(d.drawingRegions)?d.drawingRegions:[];state.references=refs;state.cadLayerVisibility=new Map(Array.isArray(d.cadLayerVisibility)?d.cadLayerVisibility:[['0',true]]);restoreCadRegionLayerVisibility(d.cadRegionLayerVisibility);state.cadLayerDefinitions=cadLayersModule.synthesize(d.cadLayerDefinitions,state.objects,state.cadLayerVisibility);state.activeCadLayer=d.activeCadLayer||'0';state.unitSystem=d.unitSystem==='imperial'?'imperial':'metric';state.sheets=Array.isArray(d.sheets)?d.sheets:[];state.cadMapping=d.cadMapping||null;state.baseAxisAngle=Number(d.baseAxisAngle)||0;state.baseAxisWallId=d.baseAxisWallId||null;state.camera=d.camera&&Number.isFinite(d.camera.zoom)?{...d.camera}:{cx:0,cy:0,zoom:.12};state.toolSettings={...retainedCadToolSettings(state.toolSettings,d.toolSettings),...(d.toolSettings||{}),planObjectStyles:d.toolSettings?.planObjectStyles||{},planDisplayMode:false,planDisplayStyle:'solid',planLineAppearance:{color:'#8e9bab',width:2.2,dashScale:1,...(d.toolSettings?.planLineAppearance||{})}};state.recognitionHistory=Array.isArray(d.recognitionHistory)?d.recognitionHistory:[];state.buildings=Array.isArray(d.buildings)&&d.buildings.length?d.buildings:[{id:'building_1',name:t('building.defaultName'),order:0}];state.activeBuildingId=d.activeBuildingId||state.buildings[0].id;state.floors=Array.isArray(d.floors)&&d.floors.length?d.floors:[{id:'floor_1',name:'1F',sourceRegionId:null,buildingId:state.buildings[0].id,order:0}];state.activeFloorId=d.activeFloorId||state.floors[0].id;state.cadWorkRegionId=d.cadWorkRegionId&&state.drawingRegions.some(r=>r.id===d.cadWorkRegionId)?d.cadWorkRegionId:null;state.cadPlanOverlay=Boolean(d.cadPlanOverlay);ensureFloorModel();const dated=modules.planVersions?.enabled(state),legacyEdgeChanged=dated?false:migrateLegacyPlanLinesToEdges();if(!dated)repairDefaultFloorNamesFromRegions();const floorIsolationChanged=dated?false:repairFloorRegionIsolation();const spaceMetadataChanged=ensureSpaceMetadata(),doorMetadataChanged=ensureDoorMetadata();let junctionRepairChanged=false;if(!dated)for(const floor of state.floors)junctionRepairChanged=repairPersistentPlanJunctions(floor.id)||junctionRepairChanged;state.nextId=Math.max(Number(d.nextId)||1,state.objects.length+state.references.length+state.drawingRegions.length+1);
+      state.drawingModel=d.drawingModel||null;state.blockDefinitions=d.blockDefinitions||[];state.dimensionStyles=d.dimensionStyles||[];state.textStyles=d.textStyles||[];state.dxfArchive=d.dxfArchive||null;state.objects=Array.isArray(d.objects)?d.objects:[];state.drawingRegions=Array.isArray(d.drawingRegions)?d.drawingRegions:[];state.references=refs;state.cadLayerVisibility=new Map(Array.isArray(d.cadLayerVisibility)?d.cadLayerVisibility:[['0',true]]);restoreCadRegionLayerVisibility(d.cadRegionLayerVisibility);state.cadLayerDefinitions=cadLayersModule.synthesize(d.cadLayerDefinitions,state.objects,state.cadLayerVisibility);state.activeCadLayer=d.activeCadLayer||'0';state.unitSystem=d.unitSystem==='imperial'?'imperial':'metric';state.sheets=Array.isArray(d.sheets)?d.sheets:[];state.cadMapping=d.cadMapping||null;state.baseAxisAngle=Number(d.baseAxisAngle)||0;state.baseAxisWallId=d.baseAxisWallId||null;state.camera=d.camera&&Number.isFinite(d.camera.zoom)?{...d.camera}:{cx:0,cy:0,zoom:.12};state.toolSettings={...retainedCadToolSettings(state.toolSettings,d.toolSettings),...(d.toolSettings||{}),planObjectStyles:d.toolSettings?.planObjectStyles||{},planDisplayMode:false,planDisplayStyle:'solid',planLineAppearance:{color:'#8e9bab',width:2.2,dashScale:1,...(d.toolSettings?.planLineAppearance||{})}};state.recognitionHistory=Array.isArray(d.recognitionHistory)?d.recognitionHistory:[];state.buildings=Array.isArray(d.buildings)&&d.buildings.length?d.buildings:[{id:'building_1',name:t('building.defaultName'),order:0}];state.activeBuildingId=d.activeBuildingId||state.buildings[0].id;state.floors=Array.isArray(d.floors)&&d.floors.length?d.floors:[{id:'floor_1',name:'1F',sourceRegionId:null,buildingId:state.buildings[0].id,order:0}];state.activeFloorId=d.activeFloorId||state.floors[0].id;state.cadWorkRegionId=d.cadWorkRegionId&&state.drawingRegions.some(r=>r.id===d.cadWorkRegionId)?d.cadWorkRegionId:null;state.cadPlanOverlay=Boolean(d.cadPlanOverlay);ensureFloorModel();const dated=modules.planVersions?.enabled(state),legacyEdgeChanged=dated?false:migrateLegacyPlanLinesToEdges();if(!dated)repairDefaultFloorNamesFromRegions();const floorIsolationChanged=dated?false:repairFloorRegionIsolation();const spaceMetadataChanged=ensureSpaceMetadata(),doorMetadataChanged=ensureDoorMetadata();let junctionRepairChanged=false;if(!dated&&(legacyEdgeChanged||floorIsolationChanged))for(const floor of state.floors)junctionRepairChanged=repairPersistentPlanJunctions(floor.id)||junctionRepairChanged;state.nextId=Math.max(Number(d.nextId)||1,state.objects.length+state.references.length+state.drawingRegions.length+1);
       if(Array.isArray(d.planLayerVisibility)){const vis=new Map(d.planLayerVisibility);for(const l of planLayers)l.visible=vis.get(l.id)!==false;}
       const src=raw.sourceDxf||{};state.sourceDxfName=src.name||null;state.sourceDxfFingerprint=src.fingerprint||null;state.sourceDxfSize=Number(src.size)||0;state.sourceDxfLastModified=Number(src.lastModified)||0;state.sourceDxfMainBounds=src.mainBounds||null;state.sourceDxfFullBounds=src.fullBounds||null;state.sourceDxfOutlierCount=Number(src.outlierCount)||0;state.projectId=raw.projectId||raw.project?.id||stableId('project');state.projectFileName=file.name;state.projectDisplayName=normalizedProjectName(raw.projectName||file.name);state.projectFileHandle=/\.pprj$/i.test(file.name)?handle:null;state.projectLocalKey=localKey;state.sessionKind='normal';sampleReturnWorkspace=null;
-      state.selectedObjectId=null;state.selectedObjectIds.clear();state.previousCadSelectionIds=new Set();state.lastCadObjectId=null;state.overlapCycle=null;state.selectedReferenceId=null;state.selectedRegionId=null;state.wallRecognitionPreview=null;state.curveReconstruction=null;state.annotationDraft=null;state.spaceGapDiagnostic=null;state.expandedBuildingIds=new Set([state.activeBuildingId]);state.expandedFloorIds=new Set();state.buildingOrderEditing=false;state.floorOrderEditingBuildingId=null;state.history=[];state.future=[];state.layerFilter='';state.cadLayerFilter92=null;state.cadLayerFilterInverted100=false;state.layerRevealRequested=false;state.dirty=Boolean(floorIsolationChanged||legacyEdgeChanged||spaceMetadataChanged||doorMetadataChanged||junctionRepairChanged);planVersionSession?.adopt();initializeCadServices({newDocument:true});rebuildObjectSnapIndex({touch:false});if(!modules.planVersions?.enabled(state))refreshSpaces();switchToolset(d.toolset==='cad'?'cad':'plan',{skipMapping:true});synchronizeLoadedDrawingModel();updateAll();setCommandStatus(restoredLocal?t('project.restoredLocal',{name:file.name}):t('project.opened',{name:file.name}),'strong');saved=null;resetViewportNavigation('project-load');googleDriveUI?.documentOpened();return true;
+      state.selectedObjectId=null;state.selectedObjectIds.clear();state.previousCadSelectionIds=new Set();state.lastCadObjectId=null;state.overlapCycle=null;state.selectedReferenceId=null;state.selectedRegionId=null;state.wallRecognitionPreview=null;state.curveReconstruction=null;state.annotationDraft=null;state.spaceGapDiagnostic=null;state.expandedBuildingIds=new Set([state.activeBuildingId]);state.expandedFloorIds=new Set();state.buildingOrderEditing=false;state.floorOrderEditingBuildingId=null;state.history=[];state.future=[];state.layerFilter='';state.cadLayerFilter92=null;state.cadLayerFilterInverted100=false;state.layerRevealRequested=false;state.dirty=Boolean(floorIsolationChanged||legacyEdgeChanged||spaceMetadataChanged||doorMetadataChanged||junctionRepairChanged);planVersionSession?.adopt();initializeCadServices({newDocument:true});rebuildObjectSnapIndex({touch:false});if(!modules.planVersions?.enabled(state))refreshSpaces({missingOnly:true});switchToolset(d.toolset==='cad'?'cad':'plan',{skipMapping:true});synchronizeLoadedDrawingModel();updateAll();setCommandStatus(restoredLocal?t('project.restoredLocal',{name:file.name}):t('project.opened',{name:file.name}),'strong');saved=null;resetViewportNavigation('project-load');googleDriveUI?.documentOpened();return true;
     }catch(err){if(saved){Object.assign(state,saved);planVersionSession?.adopt();planLayers.forEach((l,i)=>l.visible=oldPlanVisibility[i]);({cadLayerStore,cadContext,cadSelectionService,cadAppearanceEnabled,cadQueryIndex,planObjectCache,planGeometryCache,sampleReturnWorkspace}=savedServices);try{initializeCadServices();rebuildObjectSnapIndex({touch:false,scope:'all'});switchToolset(state.toolset,{skipMapping:true,historyMode:'none'});updateAll();}catch(restoreError){console.error(restoreError);}}console.error(err);alert(t('project.openFailed',{message:String(err?.message||err)}));return false;}
   }
 
   function planObjectsForDrawing(floorId){return state.objects.filter(o=>o.floorId===floorId&&(isSemanticObject(o)||o.type==='line'||isPlanText(o)||isPlanGeometry(o))).map(o=>modules.planDrawings.projectElement(o));}
   function makePlanPackage({buildingName=projectBaseName(),discipline='',kind='full',buildingId=state.activeBuildingId,drawingId=state.activeFloorId,scopeDiscipline=activeFloor()?.discipline||'architectural'}={}){
     ensureFloorModel();ensureSpaceMetadata();
-    if(state.drawingModel||kind!=='full'){const draft=drawingDraftState();if(discipline){draft.floors=draft.floors.map(f=>({...f,discipline}));draft.drawingModel=modules.planDrawings.sync(draft);}return modules.planPackageExchange.make(draft,{kind,buildingId,drawingId,discipline:scopeDiscipline,buildingName,app:{version:VERSION,build:BUILD},styles:state.toolSettings.planObjectStyles||{}});}
+    if(state.drawingModel||kind!=='full'||modules.rasterRecognition?.required(state.objects)){const draft=drawingDraftState();if(discipline){draft.floors=draft.floors.map(f=>({...f,discipline}));draft.drawingModel=modules.planDrawings.sync(draft);}return modules.planPackageExchange.make(draft,{kind,buildingId,drawingId,discipline:scopeDiscipline,buildingName,app:{version:VERSION,build:BUILD},styles:state.toolSettings.planObjectStyles||{}});}
     const buildings=state.buildings.map((building,buildingIndex)=>{const drawings=floorsForBuilding(building.id).map((floor,index)=>({id:floor.id,name:floor.name||`${t('floor.drawing')} ${index+1}`,order:index,discipline:discipline||floor.discipline||'architectural',sourceProjectId:state.projectId||null,sourceRegionId:floor.sourceRegionId||null,objects:planObjectsForDrawing(floor.id)}));return{id:building.id||stableId('building'),name:String(state.buildings.length===1?(buildingName||building.name):(building.name||defaultBuildingName(buildingIndex))).trim()||defaultBuildingName(buildingIndex),order:buildingIndex,drawings};});
     return{format:'PieniPlanPlanPackage',fileType:'pieniplan-plan-package',schemaVersion:1,...((state.objects.some(isPlanGeometry)||Object.keys(state.toolSettings.planObjectStyles||{}).length)?{requiredCapabilities:[modules.planNature.capability],planObjectStyles:structuredClone(state.toolSettings.planObjectStyles||{})}:{}),...((state.objects.some(o=>o.componentDefinition||o.doorModel93))?{requiredCapabilities:[...(state.objects.some(isPlanGeometry)||Object.keys(state.toolSettings.planObjectStyles||{}).length?[modules.planNature.capability]:[]),...(state.objects.some(o=>o.componentDefinition)?['plan.components.v2']:[]),...(state.objects.some(o=>o.doorModel93)?['plan.door.mechanism.v1']:[])]}:{}),packageId:state.projectId,createdAt:new Date().toISOString(),app:{version:VERSION,build:BUILD},buildings};
   }
@@ -4697,7 +6348,7 @@
   function replaceWorkspaceWithPlanPackage(pkg,file){
     const imported=modules.planPackageExchange.toState(pkg,{receipt:true}),{buildings,floors,objects}=imported;
     if(!buildings.length||!floors.length)return false;
-    state.drawingModel=imported.drawingModel;state.toolSettings.planObjectStyles=structuredClone(pkg.planObjectStyles||{});state.references=[];state.objects=objects;state.drawingRegions=[];state.cadLayerVisibility=new Map([['0',true]]);state.cadRegionLayerVisibility=new Map();state.cadLayerDefinitions=new Map([['0',cadLayersModule.defaults('0')]]);state.activeCadLayer='0';state.cadMapping=null;state.baseAxisAngle=0;state.baseAxisWallId=null;state.sheets=[];state.blockDefinitions=[];state.dimensionStyles=[];state.textStyles=[];state.toolSettings.textStyleName='Standard';state.dxfArchive=null;state.sourceDxfName=null;state.sourceDxfFingerprint=null;state.sourceDxfSize=0;state.sourceDxfLastModified=0;state.sourceDxfMainBounds=null;state.sourceDxfFullBounds=null;state.sourceDxfOutlierCount=0;state.buildings=buildings;state.floors=floors;state.activeFloorId=imported.activeFloorId||floors[0].id;state.activeBuildingId=floors.find(f=>f.id===state.activeFloorId)?.buildingId||buildings[0].id;state.projectId=pkg.packageId||stableId('project');state.projectFileName=file?.name||`${buildings[0].name||'PieniPlan'}.ppkg`;state.projectFileHandle=null;state.projectLocalKey=null;state.sessionKind='normal';sampleReturnWorkspace=null;state.cadWorkRegionId=null;state.cadPlanOverlay=false;state.expandedBuildingIds=new Set([buildings[0].id]);state.expandedFloorIds=new Set();state.buildingOrderEditing=false;state.floorOrderEditing=false;state.floorOrderEditingBuildingId=null;state.history=[];state.future=[];state.editLog=[];clearMultiSelection();state.selectedReferenceId=null;state.selectedRegionId=null;state.dirty=false;normalizeHierarchyOrder();planVersionSession?.adopt();initializeCadServices({newDocument:true});rebuildObjectSnapIndex({touch:false});if(!modules.planVersions?.enabled(state))refreshSpaces();switchToolset('plan',{skipMapping:true});synchronizeLoadedDrawingModel();updateAll();fitAll();resetViewportNavigation('package-load');return true;
+    state.drawingModel=imported.drawingModel;state.toolSettings.planObjectStyles=structuredClone(pkg.planObjectStyles||{});state.references=[];state.objects=objects;state.drawingRegions=[];state.cadLayerVisibility=new Map([['0',true]]);state.cadRegionLayerVisibility=new Map();state.cadLayerDefinitions=new Map([['0',cadLayersModule.defaults('0')]]);state.activeCadLayer='0';state.cadMapping=null;state.baseAxisAngle=0;state.baseAxisWallId=null;state.sheets=[];state.blockDefinitions=[];state.dimensionStyles=[];state.textStyles=[];state.toolSettings.textStyleName='Standard';state.dxfArchive=null;state.sourceDxfName=null;state.sourceDxfFingerprint=null;state.sourceDxfSize=0;state.sourceDxfLastModified=0;state.sourceDxfMainBounds=null;state.sourceDxfFullBounds=null;state.sourceDxfOutlierCount=0;state.buildings=buildings;state.floors=floors;state.activeFloorId=imported.activeFloorId||floors[0].id;state.activeBuildingId=floors.find(f=>f.id===state.activeFloorId)?.buildingId||buildings[0].id;state.projectId=pkg.packageId||stableId('project');state.projectFileName=file?.name||`${buildings[0].name||'PieniPlan'}.ppkg`;state.projectFileHandle=null;state.projectLocalKey=null;state.sessionKind='normal';sampleReturnWorkspace=null;state.cadWorkRegionId=null;state.cadPlanOverlay=false;state.expandedBuildingIds=new Set([buildings[0].id]);state.expandedFloorIds=new Set();state.buildingOrderEditing=false;state.floorOrderEditing=false;state.floorOrderEditingBuildingId=null;state.history=[];state.future=[];state.editLog=[];clearMultiSelection();state.selectedReferenceId=null;state.selectedRegionId=null;state.dirty=false;normalizeHierarchyOrder();planVersionSession?.adopt();initializeCadServices({newDocument:true});rebuildObjectSnapIndex({touch:false});if(!modules.planVersions?.enabled(state))refreshSpaces({missingOnly:true});switchToolset('plan',{skipMapping:true});synchronizeLoadedDrawingModel();updateAll();fitAll();resetViewportNavigation('package-load');return true;
   }
   async function importPlanPackageFile(file,{mode='import'}={}){if(!file)return;try{const pkg=await readPlanPackageFile(file);if(mode==='open'||pkg.schemaVersion===2){if(!(await requestWorkspaceReplacement()))return;replaceWorkspaceWithPlanPackage(pkg,file);setCommandStatus(t('ppkg.opened',{name:file.name}),'strong');return;}if(modules.planVersions?.enabled(state))throw Error('plan-versions:legacy-import-requires-separate-workspace');const placeholder=pristinePlaceholderDrawing();
     if(!placeholder&&!confirm(t('ppkg.importConfirm')))return;
@@ -4737,8 +6388,8 @@
     }
     repairPersistentPlanJunctions(floorId);refreshSpaces();
   }
-  function openCalibrationDialog(){const c=state.calibration;if(!c?.p1||!c?.p2)return;const measured=distance(c.p1,c.p2);const floor=c.floorId&&state.floors.find(f=>f.id===c.floorId),hasPlan=Boolean(floor&&floorHasPlanObjects(floor.id));dom.dialogTitle.textContent=t('dialog.calibrate');dom.dialogCopy.textContent=t(c.sourceObjectId?'dialog.calibrationFromPlanCopy':'dialog.calibrationCopy',{distance:formatNumber(measured,2)});dom.dialogInput.value=String(Math.round(measured*100)/100);if(dom.dialogScaleFloorRow){dom.dialogScaleFloorRow.hidden=!hasPlan;dom.dialogScaleFloor.checked=Boolean(hasPlan&&c.sourceObjectId);}dom.dialogBackdrop.hidden=false;setTimeout(()=>{dom.dialogInput.focus();dom.dialogInput.select();},0);}
-  function applyCalibration(){const actual=Number(dom.dialogInput.value),c=state.calibration;if(!c||!Number.isFinite(actual)||actual<=0)return;const ref=state.references.find(r=>r.id===c.refId);if(!ref||ref.type==='linkedCadRegion')return;const current=distance(c.p1,c.p2);if(current<=0)return;const factor=actual/current,scaleFloor=Boolean(dom.dialogScaleFloorRow&&!dom.dialogScaleFloorRow.hidden&&dom.dialogScaleFloor?.checked&&c.floorId);pushHistory();const localAnchor=referenceWorldToLocal(ref,c.p1),newScale=ref.scale*factor;ref.scale=newScale;ref.origin={x:c.p1.x-localAnchor.x*newScale,y:c.p1.y-localAnchor.y*newScale};if(scaleFloor)scaleCurrentFloorGeometry(c.floorId,c.p1,factor);state.calibration=null;dom.dialogBackdrop.hidden=true;state.previewEnd=null;markDirty(true);rebuildObjectSnapIndex();updateAll();setCommandStatus(t(scaleFloor?'command.referenceAndFloorCalibrated':'command.referenceCalibrated'),'strong');}
+  function openCalibrationDialog(){const c=state.calibration;if(!c?.p1||!c?.p2)return;const measured=distance(c.p1,c.p2);const floor=c.floorId&&state.floors.find(f=>f.id===c.floorId),hasPlan=Boolean(floor&&floorHasPlanObjects(floor.id));dom.dialogTitle.textContent=t('dialog.calibrate');dom.dialogCopy.textContent=t(c.sourceObjectId?'dialog.calibrationFromPlanCopy':'dialog.calibrationCopy',{distance:formatNumber(measured,2)})+(c.referenceRecognition110?' '+t('recognition.referenceCalibrationCopy'):'');dom.dialogInput.value=String(Math.round(measured*100)/100);if(dom.dialogScaleFloorRow){dom.dialogScaleFloorRow.hidden=!hasPlan;dom.dialogScaleFloor.checked=Boolean(hasPlan&&c.sourceObjectId);}dom.dialogBackdrop.hidden=false;setTimeout(()=>{dom.dialogInput.focus();dom.dialogInput.select();},0);}
+  function applyCalibration(){const actual=Number(dom.dialogInput.value),c=state.calibration;if(!c||!Number.isFinite(actual)||actual<=0)return;const ref=state.references.find(r=>r.id===c.refId);if(!ref||ref.type==='linkedCadRegion')return;if(c.referenceRecognition110&&(c.floorId!==state.activeFloorId||ref.dataUrl!==c.referenceData110||!referenceRecognitionCurrent110({referenceId:ref.id},c.referenceToken110)||modules.planVersions?.enabled(state)&&modules.planVersions.readonly(state)||modules.planBackgrounds?.enabled(state)&&protectedPlanReference(ref))){setCommandStatus(t('recognition.referenceStale'),'error');return;}const current=distance(c.p1,c.p2);if(!Number.isFinite(current)||current<=0)return;const factor=actual/current,scaleFloor=Boolean(dom.dialogScaleFloorRow&&!dom.dialogScaleFloorRow.hidden&&dom.dialogScaleFloor?.checked&&c.floorId);const recognitionEvidence=c.referenceRecognition110&&ref.dataUrl===c.referenceData110?{dataUrl:ref.dataUrl,actualMm:actual,localPoints:[referenceWorldToLocal(ref,c.p1),referenceWorldToLocal(ref,c.p2)]}:null;pushHistory();const localAnchor=referenceWorldToLocal(ref,c.p1),newScale=ref.scale*factor;ref.scale=newScale;ref.origin={x:c.p1.x-localAnchor.x*newScale,y:c.p1.y-localAnchor.y*newScale};if(scaleFloor)scaleCurrentFloorGeometry(c.floorId,c.p1,factor);state.calibration=null;dom.dialogBackdrop.hidden=true;state.previewEnd=null;markDirty(true);rebuildObjectSnapIndex();updateAll();setCommandStatus(t(scaleFloor?'command.referenceAndFloorCalibrated':'command.referenceCalibrated'),'strong');if(recognitionEvidence)void recognizeReference110(ref,recognitionEvidence);}
 
   function visibleCadLayers(region=null){const layers=new Set();for(const o of state.objects){if(isPlanGeometry(o)||!(isCadObject(o)||o.type==='line'))continue;const layer=cadLayerForObject(o);if(!cadLayerVisible(layer,region?.id||null))continue;if(region&&!objectTouchesRegion(o,region))continue;layers.add(layer);}return layers;}
   function regionObjectCount(region){return state.objects.filter(o=>!isPlanGeometry(o)&&(isCadObject(o)||o.type==='line')&&cadLayerVisible(cadLayerForObject(o),region?.id||null)&&objectTouchesRegion(o,region)).length;}
@@ -4755,14 +6406,14 @@
   }
   function floorHasPlanObjects(floorId){return state.objects.some(o=>o.floorId===floorId&&(isSemanticObject(o)||o.type==='line'||isPlanText(o)||isPlanGeometry(o)));}
   function ensureFloorForRegion(region,{preferActiveUnbound=true}={}){
-    ensureFloorModel();if(!region)return activeFloor();let floor=state.floors.find(f=>f.sourceRegionId===region.id);if(floor){state.activeFloorId=floor.id;return floor;}
+    ensureFloorModel();if(!region)return activeFloor();let floor=referenceRegionFloor110(region.id)||state.floors.find(f=>f.sourceRegionId===region.id);if(floor){state.activeFloorId=floor.id;return floor;}
     const suggested=suggestedFloorNameFromRegion(region);
     if(suggested){const byName=state.floors.find(f=>String(f.name||'').toUpperCase()===suggested.toUpperCase()&&(!f.sourceRegionId||f.sourceRegionId===region.id));if(byName){byName.sourceRegionId=region.id;state.activeFloorId=byName.id;return byName;}}
     const current=activeFloor();if(preferActiveUnbound&&current&&!current.sourceRegionId&&!floorHasPlanObjects(current.id)){maybeAdoptFloorNameFromRegion(current,region);current.sourceRegionId=region.id;state.activeFloorId=current.id;return current;}
     const building=activeBuilding(),name=uniqueFloorName(suggested||region.name||`${state.floors.length+1}F`),created={id:`floor_${Date.now()}_${Math.random().toString(36).slice(2,7)}`,name,sourceRegionId:region.id,buildingId:building.id,order:floorsForBuilding(building.id).length};state.floors.push(created);state.activeBuildingId=building.id;state.activeFloorId=created.id;normalizeHierarchyOrder();return created;
   }
   function repairFloorRegionIsolation(){
-    ensureFloorModel();const recognized=state.objects.filter(o=>isSemanticObject(o)&&o.recognizedFromCad&&o.sourceRegionId);if(!recognized.length)return false;let changed=false;const regionIds=[...new Set(recognized.map(o=>o.sourceRegionId))];
+    ensureFloorModel();const recognized=state.objects.filter(o=>isSemanticObject(o)&&o.recognizedFromCad&&o.sourceRegionId&&!isReferenceRecognitionOwner110(o));if(!recognized.length)return false;let changed=false;const regionIds=[...new Set(recognized.map(o=>o.sourceRegionId))];
     // Prefer explicit floor-name ↔ region-name matches before trusting a stale sourceRegionId.
     for(const regionId of regionIds){const region=state.drawingRegions.find(r=>r.id===regionId),suggested=suggestedFloorNameFromRegion(region);if(!suggested)continue;const byName=state.floors.find(f=>String(f.name||'').toUpperCase()===suggested.toUpperCase());if(byName&&byName.sourceRegionId!==regionId){byName.sourceRegionId=regionId;changed=true;}}
     for(const regionId of regionIds){const region=state.drawingRegions.find(r=>r.id===regionId);if(!region)continue;const suggested=suggestedFloorNameFromRegion(region);let floor=state.floors.find(f=>f.sourceRegionId===regionId);
@@ -4774,13 +6425,13 @@
     return changed;
   }
 
-  function openRegionInPlan(region){const floor=ensureFloorForRegion(region);let ref=state.references.find(r=>r.type==='linkedCadRegion'&&r.regionId===region.id);if(!ref){const layers=visibleCadLayers(region);ref={id:uid('ref'),type:'linkedCadRegion',regionId:region.id,floorId:floor.id,name:`${region.name} · CAD`,visible:true,opacity:.48,layers:[...layers],visibleLayers:new Set(layers)};state.references.push(ref);}else{ref.visible=true;ref.floorId=floor.id;}state.activeBuildingId=floor.buildingId;state.activeFloorId=floor.id;state.expandedBuildingIds.add(floor.buildingId);state.expandedFloorIds.add(floor.id);state.selectedReferenceId=ref.id;markDirty(true);switchToolset('plan',{skipMapping:true});switchInspector('primary');fitBounds(region);updateAll();}
+  function openRegionInPlan(region){const referenceFloor=referenceRegionFloor110(region.id);if(referenceFloor){state.activeBuildingId=referenceFloor.buildingId;state.activeFloorId=referenceFloor.id;state.expandedBuildingIds.add(referenceFloor.buildingId);state.expandedFloorIds.add(referenceFloor.id);switchToolset('plan',{skipMapping:true});switchInspector('primary');fitBounds(region);updateAll();return;}const floor=ensureFloorForRegion(region);let ref=state.references.find(r=>r.type==='linkedCadRegion'&&r.regionId===region.id);if(!ref){const layers=visibleCadLayers(region);ref={id:uid('ref'),type:'linkedCadRegion',regionId:region.id,floorId:floor.id,name:`${region.name} · CAD`,visible:true,opacity:.48,layers:[...layers],visibleLayers:new Set(layers)};state.references.push(ref);}else{ref.visible=true;ref.floorId=floor.id;}state.activeBuildingId=floor.buildingId;state.activeFloorId=floor.id;state.expandedBuildingIds.add(floor.buildingId);state.expandedFloorIds.add(floor.id);state.selectedReferenceId=ref.id;markDirty(true);switchToolset('plan',{skipMapping:true});switchInspector('primary');fitBounds(region);updateAll();}
   function dxfCadAnnotationEntities(o,layer,region=null){
     let entities='';
     const segment=(a,b)=>{if(!a||!b)return;const clipped=region?clipLineToRect(a,b,region):[a,b];if(clipped)entities+=dxfLine(layer,clipped[0],clipped[1]);};
     const visiblePoint=p=>Boolean(p&&(!region||pointInRect(p,region)));
     if(o.type==='cadText'){
-      const lines=cadTextLayout(o,{natural:true}).lines,height=Number(o.height)||180,spacing=height*(Number(o.lineSpacing)||1.25),a=rad(Number(o.rotation)||0);
+      const layout=cadTextLayout(o,{natural:true}),lines=layout.lines,height=Number(o.height)||180,spacing=o.mtext&&!o.planRole?layout.lineAdvancePx:height*(Number(o.lineSpacing)||1.25),a=rad(Number(o.rotation)||0);
       for(let i=0;i<lines.length;i++){const point={x:o.point.x+Math.sin(a)*spacing*i,y:o.point.y-Math.cos(a)*spacing*i};if(visiblePoint(point))entities+=dxfText(layer,point,lines[i],height,o.rotation||0);}
     }else if(o.type==='cadDimension'){
       const g=cadDimensionGeometry(o);if(g){for(const seg of(o.segments||annotationDimensionSegments(o)))segment(seg.a,seg.b);const lp=g.labelPoint||g.d1||g.end;if(visiblePoint(lp))entities+=dxfText(layer,lp,cadDimensionLabel(o,g),140);}
@@ -4855,12 +6506,12 @@
     positionContextMenuAtElement(button);
   }
 
-  function wallRecognitionSourceLines(region,{minLength=120,primitives=cadRecognitionPrimitives(region)}={}){
+  function wallRecognitionSourceLines(region,{minLength=120,primitives=cadRecognitionPrimitives(region),respectLayers=true}={}){
     const result=[];
     for(const o of primitives){
       if(!(o.type==='cadLine'||o.type==='line'))continue;
       const layer=cadLayerForObject(o);
-      if(!cadLayerVisible(layer,region?.id||null))continue;
+      if(respectLayers&&!cadLayerVisible(layer,region?.id||null))continue;
       const clipped=clipLineToRect(o.a,o.b,region);
       if(!clipped)continue;
       const len=distance(clipped[0],clipped[1]);
@@ -4915,12 +6566,61 @@
     return{a:p1,b:p2,thickness,score,overlap,overlapRatio,sourceIds:[...(a.sourceIds||[a.id]),...(b.sourceIds||[b.id])],sourceLayers:[a.layer,b.layer],angle:ax.angle,geometry:'straight'};
   }
 
+  function recognitionStairRuns109(component){
+    const groups=new Map();
+    for(const seed of component){
+      const tolerance=Math.max(25,(seed.u1-seed.u0)*.06),items=component.filter(item=>Math.abs(item.u0-seed.u0)<=tolerance&&Math.abs(item.u1-seed.u1)<=tolerance).sort((a,b)=>a.n-b.n);
+      if(items.length<5)continue;
+      const key=items.map(item=>item.line.id).sort().join('|');if(groups.has(key))continue;
+      const levels=[];for(const item of items){
+        const last=levels.at(-1),ids=item.line.sourceIds||[item.line.id];
+        if(last&&Math.abs(item.n-last.n)<=5)last.sourceIds.push(...ids);
+        else levels.push({...item,sourceIds:[...ids]});
+      }
+      groups.set(key,levels);
+    }
+    const proposals=[];
+    for(const levels of groups.values()){
+      if(levels.length<5)continue;
+      const gaps=levels.slice(1).map((item,index)=>item.n-levels[index].n),pitches=[...new Set(gaps.filter(gap=>gap>=90&&gap<=520).map(gap=>Math.round(gap/10)*10))];
+      for(const pitch of pitches){let run=[levels[0]];
+        const finish=()=>{if(run.length>=5)proposals.push(run);};
+        for(let i=1;i<levels.length;i++){
+          if(Math.abs(gaps[i-1]-pitch)>Math.max(28,pitch*.18)){finish();run=[];}
+          run.push(levels[i]);
+        }
+        finish();
+      }
+    }
+    const result=[],used=new Set();
+    for(const run of proposals.sort((a,b)=>b.length-a.length)){
+      const ids=run.flatMap(item=>item.sourceIds);
+      if(ids.some(id=>used.has(id)))continue;
+      for(const id of ids)used.add(id);result.push(run);
+    }
+    return result;
+  }
   function detectStairCandidates(lines,region){
     const buckets=new Map();for(const line of lines){if(line.length<220||line.length>6500)continue;const key=Math.round(line.angle/3)*3;if(!buckets.has(key))buckets.set(key,[]);buckets.get(key).push(line);}const candidates=[],used=new Set();
     for(const bucket of buckets.values()){
-      if(bucket.length<5)continue;const axis=lineAxis(bucket[0]),items=bucket.map(line=>{const u0=Math.min(axis.project(line.a),axis.project(line.b)),u1=Math.max(axis.project(line.a),axis.project(line.b)),n=(axis.offset(line.a)+axis.offset(line.b))/2;return{line,u0,u1,n,centerU:(u0+u1)/2};}).sort((a,b)=>a.n-b.n),adj=new Map(items.map((_,i)=>[i,new Set()]));
-      for(let i=0;i<items.length;i++){for(let j=i+1;j<Math.min(items.length,i+18);j++){const dn=items[j].n-items[i].n;if(dn>520)break;if(dn<90)continue;const lo=Math.max(items[i].u0,items[j].u0),hi=Math.min(items[i].u1,items[j].u1),overlap=Math.max(0,hi-lo),shorter=Math.min(items[i].line.length,items[j].line.length),ratio=overlap/Math.max(shorter,1),lr=Math.min(items[i].line.length,items[j].line.length)/Math.max(items[i].line.length,items[j].line.length);if(ratio>.52&&lr>.48){adj.get(i).add(j);adj.get(j).add(i);}}}
-      const seen=new Set();for(let i=0;i<items.length;i++){if(seen.has(i))continue;const q=[i],component=[];seen.add(i);while(q.length){const k=q.pop();component.push(items[k]);for(const n of adj.get(k))if(!seen.has(n)){seen.add(n);q.push(n);}}if(component.length<5)continue;const minU=Math.min(...component.map(x=>x.u0)),maxU=Math.max(...component.map(x=>x.u1)),minN=Math.min(...component.map(x=>x.n)),maxN=Math.max(...component.map(x=>x.n));if(maxN-minN<360||maxN-minN>8000||maxU-minU<350)continue;const ids=component.map(x=>x.line.id),key=ids.slice().sort().join('|');if(used.has(key))continue;used.add(key);candidates.push({id:`stairCandidate${candidates.length+1}`,polygon:orientedRectFromAxes({x:axis.ux,y:axis.uy},{x:axis.nx,y:axis.ny},minU,maxU,minN,maxN),axis:{ux:axis.ux,uy:axis.uy,nx:axis.nx,ny:axis.ny},axisBounds:{minU,maxU,minN,maxN},treadCount:component.length,sourceIds:ids,confidence:Math.min(.98,.55+component.length*.035)});}}
+      if(bucket.length<5)continue;
+      const axis=lineAxis(bucket[0]),items=bucket.map(line=>{const u0=Math.min(axis.project(line.a),axis.project(line.b)),u1=Math.max(axis.project(line.a),axis.project(line.b)),n=(axis.offset(line.a)+axis.offset(line.b))/2;return{line,u0,u1,n};}).sort((a,b)=>a.n-b.n),adj=new Map(items.map((_,i)=>[i,new Set()]));
+      for(let i=0;i<items.length;i++)for(let j=i+1;j<Math.min(items.length,i+18);j++){
+        const dn=items[j].n-items[i].n;if(dn>520)break;if(dn<0)continue;
+        const overlap=Math.max(0,Math.min(items[i].u1,items[j].u1)-Math.max(items[i].u0,items[j].u0)),shorter=Math.min(items[i].line.length,items[j].line.length),longer=Math.max(items[i].line.length,items[j].line.length);
+        if(overlap/Math.max(shorter,1)>.52&&shorter/Math.max(longer,1)>.48){adj.get(i).add(j);adj.get(j).add(i);}
+      }
+      const seen=new Set();for(let i=0;i<items.length;i++){
+        if(seen.has(i))continue;const pending=[i],component=[];seen.add(i);
+        while(pending.length){const k=pending.pop();component.push(items[k]);for(const next of adj.get(k))if(!seen.has(next)){seen.add(next);pending.push(next);}}
+        for(const run of recognitionStairRuns109(component)){
+          const minU=Math.min(...run.map(item=>item.u0)),maxU=Math.max(...run.map(item=>item.u1)),minN=run[0].n,maxN=run.at(-1).n;
+          if(maxN-minN<360||maxN-minN>8000||maxU-minU<350)continue;
+          const ids=[...new Set(run.flatMap(item=>item.sourceIds))],key=ids.slice().sort().join('|');if(used.has(key))continue;used.add(key);
+          candidates.push({id:`stairCandidate${candidates.length+1}`,polygon:orientedRectFromAxes({x:axis.ux,y:axis.uy},{x:axis.nx,y:axis.ny},minU,maxU,minN,maxN),axis:{ux:axis.ux,uy:axis.uy,nx:axis.nx,ny:axis.ny},axisBounds:{minU,maxU,minN,maxN},treadCount:run.length,sourceIds:ids,confidence:Math.min(.9,.55+run.length*.035)});
+        }
+      }
+    }
     return candidates.slice(0,50);
   }
 
@@ -5205,12 +6905,62 @@
     return distinctRecognitionDoors109(candidates);
   }
 
-  function detectWallCandidates(region){
-    const primitives=cadRecognitionPrimitives(region),rawLines=wallRecognitionSourceLines(region,{minLength:12,primitives}),prepared=normalizeRecognitionLines109(rawLines),lines=rawLines.filter(line=>line.length>=120),arcs=wallRecognitionSourceArcs(region,primitives),stairs=detectStairCandidates(lines,region),stairIds=new Set(stairs.flatMap(s=>s.sourceIds)),segmentedAll=detectSegmentedWallArcs109(lines.filter(line=>!stairIds.has(line.id))),doorCurves=detectSegmentedArcCandidates(prepared.lines.filter(line=>!stairIds.has(line.id))),segAllIds=new Set(segmentedAll.flatMap(a=>a.sourceIds||[])),structural=lines.filter(l=>l.length>=280&&!stairIds.has(l.id)&&!segAllIds.has(l.id)),bins=new Map();for(const line of structural){const key=Math.round(line.angle/2)*2;if(!bins.has(key))bins.set(key,[]);bins.get(key).push(line);}const pairs=[];
+  function detectWindowCandidates109(lines,walls,doors=[]){
+    // Join only touching drafting fragments in derived linework. Source layers
+    // are not a semantic window label, and every original witness is retained.
+    const normalized=normalizeRecognitionLines109(lines.map(line=>({...line,layer:'__window_geometry__'}))).lines,linework=[...lines,...normalized],candidates=[];
+    for(const wall of walls){
+      if(wall.geometry==='arc')continue;
+      const axis=lineAxis(wall),length=distance(wall.a,wall.b),origin=axis.project(wall.a),wallLo=Math.min(origin,axis.project(wall.b)),wallHi=Math.max(origin,axis.project(wall.b)),wallOff=axis.offset(wall.a),half=(wall.thickness||150)/2;
+      const eligible=linework.filter(line=>line.length>=300&&line.length<=6000&&angleDiff180(line.angle,axis.angle)<1.5).map(line=>({line,lo:Math.min(axis.project(line.a),axis.project(line.b)),hi:Math.max(axis.project(line.a),axis.project(line.b)),off:(axis.offset(line.a)+axis.offset(line.b))/2})).filter(item=>Math.abs(item.off-wallOff)<half-5&&item.lo>=wallLo-10&&item.hi<=wallHi+10&&item.hi-item.lo<length-150);
+      const groups=new Set();
+      for(const seed of eligible){
+        const tolerance=Math.max(12,Math.min(30,(seed.hi-seed.lo)*.015)),rails=eligible.filter(item=>Math.abs(item.lo-seed.lo)<=tolerance&&Math.abs(item.hi-seed.hi)<=tolerance).sort((a,b)=>a.off-b.off),key=rails.map(item=>[item.line.id,item.lo.toFixed(3),item.hi.toFixed(3),item.off.toFixed(3)].join(':')).sort().join('|');
+        if(groups.has(key))continue;groups.add(key);if(rails.length<2)continue;
+        const levels=[];for(const item of rails)if(!levels.length||item.off-levels.at(-1)>3)levels.push(item.off);
+        if(levels.length<2||levels.length>8||levels.at(-1)-levels[0]<20||levels.at(-1)-levels[0]>Math.min(300,half*1.8))continue;
+        const loValues=rails.map(item=>item.lo).sort((a,b)=>a-b),hiValues=rails.map(item=>item.hi).sort((a,b)=>a-b),lo=loValues[Math.floor(rails.length/2)],hi=hiValues[Math.floor(rails.length/2)],width=hi-lo;
+        if(Math.abs((levels[0]+levels.at(-1))/2-wallOff)>Math.max(20,half*.3))continue;
+        const twoRail=levels.length===2;
+        // A two-line rectangle alone is ambiguous furniture/detail geometry.
+        // Require thin centered glazing and closures reaching both wall faces.
+        if(twoRail&&(levels[1]-levels[0]>Math.min(100,half*.75)||Math.abs((levels[0]+levels[1])/2-wallOff)>Math.max(5,half*.1)))continue;
+        const jambs=[];let closedEnds=0;for(const end of [lo,hi]){
+          const found=linework.filter(line=>line.length>=levels.at(-1)-levels[0]-5&&line.length<=Math.max(800,wall.thickness*1.8)&&angleDiff180(line.angle,axis.angle)>85&&Math.abs(axis.project(line.a)-end)<=tolerance&&Math.abs(axis.project(line.b)-end)<=tolerance&&Math.min(axis.offset(line.a),axis.offset(line.b))<=levels[0]+5&&Math.max(axis.offset(line.a),axis.offset(line.b))>=levels.at(-1)-5);
+          const closing=twoRail?found.filter(line=>Math.min(axis.offset(line.a),axis.offset(line.b))<=wallOff-half+5&&Math.max(axis.offset(line.a),axis.offset(line.b))>=wallOff+half-5):found;
+          if(!closing.length)break;closedEnds++;jambs.push(...closing);
+        }
+        if(closedEnds!==2)continue;
+        const center={x:axis.ux*(lo+hi)/2+axis.nx*wallOff,y:axis.uy*(lo+hi)/2+axis.ny*wallOff},projection=candidateWallProjectPoint(center,wall);
+        if(doors.some(door=>door.wallCandidateId===wall.id&&Math.abs(door.t-projection.t)*length<(door.width+width)/2-20))continue;
+        const sourceIds=[...new Set([...rails.flatMap(item=>item.line.sourceIds||[item.line.id]),...jambs.flatMap(line=>line.sourceIds||[line.id])])],cost=Math.abs((levels[0]+levels.at(-1))/2-wallOff)+150/Math.max(1,wall.thickness);
+        candidates.push({id:'windowCandidate_'+(candidates.length+1),wallCandidateId:wall.id,t:projection.t,width,sourceIds,confidence:twoRail?.68:.78,cost});
+      }
+    }
+    const result=[];for(const candidate of candidates.sort((a,b)=>b.width-a.width||a.cost-b.cost)){
+      if(result.some(item=>sourceIdOverlapRatio(item.sourceIds,candidate.sourceIds)>=.65))continue;
+      const host=walls.find(wall=>wall.id===candidate.wallCandidateId),length=host?distance(host.a,host.b):0;
+      // A continuous frame may have mullions; do not emit both the complete
+      // opening and its contained half-frames from the same source linework.
+      if(result.some(item=>item.wallCandidateId===candidate.wallCandidateId&&Math.abs(item.t-candidate.t)*length+candidate.width/2<=item.width/2+5&&item.sourceIds.some(id=>candidate.sourceIds.includes(id))))continue;
+      const {cost,...item}=candidate;result.push(item);if(result.length>=160)break;
+    }
+    return result;
+  }
+
+  function recognitionSpaceFaces110(walls,region){
+    // Use the existing Plan junction topology, without rounding every vertex
+    // onto a global 14 mm grid. Actual source walls stay untouched.
+    const regionArea=Math.max(1,(region.maxx-region.minx)*(region.maxy-region.miny));
+    return detectFacesFromSegments(walls.flatMap(sampleCandidateWallSegments),{minArea:1_000_000,maxArea:regionArea*.82,snapTol:3,connectNearJunctions:true}).filter(face=>face.area<600_000_000);
+  }
+
+  function detectWallCandidates(region,input={}){
+    const primitives=input.primitives||cadRecognitionPrimitives(region),rawLines=wallRecognitionSourceLines(region,{minLength:12,primitives,respectLayers:input.respectCadLayers!==false}),prepared=normalizeRecognitionLines109(rawLines),lines=rawLines.filter(line=>line.length>=120),arcs=wallRecognitionSourceArcs(region,primitives),stairs=detectStairCandidates(lines,region),stairIds=new Set(stairs.flatMap(s=>s.sourceIds)),segmentedAll=detectSegmentedWallArcs109(lines.filter(line=>!stairIds.has(line.id))),doorCurves=detectSegmentedArcCandidates(prepared.lines.filter(line=>!stairIds.has(line.id))),segAllIds=new Set(segmentedAll.flatMap(a=>a.sourceIds||[])),structural=lines.filter(l=>l.length>=280&&!stairIds.has(l.id)&&!segAllIds.has(l.id)),bins=new Map();for(const line of structural){const key=Math.round(line.angle/2)*2;if(!bins.has(key))bins.set(key,[]);bins.get(key).push(line);}const pairs=[];
     for(const bucket of bins.values()){
       if(bucket.length<2)continue;const axis=lineAxis(bucket[0]),prepared=bucket.map(line=>({...line,offset:(axis.offset(line.a)+axis.offset(line.b))/2})).sort((a,b)=>a.offset-b.offset);for(let i=0;i<prepared.length;i++){let checked=0;for(let j=i+1;j<prepared.length&&checked<22;j++){const delta=prepared[j].offset-prepared[i].offset;if(delta>600)break;if(delta<50)continue;checked++;const cand=pairWallCandidate(prepared[i],prepared[j]);if(cand)pairs.push(cand);if(pairs.length>18000)break;}if(pairs.length>18000)break;}if(pairs.length>18000)break;}
-    const thicknessClusters=clusterCommonWallThicknesses(pairs),straightWalls=mergeArchitecturalWallBands(pairs.sort((a,b)=>b.score-a.score),thicknessClusters,structural),arcWalls=detectArcWallCandidates(arcs),provisionalWalls=[...straightWalls,...arcWalls],segmentedDoors=detectSegmentedDoorCandidates([...segmentedAll,...doorCurves],provisionalWalls),doorSegIds=new Set(segmentedDoors.flatMap(d=>d.sourceIds||[])),segmentedArcs=segmentedAll.filter(a=>!(a.sourceIds||[]).some(id=>doorSegIds.has(id))),walls=[...straightWalls,...arcWalls,...segmentedArcs],arcWallSourceIds=new Set(arcWalls.flatMap(w=>w.sourceIds||[])),segments=walls.flatMap(sampleCandidateWallSegments),regionArea=Math.max(1,(region.maxx-region.minx)*(region.maxy-region.miny)),faces=detectFacesFromSegments(segments,{minArea:1_000_000,maxArea:regionArea*.82,snapTol:14}).filter(f=>f.area<600_000_000),spaces=faces.map((f,i)=>({id:`spaceCandidate_${i+1}`,...f,confidence:clamp(.68+Math.min(.24,(f.wallIds?.length||0)*.03),.68,.92)})),arcDoors=detectDoorCandidates(region,walls,arcWallSourceIds,arcs),doors=distinctRecognitionDoors109([...arcDoors,...segmentedDoors]);
-    return{lines,arcs,segmentedArcs,segmentedDoors,structural,pairs,walls,candidates:walls,spaces,doors,stairs,thicknessClusters,diagnostics109:{duplicateLines:prepared.duplicates,joinedFragments:prepared.joins,curveInputLines:prepared.lines.length},truncated:pairs.length>=18000,safetyExceeded:walls.length>=280};
+    const thicknessClusters=clusterCommonWallThicknesses(pairs),straightWalls=mergeArchitecturalWallBands(pairs.sort((a,b)=>b.score-a.score),thicknessClusters,structural),arcWalls=detectArcWallCandidates(arcs),provisionalWalls=[...straightWalls,...arcWalls],segmentedDoors=detectSegmentedDoorCandidates([...segmentedAll,...doorCurves],provisionalWalls),doorSegIds=new Set(segmentedDoors.flatMap(d=>d.sourceIds||[])),segmentedArcs=segmentedAll.filter(a=>!(a.sourceIds||[]).some(id=>doorSegIds.has(id))),walls=[...straightWalls,...arcWalls,...segmentedArcs],arcWallSourceIds=new Set(arcWalls.flatMap(w=>w.sourceIds||[])),segments=walls.flatMap(sampleCandidateWallSegments),regionArea=Math.max(1,(region.maxx-region.minx)*(region.maxy-region.miny)),faces=recognitionSpaceFaces110(walls,region),spaces=faces.map((f,i)=>({id:`spaceCandidate_${i+1}`,...f,confidence:clamp(.68+Math.min(.24,(f.wallIds?.length||0)*.03),.68,.92)})),arcDoors=detectDoorCandidates(region,walls,arcWallSourceIds,arcs),doors=distinctRecognitionDoors109([...arcDoors,...segmentedDoors]),windows=detectWindowCandidates109(rawLines,walls,doors);
+    return{lines,arcs,segmentedArcs,segmentedDoors,structural,pairs,walls,candidates:walls,spaces,doors,windows,stairs,thicknessClusters,diagnostics109:{duplicateLines:prepared.duplicates,joinedFragments:prepared.joins,curveInputLines:prepared.lines.length},truncated:pairs.length>=18000,safetyExceeded:walls.length>=280};
   }
 
   function candidateWallTangentAt(w,t){
@@ -5223,17 +6973,61 @@
     if(c.polygon?.length)return `P:${c.polygon.length}:${Math.round((c.area||0)/10000)}`;
     return String(c.id||'candidate');
   }
+  function recognitionDoorLeaf109(candidate,wall){
+    const obj={...candidate,swingSide:candidate.hinge==='end'?-(candidate.swing===-1?-1:1):(candidate.swing===-1?-1:1)};
+    return hingedLeafGeometry(obj,openingGeometryOnWall109(obj,wall));
+  }
   function drawWallRecognitionPreview(){
     const p=state.wallRecognitionPreview;if(!p)return;const styles=getComputedStyle(document.documentElement),accent=styles.getPropertyValue('--accent').trim()||'#3478F6',success=styles.getPropertyValue('--success').trim()||'#22c55e',door=styles.getPropertyValue('--door').trim()||'#f59e0b';ctx.save();
     ctx.fillStyle=success;ctx.strokeStyle=success;for(const space of p.spaces||[]){ctx.globalAlpha=.07;ctx.beginPath();space.polygon.forEach((q,i)=>{const s=toScreenCss(q);if(!i)ctx.moveTo(s.x,s.y);else ctx.lineTo(s.x,s.y);});ctx.closePath();ctx.fill();ctx.globalAlpha=.32;ctx.lineWidth=1;ctx.stroke();}
     ctx.strokeStyle=accent;ctx.globalAlpha=.48;ctx.lineCap='square';for(const wall of p.walls||p.candidates||[]){ctx.lineWidth=Math.max(2,(wall.thickness||150)*state.camera.zoom);const segs=sampleCandidateWallSegments(wall);ctx.beginPath();for(const seg of segs){const a=toScreenCss(seg.a),b=toScreenCss(seg.b);ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);}ctx.stroke();}
-    ctx.strokeStyle=door;ctx.globalAlpha=.72;ctx.lineWidth=1.8;for(const d of p.doors||[]){const w=(p.walls||[]).find(x=>x.id===d.wallCandidateId);if(!w)continue;const c=candidateWallPointAt(w,d.t),tg=candidateWallTangentAt(w,d.t),nx=-tg.uy,ny=tg.ux,h={x:c.x-tg.ux*d.width/2,y:c.y-tg.uy*d.width/2},leaf={x:h.x+nx*d.width,y:h.y+ny*d.width};drawWorldLine(h,leaf,1.8);}
+    ctx.strokeStyle=door;ctx.globalAlpha=.72;ctx.lineWidth=1.8;for(const d of p.doors||[]){const w=(p.walls||[]).find(x=>x.id===d.wallCandidateId);if(!w)continue;const leaf=recognitionDoorLeaf109(d,w);drawWorldLine(leaf.hinge,leaf.leafEnd,1.8);ctx.beginPath();for(let i=0;i<=24;i++){const angle=leaf.a0+leaf.delta*i/24,q=toScreenCss({x:leaf.hinge.x+Math.cos(angle)*leaf.width,y:leaf.hinge.y+Math.sin(angle)*leaf.width});if(i)ctx.lineTo(q.x,q.y);else ctx.moveTo(q.x,q.y);}ctx.stroke();}
+    ctx.strokeStyle=styles.getPropertyValue('--window').trim()||accent;ctx.globalAlpha=.72;
+    for(const candidate of p.windows||[]){const wall=p.walls.find(item=>item.id===candidate.wallCandidateId);if(!wall)continue;const g=openingGeometryOnWall109(candidate,wall),half=(wall.thickness||150)/2;for(const off of[-half*.34,0,half*.34])drawWorldLine({x:g.p1.x+g.nx*off,y:g.p1.y+g.ny*off},{x:g.p2.x+g.nx*off,y:g.p2.y+g.ny*off},1.4);}
     ctx.strokeStyle=success;ctx.globalAlpha=.65;ctx.setLineDash([6,4]);for(const st of p.stairs||[]){ctx.beginPath();st.polygon.forEach((q,i)=>{const s=toScreenCss(q);if(!i)ctx.moveTo(s.x,s.y);else ctx.lineTo(s.x,s.y);});ctx.closePath();ctx.stroke();}ctx.setLineDash([]);ctx.restore();
   }
 
-  function beginWallRecognition(region){
-    if(!region)return;if(modules.planVersions?.enabled(state)&&modules.planVersions.readonly(state)){setCommandStatus(i18n.language==='ko'?'과거 도면은 변경 도면으로 복제한 뒤 인식해 주세요.':'Create a change drawing before recognizing a historical drawing.','error');return;}const result=detectWallCandidates(region);if(!result.walls.length&&!result.spaces.length&&!result.stairs.length){alert(t('recognition.none'));return;}state.selectedRegionId=region.id;state.wallRecognitionPreview={regionId:region.id,projectId:state.projectId,sourceFloorId:state.activeFloorId,sourceEpoch:documentWriteEpoch,...result};dom.recognitionTitle.textContent=t('recognition.title');dom.recognitionCopy.textContent=t('recognition.copy',{name:region.name});dom.recognitionStats.textContent=t('recognition.stats',{walls:result.walls.length.toLocaleString(),lines:result.lines.length.toLocaleString()})+(result.truncated?` · ${t('recognition.truncated')}`:'');
-    for(const [kind,key] of [['walls','recognition.wallsCount'],['spaces','recognition.spacesCount'],['doors','recognition.doorsCount'],['stairs','recognition.stairsCount']]){const count=result[kind].length,el=dom.recognitionCountEls?.[kind];if(el)el.textContent=t(key,{count:count.toLocaleString()});}const previous=[...(state.recognitionHistory||[])].reverse().find(h=>h.regionId===region.id)?.applied||null;dom.recognitionCreateWalls.checked=result.walls.length>0&&(previous?.walls??true);dom.recognitionCreateSpaces.checked=result.spaces.length>0&&(previous?.spaces??false);dom.recognitionCreateDoors.checked=result.doors.length>0&&(previous?.doors??false);dom.recognitionCreateStairs.checked=result.stairs.length>0&&(previous?.stairs??false);for(const [kind,box]of [['walls',dom.recognitionCreateWalls],['spaces',dom.recognitionCreateSpaces],['doors',dom.recognitionCreateDoors],['stairs',dom.recognitionCreateStairs]])box.disabled=!result[kind].length;dom.recognitionApplyBtn.disabled=result.safetyExceeded;dom.recognitionBackdrop.hidden=false;installRecognitionDiagnostics(result,region);render();
+  function beginReferenceRecognition110(refId){
+    const ref=state.references.find(item=>item.id===refId);
+    if(!modules.rasterRecognition||state.toolset!=='plan'||!ref||Number(ref.rotation||0)!==0||!['image','pdf'].includes(ref.type)||ref.visible===false||ref.floorId&&ref.floorId!==state.activeFloorId||modules.planVersions?.enabled(state)&&modules.planVersions.readonly(state)||modules.planBackgrounds?.enabled(state)&&protectedPlanReference(ref)){setCommandStatus(t('recognition.referenceUnavailable'),'error');return false;}
+    beginCalibration(refId,{preferSelection:false});if(!state.calibration)return false;
+    state.calibration.referenceRecognition110=true;state.calibration.referenceData110=ref.dataUrl;state.calibration.referenceToken110=referenceRecognitionToken110(ref);return true;
+  }
+  function referenceRecognitionToken110(ref){return{dataUrl:ref.dataUrl,type:ref.type,width:ref.width,height:ref.height,scale:ref.scale,origin:JSON.stringify(ref.origin),clip:JSON.stringify(ref.clip||null)};}
+  function referenceRecognitionCurrent110(profile,token){const ref=state.references.find(item=>item.id===profile.referenceId);if(!ref||!token)return false;const current=referenceRecognitionToken110(ref);return ref.visible!==false&&Object.keys(token).every(key=>current[key]===token[key])&&(!ref.floorId||ref.floorId===state.activeFloorId);}
+  function referenceRecognitionError110(error){if(error?.name==='AbortError')return error;const message=String(error?.message||error),key=message.includes('dense-image')?'recognition.referenceDense':/segment-limit|raster-size/.test(message)?'recognition.referenceLimit':/calibration|profile|world-range/.test(message)?'recognition.referenceDistance':'recognition.referenceFailed';return new Error(t(key),{cause:error});}
+  async function recognizeReference110(ref,evidence){
+    if(!ref||!evidence||ref.dataUrl!==evidence.dataUrl)return false;
+    return runImportJob(async job=>{
+      try{
+      if(state.toolset!=='plan'||modules.planVersions?.enabled(state)&&modules.planVersions.readonly(state)||modules.planBackgrounds?.enabled(state)&&protectedPlanReference(ref))throw Error(t('recognition.referenceUnavailable'));
+      const token=referenceRecognitionToken110(ref),epoch=documentWriteEpoch,check=()=>{job.check();if(documentWriteEpoch!==epoch||state.references.find(item=>item.id===ref.id)!==ref||!referenceRecognitionCurrent110({referenceId:ref.id},token))throw new DOMException('Reference changed.','AbortError');};
+      check();job.progress(t('recognition.referenceProgress'),0,ref.name);let image=ref.image;
+      if(ref.type==='pdf'){const dpi=Math.min(120,2000*25.4/Math.max(ref.width,ref.height)),raster=await modules.outputDocument.pdfRaster(ref,ref.scale,{dpi});check();image=await loadImage(raster.dataUrl);}
+      else if(!image?.naturalWidth)image=await loadImage(ref.dataUrl);
+      check();const naturalWidth=image.naturalWidth,naturalHeight=image.naturalHeight,ratio=Math.min(1,2000/Math.max(naturalWidth,naturalHeight));
+      if(!Number.isFinite(ratio)||ratio<=0)throw Error('reference-recognition:raster-size');
+      const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.floor(naturalWidth*ratio));canvas.height=Math.max(1,Math.floor(naturalHeight*ratio));let raster;
+      try{const context=canvas.getContext('2d',{willReadFrequently:true});context.fillStyle='#fff';context.fillRect(0,0,canvas.width,canvas.height);context.drawImage(image,0,0,canvas.width,canvas.height);raster=context.getImageData(0,0,canvas.width,canvas.height);}finally{canvas.width=canvas.height=0;}
+      if(ref.clip){const clip=ref.clip;for(let y=0;y<raster.height;y++)for(let x=0;x<raster.width;x++){const localX=(x+.5)/raster.width*ref.width,localY=(1-(y+.5)/raster.height)*ref.height;if(localX<clip.minx||localX>clip.maxx||localY<clip.miny||localY>clip.maxy){const i=(y*raster.width+x)*4;raster.data[i]=raster.data[i+1]=raster.data[i+2]=raster.data[i+3]=255;}}}
+      const profile={version:1,method:'orthogonal-raster-v1',referenceId:ref.id,inputKind:ref.type,sourceHash:/^[a-f0-9]{64}$/.test(ref.sourceMeta?.hash||'')?ref.sourceMeta.hash:modules.planDrawings.hash(ref.dataUrl),page:Number(ref.page)||1,sourceSize:{width:ref.width,height:ref.height},rasterSize:{width:raster.width,height:raster.height},knownLengthMm:evidence.actualMm,localCalibration:evidence.localPoints.map(point=>({...point})),scale:ref.scale,origin:{...ref.origin},clip:ref.clip?{...ref.clip}:null};
+      modules.rasterRecognition.validateProfile(profile);
+      const minLengthPixels=Math.max(8,Math.min(2000,Math.ceil(250/(ref.width*ref.scale/raster.width)))),result=await modules.rasterRecognition.extract(raster,{signal:job.controller.signal,minLengthPixels,onProgress:value=>{check();job.progress(t('recognition.referenceProgress'),.2+value*.7,ref.name);}});check();
+      const primitives=modules.rasterRecognition.project(result,profile);if(!primitives.length){setCommandStatus(t('recognition.referenceNoLines'),'error');return false;}
+      const clip=profile.clip||{minx:0,miny:0,maxx:ref.width,maxy:ref.height},width=(clip.maxx-clip.minx)*ref.scale,height=(clip.maxy-clip.miny)*ref.scale,pad=Math.max(100,Math.max(width,height)*.1),regionId='scan-region-'+modules.planDrawings.hash([ref.id,state.activeFloorId]).slice(0,24),region={id:regionId,name:ref.name+' · '+t('recognition.referenceRegion'),minx:ref.origin.x+clip.minx*ref.scale-pad,miny:ref.origin.y+clip.miny*ref.scale-pad,maxx:ref.origin.x+clip.maxx*ref.scale+pad,maxy:ref.origin.y+clip.maxy*ref.scale+pad};
+      const detected=detectWallCandidates(region,{primitives,respectCadLayers:false});check();if(!detected.walls.length&&!detected.spaces.length&&!detected.stairs.length){setCommandStatus(t('recognition.referenceNoStructure'),'error');return false;}for(const kind of ['walls','doors','windows','stairs','spaces'])for(const candidate of detected[kind]||[])candidate.confidence=Math.min(.65,candidate.confidence||.65);
+      hideProgress();beginWallRecognition(region,{result:detected,referenceScan110:profile,referenceToken110:token,referenceFloorId110:state.activeFloorId,referenceDiagnostics110:{lines:primitives.length,threshold:result.threshold,foregroundRatio:result.foregroundRatio}});return Boolean(state.wallRecognitionPreview);
+      }catch(error){throw referenceRecognitionError110(error);}
+    });
+  }
+
+  function recognitionReviewContext110(reference){
+    const labels=[[dom.recognitionCreateSpaces?.parentElement?.querySelector('[data-i18n]'),'recognition.createSpaces','recognition.referenceSpaces'],[dom.recognitionBackdrop?.querySelector?.('.recognition-note'),'recognition.note','recognition.referenceNote'],[dom.recognitionApplyBtn,'recognition.apply','recognition.referenceApply']];
+    for(const [element,normal,scan]of labels){if(!element)continue;const key=reference?scan:normal;if(element.dataset)element.dataset.i18n=key;element.textContent=t(key);}
+  }
+  function beginWallRecognition(region,options={}){
+    if(!region)return;if(modules.planVersions?.enabled(state)&&modules.planVersions.readonly(state)){setCommandStatus(i18n.language==='ko'?'과거 도면은 변경 도면으로 복제한 뒤 인식해 주세요.':'Create a change drawing before recognizing a historical drawing.','error');return;}const result=options.result||detectWallCandidates(region);if(!result.walls.length&&!result.spaces.length&&!result.stairs.length){alert(t('recognition.none'));return;}state.selectedRegionId=region.id;state.wallRecognitionPreview={regionId:region.id,projectId:state.projectId,sourceFloorId:state.activeFloorId,sourceEpoch:documentWriteEpoch,...result,...(options.referenceScan110?{referenceScan110:structuredClone(options.referenceScan110),referenceToken110:options.referenceToken110,referenceFloorId110:options.referenceFloorId110,referenceRegion110:{...region},referenceDiagnostics110:options.referenceDiagnostics110}:{} )};recognitionReviewContext110(Boolean(options.referenceScan110));dom.recognitionTitle.textContent=t('recognition.title');dom.recognitionCopy.textContent=options.referenceScan110?t('recognition.referenceCopy',{name:region.name}):t('recognition.copy',{name:region.name});dom.recognitionStats.textContent=t('recognition.stats',{walls:result.walls.length.toLocaleString(),lines:result.lines.length.toLocaleString()})+(result.truncated?` · ${t('recognition.truncated')}`:'');
+    for(const [kind,key] of [['walls','recognition.wallsCount'],['spaces','recognition.spacesCount'],['doors','recognition.doorsCount'],['windows','recognition.windowsCount'],['stairs','recognition.stairsCount']]){const count=result[kind].length,el=dom.recognitionCountEls?.[kind];if(el)el.textContent=t(key,{count:count.toLocaleString()});}const previous=[...(state.recognitionHistory||[])].reverse().find(h=>h.regionId===region.id&&(options.referenceScan110?h.referenceScan110?.referenceId===options.referenceScan110.referenceId:!h.referenceScan110))?.applied||null;dom.recognitionCreateWalls.checked=result.walls.length>0&&(previous?.walls??true);dom.recognitionCreateSpaces.checked=result.spaces.length>0&&(previous?.spaces??false);dom.recognitionCreateDoors.checked=result.doors.length>0&&(previous?.doors??false);dom.recognitionCreateWindows.checked=result.windows.length>0&&(previous?.windows??false);dom.recognitionCreateStairs.checked=result.stairs.length>0&&(previous?.stairs??false);for(const [kind,box]of [['walls',dom.recognitionCreateWalls],['spaces',dom.recognitionCreateSpaces],['doors',dom.recognitionCreateDoors],['windows',dom.recognitionCreateWindows],['stairs',dom.recognitionCreateStairs]])box.disabled=!result[kind].length;dom.recognitionApplyBtn.disabled=result.safetyExceeded;dom.recognitionBackdrop.hidden=false;installRecognitionDiagnostics(result,region);render();
   }
   function installRecognitionDiagnostics(result,region){
     document.getElementById('recognitionGeometryReview')?.remove();const box=document.createElement('details');box.id='recognitionGeometryReview';const title=document.createElement('summary');title.textContent=i18n.language==='ko'?'원본·경계 진단 · 보기 전용':'Source/boundary diagnostics · read-only';box.append(title);const data=modules.structuralAlignment.diagnostics(result.walls,result.lines),summary=document.createElement('p');summary.textContent=(i18n.language==='ko'?`동일 원본 선 ${data.sourceDuplicateLines} · 중복 벽 후보 ${data.duplicateWallCandidates} · 1~30mm 끝점 간격 ${data.nearEndpointGaps.length} · T 접합 근접 ${data.nearTJunctions.length}. 오인식 확정값이 아니라 검토 단서이며 원본은 바뀌지 않습니다.`:`Duplicate source lines ${data.sourceDuplicateLines} · duplicate walls ${data.duplicateWallCandidates} · 1–30mm endpoint gaps ${data.nearEndpointGaps.length} · near T junctions ${data.nearTJunctions.length}. Review clues, not certified detection errors; no mutation.`);box.append(summary);if(state.objects.some(o=>o.type==='space'&&o.sourceRegionId===region.id)){const note=document.createElement('p');note.textContent=i18n.language==='ko'?'기존 공간의 형상이나 경계가 달라지면 기존 공간과 UUID를 유지합니다. 겹치는 새 공간 후보는 자동 적용하지 않으므로 분할·병합은 직접 검토해 주세요.':'Existing spaces and UUIDs are retained when boundaries change. Overlapping new space proposals are not applied automatically; review splits and merges manually.';box.append(note);}if(result.diagnostics109){const note=document.createElement('p'),diagnostics=result.diagnostics109;note.textContent=i18n.language==='ko'?`문 호 전처리 · 중복 ${diagnostics.duplicateLines}개 · 2mm 이내 연속 조각 ${diagnostics.joinedFragments}개. 신뢰도는 기하 규칙의 검토 점수이며 실측 정확도가 아닙니다.`:`Door-arc preprocessing · ${diagnostics.duplicateLines} duplicates · ${diagnostics.joinedFragments} fragment joins within 2 mm. Confidence is a geometric review score, not measured accuracy.`;box.append(note);}if(!Number.isInteger(state.dxfArchive?.unitCode)||state.dxfArchive.unitCode===0){const note=document.createElement('p');note.textContent=i18n.language==='ko'?'원본의 길이 단위 선언을 확인할 수 없습니다. 현재 mm 좌표를 유지하므로 알려진 실제 치수와 배율을 비교해 주세요.':'The source length unit declaration is unavailable. Current millimetre coordinates are retained; verify the scale against a known dimension.';box.append(note);}const legacy=state.objects.filter(o=>o.recognizedFromCad&&o.sourceRegionId===region.id&&!o.recognitionExactBaseline).length;if(legacy){const note=document.createElement('p');note.textContent=i18n.language==='ko'?`이전 버전 인식 결과 ${legacy}개는 미세한 수동 수정 여부를 확인할 수 없어 유지합니다. 갱신이 필요하면 기존 Plan 결과와 후보를 비교해 필요한 대상을 직접 수정하세요.`:`${legacy} legacy recognition objects have no exact edit baseline and are retained. Compare existing Plan results with the proposals and edit the intended objects manually.`;box.append(note);}const button=document.createElement('button');button.type='button';button.textContent=i18n.language==='ko'?'공유 기하 분석으로 폐곡선 단서 보기':'Review enclosure clues with shared geometry analysis';button.onclick=async()=>{const preview=state.wallRecognitionPreview,project=state.projectId;button.disabled=true;try{const objects=result.lines.slice(0,30000).map(o=>({id:o.id,type:'cadLine',a:o.a,b:o.b,cadLayer:o.layer})),floors=await modules.structuralExchange.worker('extract',[{id:region.id,name:region.name,objects}]);if(preview!==state.wallRecognitionPreview||project!==state.projectId)return;summary.textContent+=(i18n.language==='ko'?` · 폐곡선/기둥 모양 후보 ${floors[0].candidates.length}개(최대30,000선 분석). 반복해도 구조 의미를 확정하지 않습니다.`:` · ${floors[0].candidates.length} enclosure/column-like clues (up to30,000lines). Repetition does not certify structural meaning.`);}catch(e){summary.textContent=String(e.message||e);}finally{button.disabled=false;}};box.append(button);dom.recognitionStats.after(box);
@@ -5256,15 +7050,17 @@
     if(!o)return'none';
     if(o.type==='wall')return candidateSignature(o);
     if(o.type==='door')return`D:${[...(o.recognitionSourceIds||[])].sort().join(',')}:${Math.round((o.t??.5)*1000)}:${Math.round((o.width||0)/5)}:${o.doorType||'hingedSingle'}:${o.hinge||'start'}:${doorSwingSide(o)}:${o.slideDirection===-1?-1:1}`;
+    if(o.type==='window')return`W:${[...(o.recognitionSourceIds||[])].sort().join(',')}:${Number(o.t??.5)}:${Number(o.width||0)}`;
     if(o.type==='stair')return`S:${[...(o.recognitionSourceIds||[])].sort().join(',')}:${Number(o.treadCount)||0}:${polygonRecognitionSignature(o.polygon)}`;
     if(o.type==='space')return`P:${polygonRecognitionSignature(o.polygon)}`;
     return`${o.type||'object'}:${o.id||''}`;
   }
-  function stampRecognitionBaseline(o){o.recognitionBaselineSignature=recognitionObjectSignature(o);o.recognitionExactBaseline=modules.structuralAlignment.exactRecognitionSignature(o);return o;}
+  function stampRecognitionBaseline(o){const capture=state.wallRecognitionPreview?.referenceScan110;if(capture&&o.sourceRegionId===state.wallRecognitionPreview.regionId)o.recognitionReference110=structuredClone(capture);o.recognitionBaselineSignature=recognitionObjectSignature(o);o.recognitionExactBaseline=modules.structuralAlignment.exactRecognitionSignature(o);return o;}
   function doorCandidateEquivalentToObject(o,c){if(!o||!c)return false;if(sourceIdOverlapRatio(o.recognitionSourceIds,c.sourceIds)<.5)return false;const widthTol=Math.max(30,Math.max(Number(o.width)||0,Number(c.width)||0)*.08);return Math.abs((o.t??.5)-(c.t??.5))<=.03&&Math.abs((Number(o.width)||0)-(Number(c.width)||0))<=widthTol&&(o.doorType||'hingedSingle')===(c.doorType||'hingedSingle')&&(o.hinge||'start')===(c.hinge||'start')&&doorSwingSide(o)===(c.hinge==='end'?-(c.swing===-1?-1:1):(c.swing===-1?-1:1));}
   function matchingDoorCandidateForObject(o,preview){let best=null,bestScore=0;for(const c of preview?.doors||[]){const score=sourceIdOverlapRatio(o.recognitionSourceIds,c.sourceIds);if(score>bestScore){best=c;bestScore=score;}}return bestScore>=.5?best:null;}
   function recognizedObjectIsAutoOwned(o,regionId,preview,wallBaselines){
     if(!o?.recognizedFromCad||o.sourceRegionId!==regionId||o.recognitionDetached)return false;
+    if(preview?.referenceScan110?o.recognitionReference110?.referenceId!==preview.referenceScan110.referenceId:Boolean(o.recognitionReference110))return false;
     // Older quantized baselines cannot distinguish a tiny manual edit from automatic geometry.
     // Keep legacy Plan results unless exact ownership evidence was recorded by this build.
     if(!o.recognitionExactBaseline)return false;
@@ -5280,7 +7076,21 @@
   function findExistingDoorForCandidate(c,wallId,floorId,regionId){return state.objects.find(o=>o.type==='door'&&(!floorId||o.floorId===floorId)&&(!regionId||!o.sourceRegionId||o.sourceRegionId===regionId)&&((o.wallId===wallId&&Math.abs((o.t??.5)-(c.t??.5))<.045&&Math.abs((o.width||0)-(c.width||0))<Math.max(60,(c.width||0)*.12))||sourceIdOverlapRatio(o.recognitionSourceIds,c.sourceIds)>=.65))||null;}
 
 
-  function recognitionPolygonKey109(polygon){return(polygon||[]).map(point=>[point.x.toFixed(6),point.y.toFixed(6)].join(',')).sort().join('|');}
+  function recognitionPolygonKey109(polygon){
+    const points=(polygon||[]).map(point=>[point.x.toFixed(6),point.y.toFixed(6)].join(','));
+    while(points.length>1&&points.at(-1)===points[0])points.pop();
+    // Canonical cyclic order preserves edges; sorting vertices would equate a
+    // proper room boundary with a crossing ring made from the same point set.
+    const rotation=values=>{
+      const n=values.length;let i=0,j=1,k=0;
+      while(i<n&&j<n&&k<n){
+        const a=values[(i+k)%n],b=values[(j+k)%n];if(a===b){k++;continue;}
+        if(a>b){i+=k+1;if(i===j)i++;}else{j+=k+1;if(i===j)j++;}k=0;
+      }
+      const start=Math.min(i,j);return values.slice(start).concat(values.slice(0,start)).join('|');
+    };
+    const forward=rotation(points),reverse=rotation([...points].reverse());return forward<reverse?forward:reverse;
+  }
   function recognitionSpacesOverlap109(first,second){
     const interior=(point,polygon)=>pointInPolygon(point,polygon)&&polygon.every((a,index)=>projectPointToSegment(point,a,polygon[(index+1)%polygon.length]).distance>.01);
     if(first.some(point=>interior(point,second))||second.some(point=>interior(point,first)))return true;
@@ -5297,7 +7107,7 @@
     const referenceKey=ids=>[...(ids||[])].sort().join('|');
     const matched=previous.find(object=>{
       if(object.type!==candidate.type||used.has(object.id))return false;
-      if(candidate.type==='door')return object.wallId===candidate.wallId&&sourceIdOverlapRatio(object.recognitionSourceIds,candidate.sourceIds)>=.8;
+      if(candidate.type==='door'||candidate.type==='window')return object.wallId===candidate.wallId&&sourceIdOverlapRatio(object.recognitionSourceIds,candidate.sourceIds)>=.8;
       if(polygonKey(object.polygon)!==polygonKey(candidate.polygon))return false;
       if(candidate.type==='space')return referenceKey(object.wallIds)===referenceKey(candidate.wallIds);
       return sourceIdOverlapRatio(object.recognitionSourceIds,candidate.sourceIds)>=.8;
@@ -5306,16 +7116,27 @@
     return matched||null;
   }
 
+  function recognitionOpeningOnHost109(candidate,source,host){
+    if(!source||!host||(source.geometry==='arc')!==(host.geometry==='arc'))return null;
+    const point=candidateWallPointAt(source,candidate.t),projection=candidateWallProjectPoint(point,host),from=candidateWallTangentAt(source,candidate.t),to=candidateWallTangentAt(host,projection.t),dot=from.ux*to.ux+from.uy*to.uy,total=candidateWallLength(host),half=candidate.width/Math.max(1,total)/2;
+    if(Math.abs(dot)<Math.cos(rad(2))||projection.distance>Math.max(20,Math.min(60,(host.thickness||150)*.25))||projection.t-half<-.001||projection.t+half>1.001)return null;
+    const sameAxis=source.a.x===host.a.x&&source.a.y===host.a.y&&source.b.x===host.b.x&&source.b.y===host.b.y&&(source.geometry!=='arc'||source.radius===host.radius&&source.startAngle===host.startAngle&&source.sweep===host.sweep&&source.center.x===host.center.x&&source.center.y===host.center.y);
+    return{...candidate,t:sameAxis?candidate.t:projection.t,...(candidate.hinge&&dot<0?{hinge:candidate.hinge==='end'?'start':'end'}:{})};
+  }
+
   function applyWallRecognition(){
-    const p=state.wallRecognitionPreview,region=state.drawingRegions.find(r=>r.id===p?.regionId);if(!p||!region)return cancelWallRecognition();if(p.safetyExceeded){alert(t('recognition.safetyExceeded'));return;}
+    const p=state.wallRecognitionPreview;let region=state.drawingRegions.find(r=>r.id===p?.regionId);if(p?.referenceScan110){modules.rasterRecognition.validateProfile(p.referenceScan110);if(!referenceRecognitionCurrent110(p.referenceScan110,p.referenceToken110)||p.referenceFloorId110!==state.activeFloorId){setCommandStatus(t('recognition.referenceStale'),'error');return;}region=p.referenceRegion110;}if(!p||!region)return cancelWallRecognition();if(p.safetyExceeded){alert(t('recognition.safetyExceeded'));return;}
     if(p.projectId&&p.projectId!==state.projectId||p.sourceFloorId&&p.sourceFloorId!==state.activeFloorId||p.sourceEpoch!=null&&p.sourceEpoch!==documentWriteEpoch||modules.planVersions?.enabled(state)&&modules.planVersions.readonly(state)){setCommandStatus(i18n.language==='ko'?'도면이 바뀌었습니다. 자동 인식을 다시 실행하세요.':'Drawing changed. Run recognition again.','error');return;}
-    const createWalls=dom.recognitionCreateWalls?.checked!==false,createDoors=dom.recognitionCreateDoors?.checked!==false,createStairs=dom.recognitionCreateStairs?.checked!==false,createSpaces=dom.recognitionCreateSpaces?.checked!==false;
-    if(!createWalls&&!createDoors&&!createStairs&&!createSpaces)return cancelWallRecognition();
+    const createWalls=dom.recognitionCreateWalls?.checked!==false,createDoors=dom.recognitionCreateDoors?.checked!==false,createStairs=dom.recognitionCreateStairs?.checked!==false,createSpaces=dom.recognitionCreateSpaces?.checked!==false,createWindows=dom.recognitionCreateWindows?.checked===true;
+    if(!createWalls&&!createDoors&&!createStairs&&!createSpaces&&!createWindows)return cancelWallRecognition();
+    const referenceFloor=p.referenceScan110&&state.floors.find(floor=>floor.id===p.referenceFloorId110);if(p.referenceScan110&&!referenceFloor)return;
+    if(p.referenceScan110&&modules.planVersions?.enabled(state)&&!allowPlanVersionEdit(state.objects.filter(o=>o.floorId===referenceFloor.id&&o.recognitionReference110?.referenceId===p.referenceScan110.referenceId).map(o=>o.id),{creation:true}))return;
     pushHistory();
-    const floor=ensureFloorForRegion(region);state.activeFloorId=floor.id;
+    if(p.referenceScan110){const old=state.drawingRegions.find(item=>item.id===region.id);if(old)Object.assign(old,region);else state.drawingRegions.push({...region});}
+    const floor=referenceFloor||ensureFloorForRegion(region);state.activeFloorId=floor.id;
     const wallBaselines=recognitionBaselineWallSignatures(region.id),regionRecognized=state.objects.filter(o=>isSemanticObject(o)&&o.recognizedFromCad&&o.sourceRegionId===region.id&&(!o.floorId||o.floorId===floor.id));
     const autoOwnedIds=new Set(regionRecognized.filter(o=>recognizedObjectIsAutoOwned(o,region.id,p,wallBaselines)).map(o=>o.id));
-    const enabledTypes=new Set([...(createDoors?['door']:[]),...(createStairs?['stair']:[]),...(createSpaces?['space']:[])]);
+    const enabledTypes=new Set([...(createDoors?['door']:[]),...(createWindows?['window']:[]),...(createStairs?['stair']:[]),...(createSpaces?['space']:[])]);
     const protectedWallIds=new Set();
     for(const o of state.objects){if(!autoOwnedIds.has(o.id)||!enabledTypes.has(o.type))for(const id of [o.wallId,...(o.wallIds||[])].filter(Boolean))protectedWallIds.add(id);}
 
@@ -5323,14 +7144,15 @@
     // doors/stairs/spaces are removed first. User-created or manually changed objects stay.
     state.objects=state.objects.filter(o=>!(autoOwnedIds.has(o.id)&&enabledTypes.has(o.type)));
 
+    let skippedOpenings109=0;
     const reusedRecognitionIds=new Set(),previousAutomatic=regionRecognized.filter(o=>autoOwnedIds.has(o.id));
     const wallMap=new Map(),usedWallIds=new Set(),newWallIds=new Set(),oldAutoWallIds=new Set(regionRecognized.filter(o=>o.type==='wall'&&autoOwnedIds.has(o.id)).map(o=>o.id));
-    const mapExistingWall=(c)=>{const matched=recognizedWallSourceMatch(c,region.id)||findWallCandidateDuplicateExisting(c,region.id,floor.id);if(matched){matched.floorId=floor.id;wallMap.set(c.id,matched.id);usedWallIds.add(matched.id);}return matched;};
+    const mapExistingWall=(c)=>{const matched=recognizedWallSourceMatch(c,region.id)||findWallCandidateDuplicateExisting(c,p.referenceScan110?null:region.id,floor.id);if(matched){matched.floorId=floor.id;wallMap.set(c.id,matched.id);usedWallIds.add(matched.id);}return matched;};
 
     if(createWalls){
       for(const c of p.walls){
         const matched=mapExistingWall(c);
-        if(matched){if(autoOwnedIds.has(matched.id)){refreshRecognizedWallFromCandidate(matched,c);matched.recognizedFromCad=true;matched.sourceRegionId=region.id;matched.floorId=floor.id;stampRecognitionBaseline(matched);}continue;}
+        if(matched){if(autoOwnedIds.has(matched.id)&&!protectedWallIds.has(matched.id)){refreshRecognizedWallFromCandidate(matched,c);matched.recognizedFromCad=true;matched.sourceRegionId=region.id;matched.floorId=floor.id;stampRecognitionBaseline(matched);}continue;}
         const w={id:uid('wall'),type:'wall',layerId:'walls',a:{...c.a},b:{...c.b},thickness:Math.round(c.thickness/5)*5,geometry:c.geometry==='arc'?'arc':'straight',attachments:{},recognizedFromCad:true,sourceRegionId:region.id,recognitionSourceIds:[...(c.sourceIds||[])],recognitionConfidence:c.confidence||null,floorId:floor.id};
         if(c.geometry==='arc'){w.center={...c.center};w.radius=c.radius;w.startAngle=c.startAngle;w.sweep=c.sweep;}
         stampRecognitionBaseline(w);state.objects.push(w);newWallIds.add(w.id);wallMap.set(c.id,w.id);usedWallIds.add(w.id);
@@ -5338,19 +7160,27 @@
     }else{
       // Even with automatic walls disabled, preserve mapping to every retained wall
       // so a user can keep those walls without creating duplicate geometry.
-      for(const c of p.walls){const matched=recognizedWallSourceMatch(c,region.id)||findWallCandidateDuplicateExisting(c,region.id,floor.id);if(matched){wallMap.set(c.id,matched.id);usedWallIds.add(matched.id);}}
+      for(const c of p.walls){const matched=recognizedWallSourceMatch(c,region.id)||findWallCandidateDuplicateExisting(c,p.referenceScan110?null:region.id,floor.id);if(matched){wallMap.set(c.id,matched.id);usedWallIds.add(matched.id);}}
     }
 
     const removeWallIds=new Set();for(const id of oldAutoWallIds)if(createWalls&&!usedWallIds.has(id)&&!protectedWallIds.has(id))removeWallIds.add(id);
     if(removeWallIds.size)state.objects=state.objects.filter(o=>!removeWallIds.has(o.id));
 
-    if(createDoors){for(const c of p.doors||[]){const wallId=wallMap.get(c.wallCandidateId);if(!wallId)continue;if(findExistingDoorForCandidate(c,wallId,floor.id,region.id))continue;const prior=matchingRecognitionInstance109(previousAutomatic,reusedRecognitionIds,{type:'door',wallId,...c});const o={...(prior||{}),id:prior?.id||uid('door'),type:'door',layerId:'doors',wallId,t:c.t,width:c.width,doorType:c.doorType||'hingedSingle',hinge:c.hinge||'start',swing:c.swing||1,swingSide:(c.hinge==='end'?-(c.swing===-1?-1:1):(c.swing===-1?-1:1)),slideDirection:1,recognizedFromCad:true,sourceRegionId:region.id,recognitionSourceIds:[...(c.sourceIds||[])],recognitionConfidence:c.confidence||null,floorId:floor.id};stampRecognitionBaseline(o);state.objects.push(o);}}
+    if(createDoors){for(let c of p.doors||[]){const wallId=wallMap.get(c.wallCandidateId);if(!wallId)continue;if(findExistingDoorForCandidate(c,wallId,floor.id,p.referenceScan110?null:region.id))continue;const opening=recognitionOpeningOnHost109(c,p.walls.find(w=>w.id===c.wallCandidateId),state.objects.find(w=>w.id===wallId));if(!opening){skippedOpenings109++;continue;}c=opening;const prior=matchingRecognitionInstance109(previousAutomatic,reusedRecognitionIds,{type:'door',wallId,...c});const o={...(prior||{}),id:prior?.id||uid('door'),type:'door',layerId:'doors',wallId,t:c.t,width:c.width,doorType:c.doorType||'hingedSingle',hinge:c.hinge||'start',swing:c.swing||1,swingSide:(c.hinge==='end'?-(c.swing===-1?-1:1):(c.swing===-1?-1:1)),slideDirection:1,recognizedFromCad:true,sourceRegionId:region.id,recognitionSourceIds:[...(c.sourceIds||[])],recognitionConfidence:c.confidence||null,floorId:floor.id};stampRecognitionBaseline(o);state.objects.push(o);}}
+    if(createWindows){for(let candidate of p.windows||[]){
+      const wallId=wallMap.get(candidate.wallCandidateId);if(!wallId)continue;
+      const existing=state.objects.some(object=>object.type==='window'&&object.floorId===floor.id&&(p.referenceScan110||!object.sourceRegionId||object.sourceRegionId===region.id)&&(sourceIdOverlapRatio(object.recognitionSourceIds,candidate.sourceIds)>=.65||object.wallId===wallId&&Math.abs((object.t??.5)-candidate.t)<.02&&Math.abs((object.width||0)-candidate.width)<60));
+      if(existing)continue;
+      const opening=recognitionOpeningOnHost109(candidate,p.walls.find(w=>w.id===candidate.wallCandidateId),state.objects.find(w=>w.id===wallId));if(!opening){skippedOpenings109++;continue;}candidate=opening;
+      const prior=matchingRecognitionInstance109(previousAutomatic,reusedRecognitionIds,{type:'window',wallId,...candidate}),object={...(prior||{}),id:prior?.id||uid('window'),type:'window',layerId:'windows',wallId,t:candidate.t,width:candidate.width,floorId:floor.id,recognizedFromCad:true,sourceRegionId:region.id,recognitionSourceIds:[...candidate.sourceIds],recognitionConfidence:candidate.confidence};
+      stampRecognitionBaseline(object);state.objects.push(object);
+    }}
     if(createStairs){for(const c of p.stairs||[]){if(state.objects.some(o=>o.type==='stair'&&o.floorId===floor.id&&!autoOwnedIds.has(o.id)&&(sourceIdOverlapRatio(o.recognitionSourceIds,c.sourceIds)>=.65||o.polygon?.length&&distance(polygonCentroid(o.polygon),polygonCentroid(c.polygon))<30&&Math.abs(Math.abs(polygonArea(o.polygon))-Math.abs(polygonArea(c.polygon)))/Math.max(1,Math.abs(polygonArea(c.polygon)))<.02)))continue;const prior=matchingRecognitionInstance109(previousAutomatic,reusedRecognitionIds,{type:'stair',...c});const o={...(prior||{}),id:prior?.id||uid('stair'),type:'stair',layerId:'stairs',stairType:'straight',polygon:c.polygon.map(q=>({...q})),axis:{...c.axis},axisBounds:{...c.axisBounds},treadCount:c.treadCount,recognizedFromCad:true,sourceRegionId:region.id,recognitionSourceIds:[...(c.sourceIds||[])],recognitionConfidence:c.confidence||null,floorId:floor.id};stampRecognitionBaseline(o);state.objects.push(o);}}
     if(createSpaces){for(const c of p.spaces||[]){const center=polygonCentroid(c.polygon),sameProtected=state.objects.some(o=>o.type==='space'&&o.floorId===floor.id&&!autoOwnedIds.has(o.id)&&o.polygon?.length&&recognitionSpacesOverlap109(o.polygon,c.polygon));if(sameProtected)continue;const wallIds=(c.wallIds||[]).map(id=>wallMap.get(id)).filter(Boolean);const prior=matchingRecognitionInstance109(previousAutomatic,reusedRecognitionIds,{...c,type:'space',wallIds});const o={...(prior||{}),id:prior?.id||uid('space'),type:'space',layerId:'spaces',spaceUuid:prior?.spaceUuid||makeStableUuid(),name:prior?.name||nextSpaceName(floor.id),spaceType:'unspecified',seed:polygonCentroid(c.polygon),polygon:c.polygon.map(q=>({...q})),wallIds,areaM2:c.area/1e6,managedAreaM2:null,managedAreaSource:null,areaMode:'calculated',manualAreaM2:null,invalid:false,recognizedFromCad:true,sourceRegionId:region.id,recognitionConfidence:c.confidence||null,floorId:floor.id};stampRecognitionBaseline(o);state.objects.push(o);}}
 
-    const mutableWallIds=new Set(createWalls?[...newWallIds,...oldAutoWallIds]:[]);repairPersistentPlanJunctions(floor.id,{mutableIds:mutableWallIds});for(const o of state.objects)if(o.type==='wall'&&mutableWallIds.has(o.id))stampRecognitionBaseline(o);
-    state.recognitionHistory.push({at:new Date().toISOString(),regionId:region.id,sourceLines:p.lines.length,sourceArcs:p.arcs?.length||0,walls:p.walls.length,spaces:p.spaces.length,doors:p.doors.length,stairs:p.stairs.length,thicknesses:p.thicknessClusters.map(x=>x.value),applied:{walls:createWalls,spaces:createSpaces,doors:createDoors,stairs:createStairs},accepted:{walls:createWalls?p.walls.map(candidateSignature):[],spaces:createSpaces?p.spaces.map(candidateSignature):[],doors:createDoors?p.doors.map(candidateSignature):[],stairs:createStairs?p.stairs.map(candidateSignature):[]}});
-    state.wallRecognitionPreview=null;dom.recognitionBackdrop.hidden=true;dom.recognitionApplyBtn.disabled=false;markDirty(true);rebuildObjectSnapIndex();openRegionInPlan(region);renderPrimaryPanel();renderProperties();render();
+    const mutableWallIds=new Set(createWalls?[...newWallIds,...oldAutoWallIds].filter(id=>!protectedWallIds.has(id)):[]);repairPersistentPlanJunctions(floor.id,{mutableIds:mutableWallIds});for(const o of state.objects)if(o.type==='wall'&&mutableWallIds.has(o.id))stampRecognitionBaseline(o);
+    state.recognitionHistory.push({at:new Date().toISOString(),regionId:region.id,...(p.referenceScan110?{referenceScan110:structuredClone(p.referenceScan110),referenceFloorId110:floor.id,referenceDiagnostics110:p.referenceDiagnostics110}:{}),sourceLines:p.lines.length,sourceArcs:p.arcs?.length||0,walls:p.walls.length,spaces:p.spaces.length,doors:p.doors.length,windows:(p.windows||[]).length,stairs:p.stairs.length,thicknesses:p.thicknessClusters.map(x=>x.value),applied:{walls:createWalls,spaces:createSpaces,doors:createDoors,windows:createWindows,stairs:createStairs},accepted:{walls:createWalls?p.walls.map(candidateSignature):[],spaces:createSpaces?p.spaces.map(candidateSignature):[],doors:createDoors?p.doors.map(candidateSignature):[],windows:createWindows?(p.windows||[]).map(candidateSignature):[],stairs:createStairs?p.stairs.map(candidateSignature):[]}});
+    state.wallRecognitionPreview=null;dom.recognitionBackdrop.hidden=true;dom.recognitionApplyBtn.disabled=false;markDirty(true);rebuildObjectSnapIndex();if(p.referenceScan110){switchToolset('plan',{skipMapping:true});updateAll();}else openRegionInPlan(region);renderPrimaryPanel();renderProperties();render();if(skippedOpenings109)setCommandStatus(t('recognition.openingsRetainedHost',{count:skippedOpenings109}),'error');
   }
 
 
@@ -5547,15 +7377,17 @@
         const matches=matchesFilter(layer,count);if(!matches&&!selectedLayers.has(layer))continue;
         shown++;
         if(!state.cadLayerVisibility.has(layer))state.cadLayerVisibility.set(layer,true);
-        const regionId=state.cadWorkRegionId,override=regionId?cadRegionLayerOverride(regionId,layer):null,hasOverride=override!=null,visible=cadLayerVisible(layer,regionId),row=document.createElement('div');
+        const regionId=state.cadWorkRegionId,override=regionId?cadRegionLayerOverride(regionId,layer):null,hasOverride=override!=null,row=document.createElement('div');
+        const on=override??cadGlobalLayerVisible(layer),frozen=cadLayerFrozen(layer);
         const filterForced=Boolean(!matches&&selectedLayers.has(layer));
-        row.className=`list-row cad-layer-row ${selectedLayers.has(layer)?'selected':''} ${filterForced?'filter-forced':''} ${hasOverride?(override?'override-on':'override-off'):''}`.trim();row.dataset.frozen=String(cadLayerFrozen(layer));if(cadLayerFrozen(layer))row.title=t('cad93.layer.frozenState');
+        row.className=`list-row cad-layer-row ${selectedLayers.has(layer)?'selected':''} ${filterForced?'filter-forced':''} ${hasOverride?(override?'override-on':'override-off'):''}`.trim();row.dataset.frozen=String(frozen);if(frozen)row.title=t('cad93.layer.frozenState');
         row.dataset.layer=layer;
 
         const eye=document.createElement('button');
         eye.className='eye-button';
-        configureVisibilityButton(eye,visible,'layer');
-        eye.addEventListener('click',e=>{e.stopPropagation();setCadLayerVisibilityUndoable(layer,!visible);});
+        configureVisibilityButton(eye,on,'layer');
+        if(frozen)eye.setAttribute('aria-description',t('cad93.layer.frozenState'));
+        eye.addEventListener('click',e=>{e.stopPropagation();setCadLayerVisibilityUndoable(layer,!on);});
 
         const main=document.createElement('div');main.className='row-main';
         const meta=String(count);
@@ -5694,6 +7526,7 @@
     const actions=document.createElement('div');actions.className='row-actions';
     if(r.type!=='linkedCadRegion'){
       const calibrate=document.createElement('button');calibrate.className='mini-action';calibrate.textContent=t('action.referenceDimension');calibrate.dataset.tooltipTitle=t('action.referenceDimension');calibrate.dataset.tooltipKey='tooltip.scaleReference';calibrate.addEventListener('click',e=>{e.stopPropagation();beginCalibration(r.id,{preferSelection:true});});actions.append(calibrate);
+      if(state.toolset==='plan'&&['pdf','image'].includes(r.type)){const recognize=document.createElement('button');recognize.className='mini-action';recognize.textContent=t('recognition.referenceAction');recognize.addEventListener('click',event=>{event.stopPropagation();beginReferenceRecognition110(r.id);});actions.append(recognize);}
       const reconnect=document.createElement('button');reconnect.className='mini-action';reconnect.textContent=t('reference.reconnect');reconnect.addEventListener('click',e=>{e.stopPropagation();beginReferenceReconnect(r);});actions.append(reconnect);
       const clip=document.createElement('button');clip.className='mini-action';clip.textContent=t(r.clip?'reference.reclip':'reference.clip');clip.addEventListener('click',e=>{e.stopPropagation();beginReferenceClip(r);});actions.append(clip);
       if(r.clip){const clear=document.createElement('button');clear.className='mini-action';clear.textContent=t('reference.clearClip');clear.addEventListener('click',e=>{e.stopPropagation();clearReferenceClip(r);});actions.append(clear);}
@@ -5726,11 +7559,41 @@
   function renderProperties(){queueSelectionInspector106();if(state.toolset==='plan'&&state.activeTool==='select')updateContextBar();dom.propertiesPanel.innerHTML='';const ids=selectionIds();if(state.toolset==='plan'&&modules.planVersions?.enabled(state)&&planVersionSession?.reason([...ids])){propertyText(t('property.status'),planVersionError(new Error('plan-versions:'+planVersionSession.reason([...ids]))));return;}if(state.toolset==='plan'&&ids.size)renderNatureProperties([...ids].map(id=>state.objects.find(o=>o.id===id)).filter(Boolean));if(ids.size>1){propertyText(t('property.selection'),t('value.objectsSelected',{count:ids.size}));if(state.toolset==='cad'){const objects=[...ids].map(id=>cadContext?.getById(id)||state.objects.find(o=>o.id===id)).filter(Boolean),cadObjects=objects.filter(o=>cadSourceKind(o)==='cad-source');const layers=new Set(cadObjects.map(cadLayerForObject));propertyText(t('property.layers'),layers.size?`${layers.size}`:'—');if(cadObjects.length===objects.length&&cadObjects.length){const options=cadKnownLayers().sort((a,b)=>a.localeCompare(b)).map(name=>({value:name,label:name}));const value=layers.size===1?[...layers][0]:'__mixed__';if(value==='__mixed__')options.unshift({value:'__mixed__',label:t('value.mixed')});propertySelect(t('property.layer'),value,options,v=>{if(v!=='__mixed__')reassignCadObjects(ids,v);});renderCadAppearanceProperties(cadObjects);const denied=cadObjects.find(o=>!cadPolicy(o.id,'modify').allowed);if(denied)propertyText(t('property.status'),cadPolicy(denied.id,'modify').reason==='locked-layer'?t('layer.locked'):t('cad.readOnly'));}else propertyText(t('property.status'),t('cad.readOnlySelection'));}return;}const onlyId=ids.size===1?[...ids][0]:state.selectedObjectId,obj=cadContext?.getById(onlyId)||state.objects.find(o=>o.id===onlyId);if(obj){state.selectedObjectId=obj.id;propertyText(t('property.type'),localizedObjectType(obj.type));if(state.toolset==='plan'&&isPlanGeometry(obj)){renderPlanGeometryProperties(obj);return;}if(obj.type==='component'){const asset=componentLibrary.resolve(obj);propertyText(t('component.asset'),asset?componentLibrary.label(asset,i18n.language):(obj.assetId||'—'));propertyText(t('component.category'),asset?componentLibrary.categoryLabel(asset.category,i18n.language):'—');propertyNumber(t('component.rotation'),Number(obj.rotation)||0,v=>{if(Number.isFinite(v))editComponent(obj,{rotation:((v%360)+360)%360},'rotation');},'°');if(asset){propertyNumber(t('component.width'),asset.width*Math.abs(Number(obj.scaleX)||1),v=>{if(Number.isFinite(v)&&v>0&&v<100000)editComponent(obj,{scaleX:Math.sign(obj.scaleX||1)*v/asset.width},'width');},'mm');propertyNumber(t('component.depth'),asset.depth*Math.abs(Number(obj.scaleY)||1),v=>{if(Number.isFinite(v)&&v>0&&v<100000)editComponent(obj,{scaleY:Math.sign(obj.scaleY||1)*v/asset.depth},'depth');},'mm');}propertyActions([...(asset&&componentLibrary.list().find(a=>a.previousId===asset.id)?[{label:i18n.language==='ko'?'새 형상으로 변경':'Use new geometry',run:()=>{const next=componentLibrary.list().find(a=>a.previousId===asset.id);editComponent(obj,{assetId:next.id,assetVersion:2,componentDefinition:structuredClone(next),scaleX:(Number(obj.scaleX)||1)*asset.width/next.width,scaleY:(Number(obj.scaleY)||1)*asset.depth/next.depth},'definition');}}]:[]),{label:t('component.rotate90'),run:()=>rotateComponent90(obj)},{label:t('component.mirrorX'),run:()=>mirrorComponent(obj,'x')},{label:t('component.mirrorY'),run:()=>mirrorComponent(obj,'y')},{label:t('action.duplicate'),run:()=>duplicateObject(obj)}]);return;}if(state.toolset==='cad'&&cadSourceKind(obj)!=='cad-source'){propertyText(t('property.status'),t('cad.planOverlayReadonly'));return;}
       if(state.toolset==='cad'&&obj.type!=='space'){const layer=cadLayerForObject(obj),sourceKind=cadSourceKind(obj);if(sourceKind==='cad-source'){propertySelect(t('property.layer'),layer,cadKnownLayers().sort((a,b)=>a.localeCompare(b)).map(name=>({value:name,label:name})),v=>reassignCadObjects([obj.id],v));propertyText(t('property.layerState'),cadLayerLocked(layer)?t('layer.locked'):t('layer.unlocked'));propertyActions([{label:cadLayerVisible(layer)?t('action.hideLayer'):t('action.showLayer'),run:()=>setCadLayerVisibilityUndoable(layer,!cadLayerVisible(layer))},{label:cadLayerLocked(layer)?t('layer.unlock'):t('layer.lock'),run:()=>setCadLayerLocked(layer,!cadLayerLocked(layer))},{label:t('action.soloLayer'),run:()=>soloLayer(layer)},{label:t('action.showInLayers'),run:()=>{state.layerRevealRequested=true;openInspector('primary',{object:obj});}}]);}else{propertyText(t('property.layer'),layer||'—');propertyText(t('property.status'),t('cad.planOverlayReadonly'));}}
       if(state.toolset==='cad'){renderCadAppearanceProperties([obj]);
-        if(obj.type==='cadText'){propertyText(t('annotation.textContent'),String(obj.text||'').replace(/\s*\n\s*/g,' / ').slice(0,120)||'—');propertyNumber(t('annotation.textHeight'),Number(obj.height)||180,v=>{if(v>0)editCadObject(obj,{height:v},'text-height');},'mm');if(obj.mtext||Number(obj.width)>0){if(obj.planRole||!obj.affine&&!modules.cadTextStyles.nativeColumns(obj))propertyNumber(t('annotation.textWidth'),Number(obj.width)||0,v=>{if(v>=0)editCadObject(obj,{width:v},'text-width');},'mm');else propertyText(t('annotation.textWidth'),String(Number(obj.width)||0)+' mm');}if(!obj.affine)propertySelect(t('textEditor.alignment'),obj.alignment||'left',['left','center','right'].map(value=>({value,label:t('textEditor.'+value)})),v=>editCadObject(obj,{alignment:v},'text-align'));if(obj.mtext&&!obj.planRole&&!obj.affine)propertySelect(i18n.language==='ko'?'문자 세로 정렬':'Vertical text alignment',String(obj.verticalAlignment??0),[0,1,2].map(value=>({value:String(value),label:(i18n.language==='ko'?['위','가운데','아래']:['Top','Middle','Bottom'])[value]})),v=>editCadObject(obj,{verticalAlignment:modules.cadPropertyWorkflows.edit(obj,{verticalAlignment:v}).verticalAlignment},'text-vertical-align'));else if(modules.cadTextStyles.textAttachmentSupported(obj))propertySelect(i18n.language==='ko'?'문자 세로 정렬':'Vertical text alignment',modules.cadPropertyWorkflows.value(obj,'textVerticalAlignment'),['baseline','bottom','middle','top'].map(value=>({value,label:(i18n.language==='ko'?{baseline:'기준선',bottom:'아래',middle:'가운데',top:'위'}:{baseline:'Baseline',bottom:'Bottom',middle:'Middle',top:'Top'})[value]})),v=>editCadObject(obj,{verticalAlignment:modules.cadPropertyWorkflows.edit(obj,{textVerticalAlignment:v}).verticalAlignment},'text-vertical-align'));propertyNumber(t('property.angle'),Number(obj.rotation)||0,v=>{if(Number.isFinite(v))editCadObject(obj,{rotation:v},'text-rotation');},'°');const face=modules.cadTextStyles.appearance(obj),L=(ko,en)=>i18n.language==='ko'?ko:en,override=patch=>editCadObject(obj,{textOverrides:cadTextOverridePatch101(obj,patch)},'TEXT OVERRIDE');propertyNumber(L('문자 폭 비율','Text width factor'),face.widthFactor,v=>{if(v>=.1&&v<=10)override({widthFactor:v});});propertyNumber(L('문자 기울기','Text oblique'),face.oblique,v=>{if(Number.isFinite(v)&&Math.abs(v)<=85)override({oblique:v});},'°');if(!obj.mtext){propertySelect(L('좌우 방향','Horizontal direction'),String(face.xDirection),[{value:'1',label:L('정방향','Forward')},{value:'-1',label:L('반대 방향','Backward')}],v=>override({backwards:v==='-1'}));propertySelect(L('상하 방향','Vertical direction'),String(face.yDirection),[{value:'1',label:L('정방향','Normal')},{value:'-1',label:L('상하 반전','Upside down')}],v=>override({upsideDown:v==='-1'}));}propertyActions([{label:t('annotation.editText'),run:()=>openAnnotationTextEditor(obj)},...(obj.textOverrides?[{label:L('문자 재정의 제거','Clear text overrides'),run:()=>editCadObject(obj,{textOverrides:null},'TEXT OVERRIDE CLEAR')}]:[])]);return;}
-        if(obj.type==='cadDxfRecord'){propertyText('DXF',obj.recordType);propertyText(t('property.status'),i18n.language==='ko'?'원본 보존 · 읽기 전용':'Source retained · read only');propertyText(i18n.language==='ko'?'처리 제한':'Limitation',obj.reason);return;}
-        if(modules.cadBlocks.is(obj)){propertyText(i18n.language==='ko'?'블록':'Block',obj.blockName);propertyText(t('property.start'),cadPointText({x:obj.matrix.tx,y:obj.matrix.ty}));const m=obj.matrix,sx=Math.hypot(m.a,m.b),sy=(m.a*m.d-m.b*m.c)/sx,angle=Math.atan2(m.b,m.a)*180/Math.PI;if(Math.abs(m.a*m.c+m.b*m.d)<1e-8*sx*Math.abs(sy)&&cadPolicy(obj.id,'modify').allowed){const change=(rotation,x,y)=>editCadObject(obj,{matrix:modules.cadBlocks.matrix({x:m.tx,y:m.ty},rotation,x,y)},'INSERT properties');propertyNumber(t('property.angle'),angle,v=>{if(Number.isFinite(v))change(v,sx,sy);},'°');propertyNumber('Scale X',sx,v=>{if(Number.isFinite(v)&&Math.abs(v)>1e-9)change(angle,v,sy);});propertyNumber('Scale Y',sy,v=>{if(Number.isFinite(v)&&Math.abs(v)>1e-9)change(angle,sx,v);});}propertyActions([{label:i18n.language==='ko'?'블록 정의 편집':'Edit block definition',run:()=>cadBlockUI.open(obj.blockName)},{label:'EXPLODE',run:()=>runCommand('EXPLODE')}]);return;}
-        if(obj.type==='cadLeader'){propertyText(t('annotation.textContent'),String(obj.text||'').replace(/\s*\n\s*/g,' / ').slice(0,120)||'—');propertyNumber(t('annotation.textHeight'),Number(obj.height)||140,v=>{if(v>0)editCadObject(obj,{height:v},'leader-height');},'mm');propertyNumber(t('annotation.textWidth'),Number(obj.width)||1000,v=>{if(v>=0)editCadObject(obj,{width:v},'leader-width');},'mm');const face=modules.cadTextStyles.appearance(obj),L=(ko,en)=>i18n.language==='ko'?ko:en,override=patch=>editCadObject(obj,{textOverrides:cadTextOverridePatch101(obj,patch)},'TEXT OVERRIDE');propertyNumber(L('문자 폭 비율','Text width factor'),face.widthFactor,v=>{if(v>=.1&&v<=10)override({widthFactor:v});});propertyNumber(L('문자 기울기','Text oblique'),face.oblique,v=>{if(Number.isFinite(v)&&Math.abs(v)<=85)override({oblique:v});},'°');if(!obj.mtext){propertySelect(L('좌우 방향','Horizontal direction'),String(face.xDirection),[{value:'1',label:L('정방향','Forward')},{value:'-1',label:L('반대 방향','Backward')}],v=>override({backwards:v==='-1'}));propertySelect(L('상하 방향','Vertical direction'),String(face.yDirection),[{value:'1',label:L('정방향','Normal')},{value:'-1',label:L('상하 반전','Upside down')}],v=>override({upsideDown:v==='-1'}));}propertyActions([{label:t('annotation.editText'),run:()=>openAnnotationTextEditor(obj)},...(obj.textOverrides?[{label:L('문자 재정의 제거','Clear text overrides'),run:()=>editCadObject(obj,{textOverrides:null},'TEXT OVERRIDE CLEAR')}]:[])]);return;}
-        if(obj.type==='cadHatch'){propertySelect(t('annotation.hatchPattern'),String(obj.pattern||'ANSI31'),[...new Set([String(obj.pattern||'ANSI31'),'ANSI31','CROSS','SOLID'])].map(value=>({value,label:value})),v=>editCadObject(obj,{pattern:v},'hatch-pattern'));if(String(obj.pattern||'ANSI31').toUpperCase()!=='SOLID'){propertyNumber(t('annotation.hatchAngle'),Number(obj.angle??45),v=>{if(Number.isFinite(v))editCadObject(obj,{angle:v},'hatch-angle');},'°');if(modules.cadHatchCurves.is(obj)){propertyNumber(i18n.language==='ko'?'패턴 기본 간격':'Pattern base spacing',Number(obj.spacingWorld)||160,v=>{if(v>0)editCadObject(obj,{spacingWorld:v},'hatch-spacing');},'mm');propertyNumber(i18n.language==='ko'?'패턴 축척':'Pattern scale',Number(obj.patternScale)||1,v=>{if(v>0)editCadObject(obj,{patternScale:v},'hatch-scale');});}else propertyNumber(t('annotation.hatchSpacing'),Number(obj.spacingPx)||16,v=>{if(v>=4)editCadObject(obj,{spacingPx:v},'hatch-spacing');},'px');}if(obj.sourceBoundaryId)propertyActions([{label:t('annotation.updateHatchBoundary'),run:()=>updateHatchFromBoundary(obj)}]);return;}
+        if(state.toolset==='cad'&&modules.cadTextStyles.paperTextEditable(obj))propertyNumber(t('annotation.paperTextHeight'),obj.paperTextHeight120??0,v=>setCadPaperTextHeight(obj,v),'mm');
+        const plotScales=modules.cadPlotAnnotationScales;
+        if(plotScales?.editable(obj)&&cadObjectModifiable(obj))
+          propertyTextInput(t('annotation.plotScales'),plotScales.format(obj),value=>{
+            if(!setCadPlotAnnotationScales(obj,value))renderProperties();
+          },{hint:t('annotation.plotScalesHint'),placeholder:t('annotation.plotScalesAll')});
+        if(obj.type==='cadText'){propertyText(t('annotation.textContent'),String(obj.text||'').replace(/\s*\n\s*/g,' / ').slice(0,120)||'—');propertyNumber(t('annotation.textHeight'),Number(obj.height)||180,v=>{if(v>0)editCadObject(obj,{height:v},'text-height');},'mm');if(obj.mtext||Number(obj.width)>0){if(obj.planRole||!obj.affine&&!modules.cadTextStyles.nativeColumns(obj))propertyNumber(t('annotation.textWidth'),Number(obj.width)||0,v=>{if(v>=0)editCadObject(obj,{width:v},'text-width');},'mm');else propertyText(t('annotation.textWidth'),String(Number(obj.width)||0)+' mm');}if(!obj.affine)propertySelect(t('textEditor.alignment'),obj.alignment||'left',['left','center','right'].map(value=>({value,label:t('textEditor.'+value)})),v=>editCadObject(obj,{alignment:v},'text-align'));if(obj.mtext&&!obj.planRole&&!obj.affine)propertySelect(i18n.language==='ko'?'문자 세로 정렬':'Vertical text alignment',String(obj.verticalAlignment??0),[0,1,2].map(value=>({value:String(value),label:(i18n.language==='ko'?['위','가운데','아래']:['Top','Middle','Bottom'])[value]})),v=>editCadObject(obj,{verticalAlignment:modules.cadPropertyWorkflows.edit(obj,{verticalAlignment:v}).verticalAlignment},'text-vertical-align'));else if(modules.cadTextStyles.textAttachmentSupported(obj))propertySelect(i18n.language==='ko'?'문자 세로 정렬':'Vertical text alignment',modules.cadPropertyWorkflows.value(obj,'textVerticalAlignment'),['baseline','bottom','middle','top'].map(value=>({value,label:(i18n.language==='ko'?{baseline:'기준선',bottom:'아래',middle:'가운데',top:'위'}:{baseline:'Baseline',bottom:'Bottom',middle:'Middle',top:'Top'})[value]})),v=>editCadObject(obj,{verticalAlignment:modules.cadPropertyWorkflows.edit(obj,{textVerticalAlignment:v}).verticalAlignment},'text-vertical-align'));propertyNumber(t('property.angle'),Number(obj.rotation)||0,v=>{if(Number.isFinite(v))editCadObject(obj,{rotation:v},'text-rotation');},'°');const face=modules.cadTextStyles.appearance(obj),L=(ko,en)=>i18n.language==='ko'?ko:en,override=patch=>editCadObject(obj,{textOverrides:cadTextOverridePatch101(obj,patch)},'TEXT OVERRIDE');if(obj.mtext&&!obj.planRole&&!obj.affine&&!modules.cadTextStyles.nativeColumns(obj)){if(obj.dxf?.raw?.some(p=>p[0]===0&&p[1]==='MTEXT')&&Number(obj.dxf.raw.find(p=>p[0]===73)?.[1]??1)===1)propertyText(L('원본 줄간격','Source line spacing'),L('최소 간격 · 값을 입력하면 정확 간격으로 변경','At least · entering a value changes it to Exact'));propertyNumber(L('문자 줄간격','Text line spacing'),modules.cadTextStyles.lineSpacing(obj),value=>setMtextLineSpacing(obj,value),L('배','×'));}propertyNumber(L('문자 폭 비율','Text width factor'),face.widthFactor,v=>{if(v>=.1&&v<=10)override({widthFactor:v});});propertyNumber(L('문자 기울기','Text oblique'),face.oblique,v=>{if(Number.isFinite(v)&&Math.abs(v)<=85)override({oblique:v});},'°');if(!obj.mtext){propertySelect(L('좌우 방향','Horizontal direction'),String(face.xDirection),[{value:'1',label:L('정방향','Forward')},{value:'-1',label:L('반대 방향','Backward')}],v=>override({backwards:v==='-1'}));propertySelect(L('상하 방향','Vertical direction'),String(face.yDirection),[{value:'1',label:L('정방향','Normal')},{value:'-1',label:L('상하 반전','Upside down')}],v=>override({upsideDown:v==='-1'}));}propertyActions([{label:t('annotation.editText'),run:()=>openAnnotationTextEditor(obj)},...(obj.textOverrides?[{label:L('문자 재정의 제거','Clear text overrides'),run:()=>editCadObject(obj,{textOverrides:null},'TEXT OVERRIDE CLEAR')}]:[])]);return;}
+        if(obj.type==='cadDxfRecord'){
+          const attributes=cadAttributeFields(obj),ko=i18n.language==='ko';
+          propertyText('DXF',obj.recordType);
+          propertyText(t('property.status'),attributes.length?(ko?'속성값 편집 가능':'Attribute values editable'):(ko?'원본 보존 · 읽기 전용':'Source retained · read only'));
+          if(attributes.length)propertyActions([{label:ko?'블록 속성값 편집':'Edit block attribute values',run:()=>runCommand('ATTEDIT')}]);
+          else propertyText(ko?'처리 제한':'Limitation',obj.reason);
+          return;
+        }
+        if(modules.cadBlocks.is(obj)){
+          const ko=i18n.language==='ko';
+          propertyText(ko?'블록':'Block',obj.blockName);
+          propertyText(t('property.start'),cadPointText({x:obj.matrix.tx,y:obj.matrix.ty}));
+          const m=obj.matrix,sx=Math.hypot(m.a,m.b),sy=(m.a*m.d-m.b*m.c)/sx,angle=Math.atan2(m.b,m.a)*180/Math.PI;
+          if(Math.abs(m.a*m.c+m.b*m.d)<1e-8*sx*Math.abs(sy)&&cadPolicy(obj.id,'modify').allowed){
+            const change=(rotation,x,y)=>editCadObject(obj,{matrix:modules.cadBlocks.matrix({x:m.tx,y:m.ty},rotation,x,y)},'INSERT properties');
+            propertyNumber(t('property.angle'),angle,v=>{if(Number.isFinite(v))change(v,sx,sy);},'°');
+            propertyNumber('Scale X',sx,v=>{if(Number.isFinite(v)&&Math.abs(v)>1e-9)change(angle,v,sy);});
+            propertyNumber('Scale Y',sy,v=>{if(Number.isFinite(v)&&Math.abs(v)>1e-9)change(angle,sx,v);});
+          }
+          const actions=[{label:ko?'블록 정의 편집':'Edit block definition',run:()=>cadBlockUI.open(obj.blockName)},
+            {label:'EXPLODE',run:()=>runCommand('EXPLODE')}];
+          if(cadAttributeFields(obj).length)
+            actions.push({label:ko?'블록 속성값 편집':'Edit block attribute values',run:()=>runCommand('ATTEDIT')});
+          propertyActions(actions);return;
+        }
+        if(obj.type==='cadLeader'){propertyText(t('annotation.textContent'),String(obj.text||'').replace(/\s*\n\s*/g,' / ').slice(0,120)||'—');propertyNumber(t('annotation.textHeight'),Number(obj.height)||140,v=>{if(v>0)editCadObject(obj,{height:v},'leader-height');},'mm');propertyNumber(t('annotation.textWidth'),Number(obj.width)||1000,v=>{if(v>=0)editCadObject(obj,{width:v},'leader-width');},'mm');const face=modules.cadTextStyles.appearance(obj),L=(ko,en)=>i18n.language==='ko'?ko:en,override=patch=>editCadObject(obj,{textOverrides:cadTextOverridePatch101(obj,patch)},'TEXT OVERRIDE');if(modules.cadLeaderAnnotation.captionEditable(obj))propertyNumber(L('본문 줄간격','Caption line spacing'),modules.cadLeaderAnnotation.lineSpacing(obj),value=>setLeaderLineSpacing(obj,value),L('배','×'));else propertyText(L('본문 줄간격','Caption line spacing'),L('원본 주석 참조 · 읽기 전용','Original annotation reference · read only'));propertyNumber(L('문자 폭 비율','Text width factor'),face.widthFactor,v=>{if(v>=.1&&v<=10)override({widthFactor:v});});propertyNumber(L('문자 기울기','Text oblique'),face.oblique,v=>{if(Number.isFinite(v)&&Math.abs(v)<=85)override({oblique:v});},'°');if(!obj.mtext){propertySelect(L('좌우 방향','Horizontal direction'),String(face.xDirection),[{value:'1',label:L('정방향','Forward')},{value:'-1',label:L('반대 방향','Backward')}],v=>override({backwards:v==='-1'}));propertySelect(L('상하 방향','Vertical direction'),String(face.yDirection),[{value:'1',label:L('정방향','Normal')},{value:'-1',label:L('상하 반전','Upside down')}],v=>override({upsideDown:v==='-1'}));}propertyActions([{label:t('annotation.editText'),run:()=>openAnnotationTextEditor(obj)},...(obj.textOverrides?[{label:L('문자 재정의 제거','Clear text overrides'),run:()=>editCadObject(obj,{textOverrides:null},'TEXT OVERRIDE CLEAR')}]:[])]);return;}
+        if(obj.type==='cadHatch'){const storedPattern=modules.cadHatchPatterns.sourceName(obj),nativePattern=storedPattern&&modules.cadHatchPatterns.available({...obj,pattern:storedPattern})?storedPattern:null;propertyActions([{label:i18n.language==='ko'?'PAT 패턴 가져오기 · 편집':'Import / edit PAT pattern',run:()=>cadPropertyTools.hatchPattern([obj.id])}]);propertySelect(t('annotation.hatchPattern'),String(obj.pattern||'ANSI31'),[...new Set([String(obj.pattern||'ANSI31'),...(nativePattern?[nativePattern]:[]),'ANSI31','CROSS','SOLID'])].map(value=>({value,label:value})),v=>editCadObject(obj,{pattern:v,...(nativePattern?{patternSource93:String(v).toUpperCase()===String(nativePattern).toUpperCase()?'dxf':'basic'}:{})},'hatch-pattern'));if(String(obj.pattern||'ANSI31').toUpperCase()!=='SOLID'){propertyNumber(t('annotation.hatchAngle'),Number(obj.angle??45),v=>{if(Number.isFinite(v))editCadObject(obj,{angle:v},'hatch-angle');},'°');if(obj.patternSource93==='dxf'){propertyNumber(i18n.language==='ko'?'패턴 축척':'Pattern scale',Number(obj.patternScale)||1,v=>v>0?editCadObject(obj,{patternScale:v},'hatch-scale'):false);}else if(modules.cadHatchCurves.is(obj)){propertyNumber(i18n.language==='ko'?'패턴 기본 간격':'Pattern base spacing',Number(obj.spacingWorld)||160,v=>{if(v>0)editCadObject(obj,{spacingWorld:v},'hatch-spacing');},'mm');propertyNumber(i18n.language==='ko'?'패턴 축척':'Pattern scale',Number(obj.patternScale)||1,v=>{if(v>0)editCadObject(obj,{patternScale:v},'hatch-scale');});}else propertyNumber(t('annotation.hatchSpacing'),Number(obj.spacingPx)||16,v=>{if(v>=4)editCadObject(obj,{spacingPx:v},'hatch-spacing');},'px');}if(obj.sourceBoundaryId)propertyActions([{label:t('annotation.updateHatchBoundary'),run:()=>updateHatchFromBoundary(obj)}]);return;}
+        if(state.toolset==='cad'&&modules.cadDimensionStyles.sheetScaleEditable(obj))propertySelect(t('annotation.dimensionSheetScale'),obj.paperDimensionScale120?'sheet':'model',['model','sheet'].map(value=>({value,label:t(value==='sheet'?'annotation.dimensionScaleSheet':'annotation.dimensionScaleModel')})),value=>setCadDimensionSheetScale(obj,value==='sheet'));
         if(obj.type==='cadDimension'){propertyText(t('property.association'),obj.association?.status==='partial'?(i18n.language==='ko'?'일부 지점 연관 · '+Object.keys(obj.association.anchors).length+'개 지점':'Partially linked · '+Object.keys(obj.association.anchors).length+' anchors'):obj.association?.status==='current'?(i18n.language==='ko'?'원본 기하 연관 · '+Object.keys(obj.association.anchors).length+'개 지점':'Geometry linked · '+Object.keys(obj.association.anchors).length+' anchors'):obj.association?(i18n.language==='ko'?'연관 분리됨 · 치수 유지':'Detached · dimension retained'):(i18n.language==='ko'?'표시 치수 · 원본 연관 없음':'Display only · no source relation'));const g=cadDimensionGeometry(obj);propertyText(t('annotation.dimensionType'),t('annotation.dimensionType.'+(g?.kind||'aligned')));if(g)propertyText(t('annotation.dimensionValue'),cadDimensionLabel(obj,g));return;}
         if(modules.cadPolyline.is(obj)){const info=modules.cadPolyline.get(obj),modifiable=cadPolicy(obj.id,'modify').allowed;propertyText(t('polyline.vertices'),String(obj.vertices.length));propertyText(t('polyline.segments'),String(info.edges.length));propertyText(t('property.status'),t(obj.closed?'polyline.closed':'polyline.open'));if(modifiable)propertyActions([{label:t(obj.closed?'action.openPolyline':'action.closePolyline'),run:()=>setCadPolylineClosed(obj,!obj.closed)},{label:t('action.duplicate'),run:()=>duplicateObject(obj)},{label:t('action.rotate90'),run:()=>transformCadPolylineOwner(obj,'rotate90')},{label:t('action.mirrorHorizontal'),run:()=>transformCadPolylineOwner(obj,'mirrorX')},{label:t('action.mirrorVertical'),run:()=>transformCadPolylineOwner(obj,'mirrorY')}]);if(obj.source)propertyText(t('property.source'),obj.source);return;}if(!cadPolicy(obj.id,'modify').allowed){if(obj.a&&obj.b)propertyText(t('property.length'),cadLengthText(distance(obj.a,obj.b)));return;}}
       if(((obj.type==='wall'&&!isArcWall(obj))||(obj.type==='line'&&!isPlanDisplayArc(obj))||obj.type==='cadLine')&&obj.a&&obj.b){const cadLength=state.toolset==='cad'&&cadSourceKind(obj)==='cad-source';const changeLength=v=>{if(v>0){if(state.toolset==='cad'&&!cadObjectModifiable(obj))return;if(obj.type==='wall'){setWallLengthConstraintFromInput(obj,v);return;}const ang=rad(angleDeg(obj.a,obj.b));if(state.toolset==='cad')return editCadObject(obj,{b:{x:obj.a.x+Math.cos(ang)*v,y:obj.a.y+Math.sin(ang)*v}},'length');pushHistory();obj.b={x:obj.a.x+Math.cos(ang)*v,y:obj.a.y+Math.sin(ang)*v};markDirty(true);rebuildObjectSnapIndex();updateAll();}};if(cadLength)propertyLength(t('property.length'),distance(obj.a,obj.b),changeLength);else propertyNumber(t('property.length'),distance(obj.a,obj.b),changeLength,'mm');propertyNumber(t('property.angle'),angleDeg(obj.a,obj.b),v=>{if(Number.isFinite(v)){if(state.toolset==='cad'&&!cadObjectModifiable(obj))return;if(obj.type==='wall'){setWallAngleConstraintFromInput(obj,v);return;}const len=distance(obj.a,obj.b),a=rad(v);if(state.toolset==='cad')return editCadObject(obj,{b:{x:obj.a.x+Math.cos(a)*len,y:obj.a.y+Math.sin(a)*len}},'angle');pushHistory();obj.b={x:obj.a.x+Math.cos(a)*len,y:obj.a.y+Math.sin(a)*len};markDirty(true);rebuildObjectSnapIndex();updateAll();}},'°');propertyText(t('property.start'),cadLength?cadPointText(obj.a):`${formatNumber(obj.a.x,1)}, ${formatNumber(obj.a.y,1)}`);propertyText(t('property.end'),cadLength?cadPointText(obj.b):`${formatNumber(obj.b.x,1)}, ${formatNumber(obj.b.y,1)}`);}
@@ -5769,19 +7632,36 @@
     for(const key of props.keys){const common=props.common(objects,key),value=common.mixed?'__mixed__':common.value;
       if(key==='transparency98'){const label=i18n.language==='ko'?'투명도 % · 0–90 / ByLayer / ByBlock':'Transparency % · 0–90 / ByLayer / ByBlock';if(readonly)propertyText(label,common.mixed?t('value.mixed'):String(value??'ByLayer'));else propertyTextInput(label+(common.mixed?' · '+t('value.mixed'):''),common.mixed?'':String(value??'ByLayer'),v=>{const text=v.trim(),n=/^(?:\d+(?:\.\d*)?|\.\d+)$/.test(text)?Number(text):text;if(!setCadObjectProperties(ids,{transparency98:n===''?null:n}))renderProperties();});continue;}
       if(readonly){propertyText(t('cadProperty.'+key),common.mixed?t('value.mixed'):String(value??t('cadProperty.byLayer')));continue;}
-      if(key==='color')propertyTextInput(t('cadProperty.color')+(common.mixed?' · '+t('value.mixed'):''),common.mixed?'':value||'',v=>{if(!setCadObjectProperties(ids,{color:v.trim()||null}))renderProperties();});
-      else{const choices=key==='linetype'?props.linetypes():['DEFAULT',...props.lineweights];const options=[{value:'',label:t('cadProperty.byLayer')},{value:'BYBLOCK',label:'ByBlock'},...choices.map(v=>({value:String(v),label:String(v)}))];if(common.mixed)options.unshift({value:'__mixed__',label:t('value.mixed')});propertySelect(t('cadProperty.'+key),value==null?'':String(value),options,v=>{if(v==='__mixed__')return;setCadObjectProperties(ids,{[key]:v===''?null:key==='lineweight'&&!['DEFAULT','BYBLOCK'].includes(v)?Number(v):v});});}
+      if(key==='color'){
+        const label=t('cadProperty.color')+(common.mixed?' · '+t('value.mixed'):'');
+        const hint=t('cadProperty.colorHint');
+        propertyTextInput(label,common.mixed?'':value??'ByLayer',v=>{
+          if(!setCadObjectProperties(ids,{color:v.trim()||null}))renderProperties();
+        },{hint,placeholder:'ACI 7 / #RRGGBB'});
+      }
+      else{
+        const choices=key==='linetype'?props.linetypes():['DEFAULT',...props.lineweights];
+        const options=[{value:'',label:t('cadProperty.byLayer')},{value:'BYBLOCK',label:'ByBlock'},...choices.map(v=>({value:String(v),label:String(v)}))];
+        const selected=value==null?'':String(value);
+        if(common.mixed)options.unshift({value:'__mixed__',label:t('value.mixed')});
+        else if(key==='linetype'&&!options.some(option=>option.value===selected))options.push({value:selected,label:selected});
+        propertySelect(t('cadProperty.'+key),selected,options,v=>{if(v==='__mixed__')return;return setCadObjectProperties(ids,{[key]:v===''?null:key==='lineweight'&&!['DEFAULT','BYBLOCK'].includes(v)?Number(v):v});});
+      }
     }
     const scaleValues=objects.map(o=>o.linetypeScale??1),scaleMixed=scaleValues.some(v=>v!==scaleValues[0]);if(readonly)propertyText(t('cad93.stroke.objectScale'),scaleMixed?t('value.mixed'):String(scaleValues[0]));else propertyTextInput(t('cad93.stroke.objectScale')+(scaleMixed?' · '+t('value.mixed'):''),scaleMixed?'':String(scaleValues[0]),v=>{if(v.trim()&&!setCadObjectProperties(ids,{linetypeScale:Number(v)}))renderProperties();});
     if(objects.every(o=>modules.cadPolyline.is(o))){const mixed=objects.some(o=>Boolean(o.linetypeGeneration)!==Boolean(objects[0].linetypeGeneration));if(readonly)propertyText(t('cad93.stroke.generation'),mixed?t('value.mixed'):String(Boolean(objects[0].linetypeGeneration)));else propertySelect(t('cad93.stroke.generation'),mixed?'mixed':String(Boolean(objects[0].linetypeGeneration)),[...(mixed?[{value:'mixed',label:t('value.mixed')}]:[]),{value:'true',label:t('cad93.stroke.continuous')},{value:'false',label:t('cad93.stroke.vertices')}],v=>{if(v!=='mixed')setCadObjectProperties(ids,{linetypeGeneration:v==='true'});});}
     if(!readonly)propertyActions([{label:t('cadProperty.front'),run:()=>setCadDrawOrder(ids,true)},{label:t('cadProperty.back'),run:()=>setCadDrawOrder(ids,false)}]);
     if(!readonly&&objects.length>1)propertyActions([{label:t('cadProperty.matchFirst'),run:()=>matchCadProperties(objects[0].id,ids)}]);
+    if(!readonly&&objects.every(o=>o.type==='cadHatch'))propertyActions([{label:i18n.language==='ko'?'PAT 패턴 가져오기 · 편집':'Import / edit PAT pattern',run:()=>cadPropertyTools.hatchPattern(ids)}]);
     if(!readonly&&modules.cadPropertyWorkflows.descriptors(objects[0]).some(f=>objects.every(o=>modules.cadPropertyWorkflows.descriptors(o).some(g=>g.key===f.key))))propertyActions([{label:i18n.language==='ko'?'형상 속성 편집':'Edit geometry properties',run:()=>cadPropertyTools.batch(ids)}]);
     propertyActions([{label:i18n.language==='ko'?'유사 선택 설정':'Similar settings',run:()=>cadPropertyTools.similar()},{label:i18n.language==='ko'?'속성 일치 설정':'Match settings',run:()=>cadPropertyTools.match()}]);
   }
   function renderCadLayerProperties(){
     const name=state.activeCadLayer||'0',def=cadLayerDefinition(name);propertySelect(t('cadProperty.currentLayer'),name,cadKnownLayers().filter(value=>!cadLayerFrozen(value)).map(value=>({value,label:value})),setActiveCadLayer);
-    propertySelect(t('cadProperty.linetype'),def.linetype||'CONTINUOUS',(modules.cadStroke.positive(state.toolSettings.cadLinetypeScale93)?modules.cadProperties.linetypes():['CONTINUOUS','DASHED','CENTER']).map(value=>({value,label:value})),v=>setCadLayerProperties(name,{linetype:v}));
+    const linetypes=modules.cadProperties.linetypes(),storedType=def.linetype||'CONTINUOUS';
+    const layerType=linetypes.find(value=>value.toUpperCase()===storedType.toUpperCase())||storedType;
+    const typeOptions=linetypes.includes(layerType)?linetypes:[layerType,...linetypes];
+    propertySelect(t('cadProperty.linetype'),layerType,typeOptions.map(value=>({value,label:value})),v=>setCadLayerProperties(name,{linetype:v}));
     propertySelect(t('cadProperty.lineweight'),String(def.lineweight??'DEFAULT'),['DEFAULT',...modules.cadProperties.lineweights].map(v=>({value:String(v),label:String(v)})),v=>setCadLayerProperties(name,{lineweight:v==='DEFAULT'?v:Number(v)}));
     propertyTextInput(i18n.language==='ko'?'레이어 투명도 % · 0–90':'Layer transparency % · 0–90',String(def.transparency98??0),v=>{if(v.trim()&&!setCadLayerProperties(name,{transparency98:Number(v)}))renderProperties();});
     propertySelect(t('cadProperty.printable'),def.printable===false?'no':'yes',[{value:'yes',label:t('cadProperty.yes')},{value:'no',label:t('cadProperty.no')}],v=>setCadLayerProperties(name,{printable:v==='yes'}));
@@ -5793,7 +7673,7 @@
   function propertyText(label,value){const row=document.createElement('div');row.className='property-row';row.innerHTML=`<div class="property-label">${escapeHtml(label)}</div><div class="property-value">${escapeHtml(String(value))}</div>`;dom.propertiesPanel.appendChild(row);}
   function propertyNumber(label,value,onChange,unit=''){const row=document.createElement('div');row.className='property-row';const l=document.createElement('div');l.className='property-label';l.textContent=label;const v=document.createElement('div');v.className='property-value';const input=document.createElement('input');input.type='number';input.step='0.01';input.value=String(Math.round(Number(value)*100)/100);input.addEventListener('change',()=>{if(onChange(Number(input.value))===false)input.value=String(Math.round(Number(value)*100)/100);});v.appendChild(input);if(unit){const u=document.createElement('span');u.className='property-unit';u.textContent=unit;v.appendChild(u);}row.append(l,v);dom.propertiesPanel.appendChild(row);}
   function propertyLength(label,valueMm,onChange){const row=document.createElement('div');row.className='property-row';const l=document.createElement('div');l.className='property-label';l.textContent=label;const v=document.createElement('div');v.className='property-value';const input=document.createElement('input');input.type='text';input.inputMode='decimal';input.value=cadLengthText(valueMm,{precision:2});const commit=()=>{const parsed=cadUnitsModule.parseLength(input.value,{defaultUnit:state.unitSystem==='imperial'?'in':'mm'});if(!parsed.ok||!Number.isFinite(parsed.mm)||parsed.mm<=0){setCommandStatus(t('cadFault.invalidLength'),'error');input.value=cadLengthText(valueMm,{precision:2});return;}onChange(parsed.mm);};input.addEventListener('change',commit);input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();commit();input.blur();}});v.appendChild(input);row.append(l,v);dom.propertiesPanel.appendChild(row);}
-  function propertyTextInput(label,value,onChange){const row=document.createElement('div');row.className='property-row';const l=document.createElement('div');l.className='property-label';l.textContent=label;const v=document.createElement('div');v.className='property-value';const input=document.createElement('input');input.type='text';input.value=String(value??'');input.addEventListener('change',()=>onChange(input.value));v.appendChild(input);row.append(l,v);dom.propertiesPanel.appendChild(row);}
+  function propertyTextInput(label,value,onChange,{hint,placeholder}={}){const row=document.createElement('div');row.className='property-row';const l=document.createElement('div');l.className='property-label';l.textContent=label;const v=document.createElement('div');v.className='property-value';const input=document.createElement('input');input.type='text';input.value=String(value??'');if(hint){input.title=hint;input.setAttribute('aria-label',label);input.setAttribute('aria-description',hint);}if(placeholder)input.placeholder=placeholder;input.addEventListener('change',()=>onChange(input.value));v.appendChild(input);row.append(l,v);dom.propertiesPanel.appendChild(row);}
   function propertySelect(label,value,options,onChange){const row=document.createElement('div');row.className='property-row';const l=document.createElement('div');l.className='property-label';l.textContent=label;const v=document.createElement('div');v.className='property-value';const select=document.createElement('select');for(const option of options){const el=document.createElement('option');el.value=option.value;el.textContent=option.label;el.selected=option.value===value;select.append(el);}select.addEventListener('change',()=>{if(onChange(select.value)===false)select.value=value;});v.append(select);row.append(l,v);dom.propertiesPanel.appendChild(row);}
 
   // Explicit actions focus the inspector; automatic Plan selection keeps canvas focus.
@@ -5823,9 +7703,9 @@
   }
   function updateAll(){ensureFloorModel();validateViewportIdentity();if(dom.statusUnits)dom.statusUnits.textContent=state.toolset==='cad'?(state.unitSystem==='imperial'?'ft/in':'mm'):'mm';updateUndoRedo();updateEmptyState();updateContextBar();updateDocumentStatus();updateCompactViewerState();updateAxisStatus();renderToolRail();renderCadScopeControl();renderPrimaryPanel();renderReferences();renderProperties();render();}
 
-  async function resetProject({skipGuard=false}={}){cadCommandSession?.cancel('new-project');if(!skipGuard&&!(await requestWorkspaceReplacement()))return false;cancelImportJob();featureFill?.discardTransient();cadPropertyTools?.close();delete state.toolSettings.cadUcs96;delete state.toolSettings.cadDimassoc96;delete state.toolSettings.cadCeltscale102;delete state.toolSettings.cadLinetypeScale93;delete state.toolSettings.cadPlinegen93;delete state.toolSettings.cadLayerFilters92;delete state.toolSettings.cadMatchSettings92;state.cadLayerFilter92=null;state.cadLayerFilterInverted100=false;state.references=[];state.drawingModel=null;state.objects=[];state.drawingRegions=[];state.selectedRegionId=null;state.wallRecognitionPreview=null;state.curveReconstruction=null;state.annotationDraft=null;state.spaceGapDiagnostic=null;state.expandedFloorIds=new Set();state.selectedReferenceId=null;state.selectedObjectId=null;state.selectedObjectIds.clear();state.previousCadSelectionIds=new Set();state.lastCadObjectId=null;state.overlapCycle=null;state.selectionDrag=null;state.hoveredObjectId=null;state.layerFilter='';state.cadLayerFilter92=null;state.cadLayerFilterInverted100=false;state.baseAxisAngle=0;state.baseAxisWallId=null;state.history=[];state.future=[];state.editLog=[];state.activeCommand=null;state.spaceHoverPreview=null;state.cadWorkRegionId=null;state.cadPlanOverlay=false;state.nextId=1;state.camera={cx:0,cy:0,zoom:.12};state.cadMapping=null;state.cadLayerVisibility=new Map([['0',true]]);state.cadRegionLayerVisibility=new Map();state.cadLayerDefinitions=new Map([['0',cadLayersModule.defaults('0')]]);state.activeCadLayer='0';state.unitSystem=safeReadDefaultUnit();state.toolSettings.planObjectStyles={};state.toolSettings.planLineAppearance={color:'#8e9bab',width:2.2,dashScale:1};state.toolSettings.planDisplayMode=false;state.toolSettings.planDisplayStyle='solid';state.sheets=[];state.blockDefinitions=[];state.dimensionStyles=[];state.textStyles=[];state.toolSettings.textStyleName='Standard';state.dxfArchive=null;state.sourceDxfName=null;state.sourceDxfFingerprint=null;state.sourceDxfSize=0;state.sourceDxfLastModified=0;state.sourceDxfMainBounds=null;state.sourceDxfFullBounds=null;state.sourceDxfOutlierCount=0;state.projectId=stableId('project');state.projectFileName=null;state.projectDisplayName=null;state.projectFileHandle=null;state.projectLocalKey=null;state.sessionKind='normal';sampleReturnWorkspace=null;state.recognitionHistory=[];state.buildings=[{id:'building_1',name:t('building.defaultName'),order:0}];state.activeBuildingId='building_1';state.floors=[{id:'floor_1',name:'1F',sourceRegionId:null,discipline:'architectural',buildingId:'building_1',order:0}];state.expandedBuildingIds=new Set(['building_1']);state.expandedFloorIds=new Set();state.buildingOrderEditing=false;state.floorOrderEditing=false;state.floorOrderEditingBuildingId=null;state.activeFloorId='floor_1';state.dirty=false;initializeCadServices({newDocument:true});rebuildObjectSnapIndex({touch:false});setTool('select',state.toolset==='plan'?'plan':'select');updateAll();updateContinueCard();resetViewportNavigation('new-project');return true;}
+  async function resetProject({skipGuard=false}={}){cadCommandSession?.cancel('new-project');if(!skipGuard&&!(await requestWorkspaceReplacement()))return false;cancelImportJob();featureFill?.discardTransient();cadPropertyTools?.close();delete state.toolSettings.cadUcs96;delete state.toolSettings.cadDimassoc96;delete state.toolSettings.cadLengthPrecision;delete state.toolSettings.cadCeltscale102;delete state.toolSettings.cadLinetypeScale93;delete state.toolSettings.cadPlinegen93;delete state.toolSettings.cadLayerFilters92;delete state.toolSettings.cadMatchSettings92;state.cadLayerFilter92=null;state.cadLayerFilterInverted100=false;state.references=[];state.drawingModel=null;state.objects=[];state.drawingRegions=[];state.selectedRegionId=null;state.wallRecognitionPreview=null;state.curveReconstruction=null;state.annotationDraft=null;state.spaceGapDiagnostic=null;state.expandedFloorIds=new Set();state.selectedReferenceId=null;state.selectedObjectId=null;state.selectedObjectIds.clear();state.previousCadSelectionIds=new Set();state.lastCadObjectId=null;state.overlapCycle=null;state.selectionDrag=null;state.hoveredObjectId=null;state.layerFilter='';state.cadLayerFilter92=null;state.cadLayerFilterInverted100=false;state.baseAxisAngle=0;state.baseAxisWallId=null;state.history=[];state.future=[];state.editLog=[];state.activeCommand=null;state.spaceHoverPreview=null;state.cadWorkRegionId=null;state.cadPlanOverlay=false;state.nextId=1;state.camera={cx:0,cy:0,zoom:.12};state.cadMapping=null;state.cadLayerVisibility=new Map([['0',true]]);state.cadRegionLayerVisibility=new Map();state.cadLayerDefinitions=new Map([['0',cadLayersModule.defaults('0')]]);state.activeCadLayer='0';state.unitSystem=safeReadDefaultUnit();state.toolSettings.planObjectStyles={};state.toolSettings.planLineAppearance={color:'#8e9bab',width:2.2,dashScale:1};state.toolSettings.planDisplayMode=false;state.toolSettings.planDisplayStyle='solid';state.sheets=[];state.blockDefinitions=[];state.dimensionStyles=[];state.textStyles=[];state.toolSettings.textStyleName='Standard';state.dxfArchive=null;state.sourceDxfName=null;state.sourceDxfFingerprint=null;state.sourceDxfSize=0;state.sourceDxfLastModified=0;state.sourceDxfMainBounds=null;state.sourceDxfFullBounds=null;state.sourceDxfOutlierCount=0;state.projectId=stableId('project');state.projectFileName=null;state.projectDisplayName=null;state.projectFileHandle=null;state.projectLocalKey=null;state.sessionKind='normal';sampleReturnWorkspace=null;state.recognitionHistory=[];state.buildings=[{id:'building_1',name:t('building.defaultName'),order:0}];state.activeBuildingId='building_1';state.floors=[{id:'floor_1',name:'1F',sourceRegionId:null,discipline:'architectural',buildingId:'building_1',order:0}];state.expandedBuildingIds=new Set(['building_1']);state.expandedFloorIds=new Set();state.buildingOrderEditing=false;state.floorOrderEditing=false;state.floorOrderEditingBuildingId=null;state.activeFloorId='floor_1';state.dirty=false;initializeCadServices({newDocument:true});rebuildObjectSnapIndex({touch:false});setTool('select',state.toolset==='plan'?'plan':'select');updateAll();updateContinueCard();resetViewportNavigation('new-project');return true;}
 
-  function createSample(){cadCommandSession?.cancel('sample');if(state.sessionKind!=='sample'){captureSampleReturnWorkspace();if(state.dirty&&state.recoveryEnabled)saveRecoverySnapshot();}if(recoveryTimer){clearTimeout(recoveryTimer);recoveryTimer=null;}projectLoadSequence++;documentWriteEpoch++;state.sessionKind='sample';cadPropertyTools?.close();delete state.toolSettings.cadUcs96;delete state.toolSettings.cadDimassoc96;delete state.toolSettings.cadCeltscale102;delete state.toolSettings.cadLinetypeScale93;delete state.toolSettings.cadPlinegen93;delete state.toolSettings.cadLayerFilters92;delete state.toolSettings.cadMatchSettings92;state.cadLayerFilter92=null;state.cadLayerFilterInverted100=false;state.references=[];state.drawingModel=null;state.objects=[];state.drawingRegions=[];state.sheets=[];state.blockDefinitions=[];state.dimensionStyles=[];state.textStyles=[];state.toolSettings.textStyleName='Standard';state.dxfArchive=null;state.camera={cx:0,cy:0,zoom:.12};state.projectId=stableId('sample');state.projectFileName=null;state.projectDisplayName=null;state.projectFileHandle=null;state.projectLocalKey=null;state.workspaceVisited=false;state.buildings=[{id:'building_1',name:defaultBuildingName(0),order:0}];state.activeBuildingId='building_1';state.floors=[{id:'floor_1',name:'1F',sourceRegionId:null,discipline:'architectural',buildingId:'building_1',order:0}];state.activeFloorId='floor_1';state.expandedBuildingIds=new Set(['building_1']);state.expandedFloorIds=new Set();state.buildingOrderEditing=false;state.floorOrderEditing=false;state.floorOrderEditingBuildingId=null;state.unitSystem=safeReadDefaultUnit();state.selectedRegionId=null;state.wallRecognitionPreview=null;state.curveReconstruction=null;state.annotationDraft=null;state.spaceGapDiagnostic=null;state.referenceClipDraft=null;state.recognitionHistory=[];state.cadRotate=null;state.hoveredObjectId=null;state.pan=null;state.shiftGuide=null;state.selectedObjectIds.clear();state.previousCadSelectionIds=new Set();state.lastCadObjectId=null;state.overlapCycle=null;state.selectionDrag=null;state.layerFilter='';state.cadLayerFilter92=null;state.cadLayerFilterInverted100=false;state.baseAxisAngle=0;state.baseAxisWallId=null;state.history=[];state.future=[];state.editLog=[];state.activeCommand=null;state.spaceHoverPreview=null;state.cadWorkRegionId=null;state.cadPlanOverlay=false;state.nextId=1;
+  function createSample(){cadCommandSession?.cancel('sample');if(state.sessionKind!=='sample'){captureSampleReturnWorkspace();if(state.dirty&&state.recoveryEnabled)saveRecoverySnapshot();}if(recoveryTimer){clearTimeout(recoveryTimer);recoveryTimer=null;}projectLoadSequence++;documentWriteEpoch++;state.sessionKind='sample';cadPropertyTools?.close();delete state.toolSettings.cadUcs96;delete state.toolSettings.cadDimassoc96;delete state.toolSettings.cadLengthPrecision;delete state.toolSettings.cadCeltscale102;delete state.toolSettings.cadLinetypeScale93;delete state.toolSettings.cadPlinegen93;delete state.toolSettings.cadLayerFilters92;delete state.toolSettings.cadMatchSettings92;state.cadLayerFilter92=null;state.cadLayerFilterInverted100=false;state.references=[];state.drawingModel=null;state.objects=[];state.drawingRegions=[];state.sheets=[];state.blockDefinitions=[];state.dimensionStyles=[];state.textStyles=[];state.toolSettings.textStyleName='Standard';state.dxfArchive=null;state.camera={cx:0,cy:0,zoom:.12};state.projectId=stableId('sample');state.projectFileName=null;state.projectDisplayName=null;state.projectFileHandle=null;state.projectLocalKey=null;state.workspaceVisited=false;state.buildings=[{id:'building_1',name:defaultBuildingName(0),order:0}];state.activeBuildingId='building_1';state.floors=[{id:'floor_1',name:'1F',sourceRegionId:null,discipline:'architectural',buildingId:'building_1',order:0}];state.activeFloorId='floor_1';state.expandedBuildingIds=new Set(['building_1']);state.expandedFloorIds=new Set();state.buildingOrderEditing=false;state.floorOrderEditing=false;state.floorOrderEditingBuildingId=null;state.unitSystem=safeReadDefaultUnit();state.selectedRegionId=null;state.wallRecognitionPreview=null;state.curveReconstruction=null;state.annotationDraft=null;state.spaceGapDiagnostic=null;state.referenceClipDraft=null;state.recognitionHistory=[];state.cadRotate=null;state.hoveredObjectId=null;state.pan=null;state.shiftGuide=null;state.selectedObjectIds.clear();state.previousCadSelectionIds=new Set();state.lastCadObjectId=null;state.overlapCycle=null;state.selectionDrag=null;state.layerFilter='';state.cadLayerFilter92=null;state.cadLayerFilterInverted100=false;state.baseAxisAngle=0;state.baseAxisWallId=null;state.history=[];state.future=[];state.editLog=[];state.activeCommand=null;state.spaceHoverPreview=null;state.cadWorkRegionId=null;state.cadPlanOverlay=false;state.nextId=1;
     const wall=(a,b,th=180)=>{const o={id:uid('wall'),type:'wall',layerId:'walls',floorId:state.activeFloorId,a:{...a},b:{...b},thickness:th,geometry:'straight',attachments:{}};state.objects.push(o);return o;};
     const arcWall=(a,b,control,th=180)=>{const g=circleFromThreePoints(a,b,control);if(!g)return wall(a,b,th);const o={id:uid('wall'),type:'wall',layerId:'walls',floorId:state.activeFloorId,a:{...a},b:{...b},thickness:th,geometry:'arc',...g,attachments:{}};state.objects.push(o);return o;};
     /* Build56 sample: a real editable floor plan whose wall layout reads as the PieniPlan “P”. */
@@ -5882,6 +7762,19 @@
     if(String(raw||'').trim())commandConsole.push('› '+String(raw).trim(),'input');
     let command=String(raw||'').trim(),upper=command.toUpperCase();
     if(transparentNavigation95)return transparentNavigationInput95(command);
+    const callout=cadLeaderDraftAction(upper);if(callout)return callout;
+    if(state.toolset==='cad'&&state.annotationDraft?.kind==='hatch'){
+      const draft=state.annotationDraft;
+      if(upper==='SNAPSHOT'||upper==='ASSOCIATIVE'){
+        draft.snapshotBoundary=upper==='SNAPSHOT';
+        draft.hatchOption=null;
+        showCadHatchPrompt120(draft);
+        render();
+        return{ok:true,code:draft.snapshotBoundary?'hatch-snapshot':'hatch-associative'};
+      }
+      const result=cadHatchStyleInput120(draft,command);
+      if(result)return result;
+    }
     if(/^'(?:_?\.?)(?:ZOOM|Z|PAN|P)$/i.test(command))return startTransparentNavigation95(/(?:ZOOM|Z)$/i.test(command)?'ZOOM':'PAN',previousPrompt95);
     // Resolve an idle CAD command before early dialog/settings branches. Drafts
     // and active prompts retain ownership of their option, name and point text.
@@ -5925,7 +7818,12 @@
     if(state.toolset==='cad'&&upper==='PROPERTIES'){openInspector('properties');return{ok:true};}
     if(state.toolset==='plan'&&upper==='OOPS'){cancelTransient();const ok=restoreLastPlanErase96();if(ok)setCommandStatus('OOPS','strong');return{ok};}
     if(state.toolset==='cad'&&['WBLOCK','WB'].includes(upper)){cancelTransient();state.lastCommand='WBLOCK';return cadBlockExportUI96.open();}
-    if(state.toolset==='cad'&&upper==='OOPS'){cancelTransient();state.lastCommand='OOPS';const ok=restoreLastCadErase();setCommandStatus(ok?'OOPS':t('cad91.oopsUnavailable'),ok?'strong':'error');return{ok};}
+    if(state.toolset==='cad'&&upper==='OOPS'){
+      cancelTransient();state.lastCommand='OOPS';
+      let failure=t('cad91.oopsUnavailable');
+      const ok=restoreLastCadErase(code=>{failure=cadFaultMessage(code);});
+      setCommandStatus(ok?'OOPS':failure,ok?'strong':'error');return{ok};
+    }
     if(state.toolset==='cad'&&upper==='OSNAP'){cadPrecisionUI.open();return{ok:true};}
     if(state.toolset==='cad'&&cadPointInputBase()!==undefined&&cadPrecision.resolve(upper)){cadPrecision.arm(cadPrecision.resolve(upper));setCommandStatus(t('cadPrecision.once')+' · '+t('snap.'+(cadPrecision.resolve(upper))), 'strong');dom.commandInput.blur();host.focus();return{ok:true};}
     if(state.toolset==='cad'&&cadPointInputBase()&&upper.startsWith('<')&&cadUnitsModule.parseAngle(upper.slice(1)).ok){cadAngleLock=cadUnitsModule.parseAngle(upper.slice(1)).degrees;setCommandStatus(t('cadPrecision.angleLocked',{angle:cadAngleLock}),'strong');return{ok:true};}
@@ -5946,7 +7844,7 @@
     if(modules.nativeModifyCommands.keyword(sessionId,cadCommandSession?.describe()?.phase,upper)){const r=reportCadCommand(dispatchCadPoint({type:'text',text:command}));updateContextBar();render();return r;}
     if(modules.nativeDrawCommands.keyword(sessionId,cadCommandSession?.describe()?.phase,upper)){const result=reportCadCommand(dispatchCadPoint({type:'text',text:command}));updateContextBar();render();return result;}
     if(state.toolset==='cad'&&state.activeTool==='measure'&&command&&!exactCommandToken(upper)){const parsed=parseCadPointText(command,{base:state.measureStart||null});if(!parsed.ok){setCommandStatus(t('command.invalidCoordinate'),'error');return{ok:false,code:'invalid-coordinate'};}return{ok:cadMeasurePoint96(parsed.point,{typed:true})};}
-    if(state.toolset==='cad'&&state.annotationDraft&&command&&(!exactCommandToken(upper)||(state.annotationDraft.kind==='linearDim'&&state.annotationDraft.phase==='offset'&&['H','HORIZONTAL','V','VERTICAL'].includes(upper)))){const d=state.annotationDraft;if(d.kind==='linearDim'&&d.phase==='offset'&&['H','HORIZONTAL','V','VERTICAL'].includes(upper)){d.dimensionAngle=cadUcsWorldAngle96(upper.startsWith('H')?0:90);render();return{ok:true};}if(!['source'].includes(d.phase)){const base=d.p2||d.p1||d.vertex||d.center||d.base?.p2||null,direction=base&&state.cursorWorld?{x:state.cursorWorld.x-base.x,y:state.cursorWorld.y-base.y}:null,parsed=parseCadPointText(command,{base,direction});if(!parsed.ok){setCommandStatus(t('command.invalidCoordinate'),'error');return{ok:false,code:'invalid-coordinate'};}return{ok:handleCadAnnotationPoint(parsed.point,{typed:true})};}}
+    if(state.toolset==='cad'&&state.annotationDraft&&command&&(!exactCommandToken(upper)||(state.annotationDraft.kind==='linearDim'&&state.annotationDraft.phase==='offset'&&['H','HORIZONTAL','V','VERTICAL'].includes(upper)))){const d=state.annotationDraft;if(d.kind==='linearDim'&&d.phase==='offset'&&['H','HORIZONTAL','V','VERTICAL'].includes(upper)){d.dimensionAngle=cadUcsWorldAngle96(upper.startsWith('H')?0:90);render();return{ok:true};}if(!['source'].includes(d.phase)){const base=cadPointInputBase(),direction=base&&state.cursorWorld?{x:state.cursorWorld.x-base.x,y:state.cursorWorld.y-base.y}:null,parsed=parseCadPointText(command,{base,direction});if(!parsed.ok){setCommandStatus(t('command.invalidCoordinate'),'error');return{ok:false,code:'invalid-coordinate'};}return{ok:handleCadAnnotationPoint(parsed.point,{typed:true})};}}
     if(state.toolset==='cad'&&modules.nativeArchitecturalCommands.ids.includes(cadCommandSession?.activeId))return reportCadCommand(dispatchCadPoint(command?{type:'text',text:command}:{type:'enter'}));
     if(state.toolset==='plan'&&['WALL','DOOR','WINDOW'].includes(upper)){setTool(upper==='WALL'?'line':upper.toLowerCase(),upper==='WALL'?'draw':'architecture');return true;}
     if(upper==='SHEETMANAGER'){setTool('select',state.toolset==='plan'?'plan':'select');return sheetUI.open();}
@@ -6009,6 +7907,7 @@
 
   function dispatchCadCreationEnter96(){const r=reportCadCommand(dispatchCadPoint({type:'enter'}));if(r?.ok&&String(r.code||'').startsWith('committed'))setTool('select','select');updateContextBar();render();return r;}
   function acceptCanvasCommand(){if(transparentNavigation95)return transparentNavigationInput95('');
+    const callout=cadLeaderDraftAction('');if(callout)return callout.ok;
     if(state.toolset==='cad'&&['UCS','ISODRAFT','DIMASSOC',...modules.nativeGripSettings.ids,...modules.nativeModifyCommands.settingIds].includes(cadCommandSession?.activeId))return reportCadCommand(cadCommands().dispatch({type:'enter'}));
     if(state.toolset==='cad'&&['-LAYER',...modules.cadStroke.settingIds,...modules.nativeArchitecturalCommands.unitIds,...modules.nativeDrawCommands.settingIds,...modules.cadInteraction.ids].includes(cadCommandSession?.activeId))return reportCadCommand(cadCommands().dispatch({type:'enter'}));
     if(cadSelectionShape)return cadSelectionShapeInput('');
@@ -6017,7 +7916,7 @@
     if(state.toolset==='cad'&&cadCommandSession?.activeId==='L'&&!cadCommandSession.view?.start&&(cadPathContinuation()||cadLineLastPoint)){const c=cadPathContinuation(),q=c?.point||cadLineLastPoint,r=reportCadCommand(cadCommands().dispatch({type:'text',text:'',parsed:{ok:true,kind:'point',point:{...q}}}));if(r?.ok&&c)cadCommands().preview({type:'point',point:{x:q.x+Math.cos(rad(c.tangent)),y:q.y+Math.sin(rad(c.tangent))}});updateContextBar();render();return r;}
     if(state.toolset==='cad'&&cadTrimState&&['trim','extend'].includes(state.activeTool))return cadTrimOption('');
     if(state.toolset==='cad'&&modules.nativeModifyCommands.ids.includes(cadCommandSession?.activeId)){const r=reportCadCommand(cadCommands().dispatch({type:'enter'}));updateContextBar();render();return r;}
-    if(state.toolset==='cad'&&cadGripDraft)return cadGripMode();
+    if(state.toolset==='cad'&&cadGripDraft)return cadGripText('');
     if(state.toolset==='cad'&&[...modules.cadStroke.settingIds,...modules.nativeDimensionTextEdit.ids,...modules.nativeTextEdit.ids,...modules.nativeSetByLayer.ids,...modules.nativeDimensionChains.ids,...modules.nativeRadialDimension.ids,...modules.nativeLinearDimension.ids,...modules.nativeAngularDimension.ids,...modules.nativeArcDimension.ids,...modules.nativeJoggedDimension.ids,...modules.nativeCreationAppearance.ids,...modules.plotTransparency.ids,...modules.nativeDimensionAngular.ids,...modules.nativeOrdinate.ids,...modules.nativeDimensionAssociation.ids,...modules.nativeTransformCommands.ids,...modules.nativeArchitecturalCommands.ids,...modules.nativeEditCommands.ids].includes(cadCommandSession?.activeId))return reportCadCommand(cadCommands().dispatch({type:'enter'}));
     if(state.activeTool==='reconstruct')return commitCurveReconstruction();
     if(state.toolset==='cad'&&cadCommandSession?.activeId==='PL'){const r=reportCadCommand(cadCommands().dispatch({type:'enter'}));if(r?.ok&&String(r.code||'').startsWith('committed'))setTool('select','select');updateContextBar();render();return r;}
@@ -6069,13 +7968,85 @@
   function outputReferenceSetting(sheet,r){return sheet.content?.references?.[r.id]||{visible:r.visible!==false,opacity:r.opacity??.62};}
   function linkedOutputEntities(ref){const region=modules.planBackgrounds?.enabled(state)?planReferenceRegion(ref):state.drawingRegions.find(r=>r.id===ref.regionId);if(!region)return[];const out=[];for(const o of cadDerivedObjects(cadObjectsForRegion(region),{visibility:true,regionId:region.id})){if(isPlanText(o)||!cadLayerVisible(cadLayerForObject(o),region.id)||!cadLayerPrintable(cadLayerForObject(o)))continue;const layer=cadLayerForObject(o);if(modules.cadPolyline.is(o)||modules.cadPolylineWidth.isAffine(o)||modules.cadHatchCurves.is(o)||modules.cadEllipse.is(o))out.push({type:'cad-native',object:o,layer});else if(o.type==='cadLine')out.push({type:'line',x1:o.a.x,y1:o.a.y,x2:o.b.x,y2:o.b.y,layer});else if(o.type==='cadCircle'||o.type==='cadArc')out.push({type:o.type==='cadCircle'?'circle':'arc',cx:o.center.x,cy:o.center.y,r:o.radius,startAngle:o.startAngle,sweep:o.sweep,layer});else if(o.type==='cadText')out.push({type:'text',x:o.point.x,y:o.point.y,height:o.height,rotation:o.rotation,text:o.text,layer,textObject:o});}return out;}
 
-  function outputReferenceMarkup(sheet,scale,prefix){return outputReferenceList(sheet).map(r=>{const setting=outputReferenceSetting(sheet,r);if(!setting.visible)return'';if(r.type==='pdf'&&!sheet.referenceAssets?.[r.id])return `<text data-reference-error="${xmlEsc(r.id)}" x="${r.origin?.x||0}" y="${-(r.origin?.y||0)}" font-size="${2.5*scale}">${xmlEsc(t('output.pdfPreparing'))}</text>`;if(r.type==='linkedCadRegion'){const region=modules.planBackgrounds?.enabled(state)?planReferenceRegion(r):state.drawingRegions.find(x=>x.id===r.regionId);if(!region)return'';const id=prefix+'-'+r.id,clipId=id.replace(/[^\w-]/g,'_');return `<g data-reference-id="${xmlEsc(r.id)}" opacity="${setting.opacity}"><defs><clipPath id="${clipId}"><rect x="${region.minx}" y="${-region.maxy}" width="${region.maxx-region.minx}" height="${region.maxy-region.miny}"/></clipPath></defs><g clip-path="url(#${clipId})">${modules.referenceScene.primitives(linkedOutputEntities(r),{weight:.18*scale,visibleLayers:r.visibleLayers,textLayout:o=>cadTextLayout(o,{natural:true})})}</g></g>`;}return modules.referenceScene.markup(r,{id:prefix+'-'+r.id,opacity:setting.opacity,scale,asset:sheet.referenceAssets?.[r.id]});}).join('');}
+  function outputReferenceMarkup(sheet,scale,prefix,origin=null){return outputReferenceList(sheet).map(r=>{const setting=outputReferenceSetting(sheet,r);const placement=origin?{...r,origin:{x:(r.origin?.x||0)-origin.x,y:(r.origin?.y||0)-origin.y}}:r;if(!setting.visible)return'';if(r.type==='pdf'&&!sheet.referenceAssets?.[r.id])return `<text data-reference-error="${xmlEsc(r.id)}" x="${placement.origin?.x||0}" y="${-(placement.origin?.y||0)}" font-size="${2.5*scale}">${xmlEsc(t('output.pdfPreparing'))}</text>`;if(r.type==='linkedCadRegion'){const region=modules.planBackgrounds?.enabled(state)?planReferenceRegion(r):state.drawingRegions.find(x=>x.id===r.regionId);if(!region)return'';const id=prefix+'-'+r.id,clipId=id.replace(/[^\w-]/g,'_');return `<g data-reference-id="${xmlEsc(r.id)}" opacity="${setting.opacity}"><defs><clipPath id="${clipId}"><rect x="${region.minx}" y="${-region.maxy}" width="${region.maxx-region.minx}" height="${region.maxy-region.miny}"/></clipPath></defs><g clip-path="url(#${clipId})">${modules.referenceScene.primitives(linkedOutputEntities(r),{weight:.18*scale,visibleLayers:r.visibleLayers,plainTextMarkup:cadMtextSpaceSvg,textLayout:o=>cadTextLayout(o,{natural:true})})}</g></g>`;}return modules.referenceScene.markup(placement,{id:prefix+'-'+r.id,opacity:setting.opacity,scale,asset:sheet.referenceAssets?.[r.id],includeNodes:sheet.mode==='cad'});}).join('');}
   async function prepareOutputReferences(job,pages){const refs=new Map();for(const page of pages){const sheet={...job,...page},scale=modules.sheetLayout.layout(page.range,{...job,...page}).scale;for(const r of outputReferenceList(sheet)){if(!outputReferenceSetting(sheet,r).visible)continue;const previous=refs.get(r.id);if(!previous||scale<previous.scale)refs.set(r.id,{ref:r,scale});}}const assets={};for(const [id,{ref,scale}]of refs){if(ref.type==='pdf'){try{assets[id]=await modules.outputDocument.pdfRaster(ref,scale);}catch(e){throw Error((ref.name||id)+' · '+String(e.message||e));}}else if(ref.type==='image'){try{assets[id]=await modules.outputDocument.imageAsset(ref,scale);}catch(e){throw Error((ref.name||id)+' · '+String(e.message||e));}}}return assets;}
+  function cadExtentsOwner(object){
+    return cadSourceObject(object)&&isCadObject(object);
+  }
+  function cadReferencePlotBounds(ref){
+    const {includeBounds}=modules.sheetLayout;
+    const worldBounds=local=>{
+      if(!local)return null;
+      if(ref.clip)local={minx:Math.max(local.minx,ref.clip.minx),miny:Math.max(local.miny,ref.clip.miny),
+        maxx:Math.min(local.maxx,ref.clip.maxx),maxy:Math.min(local.maxy,ref.clip.maxy)};
+      if(local.minx>local.maxx||local.miny>local.maxy)return null;
+      return modules.referenceScene.bounds({...ref,clip:null,bounds:local});
+    };
+    if(ref.type==='pdf'||ref.type==='image')return worldBounds({minx:0,miny:0,maxx:ref.width,maxy:ref.height});
+    if(ref.type!=='dxf')return null;
+    let bounds=null;
+    for(const entity of ref.entities||[]){
+      if(ref.visibleLayers&&!ref.visibleLayers.has(entity.layer||'0'))continue;
+      let local=null;
+      if(entity.type==='cad-native')local=cadBroadGeometry.bounds(entity.object);
+      else if(entity.type==='point'){
+        if(modules.referenceScene.nodeVisible(entity,ref.visibleLayers))local={minx:entity.x,maxx:entity.x,miny:entity.y,maxy:entity.y};
+      }else if(entity.type==='text'){
+        local=cadBroadGeometry.bounds(entity.textObject||{type:'cadText',point:{x:entity.x,y:entity.y},
+          height:entity.height||180,rotation:entity.rotation||0,text:entity.text});
+      }else if(entity.type==='line'){
+        const object={type:'cadLine',a:{x:entity.x1,y:entity.y1},b:{x:entity.x2,y:entity.y2}};
+        const segment=ref.clip?modules.geometryQuery.clipLine(object,ref.clip):object;
+        if(segment){
+          const a=modules.referenceScene.point(ref,segment.a),b=modules.referenceScene.point(ref,segment.b);
+          bounds=includeBounds(bounds,cadBroadGeometry.bounds({type:'cadLine',a,b}));
+        }
+        continue;
+      }else if(entity.type==='polyline'&&entity.points?.length||entity.type==='circle'||entity.type==='arc')local=boundsEntities([entity]);
+      bounds=includeBounds(bounds,worldBounds(local));
+    }
+    return bounds;
+  }
+  function cadOutputExtents(job){
+    const sheet={mode:'cad',cadModelOnly:true,content:job.content};
+    const {includeBounds,plotExtents}=modules.sheetLayout;
+    let references=null;
+    for(const ref of outputReferenceList(sheet)){
+      const setting=outputReferenceSetting(sheet,ref);
+      if(setting.visible&&Number(setting.opacity??1)>0)references=includeBounds(references,cadReferencePlotBounds(ref));
+    }
+    const working=job.content?.working;
+    const owners=working?.visible!==false&&Number(working?.opacity??1)>0?state.objects.filter(cadExtentsOwner):[];
+    const dependsOnScale=objects=>modules.cadDimensionStyles.sheetScaleRequired(objects)||
+      modules.cadTextStyles.paperTextRequired(objects)||modules.cadPlotAnnotationScales?.required(objects);
+    const useScale=dependsOnScale(owners)||owners.length>0&&state.blockDefinitions.some(d=>dependsOnScale(d.objects));
+    let cached;
+    const range=plotExtents(scale=>{
+      if(!useScale&&cached!==undefined)return cached;
+      let bounds=references;
+      for(const object of cadDerivedObjects(owners,{visibility:true,printable:true,paperScale:scale})){
+        if(object.type==='cadXline'||object.type==='cadRay'||
+          object.floorId&&modules.planVersions?.enabled(state)&&!modules.planVersions.visible(state,object))continue;
+        let box=cadBroadGeometry.bounds(object);
+        const paper=box&&scale!=null?modules.cadTextStyles.paperTextPresentation(object,scale):null;
+        if(paper){
+          const {anchor,factor}=paper;
+          const mx=x=>anchor.x+(x-anchor.x)*factor,my=y=>anchor.y+(y-anchor.y)*factor;
+          const textBox={minx:mx(box.minx),miny:my(box.miny),maxx:mx(box.maxx),maxy:my(box.maxy)};
+          box=object.type==='cadLeader'?includeBounds(textBox,box):textBox;
+        }
+        bounds=includeBounds(bounds,box);
+      }
+      if(!useScale)cached=bounds;
+      return bounds;
+    },job);
+    return range?[{name:job.name,range,cadModelOnly:true}]:[];
+  }
   function currentOutputView(){const {w,h}=cssCanvasSize(),cx=state.camera.cx,cy=state.camera.cy,z=state.camera.zoom,floor=state.toolset==='plan'?viewFloor():cadPlanFloor();return{name:t('output.currentView'),floorId:floor?.id||null,regionId:activeCadWorkRegion()?.id||floor?.sourceRegionId||null,rotation:viewAngle(),range:{minx:cx-w/(2*z),maxx:cx+w/(2*z),miny:cy-h/(2*z),maxy:cy+h/(2*z)}};}
-  function outputSheetModels(job){if(!job?.pages?.length)throw Error('no-output-pages');return job.pages.map((page,i)=>{const options={...job,...page,content:job.content??page.content};if(job.rangeMode==='sheets'){delete options.plotTransparency98;if(Object.hasOwn(page,'plotTransparency98'))options.plotTransparency98=page.plotTransparency98;}modules.architecturalSheet.validate(options,state.blockDefinitions);const mapping=modules.sheetLayout.layout(page.range,options);if(!mapping.fits)throw Error('fixed-scale-does-not-fit');return{...(Object.hasOwn(options,modules.plotTransparency.key)?{[modules.plotTransparency.key]:options[modules.plotTransparency.key]}:{}),drawingName:options.drawingName??page.name??job.name??'',drawingNumber:options.drawingNumber??'',revision:options.revision??'',date:options.date??'',projectName:options.projectName||currentDocumentName(),titleBlock:options.titleBlock?JSON.parse(JSON.stringify(options.titleBlock)):null,name:job.rangeMode==='sheets'?page.name:`${job.name||'Sheet'}${job.pages.length>1?' · '+(page.name||i+1):''}`,paper:options.paper,orientation:options.orientation,sizeMode:options.sizeMode,scale:mapping.scale,margins:{...mapping.paper.margins},range:{...mapping.range},center:{...mapping.center},regionId:page.regionId||null,floorId:page.floorId||null,rotation:page.rotation||0,mode:options.mode||state.toolset,content:options.content?JSON.parse(JSON.stringify(options.content)):outputContentDefaults()};});}
+  function outputSheetModels(job){if(!job?.pages?.length)throw Error('no-output-pages');return job.pages.map((page,i)=>{const options={...job,...page,content:job.content??page.content};if(job.rangeMode==='sheets'){delete options.plotTransparency98;if(Object.hasOwn(page,'plotTransparency98'))options.plotTransparency98=page.plotTransparency98;}modules.architecturalSheet.validate(options,state.blockDefinitions);const mapping=modules.sheetLayout.layout(page.range,options);if(!mapping.fits)throw Error('fixed-scale-does-not-fit');return{...(Object.hasOwn(options,modules.plotTransparency.key)?{[modules.plotTransparency.key]:options[modules.plotTransparency.key]}:{}),drawingName:options.drawingName??page.name??job.name??'',drawingNumber:options.drawingNumber??'',revision:options.revision??'',date:options.date??'',projectName:options.projectName||currentDocumentName(),titleBlock:options.titleBlock?JSON.parse(JSON.stringify(options.titleBlock)):null,name:job.rangeMode==='sheets'?page.name:`${job.name||'Sheet'}${job.pages.length>1?' · '+(page.name||i+1):''}`,paper:options.paper,orientation:options.orientation,sizeMode:options.sizeMode,scale:mapping.scale,margins:{...mapping.paper.margins},range:{...mapping.range},center:{...mapping.center},regionId:page.regionId||null,floorId:page.floorId||null,rotation:page.rotation||0,mode:options.mode||state.toolset,...(options.cadModelOnly===true?{cadModelOnly:true}:{}),content:options.content?JSON.parse(JSON.stringify(options.content)):outputContentDefaults()};});}
   async function exportSheetPdfJob(job,{open=false,download=true,record=true}={}){
     if(job.project&&job.project!==state.projectId)throw Error('stale-output-job');const plotOverride=cadPlotOverride98(),revision=captureDocumentRevision(),settings={...job,content:job.content?JSON.parse(JSON.stringify(job.content)):outputContentDefaults()},models=outputSheetModels(settings),win=open?window.open('about:blank','_blank'):null;if(open&&!win){setCommandStatus(t('sheet.popupBlocked'),'error');return false;}
-    try{const assets=await prepareOutputReferences(settings,settings.pages);if(!documentRevisionIsCurrent(revision))throw Error('stale-output-job');const scenes=models.map(sheet=>{const [width,height]=sheetPaperSize(sheet);return{width,height,name:sheet.name,svg:sheetSvg({...sheet,referenceAssets:assets},{plotOverride})};}),result=await modules.outputDocument.generate(scenes);if(!documentRevisionIsCurrent(revision))throw Error('stale-output-job');const name=sanitizeFilename(job.name||projectBaseName()||'PieniPlan')+'.pdf';
+    try{const fontReady=loadCadSerif();if(fontReady)await fontReady;const assets=await prepareOutputReferences(settings,settings.pages);if(!documentRevisionIsCurrent(revision))throw Error('stale-output-job');const scenes=models.map(sheet=>{const [width,height]=sheetPaperSize(sheet);return{width,height,name:sheet.name,svg:sheetSvg({...sheet,referenceAssets:assets},{plotOverride})};}),result=await modules.outputDocument.generate(scenes);if(!documentRevisionIsCurrent(revision))throw Error('stale-output-job');const name=sanitizeFilename(job.name||projectBaseName()||'PieniPlan')+'.pdf';
       if(win){win.opener=null;const url=URL.createObjectURL(result.blob);win.location.replace(url);setTimeout(()=>URL.revokeObjectURL(url),60000);}if(download)downloadBlob(result.blob,name);if(record){const newly=models.filter((sheet,i)=>!settings.pages[i].id||!state.sheets.some(s=>s.id===settings.pages[i].id));if(newly.length){pushHistory();if(newly.some(s=>s.titleBlock?.definitionName===modules.architecturalSheet.presetName)&&!modules.cadBlocks.get(modules.architecturalSheet.presetName))state.blockDefinitions=[...state.blockDefinitions,modules.architecturalSheet.preset()];state.sheets.push(...newly.map(sheet=>({...sheet,id:uid('sheet')})));markDirty(true);updateAll();}}setCommandStatus(t('output.pdfSaved',{count:result.pageCount}),'strong');return{...result,name,scenes,referenceAssets:assets};
     }catch(e){try{win?.close();}catch{}throw e;}
   }
@@ -6124,46 +8095,78 @@
   }
   function sheetSvg(sheet,{extract=false,plotOverride=cadPlotOverride98()}={}){
     if(sheet.mode==='plan'&&modules.planBackgrounds?.enabled(state)){const floor=state.floors.find(f=>f.id===sheet.floorId)||activeFloor();if(modules.planBackgrounds.context()?.drawingId!==floor.id)return withPlanBackground(floor,()=>sheetSvg(sheet,{extract,plotOverride}));}
+    const cadSheet=(sheet.mode||state.toolset)==='cad';
     const plotTransparency=modules.plotTransparency.enabled({...sheet,mode:sheet.mode||state.toolset},plotOverride);
-    const titleMarkup=modules.architecturalSheet.markup(sheet,{plotTransparency,textLayout:o=>cadTextLayout(o,{natural:true}),definitions:state.blockDefinitions,geometry:cadBroadGeometry,printable:cadLayerPrintable,visible:name=>cadLayerVisible(name,sheet.regionId||null)});const printable=modules.sheetLayout.printable(sheet),legacyScale=Number(sheet.scale)||100,legacyCenter=sheet.center||{x:state.camera.cx,y:state.camera.cy},range=sheet.range||{minx:legacyCenter.x-printable.w*legacyScale/2,maxx:legacyCenter.x+printable.w*legacyScale/2,miny:legacyCenter.y-printable.h*legacyScale/2,maxy:legacyCenter.y+printable.h*legacyScale/2},mapping=modules.sheetLayout.layout(range,{...sheet,sizeMode:sheet.sizeMode||'fixed',scale:legacyScale}),{paper:page,scale,modelW:mw,modelH:mh,center}=mapping,pw=page.width,ph=page.height,printableW=page.w,printableH=page.h,cx=center.x,cy=center.y,minx=cx-mw/2,miny=-(cy+mh/2),sw=.18*scale,txt=2.5*scale,parts=[],defs=[];
-    const seed=String(sheet.id||sheet.regionId||JSON.stringify(range)),hash=[...seed].reduce((n,c)=>(Math.imul(n,31)+c.charCodeAt(0))>>>0,0),prefix=`s${hash.toString(36)}`,clipId=`${prefix}-range`;defs.push(`<clipPath id="${clipId}"><rect x="${range.minx}" y="${-range.maxy}" width="${range.maxx-range.minx}" height="${range.maxy-range.miny}"/></clipPath>`);
-    let ink='#111',weight=sw;const P=p=>`${p.x},${-p.y}`,line=(a,b,w=weight)=>`<line x1="${a.x}" y1="${-a.y}" x2="${b.x}" y2="${-b.y}" stroke="${ink}" stroke-width="${w}"/>`;
+    const titleMarkup=modules.architecturalSheet.markup(sheet,{plotTransparency,plainTextMarkup:cadMtextSpaceSvg,textLayout:o=>cadTextLayout(o,{natural:true}),definitions:state.blockDefinitions,geometry:cadBroadGeometry,printable:cadLayerPrintable,visible:name=>cadLayerVisible(name,sheet.regionId||null)});const printable=modules.sheetLayout.printable(sheet),legacyScale=Number(sheet.scale)||100,legacyCenter=sheet.center||{x:state.camera.cx,y:state.camera.cy},range=sheet.range||{minx:legacyCenter.x-printable.w*legacyScale/2,maxx:legacyCenter.x+printable.w*legacyScale/2,miny:legacyCenter.y-printable.h*legacyScale/2,maxy:legacyCenter.y+printable.h*legacyScale/2},mapping=modules.sheetLayout.layout(range,{...sheet,sizeMode:sheet.sizeMode||'fixed',scale:legacyScale}),{paper:page,scale,modelW:mw,modelH:mh,center}=mapping,pw=page.width,ph=page.height,printableW=page.w,printableH=page.h,cx=center.x,cy=center.y,minx=cx-mw/2,miny=-(cy+mh/2),sw=.18*scale,txt=2.5*scale,parts=[],defs=[];
+    // SVG viewers can round geometry and clip positions before the viewBox
+    // translation. Rebase the printable CAD scene when that rounding becomes
+    // material at the selected paper scale.
+    const origin=cadSheet&&!extract&&Math.max(Math.abs(cx),Math.abs(cy))>scale*262144?center:null;
+    const local=p=>origin?{x:p.x-origin.x,y:p.y-origin.y}:p;
+    const paperText=(object,markup)=>{
+      const view=cadSheet&&modules.cadTextStyles.paperTextPresentation(object,scale);
+      if(!view||view.factor===1)return markup;
+      const p=local(view.anchor);
+      return `<g transform="translate(${p.x} ${-p.y}) scale(${view.factor}) translate(${-p.x} ${p.y})">${markup}</g>`;
+    };
+    const shiftMatrix=m=>origin?{...m,tx:m.tx-origin.x,ty:m.ty-origin.y}:m;
+    const localText=o=>!origin?o:o.affine?{...o,affine:{...o.affine,matrix:shiftMatrix(o.affine.matrix)}}:{...o,point:local(o.point)};
+    const inPaperFrame=markup=>origin&&markup?`<g transform="translate(${-origin.x} ${origin.y})">${markup}</g>`:markup;
+    const seed=String(sheet.id||sheet.regionId||JSON.stringify(range)),hash=[...seed].reduce((n,c)=>(Math.imul(n,31)+c.charCodeAt(0))>>>0,0),prefix=`s${hash.toString(36)}`,clipId=`${prefix}-range`;
+    const plotClip=cadSheet&&sheet.rotation?modules.geometryQuery.createPlotClip(range,Number(sheet.rotation)):null;
+    const clipCorner=local({x:range.minx,y:range.maxy});
+    defs.push(`<clipPath id="${clipId}"><rect x="${clipCorner.x}" y="${-clipCorner.y}" width="${range.maxx-range.minx}" height="${range.maxy-range.miny}"/></clipPath>`);
+    let ink='#111',weight=sw;
+    const P=p=>{const q=local(p);return `${q.x},${-q.y}`;};
+    const line=(a,b,w=weight)=>{
+      const p=local(a),q=local(b);
+      return `<line x1="${p.x}" y1="${-p.y}" x2="${q.x}" y2="${-q.y}" stroke="${ink}" stroke-width="${w}"/>`;
+    };
     const floor=state.floors.find(f=>f.id===sheet.floorId)||(sheet.regionId?floorForRegion(sheet.regionId):sheet.mode==='plan'?activeFloor():cadPlanFloor());
-    const working=sheet.content?.working||{visible:true,opacity:1},planMarkup=working.visible!==false?planSheetMarkup(sheet,floor,scale):'',references=renderingDrawingBase&&planRenderLayerIds&&!planRenderLayerIds.includes('drawing')?'':outputReferenceMarkup(sheet,scale,prefix),linked=sheet.mode==='plan'?outputReferenceList(sheet).find(r=>r.type==='linkedCadRegion'):null;
+    const working=sheet.content?.working||{visible:true,opacity:1},planMarkup=working.visible!==false&&!sheet.cadModelOnly?planSheetMarkup(sheet,floor,scale):'',references=renderingDrawingBase&&planRenderLayerIds&&!planRenderLayerIds.includes('drawing')?'':outputReferenceMarkup(sheet,scale,prefix,origin),linked=sheet.mode==='plan'?outputReferenceList(sheet).find(r=>r.type==='linkedCadRegion'):null;
     const analyticArc=o=>{const a=cadArcPointAt(o,0),b=cadArcPointAt(o,1);return `<path d="M ${P(a)} A ${o.radius} ${o.radius} 0 ${Math.abs(o.sweep)>180?1:0} ${o.sweep<0?1:0} ${P(b)}" fill="none" stroke="${ink}" stroke-width="${weight}"/>`;};
     const arrow=(tip,toward)=>{const a=Math.atan2(toward.y-tip.y,toward.x-tip.x),size=2*scale,pts=[tip,{x:tip.x+Math.cos(a+.42)*size,y:tip.y+Math.sin(a+.42)*size},{x:tip.x+Math.cos(a-.42)*size,y:tip.y+Math.sin(a-.42)*size}];return `<polygon points="${pts.map(P).join(' ')}" fill="${ink}"/>`;};
-    for(const o of cadDerivedObjects(modules.planBackgrounds?.context()?.document?.drawing?.objects||state.objects,{visibility:true,printable:true,regionId:sheet.regionId||null}).sort((a,b)=>(Number(a.drawOrder)||0)-(Number(b.drawOrder)||0))){
+    const availableObjects=modules.planBackgrounds?.context()?.document?.drawing?.objects||state.objects;
+    const sheetObjects=sheet.cadModelOnly?availableObjects.filter(cadExtentsOwner):availableObjects;
+    const dimensionStyle=modules.cadDimensionStyles,plotScales=modules.cadPlotAnnotationScales;
+    const scaleDependent=objects=>dimensionStyle.sheetScaleRequired(objects)||plotScales?.required(objects);
+    const paperScale=cadSheet&&(scaleDependent(sheetObjects)||state.blockDefinitions.some(d=>scaleDependent(d.objects)))?scale:null;
+    for(const o of cadDerivedObjects(sheetObjects,{visibility:true,printable:true,regionId:sheet.regionId||null,paperScale}).sort((a,b)=>(Number(a.drawOrder)||0)-(Number(b.drawOrder)||0))){
       if(modules.planVersions?.enabled(state)&&o.floorId&&!modules.planVersions.visible(state,o))continue;
       if(isPlanText(o)&&sheet.mode==='plan'&&!layerVisible('drawing'))continue;
       if(sheet.mode==='plan'&&floor?.baseDrawingId&&!isPlanText(o)||isPlanGeometry(o)||working.visible===false||isPlanText(o)&&floor&&o.floorId!==floor.id||linked&&!isPlanText(o)||!isCadObject(o)||!cadLayerPrintable(cadLayerForObject(o))||!(isPlanText(o)&&sheet.mode==='plan')&&!cadLayerVisible(cadLayerForObject(o),sheet.regionId||null))continue;
       if(sheet.range&&!sheet.rotation&&['cadLine','cadCircle','cadArc','cadPolyline'].includes(o.type)&&!objectTouchesRegion(o,range))continue;
-      const layer=cadLayerStore?.get(cadLayerForObject(o)),appearance=modules.cadBlocks.appearance(o);ink=o.adaptiveColor||appearance.adaptiveColor?'#111':appearance.color||'#111';if(!/^#[0-9a-f]{3,8}$/i.test(ink))ink='#111';const width=o.lineweight??layer?.lineweight;weight=typeof width==='number'?(width===0?.05:width)*scale:sw;const style=o.linetype||layer?.linetype||'CONTINUOUS',stroke=modules.cadStroke.style(o,style,{settings:state.toolSettings,archive:state.dxfArchive,paper:true,scale}),dash=stroke.dash,start=parts.length;
-      if(['cadLine','cadXline','cadRay'].includes(o.type)){const seg=modules.geometryQuery.clipLine(o,range);if(seg){let markup=line(seg.a,seg.b);if(stroke.native&&dash.length){const phase=Math.hypot(seg.a.x-o.a.x,seg.a.y-o.a.y);markup=markup.replace('/>',` stroke-dasharray="${dash.join(' ')}" stroke-dashoffset="${phase}"/>`);}parts.push(markup);}}
-      else if(modules.cadPolylineWidth.isAffine(o)){const m=o.matrix,paths=modules.cadPolylineWidth.paths(o.original,Math.max(.001,scale*.005)),center=modules.cadPolyline.get(o.original).edges.map(e=>e.type==='cadBezier'?modules.cadBezier.svgPath(e):e.type==='cadLine'?`M ${e.a.x} ${-e.a.y} L ${e.b.x} ${-e.b.y}`:modules.cadEllipse.svgPath({type:'cadEllipse',center:e.center,major:{x:e.radius,y:0},ratio:1,startParam:e.startAngle*Math.PI/180,sweepParam:e.sweep*Math.PI/180}));parts.push(`<g transform="matrix(${m.a} ${-m.b} ${-m.c} ${m.d} ${m.tx} ${-m.ty})">${paths.map(d=>`<path d="${d}" fill="${ink}" stroke="none"/>`).join('')}${center.map(d=>`<path d="${d}" fill="none" stroke="${ink}" stroke-width="${weight}"/>`).join('')}</g>`);}
-      else if(modules.cadPolyline.is(o)){if(modules.cadPolylineWidth.has(o))for(const data of modules.cadPolylineWidth.paths(o,Math.max(.001,scale*.005)))parts.push(`<path d="${data}" fill="${ink}" stroke="none"/>`);for(const e of (sheet.range?modules.cadPolyline.candidates(o,range):modules.cadPolyline.get(o).edges)){if(e.type==='cadLine')parts.push(line(e.a,e.b));else if(e.type==='cadBezier')parts.push(`<path d="${modules.cadBezier.svgPath(e)}" fill="none" stroke="${ink}" stroke-width="${weight}"/>`);else parts.push(analyticArc(e));if(stroke.native&&dash.length){const phase=modules.cadStroke.phase(o,e,dash.reduce((a,b)=>a+b,0));parts[parts.length-1]=parts.at(-1).replace('/>',` stroke-dasharray="${dash.join(' ')}" stroke-dashoffset="${phase}"/>`);}}}
-      else if(o.type==='cadPoint')parts.push(`<circle cx="${o.point.x}" cy="${-o.point.y}" r="${weight/2}" fill="${ink}"/>`);
-      else if(o.type==='cadCircle')parts.push(`<circle cx="${o.center.x}" cy="${-o.center.y}" r="${o.radius}" fill="none" stroke="${ink}" stroke-width="${weight}"/>`);
-      else if(o.type==='cadEllipse')parts.push(`<path d="${modules.cadEllipse.svgPath(o)}" fill="none" stroke="${ink}" stroke-width="${weight}"/>`);
+      const layer=cadLayerStore?.get(cadLayerForObject(o)),appearance=modules.cadBlocks.appearance(o);ink=o.adaptiveColor||appearance.adaptiveColor?'#111':appearance.color||'#111';if(!/^#[0-9a-f]{3,8}$/i.test(ink))ink='#111';const width=cadSheet?appearance.lineweight:o.lineweight??layer?.lineweight;weight=typeof width==='number'?(width===0?.05:width)*scale:sw;const style=cadSheet?appearance.linetype:o.linetype||layer?.linetype||'CONTINUOUS',stroke=modules.cadStroke.style(o,style,{settings:state.toolSettings,archive:state.dxfArchive,paper:true,scale,namedPattern:cadSheet}),dash=stroke.dash,start=parts.length;
+      if(['cadLine','cadXline','cadRay'].includes(o.type)){const seg=plotClip?plotClip.line(o):modules.geometryQuery.clipLine(o,range);if(seg){let markup=line(seg.a,seg.b);if(stroke.native&&dash.length){const phase=cadSheet?modules.cadStroke.clippedLinePhase(o,seg.a,dash):Math.hypot(seg.a.x-o.a.x,seg.a.y-o.a.y);markup=markup.replace('/>',` stroke-dasharray="${dash.join(' ')}" stroke-dashoffset="${phase}"/>`);}parts.push(markup);}}
+      else if(modules.cadPolylineWidth.isAffine(o)){const m=shiftMatrix(o.matrix),paths=modules.cadPolylineWidth.paths(o.original,Math.max(.001,scale*.005)),center=modules.cadPolyline.get(o.original).edges.map(e=>e.type==='cadBezier'?modules.cadBezier.svgPath(e):e.type==='cadLine'?`M ${e.a.x} ${-e.a.y} L ${e.b.x} ${-e.b.y}`:modules.cadEllipse.svgPath({type:'cadEllipse',center:e.center,major:{x:e.radius,y:0},ratio:1,startParam:e.startAngle*Math.PI/180,sweepParam:e.sweep*Math.PI/180}));parts.push(`<g transform="matrix(${m.a} ${-m.b} ${-m.c} ${m.d} ${m.tx} ${-m.ty})">${paths.map(d=>`<path d="${d}" fill="${ink}" stroke="none"/>`).join('')}${center.map(d=>`<path d="${d}" fill="none" stroke="${ink}" stroke-width="${weight}"/>`).join('')}</g>`);}
+      else if(modules.cadPolyline.is(o)){if(modules.cadPolylineWidth.has(o))for(const data of modules.cadPolylineWidth.paths(origin?{...o,vertices:o.vertices.map(v=>({...v,...local(v)}))}:o,Math.max(.001,scale*.005)))parts.push(`<path d="${data}" fill="${ink}" stroke="none"/>`);for(const e of (sheet.range?modules.cadPolyline.candidates(o,plotClip?.bounds||range):modules.cadPolyline.get(o).edges)){if(e.type==='cadLine')parts.push(line(e.a,e.b));else if(e.type==='cadBezier')parts.push(`<path d="${modules.cadBezier.svgPath(origin?{...e,controls:e.controls.map(local)}:e)}" fill="none" stroke="${ink}" stroke-width="${weight}"/>`);else parts.push(analyticArc(e));if(stroke.native&&dash.length){const phase=modules.cadStroke.phase(o,e,dash.reduce((a,b)=>a+b,0));parts[parts.length-1]=parts.at(-1).replace('/>',` stroke-dasharray="${dash.join(' ')}" stroke-dashoffset="${phase}"/>`);}}}
+      else if(o.type==='cadPoint'){const p=local(o.point);parts.push(`<circle cx="${p.x}" cy="${-p.y}" r="${weight/2}" fill="${ink}"/>`);}
+      else if(o.type==='cadCircle'){const p=local(o.center);parts.push(`<circle cx="${p.x}" cy="${-p.y}" r="${o.radius}" fill="none" stroke="${ink}" stroke-width="${weight}"/>`);}
+      else if(o.type==='cadEllipse')parts.push(`<path d="${modules.cadEllipse.svgPath(origin?{...o,center:local(o.center)}:o)}" fill="none" stroke="${ink}" stroke-width="${weight}"/>`);
       else if(o.type==='cadArc')parts.push(analyticArc(o));
-      else if(o.type==='cadText'){const text=modules.cadTextStyles.view(o.affine?.original||o),layout=cadTextLayout(text,{natural:true}),font=Number(text.height)||txt,lineStep=(Number(text.height)||font)*(Number(text.lineSpacing)||1.25),spans=layout.lines.map((v,i)=>`<tspan x="${text.point.x}" dy="${i?lineStep:0}">${xmlEsc(v)}</tspan>`).join(''),m=o.affine?.matrix,body=`<text x="${text.point.x}" y="${-text.point.y-(layout.verticalOffset||0)}" data-text-style="${xmlEsc(text.textStyle||'Standard')}" font-family="PieniPlanOutputSans, sans-serif" xml:space="preserve" font-size="${font}" text-anchor="${text.alignment==='center'?'middle':text.alignment==='right'?'end':'start'}" transform="rotate(${-Number(text.rotation||0)} ${text.point.x} ${-text.point.y}) ${modules.cadTextStyles.svgTransform(text)}" fill="${ink}">${spans}</text>`;parts.push(m?`<g transform="matrix(${m.a} ${-m.b} ${-m.c} ${m.d} ${m.tx} ${-m.ty})">${body}</g>`:body);}
+      else if(o.type==='cadText'&&cadTextLayout(o.affine?.original||o,{natural:true}).rich){const layout=cadTextLayout(o.affine?.original||o,{natural:true});parts.push(paperText(o,modules.cadMtextRichLayout.worldMarkup(localText(o),layout,ink,{paper:true})));}
+      else if(o.type==='cadText'){const leaf=localText(o),text=modules.cadTextStyles.view(leaf.affine?.original||leaf),layout=cadTextLayout(text,{natural:true}),font=Number(text.height)||txt,lineStep=text.mtext&&!text.planRole?layout.lineAdvancePx:(Number(text.height)||font)*(Number(text.lineSpacing)||1.25),spans=layout.lines.map((v,i)=>`<tspan x="${text.point.x}" dy="${i?lineStep:0}">${text.mtext&&!text.planRole?cadMtextSpaceSvg(v,font,modules.cadTextStyles.outputFont(text)):xmlEsc(v)}</tspan>`).join(''),m=leaf.affine?.matrix,body=`<text x="${text.point.x}" y="${-text.point.y-(layout.verticalOffset||0)}" data-text-style="${xmlEsc(text.textStyle||'Standard')}" font-family="${modules.cadTextStyles.outputFont(text)}" xml:space="preserve" font-size="${font}" text-anchor="${text.alignment==='center'?'middle':text.alignment==='right'?'end':'start'}" transform="rotate(${-Number(text.rotation||0)} ${text.point.x} ${-text.point.y}) ${modules.cadTextStyles.svgTransform(text)}" fill="${ink}">${spans}</text>`;parts.push(paperText(o,m?`<g transform="matrix(${m.a} ${-m.b} ${-m.c} ${m.d} ${m.tx} ${-m.ty})">${body}</g>`:body));}
 
-      else if(o.type==='cadDimension'){const g=cadDimensionGeometry(o);if(g){if(g.kind==='angular'){parts.push(line(g.vertex,g.start),line(g.vertex,g.end),analyticArc({center:g.vertex,radius:g.radius,startAngle:g.startAngle,sweep:g.sweep}));}else for(const seg of g.segments||annotationDimensionSegments(o))parts.push(line(seg.a,seg.b));if(g.kind==='aligned'||g.kind==='linear'){const a=Math.atan2(g.d2.y-g.d1.y,g.d2.x-g.d1.x)-Math.PI/4;for(const q of [g.d1,g.d2])parts.push(line({x:q.x-Math.cos(a)*scale,y:q.y-Math.sin(a)*scale},{x:q.x+Math.cos(a)*scale,y:q.y+Math.sin(a)*scale}));}else if(g.kind==='radius'||g.kind==='diameter')parts.push(arrow(g.edge,g.end));const lp=g.labelPoint||g.d1||g.end;parts.push(`<text x="${lp.x}" y="${-lp.y}" font-family="PieniPlanOutputSans, sans-serif" font-size="${txt}" text-anchor="middle" dominant-baseline="middle" fill="${ink}">${xmlEsc(cadDimensionLabel(o,g))}</text>`);}}
-      else if(o.type==='cadLeader'){const pts=o.points||[];for(let i=1;i<pts.length;i++)parts.push(line(pts[i-1],pts[i]));if(pts.length){if(pts.length>1&&!o.approximation&&modules.cadLeaderAnnotation.arrowVisible(o))parts.push(arrow(pts[0],pts[1]));const lp=pts.at(-1),text={...o,type:'cadText',point:lp,rotation:0,width:Math.max(0,Number(o.width)||1200),lineSpacing:1.2},layout=cadTextLayout(text,{natural:true}),lines=layout.lines,step=(Number(o.height)||140)*1.2;parts.push(`<text x="${lp.x}" y="${-lp.y}" font-family="PieniPlanOutputSans, sans-serif" font-size="${Number(o.height)||140}" xml:space="preserve" transform="${modules.cadTextStyles.svgTransform(text)}" fill="${ink}">${lines.map((v,i)=>`<tspan x="${lp.x}" dy="${i?step:0}">${xmlEsc(v)}</tspan>`).join('')}</text>`);}}
-      else if(o.type==='cadHatch'&&o.patternSource93==='dxf'){const path=hatchBoundaryPath(o),id=`${prefix}-pattern${defs.length}`,b=modules.cadHatchPatterns.bounds(o),rect=sheet.range&&!sheet.rotation?{minx:Math.max(b.minx,range.minx),miny:Math.max(b.miny,range.miny),maxx:Math.min(b.maxx,range.maxx),maxy:Math.min(b.maxy,range.maxy)}:b,segments=modules.cadHatchPatterns.segments(o,{rect});defs.push(`<clipPath id="${id}"><path d="${path}" clip-rule="evenodd"/></clipPath>`);parts.push(`<g clip-path="url(#${id})">${segments.map(e=>line(e.a,e.b).replace('/>',`${e.dash.length?` stroke-dasharray="${e.dash.join(' ')}" stroke-dashoffset="${e.phase}"${e.dash.includes(0)?' stroke-linecap="round"':''}`:''}/>`)).join('')}</g>`);}
-      else if(o.type==='cadHatch'){const loops=o.loops?.length?o.loops:[o.points||[]],path=modules.cadHatchCurves.is(o)?modules.cadHatchCurves.svgPath(o):loops.map(loop=>loop.length?'M '+loop.map(P).join(' L ')+' Z':'').join(' '),pattern=String(o.pattern||'ANSI31').toUpperCase();if(pattern==='SOLID')parts.push(`<path d="${path}" fill="${ink}" fill-rule="evenodd" fill-opacity="${Number.isFinite(o.opacity)?o.opacity:.14}" stroke="${ink}" stroke-width="${weight*.7}"/>`);else{const id=`${prefix}-h${defs.length}`,spacing=modules.cadHatchCurves.is(o)&&o.spacingWorld?o.spacingWorld*(o.patternScale||1):Math.max(4,Number(o.spacingPx)||16)*scale*.4,angle=Number(o.angle??45);defs.push(`<pattern id="${id}" patternUnits="userSpaceOnUse" width="${spacing}" height="${spacing}" patternTransform="rotate(${-angle})"><line x1="0" y1="0" x2="0" y2="${spacing}" stroke="${ink}" stroke-width="${weight*.6}"/>${pattern==='CROSS'?`<line x1="0" y1="0" x2="${spacing}" y2="0" stroke="${ink}" stroke-width="${weight*.6}"/>`:''}</pattern>`);parts.push(`<path d="${path}" fill="url(#${id})" fill-rule="evenodd" stroke="${ink}" stroke-width="${weight*.7}"/>`);}}
+      else if(o.type==='cadDimension'){const g=cadDimensionGeometry(o);if(g){if(g.kind==='angular'){parts.push(line(g.vertex,g.start),line(g.vertex,g.end),analyticArc({center:g.vertex,radius:g.radius,startAngle:g.startAngle,sweep:g.sweep}));}else for(const seg of g.segments||annotationDimensionSegments(o))parts.push(line(seg.a,seg.b));if(g.kind==='aligned'||g.kind==='linear'){const a=Math.atan2(g.d2.y-g.d1.y,g.d2.x-g.d1.x)-Math.PI/4;for(const q of [g.d1,g.d2])parts.push(line({x:q.x-Math.cos(a)*scale,y:q.y-Math.sin(a)*scale},{x:q.x+Math.cos(a)*scale,y:q.y+Math.sin(a)*scale}));}else if(g.kind==='radius'||g.kind==='diameter')parts.push(arrow(g.edge,g.end));const lp=local(g.labelPoint||g.d1||g.end);parts.push(`<text x="${lp.x}" y="${-lp.y}" font-family="PieniPlanOutputSans, sans-serif" font-size="${txt}" text-anchor="middle" dominant-baseline="middle" fill="${ink}">${xmlEsc(cadDimensionLabel(o,g))}</text>`);}}
+      else if(o.type==='cadLeader'){const pts=o.points||[];for(let i=1;i<pts.length;i++)parts.push(line(pts[i-1],pts[i]));if(pts.length){if(pts.length>1&&!o.approximation&&modules.cadLeaderAnnotation.arrowVisible(o))parts.push(arrow(pts[0],pts[1]));const lp=local(pts.at(-1)),text={...o,type:'cadText',point:lp,rotation:0,width:Math.max(0,Number(o.width)||1200),lineSpacing:modules.cadLeaderAnnotation.lineSpacing(o),__leaderCaption107:true},layout=cadTextLayout(text,{natural:true}),lines=layout.lines,step=(Number(o.height)||140)*text.lineSpacing;parts.push(paperText(o,`<text x="${lp.x}" y="${-lp.y}" font-family="${modules.cadTextStyles.outputFont(text)}" font-size="${Number(o.height)||140}" xml:space="preserve" transform="${modules.cadTextStyles.svgTransform(text)}" fill="${ink}">${lines.map((v,i)=>`<tspan x="${lp.x}" dy="${i?step:0}">${xmlEsc(v)}</tspan>`).join('')}</text>`));}}
+      else if(o.type==='cadHatch'&&o.patternSource93==='dxf'){const path=hatchBoundaryPath(o,origin),id=`${prefix}-pattern${defs.length}`,b=modules.cadHatchPatterns.bounds(o),rect=sheet.range&&!sheet.rotation?{minx:Math.max(b.minx,range.minx),miny:Math.max(b.miny,range.miny),maxx:Math.min(b.maxx,range.maxx),maxy:Math.min(b.maxy,range.maxy)}:b,segments=modules.cadHatchPatterns.segments(o,{rect});defs.push(`<clipPath id="${id}"><path d="${path}" clip-rule="evenodd"/></clipPath>`);parts.push(`<g clip-path="url(#${id})">${segments.map(e=>line(e.a,e.b).replace('/>',`${e.dash.length?` stroke-dasharray="${e.dash.join(' ')}" stroke-dashoffset="${e.phase}"${e.dots?' stroke-linecap="round"':''}`:''}/>`)).join('')}</g>`);}
+      else if(o.type==='cadHatch'){const path=hatchBoundaryPath(o,origin),pattern=String(o.pattern||'ANSI31').toUpperCase();if(pattern==='SOLID')parts.push(`<path d="${path}" fill="${ink}" fill-rule="evenodd" fill-opacity="${Number.isFinite(o.opacity)?o.opacity:.14}" stroke="${ink}" stroke-width="${weight*.7}"/>`);else{const id=`${prefix}-h${defs.length}`,modelSpacing=modules.cadHatchCurves.is(o)&&o.spacingWorld,spacing=modelSpacing?modelSpacing*(o.patternScale||1):Math.max(4,Number(o.spacingPx)||16)*scale*.4,angle=Number(o.angle??45);
+        const rotation=rad(angle),c=Math.cos(rotation),s=Math.sin(rotation);
+        const phase=origin?` translate(${-(c*origin.x+s*origin.y)%spacing} ${-(s*origin.x-c*origin.y)%spacing})`:'';
+        defs.push(`<pattern id="${id}" patternUnits="userSpaceOnUse" width="${spacing}" height="${spacing}" patternTransform="rotate(${-angle})${phase}"><line x1="0" y1="0" x2="${modelSpacing?spacing:0}" y2="${modelSpacing?0:spacing}" stroke="${ink}" stroke-width="${weight*.6}"/>${pattern==='CROSS'?`<line x1="0" y1="0" x2="${modelSpacing?0:spacing}" y2="${modelSpacing?spacing:0}" stroke="${ink}" stroke-width="${weight*.6}"/>`:''}</pattern>`);parts.push(`<path d="${path}" fill="url(#${id})" fill-rule="evenodd" stroke="${ink}" stroke-width="${weight*.7}"/>`);}}
 
-      if(parts.length>start){const elements=parts.splice(start),alpha98=plotTransparency?modules.cadTransparency.alpha(o,layer):1;parts.push(`<g${alpha98<1?` opacity="${alpha98}"`:''} data-object-id="${xmlEsc(o.id)}" data-type="${o.type}"${dash.length&&['cadLine','cadArc','cadCircle','cadEllipse','cadPolyline'].includes(o.type)?` stroke-dasharray="${dash.join(' ')}"`:''}>${elements.join('')}</g>`);}
+      if(parts.length>start){const elements=parts.splice(start),dotCap=cadSheet&&stroke.dots?' stroke-linecap="round"':'',alpha98=plotTransparency?modules.cadTransparency.alpha(o,layer):1;parts.push(`<g${alpha98<1?` opacity="${alpha98}"`:''} data-object-id="${xmlEsc(o.id)}" data-type="${o.type}"${dash.length&&(['cadLine','cadArc','cadCircle','cadEllipse','cadPolyline'].includes(o.type)||cadSheet&&['cadXline','cadRay'].includes(o.type))?` stroke-dasharray="${dash.join(' ')}"`:''}${dotCap}>${elements.join('')}</g>`);}
     }
     if(extract)return `${defs.length?`<defs>${defs.join('')}</defs>`:''}${references}<g opacity="${clamp(Number(working.opacity??1),0,1)}">${planMarkup}${parts.join('')}</g>`;
     const drawingBases=sheet.mode==='plan'&&working.visible!==false?drawingBaseOutputMarkup(sheet,floor):'';
     // Outer user units are physical millimetres. Geometry lives in a nested printable
     // viewport whose world-unit dimensions are printable-mm * denominator, so 1000 mm
     // at 1:100 is exactly 10 mm before the browser print dialog applies any user scale.
-    return `<svg xmlns="http://www.w3.org/2000/svg" width="${pw}mm" height="${ph}mm" viewBox="0 0 ${pw} ${ph}"><rect x="0" y="0" width="${pw}" height="${ph}" fill="white"/><svg x="${page.x}" y="${page.y}" width="${printableW}" height="${printableH}" viewBox="${minx} ${miny} ${mw} ${mh}" preserveAspectRatio="none">${defs.length?`<defs>${defs.join('')}</defs>`:''}<g clip-path="url(#${clipId})"><g${sheet.rotation?` transform="rotate(${-sheet.rotation} ${cx} ${-cy})"`:''}>${drawingBases}${references}<g opacity="${clamp(Number(working.opacity??1),0,1)}">${planMarkup}${parts.join('')}</g></g></g></svg>${titleMarkup}${sheet.preview?`<rect x="${page.x}" y="${page.y}" width="${page.w}" height="${page.h}" fill="none" stroke="#888" stroke-width=".25" stroke-dasharray="2 1"/><rect x="${page.x+(range.minx-minx)/scale}" y="${page.y+(-range.maxy-miny)/scale}" width="${(range.maxx-range.minx)/scale}" height="${(range.maxy-range.miny)/scale}" fill="none" stroke="#3478f6" stroke-width=".3"/>`:''}</svg>`;
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="${pw}mm" height="${ph}mm" viewBox="0 0 ${pw} ${ph}"><rect x="0" y="0" width="${pw}" height="${ph}" fill="white"/><svg x="${page.x}" y="${page.y}" width="${printableW}" height="${printableH}" viewBox="${origin?-mw/2:minx} ${origin?-mh/2:miny} ${mw} ${mh}" preserveAspectRatio="none">${defs.length?`<defs>${defs.join('')}</defs>`:''}<g clip-path="url(#${clipId})"><g${sheet.rotation?` transform="rotate(${-sheet.rotation} ${origin?0:cx} ${origin?0:-cy})"`:''}>${drawingBases}${references}<g opacity="${clamp(Number(working.opacity??1),0,1)}">${inPaperFrame(planMarkup)}${parts.join('')}</g></g></g></svg>${titleMarkup}${sheet.preview?`<rect x="${page.x}" y="${page.y}" width="${page.w}" height="${page.h}" fill="none" stroke="#888" stroke-width=".25" stroke-dasharray="2 1"/><rect x="${page.x+(range.minx-minx)/scale}" y="${page.y+(-range.maxy-miny)/scale}" width="${(range.maxx-range.minx)/scale}" height="${(range.maxy-range.miny)/scale}" fill="none" stroke="#3478f6" stroke-width=".3"/>`:''}</svg>`;
   }
   function sheetPrintHtml(sheet,svg=sheetSvg(sheet),allSheets=null){
     const named=(allSheets||[]).map((s,i)=>{const [w,h]=sheetPaperSize(s);return`@page pp${i}{size:${w}mm ${h}mm;margin:0}.sheet-page[data-page-index="${i}"]{page:pp${i};width:${w}mm;height:${h}mm}`;}).join('');const [pw,ph]=sheetPaperSize(sheet),name=sheet.name||'PieniPlan Sheet',content=svg.trim().startsWith('<svg')?`<section class="sheet-page">${svg}</section>`:svg;
-    return `<!doctype html><html><head><meta charset="utf-8"><title>${xmlEsc(name)}</title><style>@font-face{font-family:PieniPlanOutputSans;src:url("${new URL('vendor/output/PieniPlanOutputSans.ttf',document.baseURI).href}")}@page{size:${pw}mm ${ph}mm;margin:0}html,body{margin:0;padding:0;border:0;background:#fff}.sheet-page{display:block;box-sizing:border-box;width:${pw}mm;height:${ph}mm;overflow:hidden;margin:0;padding:0;border:0;break-inside:avoid;page-break-inside:avoid}.sheet-page+.sheet-page{break-before:page;page-break-before:always}.sheet-page>svg{display:block;width:100%;height:100%}@media print{html,body{width:${pw}mm;margin:0!important;padding:0!important;line-height:0}}${named}</style></head><body>${content}<script>window.addEventListener('load',async()=>{if(document.fonts)await document.fonts.ready;setTimeout(()=>window.print(),120);});<\/script></body></html>`;
+    return `<!doctype html><html><head><meta charset="utf-8"><title>${xmlEsc(name)}</title><style>${modules.cadTextStyles.packagedFaces.map(face=>`@font-face{font-family:${face.family};src:url("${new URL('vendor/output/'+face.file,document.baseURI).href}")}`).join('')}@page{size:${pw}mm ${ph}mm;margin:0}html,body{margin:0;padding:0;border:0;background:#fff}.sheet-page{display:block;box-sizing:border-box;width:${pw}mm;height:${ph}mm;overflow:hidden;margin:0;padding:0;border:0;break-inside:avoid;page-break-inside:avoid}.sheet-page+.sheet-page{break-before:page;page-break-before:always}.sheet-page>svg{display:block;width:100%;height:100%}@media print{html,body{width:${pw}mm;margin:0!important;padding:0!important;line-height:0}}${named}</style></head><body>${content}<script>window.addEventListener('load',async()=>{if(document.fonts)await document.fonts.ready;setTimeout(()=>window.print(),120);});<\/script></body></html>`;
   }
   function printSheetOutputJob(job){
     if(!job?.pages?.length)throw new Error('no-output-pages');
@@ -6190,7 +8193,7 @@
       const style=state.toolSettings.planObjectStyles?.[modules.planNature.category(o)];if(style){const chunk=entities.slice(previous),records=[];const lines=chunk.trimEnd().split('\n');let record='';for(let i=0;i<lines.length;i+=2){if(lines[i]==='0'&&record){records.push(record);record='';}record+=lines[i]+'\n'+lines[i+1]+'\n';}if(record)records.push(record);entities=entities.slice(0,previous)+records.map(r=>r+(style.color?dxfPair(420,parseInt(style.color.slice(1),16)):'')+(o.doorModel93&&/\n6\nDASHED\n/.test(r)?'':dxfPair(6,isFireShutterDoorType(o.doorType)&&modules.doorKind.protection(o)==='fireShutter'?'DASHED':({dotted:'DOTTED',dashed:'DASHED'}[style.pattern]||'CONTINUOUS')))).join('');}
     }return entities;
   }
-  function architecturalDxfDocument(){if(state.toolset==='plan'&&modules.planBackgrounds?.enabled(state)&&modules.planBackgrounds.context()?.drawingId!==state.activeFloorId)return withPlanBackground(activeFloor(),architecturalDxfDocument);const legacy=planDxfEntities(),plan=legacy?modules.architecturalDxf.parse(dxfPair(0,'SECTION')+dxfPair(2,'HEADER')+dxfPair(9,'$INSUNITS')+dxfPair(70,4)+dxfPair(0,'ENDSEC')+dxfPair(0,'SECTION')+dxfPair(2,'ENTITIES')+legacy+dxfPair(0,'ENDSEC')+dxfPair(0,'EOF')).objects.map((o,i)=>{const q={...o,id:'__plan_export_'+i};delete q.dxf;return q;}):[];return{objects:[...(modules.planBackgrounds?.context()?.document?.drawing?.objects||state.objects.filter(cadSourceObject)),...state.objects.filter(o=>isPlanText(o)&&(!modules.planVersions?.enabled(state)||objectOnActiveFloor(o)&&modules.planVersions.visible(state,o))),...state.objects.filter(o=>isPlanGeometry(o)&&(!modules.planVersions?.enabled(state)||objectOnActiveFloor(o)&&modules.planVersions.visible(state,o))).map(o=>{const style=planObjectAppearance(o,planLineAppearance().color);return {...o,color:style.color,linetype:({dotted:'DOTTED',dashed:'DASHED'}[style.pattern]||'CONTINUOUS')};}),...plan],blockDefinitions:state.blockDefinitions,dimensionStyles:state.dimensionStyles,textStyles:state.textStyles,layerDefinitions:cadLayerStore.serialize().map(l=>({...l,visible:cadGlobalLayerVisible(l.name)})),archive:state.dxfArchive,linetypeScale:state.toolSettings.cadLinetypeScale93,currentLinetypeScale:state.toolSettings.cadCeltscale102,polylineGeneration:state.toolSettings.cadPlinegen93,polylineWidth:state.toolSettings.cadPlinewid95,currentLayer:state.activeCadLayer,dimensionCurrent:modules.cadDimensionStyles.get(state.toolSettings.dimensionStyleName)?{styleName:state.toolSettings.dimensionStyleName,overrides:state.toolSettings.cadDimensionOverrides100??null}:null,dimassoc:modules.cadDimensionCreation.mode(state.toolSettings),dimdli:state.toolSettings.cadDimdli98,appearanceDefaults:state.toolSettings.cadTransparencyDefaults98,isoplane:cadIsoplane96(),ucs:state.toolSettings.cadUcs96??null};}
+  function architecturalDxfDocument(){if(state.toolset==='plan'&&modules.planBackgrounds?.enabled(state)&&modules.planBackgrounds.context()?.drawingId!==state.activeFloorId)return withPlanBackground(activeFloor(),architecturalDxfDocument);const legacy=planDxfEntities(),plan=legacy?modules.architecturalDxf.parse(dxfPair(0,'SECTION')+dxfPair(2,'HEADER')+dxfPair(9,'$INSUNITS')+dxfPair(70,4)+dxfPair(0,'ENDSEC')+dxfPair(0,'SECTION')+dxfPair(2,'ENTITIES')+legacy+dxfPair(0,'ENDSEC')+dxfPair(0,'EOF')).objects.map((o,i)=>{const q={...o,id:'__plan_export_'+i};delete q.dxf;return q;}):[];return{objects:[...(modules.planBackgrounds?.context()?.document?.drawing?.objects||state.objects.filter(cadSourceObject)),...state.objects.filter(o=>isPlanText(o)&&(!modules.planVersions?.enabled(state)||objectOnActiveFloor(o)&&modules.planVersions.visible(state,o))),...state.objects.filter(o=>isPlanGeometry(o)&&(!modules.planVersions?.enabled(state)||objectOnActiveFloor(o)&&modules.planVersions.visible(state,o))).map(o=>{const style=planObjectAppearance(o,planLineAppearance().color);return {...o,color:style.color,linetype:({dotted:'DOTTED',dashed:'DASHED'}[style.pattern]||'CONTINUOUS')};}),...plan],blockDefinitions:state.blockDefinitions,dimensionStyles:state.dimensionStyles,textStyles:state.textStyles,currentTextStyle:state.toolset==='cad'?state.toolSettings.textStyleName:undefined,cadLengthPrecision:state.toolset==='cad'?state.toolSettings.cadLengthPrecision:undefined,layerDefinitions:cadLayerStore.serialize().map(l=>({...l,visible:cadGlobalLayerVisible(l.name)})),archive:state.dxfArchive,linetypeScale:state.toolSettings.cadLinetypeScale93,currentLinetypeScale:state.toolSettings.cadCeltscale102,polylineGeneration:state.toolSettings.cadPlinegen93,polylineWidth:state.toolSettings.cadPlinewid95,currentLayer:state.activeCadLayer,dimensionCurrent:modules.cadDimensionStyles.get(state.toolSettings.dimensionStyleName)?{styleName:state.toolSettings.dimensionStyleName,overrides:state.toolSettings.cadDimensionOverrides100??null}:null,dimassoc:modules.cadDimensionCreation.mode(state.toolSettings),dimdli:state.toolSettings.cadDimdli98,appearanceDefaults:state.toolSettings.cadTransparencyDefaults98,isoplane:cadIsoplane96(),ucs:state.toolSettings.cadUcs96??null};}
   function reportDxfExportWarnings(result){if(result.warnings?.length)setCommandStatus((i18n.language==='ko'?'DXF 내보내기 보존 주의: ':'DXF export preservation warning: ')+result.warnings.join(' · '),'error');}
   async function exportDxfNow(){const revision=captureDocumentRevision(),document=architecturalDxfDocument(),result=await modules.architecturalDxfBridge.write(document);if(!documentRevisionIsCurrent(revision))throw Error('stale-dxf-export');const blob=new Blob([result.text],{type:'application/dxf;charset=utf-8'}),name=state.sourceDxfName?state.sourceDxfName.replace(/\.dxf$/i,'')+'_PieniPlan.dxf':`PieniPlan_v${VERSION}_Build${BUILD}.dxf`;await saveDxfBlob(blob,name);reportDxfExportWarnings(result);return result;}
 
@@ -6266,11 +8269,11 @@
   function contextCommandsForSection(defs,section,ctx){return contextMenuModule.sort(defs.filter(command=>command.section===section&&contextMenuModule.isVisible(command,ctx,contextMenuOverrides)),contextMenuOverrides);}
   function startCadVertexAction94(h,action){const o=cadContext.getById(h.objectId),index=h.indices?.[0]??Number(h.key.split(':')[1]);if(!modules.cadPolyline.is(o)||!o.vertices[index]||!cadPolicy(o.id,'modify').allowed)return false;hideContextMenu();setTool('select','select');runCommand('PE');const r=reportCadCommand(cadCommands().dispatch({type:'vertexAction',objectId:o.id,vertexId:o.vertices[index].id,action}));updateContextBar();render();return r;}
   function showCadVertexMenu94(h,e){const o=cadContext.getById(h.objectId);if(!modules.cadPolyline.is(o)||!cadPolicy(o.id,'modify').allowed)return false;const index=h.indices?.[0]??Number(h.key.split(':')[1]);if(!o.vertices[index])return false;hideContextMenu();contextMenu.dataset.grip94='true';const add=(key,action,disabled=false)=>addContextMenuItem(t('cad94.vertex.'+key),()=>startCadVertexAction94(h,action),{disabled});add('move','move');if(h.kind==='vertex'){add('add','add');if(!o.closed&&(index===0||index===o.vertices.length-1))add('extend',index===0?'extendStart':'add');add('remove','remove',o.vertices.length<=(o.curveFit?.kind==='spline'?o.curveFit.degree+1:2));}else if(!o.curveFit){add(h.kind==='bulge'?'line':'arc',h.kind==='bulge'?'line':'arc');add('add','add');}contextMenu.hidden=false;contextMenu.style.left=Math.max(8,Math.min(e.clientX,window.innerWidth-250))+'px';contextMenu.style.top=Math.max(8,Math.min(e.clientY,window.innerHeight-260))+'px';return true;}
-  function cadGripSpecificModes96(g=cadGripDraft){if(!g||g.hot.length!==1||g.objects.length!==1)return[];const o=g.objects[0],h=g.hot[0];if(o.type==='cadHatch'&&h.kind==='hatchBoundary')return['stretch',...modules.cadHatchGrips.actions(o,h)];if(o.type==='cadDimension'&&h.kind==='dimensionText')return['stretch','textOnly','textLeader'];if(o.type==='cadLine'&&['a','b'].includes(h.key)||o.type==='cadArc'&&h.kind==='arcEndpoint'||modules.cadEllipse.is(o)&&h.kind==='ellipseEnd'||modules.cadFittedOperations.is(o)&&h.kind==='vertex'&&[0,o.vertices.length-1].includes(h.indices?.[0]))return['stretch','lengthen'];return[];}
-  function startCadGripAction96(h,action){const o=cadContext.getById(h.objectId);if(!o||!cadPolicy(o.id,'modify').allowed)return false;hideContextMenu();if(['hatchRemove','hatchLine'].includes(action)){const plan=modules.cadHatchGrips.action(o,h,action);return plan?commitCadTransformPlan('HATCH GRIP',plan):false;}if(action==='textReset'){const after=modules.cadDimensionText.set(o,null);after.segments=modules.cadAnnotation2.segments(after);return commitCadChanges('DIMTEXT RESET',[{before:o,after,index:state.objects.indexOf(o)}]);}if(action==='boundary'){const ids=o.boundarySourceGroups95?.flat()||o.sourceBoundaryIds||[];applySelectionSet(ids.filter(id=>cadPolicy(id,'modify').allowed));return true;}if(action==='continue'||action==='baseline'){setSelectionIds([o.id]);return setTool(action==='continue'?'continuous-dim':'baseline-dim','annotation');}cadGripHot.clear();if(!cadGripStart(h))return false;return cadGripMode(action);}
-  function showCadGripMenu96(h,e){const o=cadContext.getById(h.objectId);if(!o||!cadPolicy(o.id,'modify').allowed)return false;const coincident=cadGripHandles().filter(q=>distance(q.point,h.point)<1e-7);if(new Set(coincident.map(q=>q.objectId)).size>1)return false;if(modules.cadPolyline.is(o))return showCadVertexMenu94(h,e);hideContextMenu();contextMenu.dataset.grip94='true';const run=action=>()=>startCadGripAction96(h,action),specific=cadGripSpecificModes96({hot:[h],objects:[o]});addContextMenuItem(t('cadGrip.'+(h.kind==='move'?'move':'stretch')),run(h.kind==='move'?'move':'stretch'));if(specific.includes('lengthen'))addContextMenuItem(t('cadGrip.lengthen'),run('lengthen'));if(o.type==='cadDimension'&&h.kind==='dimensionText'){for(const action of ['dimensionLine','textOnly','textLeader'])addContextMenuItem(t('cadGrip.'+action),run(action));if(o.dimText96)addContextMenuItem(t('cadGrip.textReset'),run('textReset'));}if(o.type==='cadDimension'&&h.kind==='dimensionLine'){addContextMenuItem(t('tool.continuousDim'),run('continue'));addContextMenuItem(t('tool.baselineDim'),run('baseline'));}if(o.type==='cadHatch'&&h.kind==='hatchBoundary')for(const action of modules.cadHatchGrips.actions(o,h))addContextMenuItem(t('cadGrip.'+action),run(action));if(o.type==='cadHatch'&&(o.sourceBoundaryIds||o.boundarySourceGroups95))addContextMenuItem(i18n.language==='ko'?'경계 객체 선택':'Select boundary objects',run('boundary'));contextMenu.hidden=false;contextMenu.style.left=Math.max(8,Math.min(e.clientX,window.innerWidth-250))+'px';contextMenu.style.top=Math.max(8,Math.min(e.clientY,window.innerHeight-260))+'px';return true;}
+  function cadGripSpecificModes96(g=cadGripDraft){if(!g||g.hot.length!==1||g.objects.length!==1)return[];const o=g.objects[0],h=g.hot[0],polyline=modules.cadGrips.polylineModes(o,h);if(polyline.length)return polyline;if(o.type==='cadHatch'&&h.kind==='hatchBoundary')return['stretch',...modules.cadHatchGrips.actions(o,h)];if(o.type==='cadDimension'&&(h.kind==='dimensionText'||h.kind==='dimensionLabel'&&modules.cadDimensionTextEdit.locationEligible(o)))return['stretch','textOnly','textLeader'];if(o.type==='cadLine'&&['a','b'].includes(h.key)||o.type==='cadArc'&&h.kind==='arcEndpoint'||modules.cadEllipse.is(o)&&h.kind==='ellipseEnd'||modules.cadFittedOperations.is(o)&&h.kind==='vertex'&&[0,o.vertices.length-1].includes(h.indices?.[0]))return['stretch','lengthen'];return[];}
+  function startCadGripAction96(h,action){const o=cadContext.getById(h.objectId);if(!o||!cadPolicy(o.id,'modify').allowed)return false;hideContextMenu();if(['hatchRemove','hatchLine'].includes(action)){const plan=modules.cadHatchGrips.action(o,h,action);return plan?commitCadTransformPlan('HATCH GRIP',plan):false;}if(action==='textReset'){if(!modules.cadDimensionTextEdit.homeEligible(o))return false;let after;try{after=modules.cadDimensionTextEdit.home(o);}catch{return false;}if(after===o)return true;return commitCadChanges('DIMTEXT RESET',[{before:o,after,index:state.objects.indexOf(o)}]);}if(action==='boundary'){const ids=o.boundarySourceGroups95?.flat()||o.sourceBoundaryIds||[];applySelectionSet(ids.filter(id=>cadPolicy(id,'modify').allowed));return true;}if(action==='continue'||action==='baseline'){setSelectionIds([o.id]);return setTool(action==='continue'?'continuous-dim':'baseline-dim','annotation');}cadGripHot.clear();if(!cadGripStart(h))return false;return cadGripMode(action);}
+  function showCadGripMenu96(h,e){const o=cadContext.getById(h.objectId);if(!o||!cadPolicy(o.id,'modify').allowed)return false;const coincident=cadGripHandles().filter(q=>distance(q.point,h.point)<1e-7);if(new Set(coincident.map(q=>q.objectId)).size>1)return false;if(modules.cadPolyline.is(o))return showCadVertexMenu94(h,e);hideContextMenu();contextMenu.dataset.grip94='true';const run=action=>()=>startCadGripAction96(h,action),specific=cadGripSpecificModes96({hot:[h],objects:[o]});addContextMenuItem(t('cadGrip.'+(h.kind==='move'?'move':'stretch')),run(h.kind==='move'?'move':'stretch'));if(specific.includes('lengthen'))addContextMenuItem(t('cadGrip.lengthen'),run('lengthen'));if(o.type==='cadDimension'&&(h.kind==='dimensionText'||h.kind==='dimensionLabel'&&modules.cadDimensionTextEdit.locationEligible(o))){for(const action of h.kind==='dimensionText'?['dimensionLine','textOnly','textLeader']:['textOnly','textLeader'])addContextMenuItem(t('cadGrip.'+action),run(action));if(o.dimText96||h.kind==='dimensionLabel'&&modules.cadDimensionTextEdit.homeEligible(o)&&(o.kind==='angular'?Object.hasOwn(o,'labelPoint'):!o.radialDirection105?.home))addContextMenuItem(t('cadGrip.textReset'),run('textReset'));}if(o.type==='cadDimension'&&h.kind==='dimensionLine'){addContextMenuItem(t('tool.continuousDim'),run('continue'));addContextMenuItem(t('tool.baselineDim'),run('baseline'));}if(o.type==='cadHatch'&&h.kind==='hatchBoundary')for(const action of modules.cadHatchGrips.actions(o,h))addContextMenuItem(t('cadGrip.'+action),run(action));if(o.type==='cadHatch'&&h.key==='hatchControl'&&modules.cadHatchPatterns.available(o))addContextMenuItem(t('cadGrip.patternMove'),run('patternMove'));if(o.type==='cadHatch'&&(o.sourceBoundaryIds||o.boundarySourceGroups95))addContextMenuItem(i18n.language==='ko'?'경계 객체 선택':'Select boundary objects',run('boundary'));contextMenu.hidden=false;contextMenu.style.left=Math.max(8,Math.min(e.clientX,window.innerWidth-250))+'px';contextMenu.style.top=Math.max(8,Math.min(e.clientY,window.innerHeight-260))+'px';return true;}
   function scheduleCadVertexMenu94(raw,e){if(state.toolset!=='cad'||state.activeTool!=='select'||cadGripDraft||cadSelectionPicker.active||e.buttons||!(cadGripSettings96?.get().multifunctional&2)){clearTimeout(cadGripMenuTimer94);return;}const h=cadGripHit(raw),valid=h&&cadContext.getById(h.objectId),key=valid?cadGripKey(h):null;if(key===cadGripMenuKey94)return;clearTimeout(cadGripMenuTimer94);if(!key){cadGripMenuKey94=null;if(contextMenu.dataset.grip94)hideContextMenu();return;}cadGripMenuKey94=key;cadGripMenuTimer94=setTimeout(()=>{if(cadGripMenuKey94===key&&state.toolset==='cad'&&state.activeTool==='select'&&!cadGripDraft)showCadGripMenu96(h,e);},450);}
-  function showCanvasContextMenu(e){if(state.toolset==='cad'&&!cadGripDraft&&!e.shiftKey){const raw=screenCssToWorld(fromPointerEvent(e)),h=cadGripHit(raw);if(h){e.preventDefault?.();if(showCadGripMenu96(h,e))return;}}if(state.toolset==='cad'&&cadGripDraft&&!e.shiftKey){e.preventDefault?.();hideContextMenu();for(const mode of modules.cadGrips.modes)addContextMenuItem(t('cadGrip.'+mode),()=>cadGripMode(mode));addContextMenuDivider();addContextMenuItem(t('tool.copy'),()=>cadGripText('COPY'));addContextMenuItem(t('action.cancel'),()=>cancelTransient());contextMenu.hidden=false;contextMenu.style.left=Math.max(8,Math.min(e.clientX,window.innerWidth-240))+'px';contextMenu.style.top=Math.max(8,Math.min(e.clientY,window.innerHeight-300))+'px';return;}if(state.toolset==='cad'&&e.shiftKey&&cadPointInputBase()!==undefined){e.preventDefault();showCadSnapMenu(e);return;}if(featureFill?.selection.current)return;
+  function showCanvasContextMenu(e){if(state.toolset==='cad'&&!cadGripDraft&&!e.shiftKey){const raw=screenCssToWorld(fromPointerEvent(e)),h=cadGripHit(raw);if(h){e.preventDefault?.();if(showCadGripMenu96(h,e))return;}}if(state.toolset==='cad'&&cadGripDraft&&!e.shiftKey){e.preventDefault?.();hideContextMenu();for(const mode of modules.cadGrips.modes)addContextMenuItem(t('cadGrip.'+mode),()=>cadGripMode(mode));addContextMenuDivider();if(modules.cadGrips.modes.includes(cadGripDraft.mode))addContextMenuItem(t('cadGrip.basePoint'),()=>beginCadGripBasePoint(),{disabled:Boolean(cadGripDraft.pickingBase)});addContextMenuItem(t('tool.copy'),()=>cadGripText('COPY'));addContextMenuItem(t('action.cancel'),()=>cancelTransient());contextMenu.hidden=false;contextMenu.style.left=Math.max(8,Math.min(e.clientX,window.innerWidth-240))+'px';contextMenu.style.top=Math.max(8,Math.min(e.clientY,window.innerHeight-300))+'px';return;}if(state.toolset==='cad'&&e.shiftKey&&cadPointInputBase()!==undefined){e.preventDefault();showCadSnapMenu(e);return;}if(featureFill?.selection.current)return;
     if(isCompactViewer())return;
     const ctrlSnapGesture=state.toolset==='plan'&&e.ctrlKey&&['line','wall','measure','move','copy','trim','extend'].includes(state.activeTool);e.preventDefault();if(ctrlSnapGesture)return;hideTooltip();
     const raw=screenCssToWorld(fromPointerEvent(e)),obj=hitObject(raw);
@@ -6314,7 +8317,7 @@
   function isTyping(){return isEditableTarget(document.activeElement);}
   function clearSpaceGesture94(){state.spaceDown=false;state.spaceGesture=null;if(state.pan){try{canvas.releasePointerCapture?.(state.pan.pointerId);}catch{}state.pan=null;}host.dataset.pan='false';}
   function canvasShortcutContext(){const a=document.activeElement;return !a||a===document.body||a===host||a===canvas;}
-  function cancelTransient(){endTransparentNavigation95({resume:false});cadSelectionPicker.close({focus:false});rightClickGesture94=null;cadSelectionShape=null;cadTrimState=null;if(cadGripDraft){cadGripDraft=null;cadOperationPreview=null;cadGripHot.clear();cadPrecision.clear();updateContextBar();render();return;}cadGripHot.clear();cadLineChain=[];cadPrecision.clear();cadAngleLock=null;cadSnapCycle=0;cadUcsPreview96=null;cadPrecisionUI?.reset();textEditor?.cancel({notify:false});if(featureFill?.selection.current){featureFill.cancelSelection();return;}if(state.dragEdit){cancelDirectDrag();return;}cadCommandSession?.cancel('escape');cadLineContinuationPoint=null;const wasDrawing=['line','polyline','rectangle','circle','arc','polygon','ellipse','trim','extend','break','join','offset','fillet','chamfer','reconstruct','move','copy','rotate','mirror','scale','stretch','array','align','region-rotate','text','mtext','leader','linear-dim','aligned-dim','radius-dim','diameter-dim','angle-dim','continuous-dim','baseline-dim','hatch','component','stair','floor-refine'].includes(state.activeTool);state.stairDraft=null;state.drawStart=null;state.drawReferenceAngle=null;state.arcDraft=null;state.polylinePreview=null;state.cadPrimitivePreview=null;state.measureStart=null;state.previewEnd=null;state.previewOpening=null;state.calibration=null;state.regionDrag=null;state.wallRecognitionPreview=null;state.curveReconstruction=null;state.annotationDraft=null;state.referenceClipDraft=null;state.selectionDrag=null;state.snapIndicator=null;state.smartGuides=[];state.trimPreview=null;state.spaceHoverPreview=null;state.shiftGuide=null;state.cadRotate=null;state.commandPending=null;state.activeCommand=null;clearConstraintInteraction();if(state.activeTool==='constraint'||wasDrawing)state.activeTool='select';host.dataset.tool=state.activeTool;dom.toolPopover.hidden=true;dom.dialogBackdrop.hidden=true;if(dom.annotationTextBackdrop)dom.annotationTextBackdrop.hidden=true;state.annotationDialogDraft=null;dom.recognitionBackdrop.hidden=true;setCommandStatus(t('command.cancelled'));renderToolRail();updateContextBar();renderProperties();render();}
+  function cancelTransient(){endTransparentNavigation95({resume:false});cadSelectionPicker.close({focus:false});rightClickGesture94=null;cadSelectionShape=null;cadTrimState=null;if(cadGripDraft){cadGripDraft=null;cadOperationPreview=null;cadGripHot.clear();cadPrecision.clear();cadAngleLock=null;cadPrecisionUI?.reset();setCommandStatus(t('command.cancelled'));updateContextBar();render();return;}cadGripHot.clear();cadLineChain=[];cadPrecision.clear();cadAngleLock=null;cadSnapCycle=0;cadUcsPreview96=null;cadPrecisionUI?.reset();textEditor?.cancel({notify:false});if(featureFill?.selection.current){featureFill.cancelSelection();return;}if(state.dragEdit){cancelDirectDrag();return;}cadCommandSession?.cancel('escape');cadLineContinuationPoint=null;const wasDrawing=['line','polyline','rectangle','circle','arc','polygon','ellipse','trim','extend','break','join','offset','fillet','chamfer','reconstruct','move','copy','rotate','mirror','scale','stretch','array','align','region-rotate','text','mtext','leader','linear-dim','aligned-dim','radius-dim','diameter-dim','angle-dim','continuous-dim','baseline-dim','hatch','component','stair','floor-refine'].includes(state.activeTool);state.stairDraft=null;state.drawStart=null;state.drawReferenceAngle=null;state.arcDraft=null;state.polylinePreview=null;state.cadPrimitivePreview=null;state.measureStart=null;state.previewEnd=null;state.previewOpening=null;state.calibration=null;state.regionDrag=null;state.wallRecognitionPreview=null;state.curveReconstruction=null;state.annotationDraft=null;state.referenceClipDraft=null;state.selectionDrag=null;state.snapIndicator=null;state.smartGuides=[];state.trimPreview=null;state.spaceHoverPreview=null;state.shiftGuide=null;state.cadRotate=null;state.commandPending=null;state.activeCommand=null;clearConstraintInteraction();if(state.activeTool==='constraint'||wasDrawing)state.activeTool='select';host.dataset.tool=state.activeTool;dom.toolPopover.hidden=true;dom.dialogBackdrop.hidden=true;if(dom.annotationTextBackdrop)dom.annotationTextBackdrop.hidden=true;state.annotationDialogDraft=null;dom.recognitionBackdrop.hidden=true;setCommandStatus(t('command.cancelled'));renderToolRail();updateContextBar();renderProperties();render();}
   function handleCancelShortcut(){if(endTransparentNavigation95())return true;if(cadSelectionPicker.close())return true;if(!dom.confirmBackdrop.hidden){hideAppConfirm({cancel:true});return true;}if(cancelImportJob())return;if(featureFill?.cancelActive())return;
     if(dom.annotationTextBackdrop&&!dom.annotationTextBackdrop.hidden){closeAnnotationTextDialog();state.annotationDraft=null;setTool('select','select');return true;}
     if(state.referenceClipDraft){state.referenceClipDraft=null;setCommandStatus(t('command.cancelled'));render();return true;}
@@ -6330,7 +8333,7 @@
     hideTooltip();hideContextMenu();closeFloorActionMenu();
     if(state.selectionDrag){state.selectionDrag=null;render();}
     else if(state.activeTool==='constraint')cancelTransient();
-    else if(state.toolset==='cad'&&cadCommandSession?.activeId)cancelTransient();
+    else if(state.toolset==='cad'&&(cadGripDraft||cadCommandSession?.activeId))cancelTransient();
     else if(state.activeTool==='select'&&selectionIds().size){clearMultiSelection();renderPrimaryPanel();renderProperties();render();}
     else cancelTransient();
     return true;
@@ -6488,6 +8491,7 @@
   dom.confirmCancelBtn.addEventListener('click',()=>hideAppConfirm({cancel:true}));dom.confirmSaveBtn?.addEventListener('click',()=>{const fn=state.confirmSecondaryAction;hideAppConfirm();if(fn)fn();});dom.confirmApplyBtn.addEventListener('click',()=>{const fn=state.confirmAction;hideAppConfirm();if(fn)fn();});dom.confirmBackdrop.addEventListener('pointerdown',e=>{if(e.target===dom.confirmBackdrop)hideAppConfirm({cancel:true});});
   dom.exportSaveCancelBtn?.addEventListener('click',closeDxfFallbackSaveDialog);dom.exportSaveApplyBtn?.addEventListener('click',applyDxfFallbackSave);dom.exportSaveBackdrop?.addEventListener('pointerdown',e=>{if(e.target===dom.exportSaveBackdrop)closeDxfFallbackSaveDialog();});dom.exportSaveName?.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();applyDxfFallbackSave();}else if(e.key==='Escape'){e.preventDefault();closeDxfFallbackSaveDialog();}});
   dom.commandInput.addEventListener('input',refreshTypedCadCommandPreview102);
+  dom.annotationLeaderArrow.addEventListener('change',()=>render());
   dom.commandInput.addEventListener('compositionstart',()=>{state.commandComposing=true;commandConsole.hideSuggestions();});
   dom.commandInput.addEventListener('compositionend',()=>{state.commandComposing=false;refreshTypedCadCommandPreview102();if(!cadDimensionTextPrompt98()&&cadCommandSession?.activeId!=='-LAYER'&&cadCommandSession?.describe()?.phase!=='name'&&/[\u1100-\u11ff\u3130-\u318f\uac00-\ud7af]/.test(dom.commandInput.value)){commandConsole.hideSuggestions();setCommandStatus(t('command.englishOnly'),'error');}});
   dom.commandInput.addEventListener('keydown',e=>{if(e.isComposing||e.keyCode===229||state.commandComposing)return;if(e.key==='Tab'&&!dom.commandSuggestions?.hidden){if(commandConsole.completeFirst())e.preventDefault();}else if(e.metaKey&&e.code==='Period'){e.preventDefault();e.stopPropagation();dom.commandInput.value='';commandConsole.hideSuggestions();handleCancelShortcut();host.focus();}else if(e.key==='Enter'){e.preventDefault();e.stopPropagation();const raw=dom.commandInput.value;if(cadDimensionTextPrompt98()||cadCommandSession?.activeId==='-LAYER'||cadCommandSession?.describe()?.phase==='name'||cadUnicodeNamePrompt96()||!/[\u1100-\u11ff\u3130-\u318f\uac00-\ud7af]/.test(raw))dom.commandInput.value='';commandConsole.hideSuggestions();runCommand(raw);}else if(e.key==='Escape'){e.preventDefault();e.stopPropagation();dom.commandInput.value='';commandConsole.hideSuggestions();handleCancelShortcut();host.focus();}});
@@ -6657,7 +8661,7 @@
   }finally{projectionFloorOverride=before;renderProjection=previousProjection;ctx.restore();}}
   textEditor=modules.inlineTextEditor.create({host,language:()=>i18n.language,screen:toScreenCss,zoom:()=>state.camera.zoom,viewAngle,layout:o=>cadTextLayout(o),parseLength:v=>cadUnitsModule.parseLength(v,{defaultUnit:state.unitSystem==='imperial'?'in':'mm'}),formatLength:v=>cadLengthText(v),commit:commitInlineText,save:saveProjectFile,plot:openQuickSheetPrint,end:(reason,d)=>{state.annotationDraft=null;setTool('select','select');if(reason==='commit')setCommandStatus(t(d.editingId?'annotation.textUpdated':'annotation.textCreated'),'strong');host.focus();updateAll();},error:e=>t('cadFault.invalidLength')+' · '+String(e.message||e),render});
   sheetUI=modules.sheetUI.create({state,language:()=>i18n.language,uid,commit:commitSheetChange,view:currentOutputView,defaults:outputContentDefaults,output:job=>featureFill.openOutput(job)});
-  cadPropertyTools=modules.cadPropertyToolsUI.create({language:()=>i18n.language,cad:()=>state.toolset==='cad',token:cadContextToken,current:cadContextTokenCurrent,objects:ids=>ids.map(id=>cadContext.getById(id)).filter(Boolean),uid:()=>uid('layerFilter'),batch:editCadBatch,
+  cadPropertyTools=modules.cadPropertyToolsUI.create({language:()=>i18n.language,cad:()=>state.toolset==='cad',token:cadContextToken,current:cadContextTokenCurrent,objects:ids=>ids.map(id=>cadContext.getById(id)).filter(Boolean),uid:()=>uid('layerFilter'),batch:editCadBatch,hatchPattern:editCadHatchPattern112,hatchPreview:o=>({bounds:modules.cadHatchPatterns.bounds(o),boundary:hatchBoundaryPath(o),segments:modules.cadHatchPatterns.segments(o)}),focusCanvas:()=>host.focus(),
     similarMode:cadSimilarMode,setSimilarMode:n=>{try{localStorage.setItem('pieniplan-cad-similar-mode',String(n));}catch{}},
     recording:()=>commandConsole.journal.status(),recordHistory:enabled=>setCommandRecording94(enabled),history:()=>commandConsole.getHistory(),copyHistory:text=>navigator.clipboard.writeText(text),exportHistory:text=>downloadBlob(new Blob([text],{type:'text/plain;charset=utf-8'}),'PieniPlan-command-history.txt'),matchSettings:cadMatchSettings,setMatchSettings:v=>{state.toolSettings.cadMatchSettings92=v;markDirty(true);},setByLayerMode:()=>cadSetByLayerPreferences100.get(),setSetByLayerMode:setCadSetByLayerMode100,filters:cadLayerFilters,activateFilter:id=>{state.cadLayerFilter92=id;if(!id)state.cadLayerFilterInverted100=false;renderCadLayersPanel();},
     setFilters:(filters,id)=>{modules.cadPropertyWorkflows.validateFilters(filters);pushHistory();state.toolSettings.cadLayerFilters92=filters;state.cadLayerFilter92=id;if(!filters.some(f=>f.id===id))state.cadLayerFilterInverted100=false;markDirty(true);updateAll();},filterPreview:(filter,filters)=>{const used=cadUsedLayers99();return cadKnownLayers().filter(name=>modules.cadPropertyWorkflows.layerMatches(name,cadLayerStore.get(name)||cadLayersModule.defaults(name),filter,{filters,visible:cadLayerVisible(name,state.cadWorkRegionId),used:used.has(name.toUpperCase())}));},layerNames:cadKnownLayers,selectedLayers:()=>[...new Set([...selectionIds()].map(id=>cadContext.getById(id)).filter(Boolean).map(cadLayerForObject))]});
@@ -6665,10 +8669,11 @@
   dimensionStyleUI=modules.dimensionStyleUI.create({state,language:()=>i18n.language,token:cadContextToken,current:cadContextTokenCurrent,commit:commitDimensionStyle,remove:before=>commitDimensionStyle(before,null),error:cadFaultMessage,status:(code,kind)=>setCommandStatus(cadFaultMessage(code),kind)});
   cadGripSettings96=modules.cadGripSettings.create();
   cadBlockExportUI96=modules.cadBlockExportUI.create({state,language:()=>i18n.language,token:cadContextToken,current:cadContextTokenCurrent,selection:selectionIds,source:()=>({...architecturalDxfDocument(),objects:state.objects.filter(cadSourceObject)}),modifiable:o=>cadObjectModifiable(o),write:d=>modules.architecturalDxfBridge.write(d),save:(b,n)=>saveDxfBlob(b,n,{awaitFallback:true}),error:cadFaultMessage,status:reportDxfExportWarnings,
-    convertDefinition:(name,objects,base)=>modules.cadBlocks.definition(name,objects,base),commit:(action,objects,definition,base)=>{const changes=objects.map(o=>({before:o,after:null,index:state.objects.indexOf(o)}));if(action==='delete')return commitCadChanges('WBLOCK',changes);const instance={id:uid('cadInsert'),type:'cadInsert',blockName:definition.name,matrix:modules.cadBlocks.matrix(base),cadLayer:state.activeCadLayer||'0'};changes.push({before:null,after:instance,index:Math.min(...changes.map(c=>c.index))});const result=commitCadLibrary('WBLOCK',null,definition,changes);setSelectionIds([instance.id]);return result;}});
-  cadBlockUI=modules.cadBlockUI.create({state,language:()=>i18n.language,token:cadContextToken,current:cadContextTokenCurrent,run:runCommand,commit:(before,after)=>commitCadLibrary('BEDIT',before,after),status:(code,kind)=>setCommandStatus(cadFaultMessage(code),kind),error:cadFaultMessage,uid});
-  featureFill=modules.postFeatureFill.create({state,host,canvas,ctx,t,language:()=>i18n.language,status:setCommandStatus,render,update:updateAll,history:pushHistory,changed:()=>markDirty(true),rebuild:()=>rebuildObjectSnapIndex(),uid,eventWorld:e=>screenCssToWorld(fromPointerEvent(e)),snap:nearestSnap,screen:toScreenCss,canvasSize:cssCanvasSize,cancelEditing:()=>{cancelTransient();if(state.pan)try{canvas.releasePointerCapture(state.pan.pointerId);}catch{}state.pan=null;state.spaceDown=false;state.spaceGesture=null;host.dataset.pan='false';},setFloor:setActiveFloor,viewFloor,buildingCamera,drawGhost:drawFloorGhost,floorGeometry:featureFloorGeometry,revision:()=>documentWriteEpoch,selectObjects:ids=>{setSelectionIds(new Set(ids));updateAll();},structuralAnalysisInput,structuralPackageCurrent,commitStructuralMetadata,refinementPlan:planFloorRefinement,refinementCommit:commitFloorRefinement,selectionIds:()=>[...selectionIds()],tool:setTool,openElementCatalog:()=>elementCatalog?.open('all'),inspector:switchInspector,currentRegion:activeCadWorkRegion,planOutputPages,currentOutputView,outputContentDefaults,plotOverride:cadPlotOverride98,manageSheets:()=>{featureFill.discardTransient();sheetUI.open();},prepareOutputReferences,exportPdf:exportSheetPdfJob,svg:sheetSvg,print:printSheetOutputJob,closeMenus:closeTopMenus});
+    preflight:planCadWblockRetention,convertDefinition:(name,objects,base)=>modules.cadBlocks.definition(name,objects,base),commit:commitCadWblockRetention});
+  cadBlockUI=modules.cadBlockUI.create({state,language:()=>i18n.language,token:cadContextToken,current:cadContextTokenCurrent,run:runCommand,commit:(before,after)=>commitCadLibrary('BEDIT',before,after),status:(code,kind)=>setCommandStatus(cadFaultMessage(code),kind),error:cadFaultMessage,textLayout:o=>cadTextLayout(o,{natural:true}),uid});
+  featureFill=modules.postFeatureFill.create({state,host,canvas,ctx,t,language:()=>i18n.language,status:setCommandStatus,render,update:updateAll,history:pushHistory,changed:()=>markDirty(true),rebuild:()=>rebuildObjectSnapIndex(),uid,eventWorld:e=>screenCssToWorld(fromPointerEvent(e)),snap:nearestSnap,screen:toScreenCss,canvasSize:cssCanvasSize,cancelEditing:()=>{cancelTransient();if(state.pan)try{canvas.releasePointerCapture(state.pan.pointerId);}catch{}state.pan=null;state.spaceDown=false;state.spaceGesture=null;host.dataset.pan='false';},setFloor:setActiveFloor,viewFloor,buildingCamera,drawGhost:drawFloorGhost,floorGeometry:featureFloorGeometry,revision:()=>documentWriteEpoch,selectObjects:ids=>{setSelectionIds(new Set(ids));updateAll();},structuralAnalysisInput,structuralPackageCurrent,commitStructuralMetadata,refinementPlan:planFloorRefinement,refinementCommit:commitFloorRefinement,selectionIds:()=>[...selectionIds()],tool:setTool,openElementCatalog:()=>elementCatalog?.open('all'),inspector:switchInspector,currentRegion:activeCadWorkRegion,planOutputPages,cadOutputExtents,currentOutputView,outputContentDefaults,plotOverride:cadPlotOverride98,manageSheets:()=>{featureFill.discardTransient();sheetUI.open();},prepareOutputReferences,exportPdf:exportSheetPdfJob,svg:sheetSvg,print:printSheetOutputJob,closeMenus:closeTopMenus});
   cadPrecisionUI=modules.cadPrecisionUI.create({host,t,kinds:cadPrecision.kinds,settings:cadPrecision.status,configure:patch=>{cadPrecision.configure(patch);render();},focus:()=>host.focus(),toScreen:p=>toScreenCss(modules.cadUcs.toWorld(cadUcsFrame96(),p)),toFieldPoint:p=>modules.cadUcs.toLocal(cadUcsFrame96(),p),fromFieldPoint:p=>modules.cadUcs.toWorld(cadUcsFrame96(),p),
+    handleToggleShortcut:e=>handlePersonalShortcut(e,{fromDynamicInput:true}),
     contextKey:cadDynamicContext96,parseField:(text,{mode,index})=>mode==='polar'&&index===1?cadUnitsModule.parseAngle(text).degrees:cadUnitsModule.parseLength(text,{defaultUnit:state.unitSystem==='imperial'?'in':'mm'}).mm,changed:()=>{refreshCadPreview();render();},cancel:handleCancelShortcut,
     view:()=>{const base=cadPointInputBase(),raw=state.cursorWorld,point=raw&&base?resolveCadPoint(raw,{base}).point:raw;if(state.view!=='workspace'||state.toolset!=='cad'||!cadPrecision.status().dynamic||base===undefined||!point||featureFill?.selection.current)return null;const frame=cadUcsFrame96(),localPoint=modules.cadUcs.toLocal(frame,point),localBase=base?modules.cadUcs.toLocal(frame,base):{x:0,y:0};return{contextKey:cadDynamicContext96(),distanceLabelKey:cadCommandSession?.describe?.().distanceLabelKey,hasBase:Boolean(base),base:localBase,point:localPoint,length:base?distance(base,point):0,angle:base?angleDeg(localBase,localPoint):0};},
     submitCoordinates:(x,y,relative)=>{const options={defaultUnit:state.unitSystem==='imperial'?'in':'mm'},px=cadUnitsModule.parseLength(x,options),py=cadUnitsModule.parseLength(y,options);if(!px.ok||!py.ok)return false;return runCommand((relative?'@':'')+px.mm.toFixed(9)+'mm,'+py.mm.toFixed(9)+'mm');},

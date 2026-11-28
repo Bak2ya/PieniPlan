@@ -30,11 +30,14 @@
   }
   function candidates(pointer,owners,{base=null,modes=defaults,nearest=root.geometryQuery.projectNearest,allowed=()=>true,rect=null,revision=0,blockCandidates=null}={}){
     const enabled=new Set(modes),out=[],add=(q,kind,o)=>{if(finite(q))out.push({...q,kind,objectId:o.id,ownerId:o.id,source:'cad',...(o.edgeId?{edgeId:o.edgeId}:{}),...(root.cadBlockReferences?.info(o)?{referenceLayers:root.cadBlockReferences.info(o).layers,referenceInvisible:root.cadBlockReferences.info(o).invisible}:{})});};
+    const blocks=root.cadBlocks,refs=root.cadBlockReferences;
     for(const o of owners){
       if(!allowed(o))continue;const reference=root.cadBlockReferences?.info(o);
-      const parts=o.type==='cadDxfRecord'?o.preview:root.cadPolylineWidth?.isAffine(o)?root.cadPolylineWidth.affineEdges(o):root.cadHatchCurves?.is(o)?root.cadHatchCurves.loops(o).flat():root.cadPolyline?.is(o)?root.cadPolyline.get(o).edges:root.cadBlocks?.is(o)?(blockCandidates&&rect?blockCandidates(o,rect):root.cadBlocks.expand(o)):null;
-      if(root.cadBlocks?.is(o))for(const q of specialPoints(o,{rect,revision}))if(enabled.has(q.kind)&&allowed(q)&&!q.referenceInvisible)add(q,q.kind,o);
-      if(parts){if(o.type==='cadDxfRecord')for(const child of parts)root.cadBlockReferences?.note(child,[...(reference?.layers||[o.cadLayer||'0']),child.cadLayer||o.cadLayer||'0'],Boolean(reference?.invisible||o.dxfInvisible||child.dxfInvisible));for(const p of candidates(pointer,parts,{base,modes:root.cadPolyline?.is(o)?modes.filter(k=>k!=='geometricCenter'):modes,nearest,allowed,rect,revision,blockCandidates}))out.push({...p,objectId:o.id,ownerId:o.id,...(reference?{referenceLayers:[...new Set([...reference.layers,...(p.referenceLayers||[])])],referenceInvisible:Boolean(reference.invisible||p.referenceInvisible)}:{})});if(enabled.has('geometricCenter'))add(centroid(o),'geometricCenter',o);continue;}
+      const native=o.type==='cadDxfRecord'&&blocks?.nativeInsertion?.(o);
+      const scoped=blockCandidates&&rect&&(native||blocks?.is(o));
+      const parts=scoped?blockCandidates(o,rect):o.type==='cadDxfRecord'?(blocks?.recordPreview?.(o)??o.preview):root.cadPolylineWidth?.isAffine(o)?root.cadPolylineWidth.affineEdges(o):root.cadHatchCurves?.is(o)?root.cadHatchCurves.loops(o).flat():root.cadPolyline?.is(o)?root.cadPolyline.get(o).edges:blocks?.is(o)?blocks.expand(o):null;
+      if(refs&&(blocks?.is(o)||enabled.has('insertion')&&native))for(const q of refs.points(o,definitionPoints,{rect,revision}))if(enabled.has(q.kind)&&allowed(q)&&!q.referenceInvisible)add(q,q.kind,o);
+      if(parts){if(o.type==='cadDxfRecord')for(const child of parts)if(!root.cadBlockReferences?.info(child))root.cadBlockReferences?.note(child,[...(reference?.layers||[o.cadLayer||'0']),child.cadLayer||o.cadLayer||'0'],Boolean(reference?.invisible||o.dxfInvisible||child.dxfInvisible));for(const p of candidates(pointer,parts,{base,modes:root.cadPolyline?.is(o)?modes.filter(k=>k!=='geometricCenter'):modes,nearest,allowed,rect,revision,blockCandidates}))out.push({...p,objectId:o.id,ownerId:o.id,...(reference?{referenceLayers:[...new Set([...reference.layers,...(p.referenceLayers||[])])],referenceInvisible:Boolean(reference.invisible||p.referenceInvisible)}:{})});if(enabled.has('geometricCenter'))add(centroid(o),'geometricCenter',o);continue;}
 
       if(root.cadEllipse?.is(o)){const e=root.cadEllipse;if(enabled.has('center'))add(o.center,'center',o);if(!e.full(o)){if(enabled.has('endpoint'))for(const t of [0,1])add(e.at(o,t),'endpoint',o);if(enabled.has('midpoint'))add(e.at(o,.5),'midpoint',o);}if(enabled.has('quadrant'))for(const t of [0,Math.PI/2,Math.PI,Math.PI*1.5])if(e.contains(o,t))add(e.point(o,t),'quadrant',o);}
       if(enabled.has('nearest')){const q=nearest(o,pointer);if(q)add(q.point,'nearest',o);}
@@ -46,9 +49,21 @@
     return out;
   }
   function definitionPoints(o){const out=[],add=(p,kind)=>{if(finite(p)&&!out.some(q=>q.kind===kind&&distance(p,q)<1e-7))out.push({...p,kind,objectId:o.id,ownerId:o.id,source:'cad'});};if(o.type==='cadPoint')add(o.point,'node');if(o.type==='cadText')add(o.point,'insertion');if(root.cadBlocks?.is(o))add({x:o.matrix.tx,y:o.matrix.ty},'insertion');if(o.type==='cadDimension'){for(const key of ['arcPoint','feature','datum','leaderEnd','p1','p2','vertex','ray1','ray2','center','labelPoint'])add(o[key],'node');const g=root.cadDimensionStyles?.geometry?.(o)||root.cadAnnotation2?.geometry?.(o);if(o.kind==='joggedRadius'){add(o.centerOverride,'node');add(o.chordPoint,'node');add(g?.jogPoint||o.jogPoint,'node');}add(g?.labelPoint,'node');}return out;}
-  function specialPoints(o,options={}){if(o.type==='cadDxfRecord')return(o.preview||[]).flatMap(child=>specialPoints(child,options).map(q=>({...q,objectId:o.id,ownerId:o.id,referenceLayers:[...new Set([o.cadLayer||'0',child.cadLayer||o.cadLayer||'0',...(q.referenceLayers||[])])],referenceInvisible:Boolean(o.dxfInvisible||child.dxfInvisible||q.referenceInvisible)})));return root.cadBlocks?.is(o)&&root.cadBlockReferences?root.cadBlockReferences.points(o,definitionPoints,options):definitionPoints(o);}
+  function specialPoints(o,options={}){
+    const blocks=root.cadBlocks,refs=root.cadBlockReferences;
+    if(blocks?.is(o)&&refs)return refs.points(o,definitionPoints,options);
+    if(o.type!=='cadDxfRecord')return definitionPoints(o);
+    const origins=refs&&blocks?.nativeInsertion?.(o)?refs.points(o,definitionPoints,options):[];
+    const preview=(blocks?.recordPreview?.(o)??o.preview??[]).flatMap(child=>{
+      const info=refs?.info(child);
+      return specialPoints(child,options).map(q=>({...q,objectId:o.id,ownerId:o.id,
+        referenceLayers:[...new Set([o.cadLayer||'0',child.cadLayer||o.cadLayer||'0',...(info?.layers||[]),...(q.referenceLayers||[])])],
+        referenceInvisible:Boolean(o.dxfInvisible||child.dxfInvisible||info?.invisible||q.referenceInvisible)}));
+    });
+    return origins.concat(preview);
+  }
   function endpoints(e){if(e.a&&e.b)return[e.a,e.b];if(root.cadBezier?.is(e))return[e.controls[0],e.controls.at(-1)];if(root.cadEllipse?.is(e))return root.cadEllipse.full(e)?null:[root.cadEllipse.at(e,0),root.cadEllipse.at(e,1)];if(e.type==='cadArc')return[root.geometryQuery.pointAt(e,e.startAngle),root.geometryQuery.pointAt(e,e.startAngle+e.sweep)];return null;}
-  function extensionSupports(o){const parts=o.type==='cadDxfRecord'?o.preview:root.cadPolylineWidth?.isAffine(o)?root.cadPolylineWidth.affineEdges(o):root.cadPolyline?.is(o)?root.cadPolyline.get(o).edges:root.cadBlocks?.is(o)?root.cadBlocks.expand(o):root.cadHatchCurves?.is(o)?root.cadHatchCurves.loops(o).flat():null;if(!parts)return[o];const reference=root.cadBlockReferences?.info(o),out=parts.flatMap(extensionSupports);if(reference)for(const e of out)root.cadBlockReferences.note(e,reference.layers,reference.invisible);return out;}
+  function extensionSupports(o){const parts=o.type==='cadDxfRecord'?(root.cadBlocks?.recordPreview?.(o)??o.preview):root.cadPolylineWidth?.isAffine(o)?root.cadPolylineWidth.affineEdges(o):root.cadPolyline?.is(o)?root.cadPolyline.get(o).edges:root.cadBlocks?.is(o)?root.cadBlocks.expand(o):root.cadHatchCurves?.is(o)?root.cadHatchCurves.loops(o).flat():null;if(!parts)return[o];const reference=root.cadBlockReferences?.info(o),out=parts.flatMap(extensionSupports);if(reference)for(const e of out)root.cadBlockReferences.note(e,reference.layers,reference.invisible);return out;}
   function extensionPoint(e,a,p,tolerance){const ends=endpoints(e);if(!ends)return null;const start=distance(a,ends[0])<=distance(a,ends[1]),norm=(v,period)=>(v%period+period)%period;
     if(root.cadBezier?.is(e)){const d=root.cadBezier.derivative(e,start?0:1),n=Math.hypot(d.x,d.y);if(n<1e-10)return null;const sign=start?-1:1,b={x:a.x+d.x/n*sign,y:a.y+d.y/n*sign},q=root.geometryQuery.projectNearest({a,b,mode:'ray'},p);return q&&q.distance<=tolerance&&q.t>1e-8?{...q.point,guide:{kind:'extension',a,b:q.point}}:null;}
     if(e.a&&e.b){const q=root.geometryQuery.projectNearest({...e,mode:'line'},p);return q&&q.distance<=tolerance&&(start?q.t<0:q.t>1)?{...q.point,guide:{kind:'extension',a,b:q.point}}:null;}

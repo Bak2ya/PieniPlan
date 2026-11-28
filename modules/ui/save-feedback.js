@@ -37,6 +37,10 @@
   }
   return Object.freeze({start,update,snapshot,key,refresh:()=>{try{changed(snapshot());}catch(error){presentationError=true;globalThis.console?.warn?.('Save receipt presentation failed',error);}}});
  }
+ function failureDetail(error,t){
+  const name=String(error?.name||''),cause=String(error?.message||error||'').replace(/[\r\n\t]+/g,' ').slice(0,350),kind=name==='QuotaExceededError'?'quota':['NotAllowedError','SecurityError','NoModificationAllowedError'].includes(name)?'permission':'io';
+  return(t('save109.failure.'+kind)+(cause?' · '+(name&&name!=='Error'?name+': ':'')+cause:'')).slice(0,500);
+ }
  function message(t,event){
   const text=t('save108.phase.'+event.phase,{kind:t('save108.kind.'+event.kind),name:event.name||''});
   return ['error','conflict','auth-required'].includes(event.phase)&&event.detail?text+' · '+String(event.detail).slice(0,500):text;
@@ -97,5 +101,5 @@
   const D=parent.ownerDocument,section=D.createElement('section'),head=D.createElement('div'),icon=D.createElement('span'),title=D.createElement('h3'),row=D.createElement('label'),label=D.createElement('span'),op=D.createElement('span'),input=D.createElement('input'),scope=D.createElement('p'),error=D.createElement('p');
   section.className='settings-section';section.dataset.localFilenamePolicy='108';head.className='settings-section-heading107';icon.className='ui-icon icon-file';icon.setAttribute('aria-hidden','true');title.dataset.i18n='save108.localFiles';title.textContent=t(title.dataset.i18n);head.append(icon,title);row.className='settings-row';label.dataset.i18n='save108.timestamp';label.textContent=t(label.dataset.i18n);op.className='settings-operation';input.type='checkbox';input.checked=policy.enabled();input.disabled=policy.blocked();input.id='downloadTimestamp108';op.append(input);row.append(label,op);scope.className=error.className='settings-section-copy';scope.dataset.i18n='save108.timestampScope';scope.textContent=t(scope.dataset.i18n);error.setAttribute('role','status');error.hidden=!policy.blocked();error.dataset.i18n='save108.futureNames';error.textContent=t(error.dataset.i18n);input.onchange=()=>{try{policy.setEnabled(input.checked);error.hidden=true;}catch(e){input.checked=policy.enabled();error.dataset.i18n='save108.preferenceFailed';error.textContent=t(error.dataset.i18n);error.hidden=false;}};section.append(head,row,scope,error);parent.append(section);return section;
  }
- M.saveFeedback=Object.freeze({key,stamp,localTime,baseName,fileName,namePolicy,create,message,mount,mountNamePolicy});
+ M.saveFeedback=Object.freeze({key,stamp,localTime,baseName,fileName,namePolicy,create,failureDetail,message,mount,mountNamePolicy});
 })();

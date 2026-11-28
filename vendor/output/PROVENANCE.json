@@ -1447,5 +1447,20 @@
     "url": "https://raw.githubusercontent.com/bellard/quickjs/master/LICENSE",
     "file": "vendor/output/pdfjs-dist/wasm/LICENSE_QUICKJS_ENGINE",
     "sha256": "598fd7fc928e4350abce36e337ba5a1346923c5c692f5be92c3d8e29ddd7c18d"
+  },
+  {
+    "package": "Noto Serif KR",
+    "revision": "d58d8d9f1c5c68363f51f4696bb79af59bc7cf0e",
+    "url": "https://raw.githubusercontent.com/google/fonts/d58d8d9f1c5c68363f51f4696bb79af59bc7cf0e/ofl/notoserifkr/NotoSerifKR%5Bwght%5D.ttf",
+    "sourceSha256": "11f8d5de6f1b79195efba3828aaa2ec95c1178f5ae976fb23c8d53250a9938f3",
+    "derivation": "fontTools 4.68.0 static wght=400, renamed family records PieniPlan Serif KR",
+    "file": "vendor/output/PieniPlanOutputSerif.ttf",
+    "sha256": "ef243eae59dbce85b8e1a52754955900b2b8880dd2e0b1748861e5e0a8add4b6"
+  },
+  {
+    "package": "Noto Serif KR OFL",
+    "url": "https://raw.githubusercontent.com/google/fonts/d58d8d9f1c5c68363f51f4696bb79af59bc7cf0e/ofl/notoserifkr/OFL.txt",
+    "file": "vendor/output/FONT_SERIF_OFL.txt",
+    "sha256": "5e0da210fb04058a8c0087985d2d456b931c2579811a49655721d3cf0c36b6d6"
   }
 ]

@@ -12,10 +12,23 @@
 
  function match(source,target){const value=snapshot(source),current=snapshot(target),token=o=>inheritance(o.color)??String(o.color).toUpperCase();if(JSON.stringify(value)===JSON.stringify(current)&&(value||token(source)===token(target))&&!(target.adaptiveColor&&value?.kind==='truecolor'))return target;return assign(target,value,source.color);}
  function clear(o){const q={...o};delete q[key];delete q.colorIndex;delete q.adaptiveColor;return q;}
- function edit(o,patch){if(!own(patch,'color')||!eligible(o))return{...o,...patch};const q={...o,...patch},value=rgb(patch.color);if(value!==null)return assign(q,{version:1,kind:'truecolor',value});if(inheritance(q.color)!==null)return assign(q,null,q.color);return clear(q);}
+ function edit(o,patch){if(!own(patch,'color')||!eligible(o))return{...o,...patch};const q={...o,...patch},value=rgb(patch.color);if(value!==null)return assign(q,{version:1,kind:'truecolor',value});if(Number.isInteger(q.color)&&q.color>=1&&q.color<=255)return assign(q,{version:1,kind:'aci',value:q.color},q.color);if(inheritance(q.color)!==null)return assign(q,null,q.color);return clear(q);}
+
+ function inspect(o){
+  if(!eligible(o))return {value:o.color??null,identity:o.color??null};
+  const mode=inheritance(o.color);
+  if(mode!==null)return {value:mode===0?'BYBLOCK':null,identity:mode};
+  let source;
+  try{source=snapshot(o);}catch(error){
+   if(error.message!=='unsupported-native-color')throw error;
+   return {value:o.color,identity:o.color};
+  }
+  return {value:source.kind==='aci'?'ACI '+source.value:hex(source.value),
+          identity:[source.kind,source.value,source.name??null]};
+ }
 
  function pairs(o){if(!own(o,key))return eligible(o)&&Number.isInteger(o.color)&&(o.color>=0&&o.color<=256||[-1,-2].includes(o.color))?[[62,inheritance(o.color)??o.color]]:null;validateOwner(o);const v=o[key];return v.kind!=='truecolor'?[[62,v.value]]:[[62,7],[420,v.value],...(own(v,'name')?[[430,v.name]]:[])];}
  function resolved(o,layer={},parent={}){if(!eligible(o))return null;const byBlock=inheritance(o.color)===0,byLayer=inheritance(o.color)===256,numeric=Number.isInteger(o.color)&&o.color>=0&&o.color<=256;if(!own(o,key)&&!numeric&&!(byBlock&&own(parent,key)))return null;if(!byBlock&&!byLayer){const v=own(o,key)?validate(o[key]):snapshot(o);return v.kind!=='inherit'&&(v.kind==='aci'&&o.color===v.value||rgb(o.color)===rgb(color(v)))?{...v}:null;}const v=snapshot({...(byBlock?parent:layer),type:'cadLine'});return v&&v.kind!=='inherit'?v:{version:1,kind:'aci',value:7};}
  function adaptive(o){if(!o)return false;if(!own(o,key)&&o.color===7)return true;if(own(o,key)){const v=validate(o[key]);return v.kind==='aci'&&v.value===7&&(o.color===v.value||rgb(o.color)===rgb(color(v)));}const raw=o.dxf?.raw||[],D=M.architecturalDxf;if(D&&D.first(raw,420)!=null&&rgb(D.properties(raw).color)===rgb(o.color))return false;return o.colorIndex===7&&o.color==='#111111'&&(!raw.length||!D||rgb(D.properties(raw).color)===rgb(o.color));}
- M.cadNativeColor=Object.freeze({key,capability,rgb,eligible,validate,color,validateOwner,snapshot,assign,match,clear,edit,pairs,adaptive,resolved,required:(objects=[])=>objects.some(o=>own(o,key))});
+ M.cadNativeColor=Object.freeze({key,capability,rgb,eligible,validate,color,validateOwner,snapshot,assign,match,clear,edit,inspect,pairs,adaptive,resolved,required:(objects=[])=>objects.some(o=>own(o,key))});
 })();

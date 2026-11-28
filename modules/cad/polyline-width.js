@@ -17,6 +17,53 @@
   return path(polygon(e,tol));
  }
  function joins(o){const es=root.cadPolyline.get(o).edges,out=[];for(let i=0;i<es.length-(o.closed?0:1);i++){const a=es[i],b=es[(i+1)%es.length],p=point(a,1);if(!widths(a).end&&!widths(b).start)continue;const da=normal(a,1),db=normal(b,0);if(!da||!db)continue;for(const sign of [1,-1]){const x=side(a,1,sign),y=side(b,0,sign),det=da.x*db.y-da.y*db.x;if(Math.abs(det)<EPS){out.push([p,x,y]);continue;}const u={x:-da.y,y:da.x},v={x:-db.y,y:db.x},cross=u.x*v.y-u.y*v.x,t=((y.x-x.x)*v.y-(y.y-x.y)*v.x)/cross,m={x:x.x+u.x*t,y:x.y+u.y*t},limit=Math.max(widths(a).end,widths(b).start)*10;if(Math.hypot(m.x-p.x,m.y-p.y)<=limit)out.push([p,x,m,y]);else out.push([p,x,y]);}}return out;}
+ function transformStraight(o,m){
+  if(o.curveFit||o.vertices.some(v=>v.outgoing?.bulge))return null;
+  const mapVector=(x,y)=>({x:m.a*x+m.c*y,y:m.b*x+m.d*y});
+  const mapPoint=p=>root.cadBlocks.point(m,p);
+  const sameAngleTolerance=32*Number.EPSILON;
+  const vertices=o.vertices.map(v=>({...v,...mapPoint(v)}));
+  for(let i=0;i<vertices.length;i++){
+   const source=o.vertices[i],v=vertices[i];
+   if(!Number.isFinite(v.x)||!Number.isFinite(v.y))return null;
+   if(source.tangent!=null){
+    const angle=source.tangent*Math.PI/180,t=mapVector(Math.cos(angle),Math.sin(angle));
+    v.tangent=Math.atan2(t.y,t.x)*180/Math.PI;
+   }
+   const e=source.outgoing;
+   if(!e)continue;
+   const j=(i+1)%vertices.length,next=vertices[j];
+   const mappedLength=Math.hypot(next.x-v.x,next.y-v.y);
+   if(!mappedLength||!Number.isFinite(mappedLength))return null;
+   if(!e.startWidth&&!e.endWidth)continue;
+   const dx=o.vertices[j].x-source.x,dy=o.vertices[j].y-source.y,len=Math.hypot(dx,dy);
+   const x=dx/len,y=dy/len,tangent=mapVector(x,y),normal=mapVector(-y,x);
+   const tangentScale=Math.hypot(tangent.x,tangent.y),widthScale=Math.hypot(normal.x,normal.y);
+   // Native widths are perpendicular to their edge. An affine image can tilt the caps.
+   const projection=tangent.x/tangentScale*(normal.x/widthScale)+tangent.y/tangentScale*(normal.y/widthScale);
+   if(!Number.isFinite(projection)||Math.abs(projection)>sameAngleTolerance)return null;
+   v.outgoing={...e};
+   for(const key of ['startWidth','endWidth']){
+    if(e[key]==null)continue;
+    const width=e[key]*widthScale;
+    if(!Number.isFinite(width)||width>1e7||(e[key]>0&&width===0))return null;
+    v.outgoing[key]=width;
+   }
+  }
+  const result={...o,vertices};
+  const before=joins(o),after=before.length?joins(result):[];
+  const reflected=m.a*m.d-m.b*m.c<0;
+  // A transformed miter can cross the normal join limit. Preserve the visible join as well.
+  const sameJoins=before.length===after.length&&before.every((loop,i)=>{
+   const actual=after[reflected?i^1:i];
+   return loop.length===actual.length&&loop.every((p,j)=>{
+    const q=mapPoint(p),r=actual[j];
+    const tolerance=64*Number.EPSILON*Math.max(1,Math.abs(q.x),Math.abs(q.y));
+    return Math.hypot(q.x-r.x,q.y-r.y)<=tolerance;
+   });
+  });
+  return sameJoins?root.cadPolyline.validate(result):null;
+ }
  function paths(o,tol=.05){return[...root.cadPolyline.get(o).edges.map(e=>svgEdge(e,tol)).filter(Boolean),...joins(o).map(path)];}
  function bounds(o){const b={...root.cadPolyline.get(o).bounds},max=o.vertices.reduce((n,v)=>Math.max(n,v.outgoing?.startWidth||0,v.outgoing?.endWidth||0),0)/2;b.minx-=max;b.miny-=max;b.maxx+=max;b.maxy+=max;for(const p of joins(o).flat()){b.minx=Math.min(b.minx,p.x);b.miny=Math.min(b.miny,p.y);b.maxx=Math.max(b.maxx,p.x);b.maxy=Math.max(b.maxy,p.y);}return b;}
  function contains(ps,p){let inside=false;for(let i=0,j=ps.length-1;i<ps.length;j=i++){const a=ps[i],b=ps[j];if((a.y>p.y)!==(b.y>p.y)&&p.x<(b.x-a.x)*(p.y-a.y)/(b.y-a.y)+a.x)inside=!inside;}return inside;}
@@ -27,5 +74,5 @@
  function affineBounds(o){const b=root.geometryQuery.create().bounds(o.original),ps=[{x:b.minx,y:b.miny},{x:b.minx,y:b.maxy},{x:b.maxx,y:b.miny},{x:b.maxx,y:b.maxy}].map(p=>root.cadBlocks.point(o.matrix,p));return{minx:Math.min(...ps.map(p=>p.x)),miny:Math.min(...ps.map(p=>p.y)),maxx:Math.max(...ps.map(p=>p.x)),maxy:Math.max(...ps.map(p=>p.y))};}
  function affineEdges(o){return root.cadPolyline.get(o.original).edges.map(e=>{let q;if(e.type==='cadLine')q={...e,a:root.cadBlocks.point(o.matrix,e.a),b:root.cadBlocks.point(o.matrix,e.b)};else if(e.type==='cadBezier')q={...e,controls:e.controls.map(p=>root.cadBlocks.point(o.matrix,p))};else q=root.cadEllipse.transform({type:'cadEllipse',center:e.center,major:{x:e.radius,y:0},ratio:1,startParam:e.startAngle*Math.PI/180,sweepParam:e.sweep*Math.PI/180},o.matrix);return{...q,id:o.id+'/'+e.edgeId,ownerId:o.blockOwnerId||o.id};});}
  function outlineDistance(o,p){let best=isAffine(o)?Math.min(Infinity,...affineEdges(o).map(e=>root.geometryQuery.projectNearest(e,p)?.distance??Infinity)):Infinity;for(const ps of outlines(o)){if(contains(ps,p))return 0;for(let i=0;i<ps.length;i++)best=Math.min(best,root.geometryQuery.projectNearest({a:ps[i],b:ps[(i+1)%ps.length]},p)?.distance??Infinity);}return best;}
- root.cadPolylineWidth=Object.freeze({capability:'cad.polyline.width.v1',has,requires,widths,point,normal,side,polygon,paths,bounds,distance,set,isAffine,outlines,affineBounds,affineEdges,outlineDistance});
+ root.cadPolylineWidth=Object.freeze({capability:'cad.polyline.width.v1',has,requires,widths,point,normal,side,polygon,paths,bounds,distance,set,isAffine,outlines,affineBounds,affineEdges,outlineDistance,transformStraight});
 })();

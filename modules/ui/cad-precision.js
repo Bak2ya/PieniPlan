@@ -15,7 +15,23 @@
     for(const [i,input]of fields.entries()){input.addEventListener('input',()=>{dirty[i]=true;locks.unlock(i);input.removeAttribute('data-locked');input.parentNode.dataset.locked='false';input.removeAttribute('aria-invalid');port.changed?.();});input.addEventListener('blur',()=>{if(dirty[i]){lock(i);port.changed?.();}});}
     function submit(){const p=port.view();if(!p)return;sync(p);const raw=fields.map((input,i)=>dirty[i]||locks.status().values[i]!==null?input.value:null),values=raw.map((text,i)=>text===null?(effectiveMode==='polar'?(i?p.angle:p.length):p.point[i?'y':'x']-(effectiveMode==='relative'?p.base[i?'y':'x']:0)):port.parseField(text,{mode:effectiveMode,index:i}));
       if(!values.every(Number.isFinite)){fields[values.findIndex(n=>!Number.isFinite(n))].setAttribute('aria-invalid','true');return;}const result=effectiveMode==='polar'?port.submit(values[0]+'mm',String(values[1])):port.submitCoordinates(values[0]+'mm',values[1]+'mm',effectiveMode==='relative');if(result!==false&&result?.ok!==false){reset();port.focus();}else length.setAttribute('aria-invalid','true');}
-    dynamic.addEventListener('keydown',e=>{if(e.isComposing||e.keyCode===229)return;e.stopPropagation();if(e.key==='Tab'&&fields.includes(e.target)){e.preventDefault();const i=fields.indexOf(e.target);if(lock(i)){port.changed?.();const next=fields[1-i];next.focus();next.select();}}else if(e.key==='Enter'){e.preventDefault();submit();}else if(e.key==='Escape'){e.preventDefault();reset();port.cancel?.();port.focus();}});
+    dynamic.addEventListener('keydown',e=>{
+      if(e.isComposing||e.keyCode===229)return;
+      e.stopPropagation();
+      if(port.handleToggleShortcut?.(e)){
+        if(!e.repeat)port.focus();
+        return;
+      }
+      if(e.key==='Tab'&&fields.includes(e.target)){
+        e.preventDefault();
+        const i=fields.indexOf(e.target);
+        if(lock(i)){port.changed?.();const next=fields[1-i];next.focus();next.select();}
+      }else if(e.key==='Enter'){
+        e.preventDefault();submit();
+      }else if(e.key==='Escape'){
+        e.preventDefault();reset();port.cancel?.();port.focus();
+      }
+    });
     dynamic.addEventListener('pointerdown',e=>e.stopPropagation());
     function update(){for(const option of mode.options)option.textContent=port.t(option.dataset.labelKey);mode.setAttribute('aria-label',port.t('cad87.dynamicMode'));dynamic.setAttribute('aria-label',port.t('cadPrecision.dynamic'));const p=port.view();current=p;dynamic.hidden=!p;if(!p){reset();return;}const old=locks.status().scope;sync(p);if(old!==locks.status().scope)dirty=[false,false];for(const [i,input]of fields.entries()){const label=effectiveMode==='polar'?port.t(i===0&&p.distanceLabelKey?p.distanceLabelKey:input.dataset.labelKey):i?'Y':'X';input.parentNode.firstChild.textContent=label;input.setAttribute('aria-label',label);if(document.activeElement!==input&&!dirty[i]&&locks.status().values[i]===null){input.removeAttribute('aria-invalid');const n=effectiveMode==='polar'?(i?p.angle:p.length):p.point[i?'y':'x']-(effectiveMode==='relative'?p.base[i?'y':'x']:0);input.value=String(Math.round(n*1000)/1000)+(effectiveMode==='polar'&&i?'':'mm');}}
       const point=port.toScreen(p.point);dynamic.style.left=Math.max(8,Math.min(host.clientWidth-dynamic.offsetWidth-8,point.x+16))+'px';dynamic.style.top=Math.max(8,Math.min(host.clientHeight-65,point.y+20))+'px';}

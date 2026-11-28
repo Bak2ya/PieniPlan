@@ -419,6 +419,8 @@
       <div class="annotation-text-options">
         <label><span class="field-label" data-i18n="annotation.textHeight">Height (mm)</span><input id="annotationTextHeight" class="text-input" type="number" min="1" step="1" value="180" /></label>
         <label><span class="field-label" data-i18n="annotation.textWidth">Wrap width (mm)</span><input id="annotationTextWidth" class="text-input" type="number" min="0" step="10" value="1200" /></label>
+        <label id="annotationLeaderStyleField" hidden><span class="field-label" data-i18n="annotation.leaderTextStyle">Caption style</span><select id="annotationLeaderStyle" class="text-input"></select></label>
+        <label id="annotationLeaderArrowField" hidden><span class="field-label" data-i18n="annotation.leaderArrow">Show arrowhead</span><input id="annotationLeaderArrow" type="checkbox" checked /></label>
       </div>
       <div class="dialog-actions">
         <button id="annotationTextCancelBtn" class="toolbar-button" data-i18n="action.cancel">Cancel</button>
@@ -541,6 +543,7 @@
         <label class="recognition-action-row"><input id="recognitionCreateWalls" type="checkbox" checked /><span data-i18n="recognition.createWalls">Create simplified walls</span><span class="recognition-action-count" id="recognitionWallsCount"></span></label>
         <label class="recognition-action-row"><input id="recognitionCreateSpaces" type="checkbox" /><span data-i18n="recognition.createSpaces">Create room spaces</span><span class="recognition-action-count" id="recognitionSpacesCount"></span></label>
         <label class="recognition-action-row"><input id="recognitionCreateDoors" type="checkbox" /><span data-i18n="recognition.createDoors">Create hinged doors</span><span class="recognition-action-count" id="recognitionDoorsCount"></span></label>
+        <label class="recognition-action-row"><input id="recognitionCreateWindows" type="checkbox" /><span data-i18n="recognition.createWindows">Create framed window candidates</span><span class="recognition-action-count" id="recognitionWindowsCount"></span></label>
         <label class="recognition-action-row"><input id="recognitionCreateStairs" type="checkbox" /><span data-i18n="recognition.createStairs">Create detected stairs</span><span class="recognition-action-count" id="recognitionStairsCount"></span></label>
       </div>
       <div class="recognition-note" data-i18n="recognition.note">Candidates stay lightweight until you apply them. Repeated CAD lines are grouped into architectural structure first.</div>
@@ -660,6 +663,8 @@
   <script src="modules/cad/ellipse.js"></script>
   <script src="modules/cad/isometric.js"></script>
   <script src="modules/cad/text-styles.js"></script>
+  <script src="modules/cad/mtext-stack-shape.js"></script>
+  <script src="modules/cad/mtext-rich-layout.js"></script>
   <script src="modules/cad/project-staging.js"></script>
   <script src="modules/cad/change-set.js"></script>
   <script src="modules/cad/blocks.js"></script>
@@ -824,6 +829,7 @@
   <script src="modules/command/native-ucs.js"></script>
   <script src="modules/ui/cad-precision.js"></script>
 <script src="modules/ui/selection-cycling.js"></script>
+<script src="modules/recognition/raster-lines.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

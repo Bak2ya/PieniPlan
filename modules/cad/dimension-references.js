@@ -5,7 +5,21 @@
  function topology(o){if(!o.curveFit)return undefined;return JSON.stringify([o.closed,o.curveFit,o.vertices.map(v=>v.id),M.cadPolyline.get(o).edges.map(e=>[e.type,e.frameIndex])]);}
  function edges(o){if(M.cadPolyline.is(o))return M.cadPolyline.get(o).edges;return['cadLine','cadArc','cadCircle','cadEllipse'].includes(o.type)?[o]:[];}
  function at(e,t){if(M.cadBezier?.is(e))return M.cadBezier.at(e,t);if(M.cadEllipse?.is(e))return M.cadEllipse.at(e,t);if(e.a&&e.b)return{x:e.a.x+(e.b.x-e.a.x)*t,y:e.a.y+(e.b.y-e.a.y)*t};return M.geometryQuery.pointAt(e,(e.startAngle||0)+(e.type==='cadCircle'?360:e.sweep)*t);}
- function parameter(e,p){if(M.cadBezier?.is(e))return M.cadBezier.nearest(e,p).t;if(M.cadEllipse?.is(e))return M.cadEllipse.progress(e,p);if(e.a&&e.b)return M.geometryQuery.parameter(e,p);const angle=Math.atan2(p.y-e.center.y,p.x-e.center.x)*180/Math.PI,sign=e.type==='cadCircle'?1:Math.sign(e.sweep),sweep=e.type==='cadCircle'?360:Math.abs(e.sweep);if(distance(p,at(e,1))<1e-7&&e.type!=='cadCircle')return 1;return norm((angle-(e.startAngle||0))*sign,360)/sweep;}
+ function parameter(e,p){
+  if(M.cadBezier?.is(e))return M.cadBezier.nearest(e,p).t;
+  const ellipse=M.cadEllipse?.is(e);
+  if(e.type==='cadArc'||ellipse&&!M.cadEllipse.full(e)){
+   // NEAREST can project onto either endpoint. Check those points before angular
+   // wrapping, where a small negative rounding error becomes a full turn.
+   const start=distance(p,at(e,0)),end=distance(p,at(e,1));
+   if(Math.min(start,end)<1e-7&&start!==end)return start<end?0:1;
+  }
+  if(ellipse)return M.cadEllipse.progress(e,p);
+  if(e.a&&e.b)return M.geometryQuery.parameter(e,p);
+  const circle=e.type==='cadCircle',angle=Math.atan2(p.y-e.center.y,p.x-e.center.x)*180/Math.PI;
+  const sign=circle?1:Math.sign(e.sweep),sweep=circle?360:Math.abs(e.sweep);
+  return norm((angle-(e.startAngle||0))*sign,360)/sweep;
+ }
  function validate(a){const keys=['kind','sourceId','feature','value','edgeId','topology','direction'];if(!a||a.kind!=='geometry96'||typeof a.sourceId!=='string'||!a.sourceId||!['midpoint','parameter','quadrant','center'].includes(a.feature)||Object.keys(a).some(k=>!keys.includes(k))||a.edgeId!==undefined&&(typeof a.edgeId!=='string'||!a.edgeId)||a.topology!==undefined&&(typeof a.topology!=='string'||!a.topology||a.topology.length>400000)||a.direction!==undefined&&(!Array.isArray(a.direction)||a.direction.length!==2||a.direction.some(v=>typeof v!=='string'||!v)||a.direction[0]===a.direction[1]||!a.edgeId||a.feature!=='parameter'))throw Error('invalid-dimension-subedge-anchor');
   if(a.feature==='parameter'&&(!Number.isFinite(a.value)||a.value<0||a.value>1)||a.feature==='quadrant'&&(!Number.isInteger(a.value)||a.value<0||a.value>3)||['midpoint','center'].includes(a.feature)&&a.value!==undefined||a.topology!==undefined&&!a.edgeId||a.topology&&a.direction||a.feature==='parameter'&&a.edgeId&&!a.topology&&!a.direction)throw Error('invalid-dimension-subedge-parameter');return a;
  }

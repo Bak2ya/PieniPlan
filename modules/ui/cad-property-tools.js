@@ -6,10 +6,141 @@
   function dialog(title){close();previous=document.activeElement;overlay=document.createElement('div');overlay.className='feature-backdrop';const box=document.createElement('section');box.className='feature-dialog text-style-dialog cad-property-dialog';box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');box.setAttribute('aria-label',title);const h=document.createElement('h2');h.textContent=title;box.append(h);overlay.append(box);document.body.append(overlay);overlay.onclick=e=>{if(e.target===overlay)close();};overlay.onkeydown=e=>{e.stopPropagation();if(e.key==='Escape'){e.preventDefault();close();}if(e.key==='Tab'){const fields=[...box.querySelectorAll('button,input,select,textarea')].filter(x=>!x.disabled&&!x.closest('[hidden]')),i=fields.indexOf(document.activeElement);if(e.shiftKey&&i<=0){e.preventDefault();fields.at(-1)?.focus();}else if(!e.shiftKey&&i===fields.length-1){e.preventDefault();fields[0]?.focus();}}};queueMicrotask(()=>box.querySelector('input,select,button')?.focus());return box;}
   function field(box,id,label,value,type='text',choices=null){const row=document.createElement('label');row.className='settings-row';const name=document.createElement('span');name.textContent=label;const input=document.createElement(choices?'select':type==='textarea'?'textarea':'input');if(!choices&&type!=='textarea')input.type=type;input.id=id;input.className='text-input';input.setAttribute('aria-label',label);if(choices)for(const [value,label]of choices){const option=document.createElement('option');option.value=value;option.textContent=label;input.append(option);}if(type==='checkbox')input.checked=!!value;else input.value=value??'';if(type==='number')input.step='any';const op=document.createElement('span');op.className='settings-operation';op.append(input);row.append(name,op);box.append(row);return input;}
   function note(box,ko,en){const n=document.createElement('p');n.textContent=L(ko,en);box.append(n);}
+  function hatchPattern(ids){
+    if(!p.cad())return false;
+    const objects=p.objects(ids);
+    if(!objects.length||objects.length!==ids.length||objects.some(o=>o.type!=='cadHatch'))return false;
+    const H=root.cadHatchPatterns,token=p.token(),snapshots=objects.map(o=>JSON.stringify(o));
+    let definition='';
+    if(objects.length===1&&H.available(objects[0]))try{definition=H.toPAT(objects[0]);}catch{}
+    return hatchPatternDialog({title:L('해치 PAT 패턴 가져오기 · 편집','Import / edit hatch PAT pattern'),
+      initial:{definition},sample:()=>objects[0],multiple:objects.length>1,current:()=>p.current(token),
+      apply:(pattern,options)=>p.hatchPattern(ids,pattern,options,token,snapshots)});
+  }
+  function hatchPatternDraft({current,apply,initial}){
+    if(!p.cad()||!current())return false;
+    function sample(pattern,options){
+      const spacing=({angle,offset})=>{
+        const a=angle*Math.PI/180;
+        return Math.abs(Math.cos(a)*offset.y-Math.sin(a)*offset.x);
+      };
+      const family=pattern.families.reduce((min,f)=>spacing(f)<spacing(min)?f:min);
+      const a=options.angle*Math.PI/180,{x,y}=family.base,k=options.scale;
+      const cx=options.offset.x+k*(x*Math.cos(a)-y*Math.sin(a));
+      const cy=options.offset.y+k*(x*Math.sin(a)+y*Math.cos(a));
+      const r=spacing(family)*k*4;
+      return {type:'cadHatch',points:[{x:cx-r,y:cy-r},{x:cx+r,y:cy-r},{x:cx+r,y:cy+r},{x:cx-r,y:cy+r}]};
+    }
+    return hatchPatternDialog({title:L('새 해치의 PAT 패턴','PAT pattern for new hatch'),
+      initial,sample,current,apply,creating:true});
+  }
+  function hatchPatternDialog({title,initial={},sample,multiple=false,current,apply:submit,creating=false}){
+    const H=root.cadHatchPatterns,box=dialog(title);
+    const upload=field(box,'hatch-pat-file',L('PAT 파일','PAT file'),'','file');
+    upload.accept='.pat,.PAT,text/plain';
+    const content=field(box,'hatch-pat-text',L('PAT 정의','PAT definition'),initial.definition||'','textarea');
+    content.rows=8;content.spellcheck=false;content.style.minHeight='9em';
+    content.placeholder='*USER_PATTERN, Custom pattern\n45, 0,0, 0,100\n';
+    const chosen=field(box,'hatch-pat-pattern',L('패턴','Pattern'),'','text',[]);
+    const units=field(box,'hatch-pat-unit',L('PAT 길이 단위','PAT length unit'),initial.unit||'1','text',[
+      ['1',L('밀리미터 (mm)','Millimeters (mm)')],['25.4',L('인치 (in)','Inches (in)')]]);
+    const angle=field(box,'hatch-pat-angle',L('추가 회전 (°)','Additional rotation (°)'),initial.angle??0,'number');
+    const scale=field(box,'hatch-pat-scale',L('축척','Scale'),initial.scale??1,'number');
+    const offsetX=field(box,'hatch-pat-offset-x',L('무늬 이동 X (mm)','Pattern offset X (mm)'),initial.offset?.x??0,'number');
+    const offsetY=field(box,'hatch-pat-offset-y',L('무늬 이동 Y (mm)','Pattern offset Y (mm)'),initial.offset?.y??0,'number');
+    const NS='http://www.w3.org/2000/svg',preview=document.createElementNS(NS,'svg');
+    preview.id='hatch-pat-preview';preview.setAttribute('role','img');
+    preview.setAttribute('aria-labelledby','hatch-pat-preview-title');
+    preview.style.width='100%';preview.style.height='160px';preview.style.display='none';
+    box.append(preview);
+    if(multiple)note(box,'첫 번째 선택 해치로 미리 봅니다. 적용하면 선택한 모든 해치의 패턴이 바뀝니다.',
+      'Preview shows the first selected hatch. Apply changes the patterns of all selected hatches.');
+    if(creating)note(box,'PAT의 길이 단위를 확인하세요. 적용 후 도면에서 해치 영역을 지정합니다.',
+      'Check the PAT length unit. After applying the pattern, pick the hatch area in the drawing.');
+    else note(box,'선택한 해치의 무늬만 바꿉니다. 경계와 원본 객체는 유지됩니다. PAT의 길이 단위를 확인하세요.',
+      'Changes only the selected hatch patterns. Boundaries and original owners are retained. Check the PAT length unit.');
+    const status=document.createElement('p');status.id='hatch-pat-status';status.setAttribute('role','status');status.setAttribute('aria-live','polite');box.append(status);
+    content.setAttribute('aria-describedby',status.id);
+    let patterns=[],fileRevision=0,patternName=initial.patternName;
+    function clearPreview(){preview.replaceChildren();preview.style.display='none';}
+    function showPreview(pattern,options){
+      const owner=H.applyPATEdit(sample(pattern,options),pattern,options),data=p.hatchPreview(owner),b=data.bounds;
+      const width=b.maxx-b.minx,height=b.maxy-b.miny,pad=Math.max(width,height)*.05;
+      if(![width,height,pad].every(Number.isFinite)||width<=0||height<=0)throw Error('invalid-hatch-boundary');
+      const node=(name,attributes={})=>{const element=document.createElementNS(NS,name);for(const[k,v]of Object.entries(attributes))element.setAttribute(k,String(v));return element;};
+      const title=node('title',{id:'hatch-pat-preview-title'});title.textContent=L('해치 패턴 미리보기','Hatch pattern preview');
+      const defs=node('defs'),clip=node('clipPath',{id:'hatch-pat-preview-clip'});
+      clip.append(node('path',{d:data.boundary,'clip-rule':'evenodd'}));defs.append(clip);
+      const lineWidth=Math.max((width+2*pad)/(preview.clientWidth||320),(height+2*pad)/160);
+      const lines=node('g',{'clip-path':'url(#hatch-pat-preview-clip)',stroke:'currentColor','stroke-width':lineWidth,fill:'none'});
+      // Pattern dash lengths stay in drawing units; non-scaling strokes would
+      // instead measure their dashes in screen pixels and change the pattern.
+      for(const e of data.segments){const line=node('line',{x1:e.a.x,y1:-e.a.y,x2:e.b.x,y2:-e.b.y});
+        if(e.dash.length){line.setAttribute('stroke-dasharray',e.dash.join(' '));line.setAttribute('stroke-dashoffset',String(e.phase));if(e.dots)line.setAttribute('stroke-linecap','round');}
+        lines.append(line);
+      }
+      preview.setAttribute('viewBox',[b.minx-pad,-b.maxy-pad,width+2*pad,height+2*pad].join(' '));
+      preview.replaceChildren(title,defs,lines,node('path',{d:data.boundary,stroke:'currentColor','stroke-width':1,fill:'none',opacity:.5,'vector-effect':'non-scaling-stroke'}));
+      preview.style.display='block';
+    }
+    function message(error){
+      const line=error.line?L(error.line+'행: ','Line '+error.line+': '):'';
+      const reasons={
+        'unsupported-pat-unit-or-type-directive':L('이 PAT의 단위·유형 지시문은 지원하지 않습니다.','The unit/type directives in this PAT are not supported.'),
+        'duplicate-pat-name':L('패턴 이름이 중복되었습니다.','Pattern names must be unique.'),
+        'invalid-pat-name':L('패턴 이름은 31자 이하의 영문·숫자·기호 _.$-를 사용하세요.','Use a pattern name of up to31 ASCII letters, digits or _.$-.'),
+        'degenerate-pat-pitch':L('패턴 선 사이의 간격이 필요합니다.','Pattern lines need nonzero spacing.'),
+        'pat-dash-needs-gap':L('대시 무늬에 음수 길이의 공백을 포함하세요.','A dashed pattern needs a negative-length gap.'),
+        'hatch-pattern-budget':L('패턴이 너무 촘촘합니다. 간격이나 축척을 늘리세요.','The pattern is too dense. Increase its spacing or scale.'),
+        'empty-pat-file-or-pattern':L('PAT 정의를 입력하거나 파일을 선택하세요.','Enter a PAT definition or select a file.'),
+        'stale-pat-context':L('도면이 바뀌었습니다. 창을 닫고 다시 열어 주세요.','The drawing changed. Close and reopen this dialog.')
+      };
+      return line+(reasons[error.message]||L('PAT 정의의 이름·숫자·선 개수를 확인하세요.','Check the PAT names, numbers and line count.'));
+    }
+    let apply;
+    function refresh(){
+      try{
+        if(!p.cad()||!current())throw Error('stale-pat-context');
+        patterns=H.parsePAT(content.value,{unitFactor:Number(units.value)});
+        const previous=chosen.value||patternName;chosen.replaceChildren();
+        for(const pattern of patterns){const option=document.createElement('option');option.value=pattern.name;option.textContent=pattern.name+(pattern.description?' — '+pattern.description:'');chosen.append(option);}
+        if(patterns.some(item=>item.name===previous))chosen.value=previous;
+        if(!Number.isFinite(Number(angle.value))||!angle.value.trim()||!Number.isFinite(Number(scale.value))||Number(scale.value)<=0||[offsetX,offsetY].some(input=>!input.value.trim()||!Number.isFinite(Number(input.value))))throw Error('invalid-pat-number');
+        const pattern=patterns.find(item=>item.name===chosen.value);
+        patternName=pattern.name;
+        showPreview(pattern,{angle:Number(angle.value),scale:Number(scale.value),offset:{x:Number(offsetX.value),y:Number(offsetY.value)}});
+        status.textContent=L(patterns.length+'개 패턴 · 선택한 패턴의 선 계열 '+pattern.families.length+'개',
+          patterns.length+' patterns · '+pattern.families.length+' line families in the selected pattern');
+        apply.disabled=false;
+        return true;
+      }catch(error){patterns=[];apply.disabled=true;clearPreview();status.textContent=message(error);return false;}
+    }
+    actions(box,()=>{
+      if(!box.isConnected||!refresh())return;
+      const pattern=patterns.find(item=>item.name===chosen.value);
+      if(!submit(pattern,{angle:Number(angle.value),scale:Number(scale.value),offset:{x:Number(offsetX.value),y:Number(offsetY.value)}},
+        {definition:content.value,unit:units.value,patternName:pattern.name}))throw Error(message({message:'stale-pat-context'}));
+      close();p.focusCanvas?.();
+    });
+    apply=box.querySelector('.text-style-actions button');
+    content.oninput=()=>{fileRevision++;refresh();};
+    for(const input of [chosen,units,angle,scale,offsetX,offsetY])input.onchange=refresh;
+    for(const input of [angle,scale,offsetX,offsetY])input.oninput=refresh;
+    upload.onchange=async()=>{
+      const file=upload.files?.[0],revision=++fileRevision;
+      if(!file)return;
+      if(file.size>1_000_000){apply.disabled=true;clearPreview();status.textContent=L('PAT 파일은 1MB 이하로 선택하세요.','Select a PAT file of1MB or less.');return;}
+      apply.disabled=true;clearPreview();status.textContent=L('PAT 파일을 읽는 중입니다.','Reading PAT file.');
+      try{const text=await file.text();if(!box.isConnected||revision!==fileRevision)return;content.value=text;refresh();}
+      catch{if(box.isConnected&&revision===fileRevision){apply.disabled=true;clearPreview();status.textContent=L('파일을 읽지 못했습니다. 다시 선택하거나 정의를 붙여넣으세요.','Could not read the file. Select it again or paste the definition.');}}
+    };
+    refresh();
+    return true;
+  }
   function actions(box,run){const status=document.createElement('p');status.setAttribute('role','status');box.append(status);const bar=document.createElement('div');bar.className='text-style-actions';box.append(bar);const button=(text,fn)=>{const b=document.createElement('button');b.className='small-button';b.textContent=text;b.onclick=()=>{try{fn();}catch(e){status.textContent=L('적용하지 못했습니다. 입력값·선택·도면 상태를 확인하세요.','Could not apply. Check values, selection and drawing context.')+' ('+e.message+')';}};bar.append(b);return b;};button(L('적용','Apply'),run);button(L('취소','Cancel'),close);return button;}
   function similar(){if(!p.cad())return false;const box=dialog(L('유사 객체 선택 설정','Select Similar Settings')),mask=p.similarMode(),items=[[1,'색상','Color'],[2,'레이어','Layer'],[4,'선종류','Linetype'],[8,'선종류 축척','Linetype scale'],[16,'선가중치','Lineweight'],[32,'플롯 스타일','Plot style'],[64,'객체 스타일','Object style'],[128,'참조 이름','Reference name']],fields=items.map(([bit,ko,en])=>[bit,field(box,'similar-'+bit,L(ko,en),mask&bit,'checkbox')]);note(box,'객체 종류는 항상 일치해야 합니다. 기존 도면에 저장된 속성값을 비교합니다.','Object type always matches. Comparison uses properties stored in the drawing.');actions(box,()=>{p.setSimilarMode(fields.reduce((n,[bit,f])=>n+(f.checked?bit:0),0));close();});return true;}
-  function match(done=()=>{}){if(!p.cad())return false;const token=p.token(),box=dialog(L('속성 일치 설정 · MATCHPROP','Match Properties Settings')),settings=p.matchSettings(),labels={transparency98:['투명도','Transparency'],linetypeScale:['선종류 축척','Linetype scale'],color:['색상','Color'],layer:['레이어','Layer'],linetype:['선종류','Linetype'],lineweight:['선가중치','Lineweight'],text:['문자 스타일','Text style'],dimension:['치수 스타일','Dimension style'],hatch:['해치 패턴','Hatch pattern'],polyline:['폴리라인 폭·선종류 생성','Polyline width and linetype generation']},fields=W.families.map(k=>[k,field(box,'match-'+k,L(...labels[k]),settings[k]!==false,'checkbox')]);note(box,'문자 내용·해치 경계·가변 폭·곡선 맞춤은 유지합니다. 원본 해치 무늬는 원점과 함께 복사합니다. 플롯 스타일·3D·주석 축척은 아직 지원하지 않습니다.','Text content, hatch boundaries, variable widths and curve fitting are preserved. Original hatch patterns copy their origins. Plot styles, 3D and annotation scales are not yet supported.');actions(box,()=>{if(!box.isConnected||!p.cad()||!p.current(token)||JSON.stringify(p.matchSettings())!==JSON.stringify(settings))throw Error('stale-context');p.setMatchSettings(Object.fromEntries(fields.map(([k,f])=>[k,f.checked])));close();done();});return true;}
-  function batch(ids){if(!p.cad())return false;const objects=p.objects(ids);if(!objects.length)return false;const token=p.token(),box=dialog(L('여러 객체 형상 속성','Batch Geometry Properties')),common=W.descriptors(objects[0]).filter(f=>objects.every(o=>W.descriptors(o).some(g=>g.key===f.key))),fields=[];for(const f of common){const vals=objects.map(o=>W.value(o,f.key)),mixed=!vals.every(v=>v===vals[0]),input=field(box,'batch-'+f.key,L(f.ko,f.en),mixed?'':vals[0],f.type==='number'?'number':f.key==='text'&&objects.every(o=>o.mtext)?'textarea':'text',f.choices?[...(mixed?[['',L('다양함 · 유지','Varies · preserve')]]:[]),...f.choices.map(v=>[v,f.key==='textVerticalAlignment'?({baseline:L('기준선','Baseline'),bottom:L('아래','Bottom'),middle:L('가운데','Middle'),top:L('위','Top')})[v]:f.key==='verticalAlignment'?([L('위','Top'),L('가운데','Middle'),L('아래','Bottom')][Number(v)]):f.key==='alignment'?({left:L('왼쪽','Left'),center:L('가운데','Center'),right:L('오른쪽','Right')})[v]:['textOverrides.backwards','textOverrides.upsideDown'].includes(f.key)?(v==='true'?L('예','Yes'):L('아니요','No')):f.key==='patternSource93'?(v==='dxf'?L('원본 DXF 무늬','Original DXF pattern'):L('기본 무늬','Basic pattern')):v])]:null);input.dataset.type=f.type;if(mixed)input.placeholder=L('다양함 · 빈 칸 유지','Varies · blank preserves');input.dataset.original=input.value;fields.push([f.key,input]);}note(box,'바꾼 필드만 적용합니다. 빈 칸은 유지하며 하나라도 유효하지 않으면 전체를 적용하지 않습니다.','Only changed fields apply. Blank fields are preserved; invalid input rejects the entire edit.');actions(box,()=>{if(!p.current(token))throw Error('stale-context');const patch=Object.fromEntries(fields.filter(([,f])=>f.value.trim()!==''&&f.value!==f.dataset.original).map(([k,f])=>[k,f.dataset.type==='number'?Number(f.value):f.value]));if(!Object.keys(patch).length)throw Error('empty-patch');p.batch(ids,patch);close();});return true;}
+  function match(done=()=>{}){if(!p.cad())return false;const token=p.token(),box=dialog(L('속성 일치 설정 · MATCHPROP','Match Properties Settings')),settings=p.matchSettings(),labels={transparency98:['투명도','Transparency'],linetypeScale:['선종류 축척','Linetype scale'],color:['색상','Color'],layer:['레이어','Layer'],linetype:['선종류','Linetype'],lineweight:['선가중치','Lineweight'],text:['문자 스타일','Text style'],textAppearance:['문자 폭·기울기·반전','Text width, slant and reflection'],dimension:['치수 스타일','Dimension style'],hatch:['해치 패턴','Hatch pattern'],polyline:['폴리라인 폭·선종류 생성','Polyline width and linetype generation']},fields=W.families.map(k=>[k,field(box,'match-'+k,L(...labels[k]),settings[k],'checkbox')]);note(box,'문자 내용·해치 경계·가변 폭·곡선 맞춤은 유지합니다. 원본 해치 무늬는 원점과 함께 복사합니다. 플롯 스타일·3D·주석 축척은 아직 지원하지 않습니다.','Text content, hatch boundaries, variable widths and curve fitting are preserved. Original hatch patterns copy their origins. Plot styles, 3D and annotation scales are not yet supported.');actions(box,()=>{if(!box.isConnected||!p.cad()||!p.current(token)||JSON.stringify(p.matchSettings())!==JSON.stringify(settings))throw Error('stale-context');p.setMatchSettings(Object.fromEntries(fields.map(([k,f])=>[k,f.checked])));close();done();});return true;}
+  function batch(ids){if(!p.cad())return false;const objects=p.objects(ids);if(!objects.length)return false;const token=p.token(),box=dialog(L('여러 객체 형상 속성','Batch Geometry Properties')),common=W.descriptors(objects[0]).filter(f=>objects.every(o=>W.descriptors(o).some(g=>g.key===f.key))),fields=[];for(const f of common){const vals=objects.map(o=>W.editValue?W.editValue(o,f.key):W.value(o,f.key)),mixed=!vals.every(v=>v===vals[0]),input=field(box,'batch-'+f.key,L(f.ko,f.en),mixed?'':vals[0],f.type==='number'?'number':f.key==='text'&&objects.every(o=>o.mtext||o.type==='cadLeader')?'textarea':'text',f.choices?[...(mixed?[['',L('다양함 · 유지','Varies · preserve')]]:[]),...f.choices.map(v=>[v,f.key==='textVerticalAlignment'?({baseline:L('기준선','Baseline'),bottom:L('아래','Bottom'),middle:L('가운데','Middle'),top:L('위','Top')})[v]:f.key==='verticalAlignment'?([L('위','Top'),L('가운데','Middle'),L('아래','Bottom')][Number(v)]):f.key==='alignment'?({left:L('왼쪽','Left'),center:L('가운데','Center'),right:L('오른쪽','Right')})[v]:['textOverrides.backwards','textOverrides.upsideDown'].includes(f.key)?(v==='true'?L('예','Yes'):L('아니요','No')):f.key==='patternSource93'?(v==='dxf'?L('원본 DXF 무늬','Original DXF pattern'):L('기본 무늬','Basic pattern')):v])]:null);input.dataset.type=f.type;if(mixed)input.placeholder=L('다양함 · 빈 칸 유지','Varies · blank preserves');input.dataset.original=input.value;fields.push([f.key,input]);}if(common.some(f=>f.key==='lineSpacing')&&objects.some(o=>W.editValue?.(o,'lineSpacing')===null))note(box,'원본 최소 간격 문자는 간격 입력을 비우면 유지합니다. 숫자를 입력하면 정확 간격으로 변경합니다.','Leave spacing blank to preserve native AtLeast text. Entering a number sets Exact spacing.');note(box,'바꾼 필드만 적용합니다. 빈 칸은 유지하며 하나라도 유효하지 않으면 전체를 적용하지 않습니다.','Only changed fields apply. Blank fields are preserved; invalid input rejects the entire edit.');actions(box,()=>{if(!p.current(token))throw Error('stale-context');const patch=Object.fromEntries(fields.filter(([,f])=>f.value.trim()!==''&&f.value!==f.dataset.original).map(([k,f])=>[k,f.dataset.type==='number'?Number(f.value):f.value]));if(!Object.keys(patch).length)throw Error('empty-patch');p.batch(ids,patch);close();});return true;}
   function setByLayer(done=()=>{}){if(!p.cad())return false;const token=p.token(),box=dialog(L('레이어 속성으로 설정 · SETBYLAYER','Set ByLayer Settings')),mode=p.setByLayerMode(),fields=[[1,'색상','Color'],[2,'선종류','Linetype'],[4,'선가중치','Lineweight'],[128,'투명도','Transparency']].map(([bit,ko,en])=>[bit,field(box,'setbylayer-'+bit,L(ko,en),Boolean(mode&bit),'checkbox')]);note(box,'선택한 개별 속성값을 지우고 각 객체의 레이어 값을 사용합니다.','Replace the selected object overrides with their layer values.');actions(box,()=>{if(!p.current(token))throw Error('stale-context');const next=fields.reduce((n,[bit,f])=>f.checked?n|bit:n,mode&~135);p.setSetByLayerMode(next);close();done();});return true;}
   function filters(){if(!p.cad())return false;let token=p.token(),box=dialog(L('레이어 필터','Layer Filters')),list=p.filters(),select=field(box,'filter-choice',L('필터','Filter'),'new','text',[['new',L('새 필터','New filter')],...list.map(f=>[f.id,W.filterLabel(f,list)])]),name=field(box,'filter-name',L('이름','Name'),''),kind=field(box,'filter-kind',L('종류','Type'),'property','text',[['property',L('속성 조건','Property filter')],['group',L('레이어 그룹','Layer group')]]),parent=field(box,'filter-parent',L('상위 필터','Parent filter'),'','text',[['',L('없음','None')]]),rowsHost=document.createElement('div');rowsHost.className='cad-filter-rows';box.append(rowsHost);let rowFields=[],loadedDraft=null;
    const names=field(box,'filter-names',L('그룹 레이어 (한 줄에 하나)','Group layers (one per line)'),'','textarea'),preview=document.createElement('p');preview.setAttribute('role','status');preview.id='filter-preview';box.append(preview);
@@ -28,7 +159,17 @@
    function renderTransfer(){tree.replaceChildren();const all=document.createElement('button');all.type='button';all.className='small-button cad-filter-node';all.setAttribute('role','treeitem');all.setAttribute('aria-level','1');all.setAttribute('aria-selected',String(listSource===null));all.textContent=L('전체 레이어','All layers');all.onclick=()=>{listSource=null;renderTransfer();};tree.append(all);for(const f of list.filter(f=>!f.parentId))addTreeNode(f,tree,1);renderLayerList();}
    search.oninput=renderLayerList;transfer.ondragover=event=>{event.preventDefault();if(event.dataTransfer)event.dataTransfer.dropEffect='none';};transfer.ondrop=event=>{event.preventDefault();event.stopPropagation();transferError(Error('invalid-drop-group'));};note(layerPane,'목록의 레이어를 그룹으로 끌어넣으세요. Ctrl/⌘·Shift로 여러 개를 선택할 수 있습니다. 변경은 적용할 때 저장됩니다.','Drag listed layers onto a group. Use Ctrl/⌘ or Shift to select multiple layers. Changes are saved on Apply.');
    const flags=[['frozen','동결','Frozen'],['locked','잠김','Locked'],['visible','표시','Visible'],['printable','인쇄 가능','Printable'],['used','사용 중','Used']],choices=[['',L('상관없음','Any')],['true',L('예','Yes')],['false',L('아니요','No')]];
-   function readRows(){return rowFields.map(fields=>Object.fromEntries(Object.entries(fields).filter(([,f])=>f.value.trim()!=='').map(([key,f])=>[key,flags.some(([k])=>k===key)?f.value==='true':(key==='lineweight'&&f.value!=='DEFAULT'||key==='transparency98')?Number(f.value):f.value])));}
+   function readRows(){
+    return rowFields.map(fields=>Object.fromEntries(Object.entries(fields)
+      .filter(([,field])=>field.value.trim()!=='')
+      .map(([key,field])=>{
+       const value=field.value;
+       if(flags.some(([flag])=>flag===key))return [key,value==='true'];
+       if(key==='lineweight')return [key,value.trim().toUpperCase()==='DEFAULT'?'DEFAULT':Number(value)];
+       if(key==='transparency98')return [key,Number(value)];
+       return [key,value];
+      })));
+   }
    function draft(){return{id:select.value==='new'?'__new_filter_draft__':select.value,label:name.value.trim(),kind:kind.value,...(parent.value?{parentId:parent.value}:{}),...(kind.value==='group'?{names:[...new Set(names.value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean))]}:{rows:readRows()})};}
    function showPreview(){try{const f=draft(),all=list.filter(v=>v.id!==f.id).concat(f),matches=p.filterPreview?.(f,all)||[];preview.textContent=L('결과 ','Matches ')+matches.length+' · '+matches.slice(0,25).join(', ')+(matches.length>25?' …':'');}catch{preview.textContent=L('조건을 확인하세요.','Check filter conditions.');}}
    function addRow(data={name:'*'}){if(rowFields.length>=20)return;const index=rowFields.length,group=document.createElement('fieldset'),legend=document.createElement('legend');legend.textContent=(index?L('또는 조건 ','OR row '):L('조건 ','Condition row '))+(index+1);group.append(legend);rowsHost.append(group);const suffix=index?'-'+(index+1):'',fields={name:field(group,'filter-pattern'+suffix,L('이름 패턴 (* ? # @ , ~)','Name pattern (* ? # @ , ~)'),data.name||'*')};for(const [key,ko,en]of flags)fields[key]=field(group,'filter-'+key+suffix,L(ko,en),data[key]==null?'':String(data[key]),'text',choices);for(const [key,ko,en]of [['color','색상 (#RRGGBB)','Color (#RRGGBB)'],['linetype','선종류','Linetype'],['lineweight','선가중치 mm','Lineweight mm'],['transparency98','투명도 % (0–100)','Transparency % (0–100)']])fields[key]=field(group,'filter-'+key+suffix,L(ko,en),data[key]??'');for(const f of Object.values(fields)){f.oninput=showPreview;f.onchange=showPreview;}rowFields.push(fields);const remove=document.createElement('button');remove.className='small-button';remove.type='button';remove.textContent=L('이 조건 삭제','Remove this row');remove.onclick=()=>{if(rowFields.length<2)return;const values=readRows().filter((_,i)=>i!==rowFields.indexOf(fields));renderRows(values);showPreview();};group.append(remove);}
@@ -56,7 +197,7 @@
    const copy=async text=>{if(!text)return;await p.copyHistory(text);status.textContent=L('복사했습니다.','Copied.');};
    button(L('검색 결과 복사','Copy filtered results'),()=>copy(exportText));button(L('선택한 텍스트 복사','Copy selected text'),()=>copy(result.value.slice(result.selectionStart,result.selectionEnd)));button(L('텍스트 파일로 저장','Save text file'),()=>p.exportHistory('PieniPlan command history\nRetained session entries only; max5000/2MiB,16k chars per entry.\n'+exportText+'\n'));button(L('새로 고침','Refresh'),()=>{snapshot=p.history();refresh();});if(p.recordHistory){const recording=p.recording();button(L('파일 기록 시작','Start log file'),()=>{p.recordHistory(true);close();});button(L('파일 기록 종료·저장','Stop and save log file'),()=>{p.recordHistory(false);close();});const note=document.createElement('p');note.textContent=L('파일 기록: ','Log file: ')+(recording.active?'ON':recording.overflow?'LIMIT / SAVE':'OFF')+' · max20000 rows / 8MiB · LOGFILEOFF → .log';box.append(note);}button(L('닫기','Close'),close);search.oninput=refresh;kind.onchange=refresh;refresh();return true;
   }
-  return Object.freeze({similar,match,batch,setByLayer,filters,history,close});
+  return Object.freeze({similar,match,batch,hatchPattern,hatchPatternDraft,setByLayer,filters,history,close});
  }
  root.cadPropertyToolsUI=Object.freeze({create});
 })();

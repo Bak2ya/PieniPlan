@@ -963,7 +963,8 @@ M.cadFeatureMap=Object.freeze([
   "label": "블록 정의 편집",
   "implementation": "부분 구현",
   "commands": [
-   "BEDIT"
+   "BEDIT",
+   "ATTEDIT"
   ],
   "surface": "기존 그룹 메뉴 / 명령 옵션 / 캔버스 조작",
   "kind": "command"
@@ -1253,7 +1254,8 @@ M.cadFeatureMap=Object.freeze([
   "implementation": "부분 구현",
   "commands": [
    "INSUNITSDEFSOURCE",
-   "INSUNITSDEFTARGET"
+   "INSUNITSDEFTARGET",
+   "LUPREC"
   ],
   "surface": "기존 그룹 메뉴 / 명령 옵션 / 캔버스 조작",
   "kind": "command"

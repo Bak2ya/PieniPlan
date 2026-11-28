@@ -33,7 +33,7 @@ Only the icons needed by the PieniPlan interface are bundled locally. No icon CD
 
 ## PDF output and font dependencies (Build70)
 
-Pinned jsPDF4.2.1 (MIT), svg2pdf.js2.8.1 (MIT), PDF.js6.4.299 (Apache2.0 plus asset-specific notices), and static Noto Sans KR400 (SIL OFL1.1) are bundled locally. Full upstream notices, dependency notices, provenance and font derivation are in `vendor/output/THIRD_PARTY_NOTICES.md`, associated LICENSE files and `PROVENANCE.json`. No runtime CDN is required.
+Pinned jsPDF4.2.1 (MIT), svg2pdf.js2.8.1 (MIT), PDF.js6.4.299 (Apache2.0 plus asset-specific notices), and static Noto Sans KR and Noto Serif KR derivatives (SIL OFL1.1) are bundled locally. Full upstream notices, dependency notices, provenance and font derivation are in `vendor/output/THIRD_PARTY_NOTICES.md`, associated LICENSE files and `PROVENANCE.json`. No runtime CDN is required.
 
 ## FloorPlanner top-view furnishing symbols (Build93)
 

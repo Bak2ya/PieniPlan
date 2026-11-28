@@ -7,7 +7,8 @@
     const cad=ctx=>ctx.mode==='cad';
     let copyMode='multiple';
     for(const id of transforms)registry.register({id,aliases:{M:['MOVE'],CO:['COPY'],RO:['ROTATE'],MI:['MIRROR'],SC:['SCALE'],S:['STRETCH'],AR:['ARRAY'],AL:['ALIGN']}[id],available:cad,transactional:false,historyOwner:'cad-change-set',create(){
-      const selected=port.preselected().filter(port.allowed),draft={id,token:port.token(),ids:new Set(selected),phase:selected.length?firstPhase(id):'select',base:null,p1:null,p2:null,p3:null,p4:null,rectStart:null,rect:null,lastPoint:null,plan:null,columns:null,rows:null,dx:null,dy:null,arrayType:null,center:null,items:null,fillAngle:null,copy:false,reference:null,refPoint:null,history:[]};
+      const allowed=objectId=>port.allowed(objectId,id);
+      const selected=port.preselected().filter(allowed),draft={id,token:port.token(),ids:new Set(selected),phase:selected.length?firstPhase(id):'select',base:null,p1:null,p2:null,p3:null,p4:null,rectStart:null,rect:null,lastPoint:null,plan:null,columns:null,rows:null,dx:null,dy:null,arrayType:null,center:null,items:null,fillAngle:null,copy:false,reference:null,refPoint:null,history:[]};
       draft.stretch={wholeIds:[...selected],regions:[]};draft.crossing=false;
       draft.copyMode=port.copyMode?.()||copyMode;draft.arrayCount=null;draft.arrayFit=false;draft.newLengthStart=null;draft.polarAnchor=null;
       function firstPhase(k){return({M:'base',CO:'base',S:'base',RO:'base',MI:'axis1',SC:'base',AR:'arrayType',AL:'source1'})[k]||'select';}
@@ -15,13 +16,15 @@
       const pick=e=>e.type==='point'?port.pick(e.point):null;
       const commandOrigin=()=>port.origin?.()||{x:0,y:0};
       const displacement=e=>{if(e.type==='text')return port.parseDisplacement?port.parseDisplacement(e.text):port.parsePoint(e.text,{base:{x:0,y:0}})?.point;if(e.type==='point'){const o=commandOrigin();return{x:e.point.x-o.x,y:e.point.y-o.y};}return null;};
-      const displacementPlan=e=>{const d=displacement(e);return d&&(id==='S'?port.planStretch(draft.stretch,d):port.planMatrix(draft.ids,root.cadTransformOperations.translate(d.x,d.y),{copy:id==='CO'}));};
+      const matrixPlan=(matrix,options)=>port.planMatrix(draft.ids,matrix,
+        {...options,nativePlacement:['M','CO','RO','SC','MI'].includes(id),allowNativeScale:id==='SC',allowNativeMirror:id==='MI'});
+      const displacementPlan=e=>{const d=displacement(e);return d&&(id==='S'?port.planStretch(draft.stretch,d):matrixPlan(root.cadTransformOperations.translate(d.x,d.y),{copy:id==='CO'}));};
       const pointBase=()=>draft.phase==='displacement'?commandOrigin():draft.phase==='arrayCellCorner'?draft.cellFirst:draft.phase==='polarAnchor'?draft.center:draft.phase==='pathAnchor'?draft.arrayPath.start:draft.phase==='newLength1'?null:draft.phase==='newLength2'?draft.newLengthStart:(draft.phase==='referenceEnd'?draft.refPoint:null)||draft.base||draft.p1||draft.rectStart||null;
       const resolved=e=>{const base=pointBase();if(e.type==='point'){if(id==='S'&&['select','window1','window2'].includes(draft.phase))return e.point;return port.resolve(e.point,base);}if(e.type==='text'){if(['RO','SC'].includes(id)&&draft.phase==='reference'&&String(e.text).trim()==='@'&&draft.base)return{...draft.base};const q=port.parsePoint(e.text,{base,direction:base&&draft.lastPoint?{x:draft.lastPoint.x-base.x,y:draft.lastPoint.y-base.y}:null});return q?.ok?q.point:null;}return null;};
       function ensureSelection(){if(!draft.ids.size)return false;draft.phase=firstPhase(id);port.select(draft.ids);prompt();if(['arrayType','columns'].includes(draft.phase))port.focus();return true;}
-      function planForPoint(p){if(!p)return null;if(id==='M'||id==='CO'){if(!draft.base)return null;return port.planMatrix(draft.ids,root.cadTransformOperations.translate(p.x-draft.base.x,p.y-draft.base.y),{copy:id==='CO'});}if(id==='RO'){if(!draft.base)return null;const a=Math.atan2(p.y-draft.base.y,p.x-draft.base.x)*180/Math.PI;return port.planMatrix(draft.ids,root.cadTransformOperations.rotate(draft.base,a-(draft.reference??port.axisAngle?.()??0)),{copy:draft.copy});}if(id==='MI'){if(!draft.p1)return null;const m=root.cadTransformOperations.mirror(draft.p1,p);return m?port.planMatrix(draft.ids,m,{copy:true}):null;}if(id==='S'){if(!draft.base)return null;return port.planStretch(draft.stretch,{x:p.x-draft.base.x,y:p.y-draft.base.y});}return null;}
+      function planForPoint(p){if(!p)return null;if(id==='M'||id==='CO'){if(!draft.base)return null;return matrixPlan(root.cadTransformOperations.translate(p.x-draft.base.x,p.y-draft.base.y),{copy:id==='CO'});}if(id==='RO'){if(!draft.base)return null;const a=Math.atan2(p.y-draft.base.y,p.x-draft.base.x)*180/Math.PI;return matrixPlan(root.cadTransformOperations.rotate(draft.base,a-(draft.reference??port.axisAngle?.()??0)),{copy:draft.copy});}if(id==='MI'){if(!draft.p1)return null;const m=root.cadTransformOperations.mirror(draft.p1,p);return m?matrixPlan(m,{copy:true}):null;}if(id==='S'){if(!draft.base)return null;return port.planStretch(draft.stretch,{x:p.x-draft.base.x,y:p.y-draft.base.y});}return null;}
       const angleNumber=e=>e.type==='text'?(root.cadUnits?.parseAngle?root.cadUnits.parseAngle(e.text).degrees:inputNumber(e)):NaN,absoluteAngle=n=>port.angleToWorld?.(n)??((port.axisAngle?.()??0)+n*(port.angleSign?.()??1));
-      function rotationPlan(e){if(e.type==='text'&&!/[,@<#*]/.test(e.text)){const n=angleNumber(e);if(!Number.isFinite(n))return null;const delta=draft.reference===null?n*(port.angleSign?.()??1):absoluteAngle(n)-draft.reference;return port.planMatrix(draft.ids,root.cadTransformOperations.rotate(draft.base,delta),{copy:draft.copy});}return planForPoint(resolved(e));}
+      function rotationPlan(e){if(e.type==='text'&&!/[,@<#*]/.test(e.text)){const n=angleNumber(e);if(!Number.isFinite(n))return null;const delta=draft.reference===null?n*(port.angleSign?.()??1):absoluteAngle(n)-draft.reference;return matrixPlan(root.cadTransformOperations.rotate(draft.base,delta),{copy:draft.copy});}return planForPoint(resolved(e));}
       function scaleInputPlan(e){const coordinate=e.type==='point'||e.type==='text'&&/[,@<#*]/.test(e.text),n=e.type==='text'&&!coordinate?(draft.reference?port.parseLength(e.text)?.mm:inputNumber(e)):null;return scalePlan(coordinate?resolved(e):null,n);}
       const arrayCount=(n,min=1)=>Number.isSafeInteger(n)&&n>=min&&n<=100000;
       const arraySpacing=e=>{if(e.type!=='text')return NaN;const q=port.parseLength?.(e.text);return port.parseLength?q?.ok?q.mm:NaN:inputNumber(e);};
@@ -62,8 +65,8 @@
         if(Math.hypot(dx,dy)<1e-8)return null;
         const count=draft.arrayCount||2,step=draft.arrayFit?1/(count-1):1;
         if(count*draft.ids.size>100000)return null;
-        if(count===2)return port.planMatrix(draft.ids,root.cadTransformOperations.translate(dx,dy),{copy:true});
-        const plans=Array.from({length:count-1},(_,i)=>port.planMatrix(draft.ids,root.cadTransformOperations.translate(dx*step*(i+1),dy*step*(i+1)),{copy:true}));
+        if(count===2)return matrixPlan(root.cadTransformOperations.translate(dx,dy),{copy:true});
+        const plans=Array.from({length:count-1},(_,i)=>matrixPlan(root.cadTransformOperations.translate(dx*step*(i+1),dy*step*(i+1)),{copy:true}));
         if(plans.some(p=>!p||p.after.length!==p.before.length))return null;
         return {kind:'ARRAY',before:plans[0].before,after:plans.flatMap(p=>p.after),copy:true,copyGroupSize:plans[0].before.length,copyPlacements:plans.map(p=>p.matrix)};
       }
@@ -74,7 +77,7 @@
         if(!port.commit(id,plan))return{ok:false,code:'no-valid-result'};
         draft.history.push(port.historyMark());draft.token=port.token();draft.phase='target';draft.arrayCount=null;draft.arrayFit=false;port.preview(null);prompt();return{ok:true,code:'applied-repeat'};
       }
-      function scalePlan(point,number=null){const n=number??(point&&Math.hypot(point.x-draft.base.x,point.y-draft.base.y));if(!(n>0))return null;const matrix=root.cadTransformOperations.scale(draft.base,n/(draft.reference||1));return matrix&&port.planMatrix(draft.ids,matrix,{copy:draft.copy});}
+      function scalePlan(point,number=null){const n=number??(point&&Math.hypot(point.x-draft.base.x,point.y-draft.base.y));if(!(n>0))return null;const matrix=root.cadTransformOperations.scale(draft.base,n/(draft.reference||1));return matrix&&matrixPlan(matrix,{copy:draft.copy});}
       function actions(){
         if(id==='AR'&&draft.phase==='arrayType')return[{id:'R',labelKey:'cadTransform.rectangular'},{id:'P',labelKey:'cadTransform.polar'},...(port.planPathArray?[{id:'PA',labelKey:'cadTransform.path'}]:[])];
         if(id==='AR'&&['polarAngle','polarStep'].includes(draft.phase))return [
@@ -117,15 +120,15 @@
           const p=resolved(e);if(!p)return{ok:false,code:'invalid-coordinate'};if(!draft.refPoint){draft.refPoint=p;draft.phase='referenceEnd';prompt();return{ok:true};}const dx=p.x-draft.refPoint.x,dy=p.y-draft.refPoint.y;if(Math.hypot(dx,dy)<1e-8)return{ok:false,code:'invalid-coordinate'};draft.reference=id==='RO'?Math.atan2(dy,dx)*180/Math.PI:Math.hypot(dx,dy);draft.phase='target';prompt();return{ok:true};
         }
         if(['M','CO','S'].includes(id)&&draft.phase==='base'&&['D','DISPLACEMENT'].includes(keyword)){draft.phase='displacement';prompt();return{ok:true};}
-        if(['M','CO','S'].includes(id)&&draft.phase==='displacement'){const p=displacement(e);if(!p)return{ok:false,code:'invalid-coordinate'};if(id==='CO'){draft.base=commandOrigin();return copyAt({x:draft.base.x+p.x,y:draft.base.y+p.y});}const plan=id==='S'?port.planStretch(draft.stretch,p):port.planMatrix(draft.ids,root.cadTransformOperations.translate(p.x,p.y));return plan?{ok:true,commit:true,value:plan}:{ok:false,code:'no-valid-result'};}
+        if(['M','CO','S'].includes(id)&&draft.phase==='displacement'){const p=displacement(e);if(!p)return{ok:false,code:'invalid-coordinate'};if(id==='CO'){draft.base=commandOrigin();return copyAt({x:draft.base.x+p.x,y:draft.base.y+p.y});}const plan=id==='S'?port.planStretch(draft.stretch,p):matrixPlan(root.cadTransformOperations.translate(p.x,p.y));return plan?{ok:true,commit:true,value:plan}:{ok:false,code:'no-valid-result'};}
         if(draft.phase==='select'){
           if(id==='S'&&['C','CROSSING','CP','CPOLYGON'].includes(keyword)){if(['CP','CPOLYGON'].includes(keyword)){port.selectionShape?.('CP');return{ok:true};}draft.crossing=true;draft.phase='window1';prompt();return{ok:true};}
-          if(e.type==='selection'){const ids=(e.ids||[]).filter(port.allowed);for(const objectId of ids){if(e.remove)draft.ids.delete(objectId);else draft.ids.add(objectId);}
+          if(e.type==='selection'){const ids=(e.ids||[]).filter(allowed);for(const objectId of ids){if(e.remove)draft.ids.delete(objectId);else draft.ids.add(objectId);}
             if(id==='S'){if(e.remove){draft.stretch.wholeIds=draft.stretch.wholeIds.filter(x=>!ids.includes(x));for(const r of draft.stretch.regions)r.ids=r.ids.filter(x=>!ids.includes(x));}else if(e.crossing&&e.points)draft.stretch.regions.push({ids,points:e.points.map(p=>({...p}))});else draft.stretch.wholeIds=[...new Set([...draft.stretch.wholeIds,...ids])];}
             port.select(draft.ids);prompt();return{ok:true};}
           if(e.type==='enter')return ensureSelection()?{ok:true}:{ok:false,code:'selection-required'};
           const o=pick(e);if(!o&&id==='S'){const p=resolved(e);if(!p)return{ok:false,code:'invalid-coordinate'};draft.rectStart=p;draft.crossing=null;draft.remove=Boolean(e.shift);draft.phase='window2';prompt();return{ok:true};}
-          if(!o||!port.allowed(o.id))return{ok:false,code:'target-not-modifiable'};if(e.shift){draft.ids.delete(o.id);if(id==='S'){draft.stretch.wholeIds=draft.stretch.wholeIds.filter(x=>x!==o.id);for(const r of draft.stretch.regions)r.ids=r.ids.filter(x=>x!==o.id);}}else{draft.ids.add(o.id);if(id==='S'&&!draft.stretch.wholeIds.includes(o.id))draft.stretch.wholeIds.push(o.id);}port.select(draft.ids);prompt();return{ok:true};}
+          if(!o||!allowed(o.id))return{ok:false,code:'target-not-modifiable'};if(e.shift){draft.ids.delete(o.id);if(id==='S'){draft.stretch.wholeIds=draft.stretch.wholeIds.filter(x=>x!==o.id);for(const r of draft.stretch.regions)r.ids=r.ids.filter(x=>x!==o.id);}}else{draft.ids.add(o.id);if(id==='S'&&!draft.stretch.wholeIds.includes(o.id))draft.stretch.wholeIds.push(o.id);}port.select(draft.ids);prompt();return{ok:true};}
 
         if(id==='S'&&draft.phase==='window1'){const p=resolved(e);if(!p)return{ok:false,code:'invalid-coordinate'};draft.rectStart=p;draft.phase='window2';prompt();return{ok:true};}
         if(id==='S'&&draft.phase==='window2'){const p=resolved(e);if(!p)return{ok:false,code:'invalid-coordinate'};draft.rect=port.rect(draft.rectStart,p);const crossing=draft.crossing??(p.x<draft.rectStart.x),points=root.cadStretch.polygon(draft.rect),ids=port.stretchCandidates(draft.rect,{crossing});if(draft.remove){for(const x of ids)draft.ids.delete(x);draft.stretch.wholeIds=draft.stretch.wholeIds.filter(x=>!ids.includes(x));for(const r of draft.stretch.regions)r.ids=r.ids.filter(x=>!ids.includes(x));}else{for(const x of ids)draft.ids.add(x);if(crossing)draft.stretch.regions.push({ids,points});else draft.stretch.wholeIds=[...new Set([...draft.stretch.wholeIds,...ids])];}port.select(draft.ids);draft.phase='select';draft.rectStart=null;draft.remove=false;prompt();return{ok:true};}
@@ -202,7 +205,7 @@
           const text=e.type==='enter'?'N':e.type==='text'?String(e.text).trim().toUpperCase():null;
           const erase=['Y','YES'].includes(text),keep=['N','NO',''].includes(text);
           if(!erase&&!keep)return{ok:false,code:'mirror-choice-required'};
-          const matrix=root.cadTransformOperations.mirror(draft.p1,draft.p2),plan=matrix&&port.planMatrix(draft.ids,matrix,{copy:!erase});
+          const matrix=root.cadTransformOperations.mirror(draft.p1,draft.p2),plan=matrix&&matrixPlan(matrix,{copy:!erase});
           return plan?{ok:true,commit:true,value:plan}:{ok:false,code:'no-valid-result'};
         }
         if(['target','axis2'].includes(draft.phase)){const p=resolved(e);if(!p)return{ok:false,code:'invalid-coordinate'};if(id==='CO')return copyAt(p);const plan=planForPoint(p);if(!plan)return{ok:false,code:'no-valid-result'};if(id==='MI'){draft.p2={...p};draft.plan=plan;draft.phase='eraseSource';port.preview(plan);prompt();port.focus();return{ok:true};}return{ok:true,commit:true,value:plan};}
@@ -241,10 +244,29 @@
       select(originalSelection);prompt();
       function revision(recipe=draft.recipe,options){return port.planArrayRevision(draft.target,recipe,options);}
       const itemOptions=()=>({action:draft.itemAction,items:[...draft.itemIds],replacement:draft.replacement});
-      function replacementPoint(event){
-        if(event.point&&(!event.type||event.type==='point'))return port.resolve(event.point,null);
-        const q=event.type==='text'?port.parsePoint(event.text,{base:null}):null;
+      function editPoint(event,base=null){
+        if(event.point&&(!event.type||event.type==='point'))return port.resolve(event.point,base);
+        const q=event.type==='text'?port.parsePoint(event.text,{base}):null;
         return q?.ok?q.point:null;
+      }
+      const keyOf=event=>String(event.value??event.text??'').trim().toUpperCase();
+      const rotateKey=key=>['R','ROTATEITEMS'].includes(key);
+      const baseKey=key=>['B','BASE','BASEPOINT'].includes(key);
+      function polarOptions(){
+        if(draft.recipe?.type!=='polar')return [];
+        const rotate={id:'R',labelKey:'cadTransform.polarRotateItems',active:!draft.recipe.anchor};
+        if(draft.phase==='arrayEditPolarBase')return [rotate];
+        if(draft.phase!=='arrayEditOption')return [];
+        return [{id:'B',labelKey:'cadTransform.polarKeepOrientation',active:Boolean(draft.recipe.anchor)},rotate];
+      }
+      function stageRecipe(recipe){
+        const plan=recipe&&revision(recipe);
+        if(!plan){port.preview(null);return {ok:false,code:'no-valid-result'};}
+        draft.recipe=recipe;draft.phase='arrayEditOption';port.preview(plan);prompt();return {ok:true};
+      }
+      function polarBaseRecipe(event){
+        const anchor=editPoint(event,draft.recipe.center);
+        return anchor?{...draft.recipe,anchor}:null;
       }
       function nextRecipe(event){
         if(event.type!=='text')return null;
@@ -259,16 +281,22 @@
         if(['divide','measure'].includes(field)){recipe.method=field;recipe.value=value;}else recipe[field]=value;
         return recipe;
       }
-      return {view:()=>draft,describe:()=>({phase:draft.phase,...(['arrayReplaceBase','arrayReplaceTarget'].includes(draft.phase)?{pointBase:null}:{})}),
+      return {view:()=>draft,describe:()=>({phase:draft.phase,actions:polarOptions(),
+        ...(draft.phase==='arrayEditPolarBase'?{pointBase:draft.recipe.center}:
+          ['arrayReplaceBase','arrayReplaceTarget'].includes(draft.phase)?{pointBase:null}:{})}),
         preview(event){
           if(draft.phase==='arrayEditItems'){
             port.preview(port.current(token)?revision(draft.recipe,itemOptions()):null);
             return {ok:true};
           }
           if(draft.phase.startsWith('arrayReplace')){
-            const point=draft.phase==='arrayReplaceTarget'&&replacementPoint(event);
+            const point=draft.phase==='arrayReplaceTarget'&&editPoint(event);
             const options={...itemOptions(),replacement:{...draft.replacement,target:point}};
             port.preview(point&&port.current(token)?revision(draft.recipe,options):null);return {ok:true};
+          }
+          if(draft.phase==='arrayEditPolarBase'){
+            const recipe=polarBaseRecipe(event);
+            port.preview(port.current(token)&&recipe?revision(recipe):null);return {ok:true};
           }
           const recipe=draft.phase==='arrayEditValue'?nextRecipe(event):draft.recipe;
           port.preview(port.current(token)&&draft.target&&recipe?revision(recipe):null);return {ok:true};
@@ -293,7 +321,7 @@
             port.select([...draft.replaceIds]);prompt();return {ok:true};
           }
           if(['arrayReplaceBase','arrayReplaceTarget'].includes(draft.phase)){
-            const point=replacementPoint(event);
+            const point=editPoint(event);
             if(!point)return {ok:false,code:'invalid-coordinate'};
             if(draft.phase==='arrayReplaceBase'){
               draft.replacement.base=point;draft.phase='arrayReplaceTarget';prompt();return {ok:true};
@@ -316,12 +344,18 @@
             const plan=revision(draft.recipe,itemOptions());
             port.select([...draft.itemIds]);port.preview(plan);prompt();return {ok:true};
           }
-          if(draft.phase==='arrayEditValue'){
-            const recipe=nextRecipe(event),plan=recipe&&revision(recipe);
-            if(!plan){port.preview(null);return {ok:false,code:'no-valid-result'};}
-            draft.recipe=recipe;draft.phase='arrayEditOption';port.preview(plan);prompt();return {ok:true};
+          if(draft.phase==='arrayEditValue')return stageRecipe(nextRecipe(event));
+          const key=keyOf(event);
+          if(draft.recipe.type==='polar'){
+            if(rotateKey(key)){
+              const recipe={...draft.recipe};delete recipe.anchor;
+              return stageRecipe(recipe);
+            }
+            if(draft.phase==='arrayEditPolarBase')return stageRecipe(polarBaseRecipe(event));
+            if(baseKey(key)){
+              draft.phase='arrayEditPolarBase';port.preview(null);prompt();return {ok:true};
+            }
           }
-          const key=String(event.value??event.text??'').trim().toUpperCase();
           if(key==='REPLACE'){
             if(JSON.stringify(draft.recipe)!==JSON.stringify(draft.originalRecipe))return {ok:false,code:'array-pending-values'};
             draft.itemAction='replace';draft.replaceIds=new Set();draft.phase='arrayReplaceObjects';
@@ -365,7 +399,8 @@
   const aliasMap=new Map([['M','M'],['MOVE','M'],['CO','CO'],['COPY','CO'],['RO','RO'],['ROTATE','RO'],['MI','MI'],['MIRROR','MI'],['SC','SC'],['SCALE','SC'],['S','S'],['STRETCH','S'],['AR','AR'],['ARRAY','AR'],['AL','AL'],['ALIGN','AL']]);
   function keyword(id,phase,key){
     if(id==='AR'&&phase==='arrayType'&&['R','RECT','RECTANGULAR','P','POLAR','PA','PATH','AS','ASSOCIATIVE'].includes(key))return true;
-    if(id==='ARRAYEDIT'&&phase==='arrayEditOption'&&['A','C','D','F','I','M','N','R','S','SOURCE','U','UNGROUP','X','Y','RESET','SEPARATE','REMOVE','RESTORE','REPLACE'].includes(key))return true;
+    if(id==='ARRAYEDIT'&&phase==='arrayEditOption'&&['A','B','BASE','BASEPOINT','C','D','F','I','M','N','R','ROTATEITEMS','S','SOURCE','U','UNGROUP','X','Y','RESET','SEPARATE','REMOVE','RESTORE','REPLACE'].includes(key))return true;
+    if(id==='ARRAYEDIT'&&phase==='arrayEditPolarBase'&&['R','ROTATEITEMS'].includes(key))return true;
     if(id==='AR'&&phase==='pathSpacing'&&['D','DIVIDE','M','MEASURE','A','ALIGN','R','REVERSE','B','BASE','BASEPOINT'].includes(key))return true;
     if(id==='AR'&&['polarAngle','polarStep'].includes(phase)&&['B','BASE','BASEPOINT','R','ROTATEITEMS','I','INTERVAL','F','FILL'].includes(key))return true;
     if(id==='S'&&phase==='select'&&['C','CROSSING','CP','CPOLYGON'].includes(key))return true;

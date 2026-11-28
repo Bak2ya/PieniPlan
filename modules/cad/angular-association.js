@@ -81,6 +81,15 @@
   if(!grouped(o))return M.cadDimensionManagement.source(o,owner,pick,byId);
   const hit=A.source(owner,pick),ref=hit&&S.capture(owner,hit.edgeId||null),anchor=ref&&S.curve(ref,hit.point,byId);if(!anchor||anchor.method!==o.angularPlacement98.method)throw Error('unsupported-angular-source');return editSource(o,anchor,byId);
  }
- function pairSource(o,first,second,byId){if(o.angularPlacement98?.method!=='lines')throw Error('unsupported-angular-source');const anchor=S.pair(first,second,byId);if(!anchor)throw Error('unsupported-angular-source');return editSource(o,anchor,byId);}
+ function pairSource(o,first,second,byId){
+  if(o.angularPlacement98?.method!=='lines')throw Error('unsupported-angular-source');
+  const anchor=S.pair(first,second,byId),previous=A.geometry(o);
+  const next=anchor&&S.value(anchor,byId);
+  if(!previous||!next)throw Error('unsupported-angular-source');
+  const point={x:next.vertex.x+(previous.arcPoint.x-previous.vertex.x),y:next.vertex.y+(previous.arcPoint.y-previous.vertex.y)};
+  const placement=A.select(next.vertex,next.ray1,next.ray2,point,{method:'lines'});
+  if(!placement)throw Error('invalid-angular-source');
+  return editSource({...o,angularPlacement98:{...o.angularPlacement98,...placement}},anchor,byId);
+ }
  M.cadAngularAssociation=Object.freeze({grouped,slots,relation,validate,resolve,dependencies,sourceIds,release,regenerate,augment,cache,editSource,remap,edit,source,pairSource});
 })();

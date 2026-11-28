@@ -46,3 +46,99 @@
   root.cadAnnotation2=Object.freeze({geometry,aligned,linear,radial,angular,segments,pointAt,angle,norm});
   root.cadDimensionOblique=Object.freeze({key:obliqueKey,capability:obliqueCapability,baseAngle:obliqueBase,relative:obliqueRelative,validateOwner:validateOblique,set:setOblique,transform:transformOblique,unmodeledNative:o=>!Object.hasOwn(o,obliqueKey)&&nativeObliqueNeedsOverride(o),required:objects=>objects.some(o=>Object.hasOwn(o,obliqueKey))});
 })();
+
+/* CAD annotation visibility at an effective sheet scale. Model geometry is unchanged. */
+(() => {
+  'use strict';
+  const root=globalThis.PieniPlanModules=globalThis.PieniPlanModules||{};
+  const key='paperVisibilityScales120',nativeKey='paperVisibility120';
+  const capability='cad.annotation.plot-scales.v1',tag='PIENIPLAN_PLOT_SCALES';
+  const maxScales=16;
+  const nativeTypes={
+    cadText:['TEXT','MTEXT'],
+    cadLeader:['LEADER'],
+    cadDimension:['DIMENSION','ARC_DIMENSION','LARGE_RADIAL_DIMENSION']
+  };
+  const validScale=value=>Number.isFinite(value)&&value>=.001&&value<=1000000;
+  const validScales=list=>Array.isArray(list)&&list.length>0&&list.length<=maxScales&&
+    list.every((value,index)=>validScale(value)&&(index===0||value>list[index-1]));
+  const fail=()=>{throw Error('invalid-annotation-plot-scales');};
+  const hasRule=o=>Object.hasOwn(o,key)||Object.hasOwn(o.dxf||{},nativeKey);
+  const required=objects=>objects.some(hasRule);
+  const sameScale=(a,b)=>Math.abs(a-b)<=Math.max(a,b)*1e-10;
+  const visible=(o,scale)=>scale==null||!o[key]||o[key].some(value=>sameScale(value,scale));
+  const xdataName=([code,value],name)=>code===1001&&String(value).toUpperCase()===name;
+
+  function packet(raw){
+    const markers=raw.flatMap((pair,index)=>xdataName(pair,tag)?[index]:[]);
+    if(markers.length!==1)return null;
+    const [start]=markers;
+    let end=start+1;
+    while(end<raw.length&&raw[end][0]>=1000&&raw[end][0]!==1001)end++;
+    if(raw[start+1]?.[0]!==1070||String(raw[start+1][1])!=='1')return null;
+    const payload=raw.slice(start+2,end);
+    if(!payload.every(([code,value])=>code===1040&&String(value).trim()))return null;
+    const scales=payload.map(([,value])=>Number(value));
+    return validScales(scales)?{start,end,scales}:null;
+  }
+  function editable(o){
+    if(!o||o.planRole||o.floorId||!Object.hasOwn(nativeTypes,o.type))return false;
+    const D=root.cadDimensionStyles,T=root.cadTextStyles;
+    if(o.type==='cadDimension'&&D?.sheetScaleEditable(o))return true;
+    if(o.type!=='cadDimension'&&T?.paperTextEditable(o))return true;
+    const raw=o.dxf?.raw;
+    return o.dxf?.[nativeKey]===true&&Array.isArray(raw)&&nativeTypes[o.type].includes(raw[0]?.[1])&&
+      !raw.some(pair=>xdataName(pair,'ACADANNOTATIVE'))&&Boolean(packet(raw));
+  }
+  function parse(input){
+    if(typeof input!=='string'||input.length>512)fail();
+    if(!input.trim())return [];
+    const tokens=input.trim().split(/[,;\s]+/);
+    if(tokens.length>maxScales)fail();
+    const values=tokens.map(token=>{
+      const match=token.match(/^(?:1:)?(\d+(?:\.\d+)?)$/);
+      if(!match||!validScale(Number(match[1])))fail();
+      return Number(match[1]);
+    });
+    return [...new Set(values)].sort((a,b)=>a-b);
+  }
+  const format=o=>(o[key]||[]).map(value=>'1:'+value).join(', ');
+  function validate(o){
+    const marked=Object.hasOwn(o,key);
+    if(!editable(o)||marked&&!validScales(o[key]))fail();
+    if(Object.hasOwn(o.dxf||{},nativeKey)&&(o.dxf[nativeKey]!==true||!packet(o.dxf.raw||[])))fail();
+  }
+  function edit(o,input){
+    if(!editable(o))fail();
+    const scales=parse(input),current=o[key]||[];
+    if(scales.length===current.length&&scales.every((value,index)=>value===current[index]))return o;
+    const next={...o};
+    if(scales.length)next[key]=scales;
+    else delete next[key];
+    return next;
+  }
+  function readDxf(o,registered,warn){
+    const raw=o.dxf?.raw;
+    if(!raw?.some(pair=>xdataName(pair,tag))||!Object.hasOwn(nativeTypes,o.type))return;
+    const decoded=packet(raw),native=nativeTypes[o.type].includes(raw[0]?.[1]);
+    if(!registered||!decoded||!native||raw.some(pair=>xdataName(pair,'ACADANNOTATIVE'))){
+      warn('Unrecognized PieniPlan plot scales were preserved without applying them.');
+      return;
+    }
+    const candidate={...o,dxf:{...o.dxf,[nativeKey]:true},[key]:decoded.scales};
+    if(editable(candidate))Object.assign(o,candidate);
+  }
+  function writeDxf(o,record){
+    if(!hasRule(o))return;
+    validate(o);
+    const old=packet(record),scales=o[key];
+    if(old){
+      if(scales?.length===old.scales.length&&old.scales.every((value,index)=>value===scales[index]))return;
+      record.splice(old.start,old.end-old.start);
+    }else if(scales&&record.some(pair=>xdataName(pair,tag)))throw Error('conflicting-annotation-plot-scales');
+    if(scales)record.push([1001,tag],[1070,1],...scales.map(value=>[1040,value]));
+  }
+
+  root.cadPlotAnnotationScales=Object.freeze({key,tag,capability,hasRule,required,visible,editable,
+    parse,format,validate,edit,readDxf,writeDxf});
+})();

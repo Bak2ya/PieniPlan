@@ -309,7 +309,7 @@
         const relative=same?null:multiply(matrix,root.cadBlocks.inverse(m.matrix));
         const after=same?{...before}:transform(root.cadChangeSet.clone(before),relative);
         if(!after)return null;
-        if(!same&&before.type==='cadHatch')for(const key of ['sourceBoundaryId','sourceBoundaryIds','boundarySourceGroups95'])
+        if(!same&&before.type==='cadHatch')for(const key of ['sourceBoundaryId','sourceBoundaryIds','boundarySourceGroups95','boundaryFace120'])
           if(Object.hasOwn(before,key))after[key]=before[key];
         after.array104={...m,matrix,recipe};
         const change={before,after};
@@ -337,6 +337,10 @@
     if(!root.cadHatchCurves.is(copy))return copy;
     const groups=root.cadHatchBoundaries.groups(original);
     if(!groups)return copy;
+    if(original.boundaryFace120){
+      const owners=new Map(groups.flat().map(id=>[id,lookup(id)?.after]));
+      return root.cadHatchCurves.keepTransformedHatchLinks(original,copy,owners);
+    }
     const mapped=groups.map(ids=>ids.map(id=>lookup(id)?.after.id));
     if(mapped.some(ids=>ids.some(id=>!id)))return copy;
     return {...copy,sourceBoundaryId:mapped[0][0],...(original.boundarySourceGroups95?{boundarySourceGroups95:mapped}:{sourceBoundaryIds:mapped.map(ids=>ids[0])})};

@@ -1,4 +1,85 @@
-## v0.81.0 · Build108
+## v0.91.0 · Build120
+
+- Add a CAD model Extents range for Plot and preserve the printable geometry of rotated Display views in vector output.
+- Support DXF drawing unit codes consistently and allow drawing-specific LUPREC for coordinate and length display.
+- Add managed CAD text faces and restore the current CAD text style from DXF.
+- Apply CAD sheet annotation visibility and paper sizes at the selected print scale.
+
+## v0.90.0 · Build119
+
+- Preview exact ellipses and splines in BEDIT, including nested curves with reflected or nonuniform placement.
+- Edit an ellipse's major vector, axis ratio and signed arc parameters in the block editor. Invalid inputs remain uncommitted.
+- Prevent OOPS from duplicating imported DXF owners that still belong to a block or another object.
+
+## v0.89.0 · Build118
+
+- Keep exact planar spline geometry when exploding nested blocks with nonuniform scale and reflection.
+- Keep DXF references and their dictionaries intact when exporting a selection with WBLOCK.
+- Protect referenced block members and restore their owned DXF records together with geometry during Undo and Redo.
+
+## v0.88.0 · Build117
+
+- Explode multi-span planar polynomial splines into exact, individually editable curves and export their native DXF spline geometry.
+- Preserve original DXF vertex handles on supported polylines through boundary edits and retain imported default and per-vertex widths.
+- Protect external DXF references during boundary, polyline vertex, grip and mixed corner edits.
+
+## v0.87.2 · Build116
+
+- Preserve external DXF references in ERASE, JOIN, PEDIT JOIN, OFFSET and EXPLODE, including referenced native polyline vertices.
+- Remove an erased object's verified exclusive extension records with its geometry and restore both through Undo, Redo or OOPS.
+- Synchronize native DXF group membership with the exported drawing and report ambiguous ownership records that are kept.
+
+## v0.87.1 · Build115 (integration candidate)
+
+- Preserve legacy rays and infinite lines in JOIN, PEDIT and native DXF export.
+- Retain DXF extension data on its original owner during JOIN. Explain why JOIN or EXPLODE cannot proceed when an unsupported attachment would lose its owner.
+- Keep modeled dimension presentation and association handling available during EXPLODE. Preserve ID allocation and undo/redo history after rejected operations.
+- Skip occupied object and topology IDs during EXPLODE and preserve nested block transforms during one-level decomposition.
+
+## v0.87.0 · Build114 (integration candidate)
+
+- Use deferred tangent/perpendicular construction and known-base perpendicular snaps on visible attached DXF geometry.
+- Cycle plain-polyline vertex and midpoint grip actions with Ctrl: add/remove vertices and convert between straight and curved segments.
+- Keep the selected arc during vertex insertion where other edges intersect, and preserve existing vertex and edge identifiers.
+
+## v0.86.0 · Build113 (integration candidate)
+
+- Keep the current LINE, PLINE or MOVE prompt active after an invalid negative locked distance.
+- Honor the configured dynamic-input shortcut from CAD input fields and restore canvas focus.
+- Clear detached hot grips on deselection or document change and cancel a draft when an edited owner leaves the selection.
+- Snap to the visible portion of attached DXF lines and arcs. Use known-base tangents and arc quadrants in CAD.
+- Read and snap to planar POINT entities in attached DXF, including nested block transforms, CAD reference display and CAD sheet output.
+
+## v0.85.0 · Build112 (integration candidate)
+
+- Connect nonlinear dimension text-only/leader grip modes and Home positioning while retaining existing per-owner styles and rotation.
+- Import and edit PAT definitions with units, angle, scale, world phase and exact live preview; preserve source boundaries and atomic multi-owner changes.
+- Add native/PAT pattern-only grip movement while retaining normal grip/COPY ownership rules.
+- Create HATCH regions from closed loops and complete line/arc/ellipse/polyline owner groups with nested islands, shared walls and source-edit regeneration.
+- Restore preselected-hole HATCH creation with the nearest enclosing closed outer, exact source links, and invalid-hole rejection.
+- Honor explicitly selected boundaries and choose the inner complete region before an unrelated enclosing site. Refuse incomplete, ambiguous and partial-owner associations explicitly.
+- Correct standard DXF ellipse boundary angles and clockwise arc/ellipse encoding. Preserve canonical legacy PieniPlan geometry and original RAW while regenerating validated owned native records when needed.
+- Preserve existing Plan/UI/settings/storage/recognition and data identifiers. CAD130 remains incomplete; final candidate validation and package reproduction are recorded privately.
+
+## v0.84.0 · Build111 (integration candidate)
+
+- Edit leader-caption and CAD MTEXT line spacing through the existing properties panel, with Undo/Redo and matching Canvas, SVG, PDF and native DXF output.
+- Preserve exact native MTEXT spacing during content edits, copies and header changes. Keep original AtLeast spacing and uninterpreted rich source records until explicitly changed.
+- Accept typed insertion coordinates in CAD TEXT/MTEXT commands while retaining the existing Plan text behavior.
+- Render supported native MTEXT formatting and fractions consistently in the drawing, reference overlays, and sheet output. Preserve source formatting when editing supported text runs.
+- Apply one grip displacement to multiple selected objects, set a temporary transform base point, and cancel a grip edit without clearing the selection. Reduce repeated geometry lookups for large selections.
+- Join connected lines, arcs, polylines, and supported polynomial splines with a multiple selection. Preserve the fitted source curve and its direction, and resolve local vertex and edge identifier collisions in JOIN and PEDIT.
+
+## v0.83.0 · Build110 (integration candidate)
+
+- Review fragmented, cross-layer and mullioned window frames without discarding original witnesses; add conservative thin two-rail glazing only with full-depth jamb evidence.
+- Reuse exact Plan junction topology for room candidates instead of rounding vertices onto a global 14 mm grid. Existing source walls and saved spaces stay unchanged.
+- Add opt-in local PDF/image straight-line recognition after explicit two-point real-length calibration, reusing the existing preview/apply/Undo workflow and source guards.
+- Preserve source/calibration provenance with explicit plan.recognition.reference.v1 capabilities in PPRJ and PPKG. Prior readers refuse the unsupported capability; source raster/RAW is never embedded in Plan exchange.
+- Preserve exact recognition ownership in dated PPKG2 through explicit plan.recognition.review.v1 instead of silently stripping fields from sealed content. Ordinary legacy PPKG1 remains conservative.
+- Preserve the explicit floor identity of calibrated reference owners during legacy CAD floor recovery and navigation.
+- Extend local tracing to continuous 45/135-degree architectural strokes without resampling the source; merge filled ribbons by their shared witnessed range.
+- Raster tracing currently targets long horizontal, vertical and 45/135-degree strokes; OCR, general curved symbols, deskew and independently certified building scale remain incomplete.
 
 ## v0.82.0 · Build109 (integration candidate)
 
@@ -6,6 +87,18 @@
 - Protect unchecked recognition categories, historical drawing versions and existing room UUIDs. Repeated identical recognition reuses object identities, and changed room boundaries require manual split/merge review.
 - Reuse common save feedback with a 2.5-second success notice, persistent error details and keyboard/focus handling.
 
+
+- Recognition preview uses the same opening and hinged-leaf geometry as committed doors, including rotation and reflection.
+- Count coincident tread witnesses once and separate regular stair flights from irregular parallel patterns without changing source CAD. Stair patterns remain review candidates.
+- Offer framed three-rail window proposals as an opt-in review category using existing window owners, source witnesses and retained wall/identity protection.
+- Preserve room boundary adjacency when comparing rings, and expose localized quota/permission/I/O causes through common save feedback; SVG downloads report request only.
+
+- Read PDF first-page display dimensions through the existing local PDF renderer, respecting page boxes, rotation and page units; invalid/cancelled reads do not invent an A4 reference or consume the original buffer.
+
+- Undo/Redo preserves exact room geometry and reviewed metadata from modern snapshots rather than recomputing it; legacy array history retains its compatibility refresh.
+- PPRJ and PPKG reopening retain stored room boundaries; only missing boundaries are reconstructed. Load-time wall-junction repair runs only with an actual legacy geometry/floor migration.
+
+## v0.81.0 · Build108
 
 - Plan에서 다른 건물이나 물리층을 선택하면 표시 중인 평면 기하를 화면에 맞춥니다. 같은 층과 그 층의 날짜별 버전 사이에서는 화면 위치와 확대 상태를 유지합니다.
 - 도면명 옆에서 브라우저 작업본, PPRJ 파일, 다운로드 요청, Drive 동기화 시각을 확인할 수 있습니다. 저장 알림과 명령 로그는 각 저장 경로의 실제 결과를 사용합니다.

@@ -25,6 +25,23 @@
   if(textAngle!=null)o.angularPlacement98.textAngle=textAngle;
   return o;
  }
+ function fromNativeTwoLine({first,second,arcPoint,labelPoint,textAngle,manualText=false}){
+  const vertex=intersection(first,second);
+  if(!vertex||!point(arcPoint))return null;
+  const start=line=>distance(vertex,line.a)>eps?line.a:line.b;
+  const o=place(vertex,start(first),start(second),arcPoint,{method:'lines'});
+  if(!o)return null;
+  const g=geometry(o),direction=angle(vertex,arcPoint);
+  const onRay=a=>Math.min(norm(direction-a),norm(a-direction))<1e-7;
+  if(onRay(g.startAngle)||onRay(g.startAngle+g.sweep))return null;
+  if(manualText){
+   if(!point(labelPoint))return null;
+   o.labelPoint=copy(labelPoint);
+   if(!inside(g.startAngle,g.sweep,angle(vertex,labelPoint)))o.angularPlacement98.quadrantLocked=true;
+  }
+  if(textAngle!=null){if(!Number.isFinite(textAngle))return null;o.angularPlacement98.textAngle=textAngle;}
+  return o;
+ }
  function mergeArcs(arcs){
   if(!arcs.length)return[];const first=arcs[0],intervals=[];
   for(const arc of arcs){if(!point(arc.center)||!Number.isFinite(arc.radius)||arc.radius<=eps||distance(arc.center,first.center)>eps||Math.abs(arc.radius-first.radius)>eps||!Number.isFinite(arc.startAngle)||!Number.isFinite(arc.sweep)||Math.abs(arc.sweep)>360+eps)throw Error('incompatible-angular-arcs');const length=Math.abs(arc.sweep);if(length<eps)continue;if(length>=360-eps){intervals.push([0,360]);continue;}const start=norm(arc.startAngle+(arc.sweep<0?arc.sweep:0)),end=start+length;if(end>360){intervals.push([start,360],[0,end-360]);}else intervals.push([start,end]);}
@@ -33,5 +50,5 @@
  }
  const capability='cad.dimension.angular-placement.v1',required=(objects=[])=>objects.some(o=>Object.hasOwn(o,'angularPlacement98'));
  function validateOwner(o){if(o.type!=='cadDimension'||o.kind!=='angular'||o.floorId||o.planRole||o.planGeometry||o.dimText96)throw Error('invalid-angular-placement-owner');validate(o.angularPlacement98);if(![o.vertex,o.ray1,o.ray2].every(p=>point(p)&&Math.abs(p.x)<=1e12&&Math.abs(p.y)<=1e12)||Object.hasOwn(o,'labelPoint')&&!point(o.labelPoint)||!geometry(o))throw Error('invalid-angular-placement-geometry');return o;}
- M.cadAngularPlacement=Object.freeze({capability,required,validateOwner,validate,rays,inside,select,geometry,place,intersection,lineRays,source,nativeThreePoint,fromNativeThreePoint,segments,mergeArcs,transform});
+ M.cadAngularPlacement=Object.freeze({capability,required,validateOwner,validate,rays,inside,select,geometry,place,intersection,lineRays,source,nativeThreePoint,fromNativeThreePoint,fromNativeTwoLine,segments,mergeArcs,transform});
 })();

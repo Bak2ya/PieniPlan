@@ -47,7 +47,7 @@ function entityPoints(e){
   if(e.type==='line')return [[e.x1,e.y1],[e.x2,e.y2]];
   if(e.type==='polyline')return e.points||[];
   if(e.type==='circle'||e.type==='arc')return [[e.cx-e.r,e.cy-e.r],[e.cx+e.r,e.cy+e.r]];
-  if(e.type==='text')return [[e.x,e.y]];
+  if(e.type==='text'||e.type==='point')return [[e.x,e.y]];
   return [];
 }
 function boundsForEntities(ents){
@@ -131,6 +131,11 @@ function polylinePrimitives(verts,closed,layer,sourceType){
 function primitiveFromRecord(r,defaultLayer='0'){
   const a=r.a, layer=str(a,8,defaultLayer)||defaultLayer;
   if(r.type==='LINE')return[{type:'line',x1:num(a,10),y1:num(a,20),x2:num(a,11),y2:num(a,21),layer}];
+  if(r.type==='POINT'){
+    const x=str(a,10),y=str(a,20),z=str(a,30,'0'),thickness=str(a,39,'0');
+    if(![x,y,z,thickness].every(value=>value&&Number.isFinite(Number(value)))||Number(z)!==0||Number(thickness)!==0)return[];
+    return[{type:'point',x:Number(x),y:Number(y),layer,...(num(a,60)!==0?{referenceInvisible:true}:{})}];
+  }
   if(r.type==='POLYLINE'){
     // Only plain planar 2D chains. Reject unsupported geometry before installing any import.
     const flags=num(a,70,0);
@@ -167,6 +172,12 @@ function primitiveFromRecord(r,defaultLayer='0'){
 function transformPoint(p,bx,by,ix,iy,sx,sy,rot){const x=(p[0]-bx)*sx,y=(p[1]-by)*sy,r=rot*Math.PI/180;return[ix+x*Math.cos(r)-y*Math.sin(r),iy+x*Math.sin(r)+y*Math.cos(r)]}
 function transformEntity(e,base,ins){const sx=ins.sx,sy=ins.sy,rot=ins.rot,layer=e.layer==='0'?(ins.layer||'0'):e.layer;const pt=p=>transformPoint(p,base.x,base.y,ins.x,ins.y,sx,sy,rot);
   if(e.type==='line'){const a=pt([e.x1,e.y1]),b=pt([e.x2,e.y2]);return{...e,x1:a[0],y1:a[1],x2:b[0],y2:b[1],layer}}
+  if(e.type==='point'){
+    const [x,y]=pt([e.x,e.y]);
+    const layers=(e.referenceLayers||[e.layer]).map(name=>name==='0'?ins.layer:name);
+    return{...e,x,y,layer,referenceLayers:[...new Set([ins.layer,...layers])],
+      ...(ins.invisible||e.referenceInvisible?{referenceInvisible:true}:{})};
+  }
   if(e.type==='polyline')return{...e,points:e.points.map(pt),layer};
   if(e.type==='circle'){if(Math.abs(Math.abs(sx)-Math.abs(sy))<=1e-12*Math.max(Math.abs(sx),Math.abs(sy))&&sx!==0&&sy!==0){const c=pt([e.cx,e.cy]);return{...e,cx:c[0],cy:c[1],r:e.r*Math.abs(sx),layer}}const pts=[];for(let k=0;k<=24;k++){const a=2*Math.PI*k/24;pts.push(pt([e.cx+e.r*Math.cos(a),e.cy+e.r*Math.sin(a)]))}return{type:'polyline',points:pts,closed:true,layer,sourceType:'CIRCLE',approximation:'nonuniform-insert'}}
   if(e.type==='arc'){if(Math.abs(Math.abs(sx)-Math.abs(sy))<=1e-12*Math.max(Math.abs(sx),Math.abs(sy))&&sx!==0&&sy!==0){const c=pt([e.cx,e.cy]);const flip=sx*sy<0?-1:1;return{...e,cx:c[0],cy:c[1],r:e.r*Math.abs(sx),startAngle:Math.atan2(sy*Math.sin(e.startAngle*Math.PI/180),sx*Math.cos(e.startAngle*Math.PI/180))*180/Math.PI+rot,sweep:e.sweep*flip,layer}}const pts=[];const steps=Math.max(8,Math.ceil(Math.abs(e.sweep)/10));for(let k=0;k<=steps;k++){const a=(e.startAngle+e.sweep*k/steps)*Math.PI/180;pts.push(pt([e.cx+e.r*Math.cos(a),e.cy+e.r*Math.sin(a)]))}return{type:'polyline',points:pts,closed:false,layer,sourceType:e.sourceType||'ARC',approximation:'nonuniform-insert'}}
@@ -194,7 +205,7 @@ function parseDxf(text,id){
       if(!b)throw new Error(`Unresolved DXF INSERT: ${name}`);
       if(chain.includes(name)||chain.length>=64)throw new Error(`Cyclic/deep DXF INSERT: ${[...chain,name].join(' > ')}`);
       if(num(r.a,30)!==0||num(r.a,210)!==0||num(r.a,220)!==0||num(r.a,230,1)!==1||num(r.a,70,1)!==1||num(r.a,71,1)!==1)throw new Error(`Unsupported DXF INSERT elevation/extrusion/array: ${name}`);
-      const ins={x:num(r.a,10),y:num(r.a,20),sx:num(r.a,41,1),sy:num(r.a,42,1),rot:num(r.a,50),layer:str(r.a,8,'0')||'0'};
+      const ins={x:num(r.a,10),y:num(r.a,20),sx:num(r.a,41,1),sy:num(r.a,42,1),rot:num(r.a,50),layer:str(r.a,8,'0')||'0',invisible:num(r.a,60)!==0};
       if(!ins.sx||!ins.sy)throw new Error(`Invalid DXF INSERT scale: ${name}`);
       usedBlocks.add(name);expandedInserts++;const out=[];
       for(const rr of b.records)for(const be of expand(rr,[...chain,name]))out.push(transformEntity(be,b.base,ins));return out;
@@ -206,7 +217,7 @@ function parseDxf(text,id){
     if(seen%5000===0)progress(id,wm('entitiesStage'),Math.min(.65,.20+seen/50000*.45),wm('entitiesDetail',{count:seen.toLocaleString()}));
   }
   if(!entities.length)throw new Error(wm('noEntities'));
-  const unit=dxfUnitInfo(dxfHeaderUnits(text)),layers=[...new Set(entities.map(x=>x.layer||'0'))].sort((a,b)=>a.localeCompare(b,activeLang==='ko'?'ko':'en'));
+  const unit=dxfUnitInfo(dxfHeaderUnits(text)),layers=[...new Set(entities.flatMap(e=>[e.layer||'0',...(e.referenceLayers||[])]))].sort((a,b)=>a.localeCompare(b,activeLang==='ko'?'ko':'en'));
   return{entities,ignored,unit,layers,stats:{blocks:blocks.size,usedBlocks:usedBlocks.size,unusedBlocks:blocks.size-usedBlocks.size,expandedInserts,unresolvedInserts:0,sourceRecords:seen,omittedByType,approximatedCurves:entities.filter(e=>e.approximation).length}};
 }
 
@@ -218,7 +229,8 @@ onmessage = (e) => {
     progress(id,wm('readingStage'),.02,wm('readingDetail'));
     const raw=parseDxf(text,id);
     progress(id,wm('regionStage'),.78,wm('regionDetail'));
-    const analysis=detectRegions(raw.entities);
+    const geometry=raw.entities.filter(e=>e.type!=='point');
+    const analysis=geometry.length?detectRegions(geometry):{mainBounds:boundsForEntities(raw.entities),outlierCount:0,candidates:[]};
     raw.analysis=analysis;
     progress(id,wm('doneStage'),1,wm('doneDetail',{count:raw.entities.length.toLocaleString()}));
     send(id,{ok:true,result:raw});

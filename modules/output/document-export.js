@@ -3,14 +3,27 @@
   'use strict';
   const root=globalThis.PieniPlanModules=globalThis.PieniPlanModules||{};
   const base=new URL('../../vendor/output/',document.currentScript.src);
-  let libraries=null,font=null,pdfLibrary=null;
-  const rasterCache=new WeakMap(),imageCache=new WeakMap();
+  let libraries=null,pdfLibrary=null;
+  const fonts=new Map(),rasterCache=new WeakMap(),imageCache=new WeakMap();
   const url=name=>new URL(name,base).href;
   async function script(src){await new Promise((resolve,reject)=>{const s=document.createElement('script');s.src=src;s.onload=resolve;s.onerror=()=>{s.remove();reject(new Error('output-library-unavailable'));};document.head.append(s);});}
+  function loadFont(face){
+    if(!fonts.has(face.file)){
+      const promise=(async()=>{
+        const response=await fetch(url(face.file));
+        if(!response.ok)throw Error('output-font-unavailable');
+        const bytes=new Uint8Array(await response.arrayBuffer());let binary='';
+        for(let i=0;i<bytes.length;i+=32768)binary+=String.fromCharCode(...bytes.subarray(i,i+32768));
+        return btoa(binary);
+      })().catch(error=>{fonts.delete(face.file);throw error;});
+      fonts.set(face.file,promise);
+    }
+    return fonts.get(face.file);
+  }
   async function ready(){
     if(!libraries)libraries=(async()=>{await script(url('jspdf/jspdf.umd.min.js'));await script(url('svg2pdf.js/svg2pdf.umd.min.js'));})().catch(e=>{libraries=null;throw e;});
-    if(!font)font=(async()=>{const response=await fetch(url('PieniPlanOutputSans.ttf'));if(!response.ok)throw Error('output-font-unavailable');const bytes=new Uint8Array(await response.arrayBuffer());let binary='';for(let i=0;i<bytes.length;i+=32768)binary+=String.fromCharCode(...bytes.subarray(i,i+32768));return btoa(binary);})().catch(e=>{font=null;throw e;});
-    await libraries;await font;await document.fonts.load('16px PieniPlanOutputSans');
+    const face=root.cadTextStyles.defaultFace;
+    await Promise.all([libraries,loadFont(face),document.fonts.load('16px '+face.family)]);
   }
   async function renderer(){if(!pdfLibrary)pdfLibrary=import(url('pdfjs-dist/pdf.mjs')).then(lib=>{lib.GlobalWorkerOptions.workerSrc=url('pdfjs-dist/pdf.worker.mjs');return lib;}).catch(e=>{pdfLibrary=null;throw e;});return pdfLibrary;}
   function dataBytes(data){if(!/^data:application\/pdf[;,]/i.test(data||''))throw Error('reference-pdf-data-missing');const comma=data.indexOf(','),raw=/;base64/i.test(data.slice(0,comma))?atob(data.slice(comma+1)):decodeURIComponent(data.slice(comma+1));return Uint8Array.from(raw,c=>c.charCodeAt(0));}
@@ -35,7 +48,14 @@
   async function generate(pages){
     if(!Array.isArray(pages)||!pages.length)throw Error('no-output-pages');await ready();
     const {jsPDF}=window.jspdf,first=pages[0],doc=new jsPDF({orientation:first.width>first.height?'landscape':'portrait',unit:'mm',format:[first.width,first.height],compress:true,putOnlyUsedFonts:true,floatPrecision:16});
-    doc.addFileToVFS('PieniPlanOutputSans.ttf',await font);doc.addFont('PieniPlanOutputSans.ttf','PieniPlanOutputSans','normal');doc.setFont('PieniPlanOutputSans');doc.setProperties({title:first.name||'PieniPlan drawing',creator:'PieniPlan'});
+    const {defaultFace,packagedFaces}=root.cadTextStyles,added=new Set();
+    async function register(face){
+      if(added.has(face.family))return;
+      const [file]=await Promise.all([loadFont(face),document.fonts.load('16px '+face.family)]);
+      doc.addFileToVFS(face.file,file);doc.addFont(face.file,face.family,'normal');
+      added.add(face.family);
+    }
+    await register(defaultFace);doc.setFont(defaultFace.family);doc.setProperties({title:first.name||'PieniPlan drawing',creator:'PieniPlan'});
     for(let i=0;i<pages.length;i++){
       const page=pages[i];if(!Number.isFinite(page.width)||!Number.isFinite(page.height)||page.width<=0||page.height<=0)throw Error('output-page-size');
       if(i)doc.addPage([page.width,page.height],page.width>page.height?'landscape':'portrait');
@@ -43,7 +63,12 @@
       if(svg.querySelector('script,foreignObject'))throw Error('output-scene-unsafe');
       for(const image of svg.querySelectorAll('image'))if(!/^data:image\/(png|jpeg|webp);base64,/i.test(image.getAttribute('href')||''))throw Error('output-image-data-missing');
       const ids=new Map([...svg.querySelectorAll('[id]')].map(e=>[e.id,`page${i}-${e.id}`]));for(const e of svg.querySelectorAll('*')){if(e.id)e.id=ids.get(e.id);for(const a of [...e.attributes]){if(!a.value.includes('url(#'))continue;let value=a.value;for(const [old,next]of ids)value=value.replaceAll(`url(#${old})`,`url(#${next})`);e.setAttribute(a.name,value);}}
-      for(const text of svg.querySelectorAll('text')){text.setAttribute('font-family','PieniPlanOutputSans');text.setAttribute('font-weight','normal');}
+      for(const text of svg.querySelectorAll('text')){
+        const family=text.getAttribute('font-family')?.split(',')[0].trim();
+        const face=packagedFaces.find(item=>item.family===family)||defaultFace;
+        if(!added.has(face.family))await register(face);
+        text.setAttribute('font-family',face.family);text.setAttribute('font-weight','normal');
+      }
       const holder=document.createElement('div');holder.style.cssText='position:fixed;left:-100000px;top:0;pointer-events:none';holder.append(document.importNode(svg,true));document.body.append(holder);
       try{await doc.svg(holder.firstElementChild,{x:0,y:0,width:page.width,height:page.height});}finally{holder.remove();}
     }

@@ -2,17 +2,21 @@
 (() => {
  'use strict';const M=globalThis.PieniPlanModules=globalThis.PieniPlanModules||{},G=()=>M.geometryQuery;
  const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),point=p=>({x:p.x,y:p.y}),finite=p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.y),circle=o=>['cadCircle','cadArc'].includes(o?.type),linear=o=>o?.a&&o?.b;
- function pick(owner,p,{kind='tangent',allowed=()=>true,leaves=null}={}){
-  const out=[];function visit(o,path,parentReference=null){if(!allowed(o))return;const parts=o.type==='cadDxfRecord'?o.preview:M.cadBlocks?.is(o)?leaves?.(o)||M.cadBlocks.expand(o):M.cadPolylineWidth?.isAffine(o)?M.cadPolylineWidth.affineEdges(o):M.cadPolyline?.is(o)?M.cadPolyline.get(o).edges:null;
-   const reference=M.cadBlockReferences?.info(o)||parentReference;if(parts){for(const child of parts){if(o.type==='cadDxfRecord')M.cadBlockReferences?.note(child,[...(reference?.layers||[o.cadLayer||'0']),child.cadLayer||o.cadLayer||'0'],Boolean(reference?.invisible||o.dxfInvisible||child.dxfInvisible));visit(child,path+'/'+(child.edgeId||child.id),reference);}return;}
-   if(kind==='tangent'?!circle(o):!(circle(o)||linear(o)||M.cadEllipse?.is(o)||M.cadBezier?.is(o)))return;
+ function pick(owner,p,{kind='tangent',allowed=()=>true,leaves=null,supports=()=>true}={}){
+  const out=[];function visit(o,path,parentReference=null){
+   if(!allowed(o))return;
+   const blocks=M.cadBlocks,scoped=leaves&&(blocks?.is(o)||blocks?.nativeInsertion?.(o));
+   const parts=scoped?leaves(o):o.type==='cadDxfRecord'?(blocks?.recordPreview?.(o)??o.preview):blocks?.is(o)?blocks.expand(o):M.cadPolylineWidth?.isAffine(o)?M.cadPolylineWidth.affineEdges(o):M.cadPolyline?.is(o)?M.cadPolyline.get(o).edges:null;
+   const reference=M.cadBlockReferences?.info(o)||parentReference;if(parts){for(const child of parts){if(o.type==='cadDxfRecord'&&!M.cadBlockReferences?.info(child))M.cadBlockReferences?.note(child,[...(reference?.layers||[o.cadLayer||'0']),child.cadLayer||o.cadLayer||'0'],Boolean(reference?.invisible||o.dxfInvisible||child.dxfInvisible));visit(child,path+'/'+(child.edgeId||child.id),reference);}return;}
+   const conic=circle(o)||M.cadEllipse?.is(o);
+   if(!supports(o)||(kind==='tangent'?!conic:!(conic||linear(o)||M.cadBezier?.is(o))))return;
    const q=G().projectNearest(o,p);if(!q)return;out.push({kind,object:o,point:point(q.point),ownerId:owner.id,key:path,distance:q.distance,...(reference?{referenceLayers:reference.layers,referenceInvisible:reference.invisible}:{})});
   }visit(owner,String(owner.id));return out.sort((a,b)=>a.distance-b.distance)[0]||null;
  }
- function on(o,p){if(circle(o))return o.type!=='cadArc'||G().onArc(o,p);if(linear(o)){const t=G().parameter(o,p);return(o.mode==='line'||t>=-1e-8)&&(o.mode==='line'||o.mode==='ray'||t<=1+1e-8);}return true;}
+ function on(o,p,clip=null){if(clip&&(![clip.minx,clip.miny,clip.maxx,clip.maxy].every(Number.isFinite)||p.x<clip.minx-1e-8||p.x>clip.maxx+1e-8||p.y<clip.miny-1e-8||p.y>clip.maxy+1e-8))return false;if(circle(o))return o.type!=='cadArc'||G().onArc(o,p);if(linear(o)){const t=G().parameter(o,p);return(o.mode==='line'||t>=-1e-8)&&(o.mode==='line'||o.mode==='ray'||t<=1+1e-8);}return true;}
  function solve(first,second){
   const results=[],a=first,b=second;if(!a||!b)return results;
-  function add(p,q){if(!finite(p)||!finite(q)||distance(p,q)<1e-8||a.object&&!on(a.object,p)||b.object&&!on(b.object,q))return;
+  function add(p,q){if(!finite(p)||!finite(q)||distance(p,q)<1e-8||a.object&&!on(a.object,p,a.clip)||b.object&&!on(b.object,q,b.clip))return;
    const d={x:q.x-p.x,y:q.y-p.y},len=Math.hypot(d.x,d.y),valid=(c,x)=>{if(!c.object)return true;const o=c.object;if(circle(o)){const r={x:x.x-o.center.x,y:x.y-o.center.y},dot=r.x*d.x+r.y*d.y,cross=r.x*d.y-r.y*d.x;return Math.abs(c.kind==='tangent'?dot:cross)<=1e-7*Math.max(1,o.radius*len); }if(linear(o))return c.kind==='perpendicular'&&Math.abs((o.b.x-o.a.x)*d.x+(o.b.y-o.a.y)*d.y)<=1e-7*Math.max(1,distance(o.a,o.b)*len);return true;};
    if(!valid(a,p)||!valid(b,q))return;if(results.some(x=>distance(x.a,p)<1e-7&&distance(x.b,q)<1e-7))return;results.push({a:point(p),b:point(q),score:distance(p,a.point)+distance(q,b.point)});
   }

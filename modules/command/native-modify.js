@@ -7,10 +7,11 @@
   const join=root.cadJoin;
   const draft={phase:'source',token:port.token(),source:null,targets:new Map(),history:[],plan:null};
   const eligible=o=>join.canJoin(o)&&port.allowed(o.id);
+  const blocked=plan=>join.dropsDxfOwnership(plan,port.joinOwnership?.());
   const prompt=()=>port.prompt('J',draft.phase,draft);
   function show(plan){
    draft.plan=plan;
-   port.preview(plan);
+   port.preview(blocked(plan)?null:plan);
   }
   function reset(){
    draft.phase='source';draft.source=null;draft.targets.clear();
@@ -38,9 +39,20 @@
    prompt();
    return {ok:true};
   }
+  function stageMultiple(owners,remove=false){
+   draft.phase='joinMultiple';
+   for(const owner of owners){
+    if(remove)draft.targets.delete(owner.id);
+    else if(eligible(owner))draft.targets.set(owner.id,owner);
+   }
+   show(join.multiple(draft.targets.values()));
+   prompt();
+   return {ok:true};
+  }
   function apply(plan){
    if(!plan)return {ok:false,code:'no-valid-result'};
    if(!plan.before.every(eligible))return {ok:false,code:'target-not-modifiable'};
+   if(blocked(plan)){port.preview(null);return {ok:false,code:'join-dxf-owner-protected'};}
    if(!port.commit('J',plan))return {ok:false,code:'no-valid-result'};
    draft.history.push(port.historyMark());
    draft.token=port.token();
@@ -48,12 +60,15 @@
    return {ok:true,code:'applied-repeat'};
   }
   const selected=(port.joinSelection?.()||[]).filter(eligible);
-  if(selected.length)stage(selected);else prompt();
+  if(selected.length>1)stageMultiple(selected);
+  else if(selected.length)stage(selected);
+  else prompt();
   return {
    view:()=>draft,
    describe:()=>({
     phase:draft.phase,
     actions:[
+     ...(draft.phase==='source'?[{id:'M',labelKey:'cadEdit.multiple'}]:[]),
      ...(draft.source&&!draft.targets.size&&['cadArc','cadEllipse'].includes(draft.source.type)?[{id:'C',labelKey:'cadEdit.close'}]:[]),
      {id:'U',labelKey:'cadEdit.undo',enabled:draft.history.length>0}
     ]
@@ -75,10 +90,13 @@
      draft.history.pop();draft.token=port.token();reset();return {ok:true};
     }
     if(key==='EXIT'){port.finish();return {ok:true};}
+    if((key==='M'||key==='MULTIPLE')&&draft.phase==='source')return stageMultiple([]);
     if((key==='C'||key==='CLOSE')&&draft.source&&!draft.targets.size)return apply(join.close(draft.source));
     if(e.type==='selection'){
      const owners=(e.ids||[]).map(id=>port.byId?.(id)).filter(Boolean);
-     return owners.length?stage(owners,e.remove):{ok:false,code:'selection-required'};
+     if(!owners.length)return {ok:false,code:'selection-required'};
+     if(draft.phase==='joinMultiple'||draft.phase==='source'&&owners.length>1&&!e.remove)return stageMultiple(owners,e.remove);
+     return stage(owners,e.remove);
     }
     if(e.type==='enter'){
      if(draft.phase==='second'){draft.phase='joinTargets';show(null);prompt();return {ok:true};}
@@ -88,6 +106,7 @@
     if(e.type!=='point')return {ok:false,code:'invalid-keyword'};
     const target=port.pick(e.point);
     if(!eligible(target)){if(draft.phase==='second')show(null);return {ok:false,code:'target-not-modifiable'};}
+    if(draft.phase==='joinMultiple')return stageMultiple([target],e.shift);
     if(draft.phase!=='second')return stage([target],e.shift);
     const plan=join.pair(draft.source,target);
     show(plan);
@@ -119,20 +138,46 @@
    function referencePoint(e){if(e.type==='point')return port.resolve(e.point,draft.measureStart||null);if(e.type==='text'&&/[,<]/.test(e.text||'')){const q=port.parsePoint(e.text,{base:draft.measureStart||null});return q?.ok?q.point:null;}return null;}
    function distanceInput(e,fallback){if(e.type==='enter')return draft.measureStart?{ok:false}:{ok:true,mm:fallback};if(e.type==='text'&&!/[,<]/.test(e.text||''))return port.parseLength(e.text);const p=referencePoint(e);if(!p||!Number.isFinite(p.x)||!Number.isFinite(p.y))return{ok:false};if(!draft.measureStart){draft.measureStart={...p};clearPreview();prompt();return{ok:true,pending:true};}return{ok:true,mm:Math.hypot(p.x-draft.measureStart.x,p.y-draft.measureStart.y)};}
    function acceptedDistance(){delete draft.measureStart;clearPreview();}
+   function protectBoundary(plan){
+    if(plan?.before?.length&&port.boundaryReferenceProtected?.(plan)){
+     draft.failure='boundary-dxf-reference-protected';
+     return null;
+    }
+    return plan;
+   }
+   function polylinePlan(o){
+    draft.failure=null;
+    return protectBoundary(root.cadPolylineCorners.all(o,draft.distance,{kind:id==='CH'?'CHAMFER':'FILLET',distance2:draft.distance2,angle:draft.angle,trim:draft.trim,polyArc:settings.polyArc}));
+   }
+   function breakAt(point){
+    const {source,first}=draft;
+    const plan=root.cadPolyline?.is(source)?root.cadPolyline.breakBetween(source,first,point):['cadCircle','cadArc','cadEllipse'].includes(source?.type)?root.cadCurveOperations.breakBetween(source,first,point):ops.breakLine(source,first,point);
+    return protectBoundary(plan);
+   }
    function compute(e){draft.failure=null;const p=getPoint(e),source=draft.source;if(!p||!source)return null;
     if(id==='O'){
      if(!port.allowed(source.id)){draft.failure='target-not-modifiable';return null;}
-     const options={through:draft.through},plan=root.cadPolyline?.is(source)?root.cadPolyline.offset(source,draft.distance,p,options):ops.offset(source,draft.distance,p,options);
+     const options={through:draft.through},isPolyline=root.cadPolyline?.is(source);
+     const plan=isPolyline?root.cadPolyline.offset(source,draft.distance,p,options):ops.offset(source,draft.distance,p,options);
      if(plan){
+      // Native line and arc offsets use their support geometry without extending their stored bounds.
+      const geometry=root.geometryQuery;
+      if(draft.through&&isPolyline&&!plan.after.some(o=>geometry.projectNearest(o,p)?.distance<=geometry.tolerance.model))return null;
       plan.offsetPoint=p;
       if(draft.offsetLayer==='current')for(const o of plan.after)o.cadLayer=port.layer();
-      if(draft.offsetErase){plan.before=[source];for(const o of plan.after)o.id='__offset_new_owner__';}
+      if(draft.offsetErase){
+       plan.before=[source];for(const o of plan.after)o.id='__offset_new_owner__';
+       if(port.offsetEraseProtected?.(plan)){draft.failure='offset-dxf-reference-protected';return null;}
+      }
      }
      return plan;
     }
-    if(id==='BR')return root.cadPolyline?.is(source)?root.cadPolyline.breakBetween(source,draft.first,p):['cadCircle','cadArc','cadEllipse'].includes(source.type)?root.cadCurveOperations.breakBetween(source,draft.first,p):ops.breakLine(source,draft.first,p);
+    if(id==='BR')return breakAt(p);
     const target=port.pick(e.point||p);if(!target||!port.allowed(target.id))return null;
     if(id==='J')return root.cadJoin?root.cadJoin.pair(source,target):root.cadPolyline?.is(source)?root.cadPolyline.joinOpen(source,target):['cadArc','cadEllipse'].includes(source.type)?root.cadCurveOperations.join(source,target):ops.join(source,target);
+    return protectBoundary(cornerPair(source,target,p,e));
+   }
+   function cornerPair(source,target,p,e){
     if(id==='F'&&(root.cadSplineFillet?.is(source)||root.cadSplineFillet?.is(target)))return ops.fillet(source,draft.sourcePoint,target,e.point||p,e.shift?0:draft.distance,{trim:draft.trim,layer:port.layer()});
     if(['F','CH'].includes(id)&&target.id!==source.id&&(root.cadPolyline?.is(source)||root.cadPolyline?.is(target)))return root.cadPolylineCorners.pair(source,draft.sourcePoint,target,e.point||p,e.shift?0:draft.distance,{kind:id==='CH'?'CHAMFER':'FILLET',distance2:e.shift?0:draft.distance2,angle:e.shift?null:draft.angle,trim:draft.trim,layer:port.layer()});
     if(root.cadPolyline?.is(source)){if(target.id!==source.id)return null;return root.cadPolylineCorners.corner(source,draft.sourcePoint,e.point||p,e.shift?0:draft.distance,{kind:id==='CH'?'CHAMFER':'FILLET',distance2:e.shift?0:draft.distance2,angle:draft.angle,trim:draft.trim,polyArc:settings.polyArc});}
@@ -166,7 +211,7 @@
      }
      if(draft.phase==='polyline'){
       const o=port.pick(e.point);
-      draft.plan=o&&port.allowed(o.id)&&root.cadPolyline.is(o)?root.cadPolylineCorners.all(o,draft.distance,{kind:id==='CH'?'CHAMFER':'FILLET',distance2:draft.distance2,angle:draft.angle,trim:draft.trim,polyArc:settings.polyArc}):null;
+      draft.plan=o&&port.allowed(o.id)&&root.cadPolyline.is(o)?polylinePlan(o):null;
      }else{
       const type=id==='O'&&draft.phase==='result'&&e.type==='text'?'text':'point';
       draft.plan=['result','second'].includes(draft.phase)?compute({...e,type}):null;
@@ -195,8 +240,14 @@
      if(id==='CH'&&draft.phase==='methodChoice'){const choice=e.type==='enter'?(settings.chamferMethod==='angle'?'A':'D'):key;if(!['D','DISTANCE','A','ANGLE'].includes(choice))return{ok:false,code:'invalid-keyword'};settings.chamferMethod=choice.startsWith('A')?'angle':'distance';draft.angle=choice.startsWith('A')?settings.chamferAngle:null;save();finishOption();return{ok:true};}if(id==='CH'&&['E','METHOD'].includes(key)){beginOption('methodChoice');prompt();return{ok:true};}
      if(['D','DISTANCE','R','RADIUS'].includes(key)&&['O','F','CH'].includes(id)){beginOption('distance');draft.through=false;if(id==='CH'){draft.angle=null;settings.chamferMethod='distance';}prompt();return{ok:true};}
      if(id==='BR'&&['F','FIRST'].includes(key)&&draft.source){draft.phase='first';prompt();return{ok:true};}
-     if(['F','CH'].includes(id)&&['P','POLYLINE'].includes(key)){draft.phase='polyline';prompt();return{ok:true};}
-     if(['F','CH'].includes(id)&&draft.phase==='polyline'){const o=e.type==='point'?port.pick(e.point):null;if(!o||!port.allowed(o.id)||!root.cadPolyline?.is(o))return{ok:false,code:'unsupported-geometry'};return apply(root.cadPolylineCorners.all(o,draft.distance,{kind:id==='CH'?'CHAMFER':'FILLET',distance2:draft.distance2,angle:draft.angle,trim:draft.trim,polyArc:settings.polyArc}));}
+     if(['F','CH'].includes(id)&&['P','POLYLINE'].includes(key)){clearPreview();draft.phase='polyline';prompt();return{ok:true};}
+     if(['F','CH'].includes(id)&&draft.phase==='polyline'){
+      const o=e.type==='point'?port.pick(e.point):null;
+      if(!o||!port.allowed(o.id)||!root.cadPolyline?.is(o)){clearPreview();return{ok:false,code:'unsupported-geometry'};}
+      draft.plan=polylinePlan(o);
+      if(draft.failure){clearPreview();return{ok:false,code:draft.failure};}
+      port.preview(draft.plan);return apply(draft.plan);
+     }
      if(id==='CH'&&['A','ANGLE'].includes(key)){beginOption('angleDistance');prompt();return{ok:true};}
      if(draft.phase==='angleDistance'){const v=distanceInput(e,draft.distance);if(v?.pending)return{ok:true};if(!v?.ok||!Number.isFinite(v.mm)||v.mm<0)return{ok:false,code:'invalid-distance'};acceptedDistance();draft.distance=v.mm;draft.phase='angleValue';prompt();return{ok:true};}
      if(draft.phase==='angleValue'){const a=e.type==='enter'?settings.chamferAngle:root.cadUnits?.parseAngle?root.cadUnits.parseAngle(e.text).degrees:Number(e.text);if(!(a>=0&&a<180)||a===0&&draft.distance!==0)return{ok:false,code:'invalid-angle'};draft.angle=a;settings.chamferAngle=a;settings.chamferMethod='angle';settings.chamfer=draft.distance;save();finishOption();return{ok:true};}
@@ -210,7 +261,12 @@
       const supported=id==='O'?(['cadLine','cadRay','cadXline','cadCircle','cadArc'].includes(obj.type)||root.cadPolyline?.is(obj)):id==='BR'?(['cadLine','cadCircle','cadArc','cadEllipse'].includes(obj.type)||root.cadPolyline?.is(obj)):id==='J'?(['cadLine','cadArc','cadEllipse'].includes(obj.type)||root.cadPolyline?.is(obj)&&!obj.closed):(['cadLine','cadRay','cadXline'].includes(obj.type)||root.cadPolyline?.is(obj)||id==='F'&&['cadCircle','cadArc','cadEllipse'].includes(obj.type));
       if(!supported)return{ok:false,code:'unsupported-geometry'};draft.source=obj;draft.sourcePoint=e.point;port.source(obj.id);draft.phase=['J','F','CH'].includes(id)?'second':'result';if(id==='BR')draft.first=(root.cadPolyline?.is(obj)?root.cadPolyline.nearest(obj,e.point):root.geometryQuery.projectNearest(obj,e.point))?.point;prompt();return{ok:true};}
      if(draft.phase==='first'){const p=getPoint(e);if(!p)return{ok:false,code:'invalid-coordinate'};draft.first=(root.cadPolyline?.is(draft.source)?root.cadPolyline.nearest(draft.source,p):root.geometryQuery.projectNearest(draft.source,p))?.point;if(!draft.first)return{ok:false,code:'no-valid-result'};draft.phase='result';prompt();return{ok:true};}
-     if(id==='BR'&&key==='@')return apply(root.cadPolyline?.is(draft.source)?root.cadPolyline.breakBetween(draft.source,draft.first,draft.first):['cadCircle','cadArc','cadEllipse'].includes(draft.source?.type)?root.cadCurveOperations.breakBetween(draft.source,draft.first,draft.first):ops.breakLine(draft.source,draft.first,draft.first));
+     if(id==='BR'&&key==='@'){
+      draft.failure=null;
+      const plan=breakAt(draft.first);
+      if(!plan){clearPreview();return{ok:false,code:draft.failure||'no-valid-result'};}
+      return apply(plan);
+     }
      const plan=compute(e);if(!plan){clearPreview();return{ok:false,code:draft.failure||'no-valid-result'};}draft.plan=plan;port.preview(plan);return apply(plan);
     },commit(plan){if(!port.current(draft.token))throw Error('stale-context');return port.commit(id,plan);},cancel:()=>port.clear(),finalize:()=>port.clear()
    };
