@@ -21,7 +21,7 @@
   // Scalar property edits rotate and scale around the existing pattern origin.
   return{...B.multiply(extra,base),tx:base.tx,ty:base.ty};
  }
- function transformPairs(o,r,index,f=units()){const sourceFactor=factor(o,f),m=effectivePatternMatrix(o,num(r,52),num(r,41,1)||1),end=r.findIndex((p,i)=>i>index&&(p[0]===98||p[0]>=1000||p[0]===0)),data=clone(r.slice(index,end<0?r.length:end).filter(p=>p[0]!==10&&p[0]!==20));let dashScale=1;
+ function transformPairs(o,r,index,f=units()){const sourceFactor=factor(o,f),m=effectivePatternMatrix(o,num(r,52),num(r,41,1)||1),end=r.findIndex(([code],i)=>i>index&&([0,47,98,450].includes(code)||code>=1000)),data=clone(r.slice(index,end<0?r.length:end).filter(p=>p[0]!==10&&p[0]!==20));let dashScale=1;
   for(let i=0;i<data.length;i++){const [c,value]=data[i];if(c===53){const a=rad(Number(value)),x=m.a*Math.cos(a)+m.c*Math.sin(a),y=m.b*Math.cos(a)+m.d*Math.sin(a);dashScale=Math.hypot(x,y);data[i][1]=Math.atan2(y,x)*180/Math.PI;}else if(c===43||c===45){const code=c===43?44:46,j=data.findIndex((p,k)=>k>i&&p[0]===code);if(j<0)continue;const x=Number(value)*sourceFactor,y=Number(data[j][1])*sourceFactor;data[i][1]=(m.a*x+m.c*y+(c===43?m.tx:0))/f;data[j][1]=(m.b*x+m.d*y+(c===43?m.ty:0))/f;}else if(c===49)data[i][1]=Number(value)*dashScale*sourceFactor/f;}
   return data;
  }
@@ -65,7 +65,38 @@
   }
   return variants;
  }
- function segments(o,{rect=bounds(o),unitFactor=factor(o),budget=20000}={}){const families=decode(o,{unitFactor}),out=[],corners=[{x:rect.minx,y:rect.miny},{x:rect.minx,y:rect.maxy},{x:rect.maxx,y:rect.miny},{x:rect.maxx,y:rect.maxy}];if(!Object.values(rect).every(Number.isFinite)||rect.maxx<rect.minx||rect.maxy<rect.miny)return out;let visits=0;
+ function intersectWindow(window,rect){
+  let points=window;
+  for(const [axis,edge,sign] of [['x',rect.minx,1],['x',rect.maxx,-1],['y',rect.miny,1],['y',rect.maxy,-1]]){
+   if(!points.length)break;
+   const other=axis==='x'?'y':'x',clipped=[];
+   let a=points.at(-1),insideA=sign*(a[axis]-edge)>=0;
+   for(const b of points){
+    const insideB=sign*(b[axis]-edge)>=0;
+    if(insideA!==insideB){
+     const t=(edge-a[axis])/(b[axis]-a[axis]);
+     clipped.push({[axis]:edge,[other]:a[other]+t*(b[other]-a[other])});
+    }
+    if(insideB)clipped.push(b);
+    a=b;insideA=insideB;
+   }
+   points=clipped;
+  }
+  return points;
+ }
+ function segments(o,{rect=bounds(o),window,unitFactor=factor(o),budget=20000}={}){
+  const families=decode(o,{unitFactor}),out=[];
+  if(!Object.values(rect).every(Number.isFinite)||rect.maxx<rect.minx||rect.maxy<rect.miny)return out;
+  let corners=[{x:rect.minx,y:rect.miny},{x:rect.minx,y:rect.maxy},{x:rect.maxx,y:rect.miny},{x:rect.maxx,y:rect.maxy}];
+  if(window){
+   // Enumerate by the clipped viewport polygon. Its axis-aligned bounds alone
+   // overcount families nearly parallel to a long, rotated plot window.
+   corners=intersectWindow(window,rect);
+   if(!corners.length)return out;
+   const xs=corners.map(p=>p.x),ys=corners.map(p=>p.y);
+   rect={minx:Math.min(...xs),miny:Math.min(...ys),maxx:Math.max(...xs),maxy:Math.max(...ys)};
+  }
+  let visits=0;
   for(const family of families){const {u,base,offset,pitch}=family,variants=strokeVariants(family.dash);if(!variants.length)continue;
    const ns=corners.map(p=>(-u.y*(p.x-base.x)+u.x*(p.y-base.y))/pitch),low=Math.ceil(Math.min(...ns)-1e-8),high=Math.floor(Math.max(...ns)+1e-8);
    if(!Number.isSafeInteger(low)||!Number.isSafeInteger(high)||visits+high-low+1>budget)throw Error('hatch-pattern-budget');

@@ -5,12 +5,12 @@
  const finiteLine=o=>o.type==='cadLine'&&o.mode!=='ray'&&o.mode!=='line';
  const fittedJoinDrafts=new WeakMap();
  function rememberFittedJoin(output,route){
-  if(!output||!route.some(({owner})=>owner.curveFit||fittedJoinDrafts.has(owner)))return output;
+  if(!output)return output;
   const P=M.cadPolyline,spans=[];
   for(const {owner,part,reversed} of route){
    const segmentCount=P.get(part).edges.length,inherited=fittedJoinDrafts.get(owner);
-   const source=inherited||(owner.curveFit?P.get(owner).edges.map(e=>({sourceId:owner.id,edgeId:e.edgeId,reversed:false})):
-    Array(segmentCount).fill(null));
+   const source=inherited||(P.is(owner)?P.get(owner).edges.map(e=>({sourceId:owner.id,edgeId:e.edgeId,reversed:false})):
+    segmentCount===1&&finiteLine(owner)?[{sourceId:owner.id,edgeId:undefined,reversed:false}]:Array(segmentCount).fill(null));
    if(source.length!==segmentCount)return output;
    if(reversed){
     for(let i=source.length-1;i>=0;i--){
@@ -90,6 +90,13 @@
   const local=v=>({x:(v.x*ux+v.y*uy)/a,y:(-v.x*uy+v.y*ux)/(a*source.ratio)});
   const u=local(target.major),v=local(E.minor(target));
   if(![u.x*u.x+u.y*u.y-1,v.x*v.x+v.y*v.y-1,u.x*v.x+u.y*v.y].every(n=>Math.abs(n)<1e-9))return null;
+  // A relative axis test alone can merge visibly different large ellipses.
+  // Bound the pointwise displacement over the entire parameter interval.
+  const normU=Math.hypot(u.x,u.y),c=u.x/normU,s=u.y/normU;
+  const major=source.major,minor=E.minor(source),otherMinor=E.minor(target);
+  const majorError=Math.hypot(target.major.x-(major.x*c+minor.x*s),target.major.y-(major.y*c+minor.y*s));
+  const minorError=Math.hypot(otherMinor.x-(minor.x*c-major.x*s),otherMinor.y-(minor.y*c-major.y*s));
+  if(dist(source.center,target.center)+Math.hypot(majorError,minorError)>EPS)return null;
   return {start:target.startParam+Math.min(target.sweepParam,0)+Math.atan2(u.y,u.x),length:Math.abs(target.sweepParam)};
  }
  function conicJoin(source,targets){
@@ -156,6 +163,8 @@
  function spline(a,b){
   const P=M.cadPolyline,aa=poly(a),bb=poly(b);
   if(!aa||!bb||aa.closed||bb.closed)return null;
+  // The joined knot spline has no native DXF ribbon width, in either pick order.
+  if(M.cadPolylineWidth.has(aa)||M.cadPolylineWidth.has(bb))return null;
   const first=P.get(aa).edges,second=P.get(bb).edges,all=[...first,...second];
   if(!all.every(polynomial))return null;
   const degree=all.some(e=>e.controls?.length===4)?3:2;
@@ -178,7 +187,11 @@
   const P=M.cadPolyline;
   if(!P.is(a))return null;
   const aa=poly(a),bb=poly(b);
-  if(!aa||!bb||bb.curveFit?.kind==='spline')return null;
+  if(!aa||!bb)return null;
+  // A straight polyline can own an exact polynomial result. A native SPLINE
+  // cannot display polyline ribbon widths in an independent DXF editor.
+  if(bb.curveFit?.kind==='spline')return !a.curveFit&&!M.cadPolylineWidth.has(aa)&&
+   !M.cadPolylineWidth.has(bb)?spline(a,b):null;
   const target=inherit(aa,bb),joined=P.joinOpen(aa,target);
   if(joined){
    rememberFittedJoin(joined.after[0],[{owner:a,part:aa,reversed:joined.sourceReversed},{owner:b,part:bb,reversed:joined.targetReversed}]);
@@ -319,7 +332,7 @@
   let degree=2;
   for(const {member,reversed} of path.route){
    const part=member.part??member.owner;
-   if(!P.is(part))return null;
+   if(!P.is(part)||M.cadPolylineWidth.has(part))return null;
    const edges=P.get(part).edges;
    if(!edges.every(polynomial))return null;
    if(edges.some(edge=>edge.controls?.length===4))degree=3;

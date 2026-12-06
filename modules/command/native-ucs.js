@@ -15,7 +15,7 @@
      if(['X','Y','ZA','ZAXIS','F','FACE'].includes(key))return{ok:false,code:'planar-only'};
      if(d.phase==='named')return{ok:false,code:'invalid-keyword'};
     }
-    if(d.phase==='rotate'){const n=e.type==='enter'?90:e.type==='text'?(M.cadUnits?.parseAngle?M.cadUnits.parseAngle(raw).degrees:Number(raw)):NaN;if(!Number.isFinite(n)||!raw&&e.type!=='enter')return{ok:false,code:'invalid-number'};model.rotate(n);return finish();}
+    if(d.phase==='rotate'){const n=e.type==='enter'?(M.cadUnits?.toDrawingAngle?.(90)??90):e.type==='text'?(M.cadUnits?.parseCommandRotation?M.cadUnits.parseCommandRotation(raw).degrees:Number(raw)):NaN;if(!Number.isFinite(n)||!raw&&e.type!=='enter')return{ok:false,code:'invalid-number'};model.rotate(n);return finish();}
     if(['saveName','restoreName','deleteName','renameFrom','renameTo'].includes(d.phase)){
      if(!raw)return{ok:false,code:'ucs-name-required'};
      try{if(d.phase==='saveName'){if(model.value().named.some(q=>q.name.toUpperCase()===key)){d.name=raw;d.phase='replace';show();return{ok:true};}model.save(raw);}else if(d.phase==='restoreName')model.restore(raw);else if(d.phase==='deleteName')model.remove(raw);else if(d.phase==='renameFrom'){if(!model.value().named.some(q=>q.name.toUpperCase()===key))return{ok:false,code:'missing-ucs-name'};d.name=raw;d.phase='renameTo';show();return{ok:true};}else model.rename(d.name,raw);return finish();}catch(error){return{ok:false,code:error.message};}

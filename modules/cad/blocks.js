@@ -3,6 +3,8 @@
 (() => {
  'use strict';const root=globalThis.PieniPlanModules=globalThis.PieniPlanModules||{};
  const is=o=>o?.type==='cadInsert',clone=o=>JSON.parse(JSON.stringify(o)),finite=Number.isFinite;
+ // Depth counts enclosing references. The outermost definition is depth zero.
+ const maxBlockDepth=32;
  const identity=()=>({a:1,b:0,c:0,d:1,tx:0,ty:0}),point=(m,p)=>({x:m.a*p.x+m.c*p.y+m.tx,y:m.b*p.x+m.d*p.y+m.ty});
  const unitFactors=[null,25.4,304.8,1609344,1,10,1000,1e6,.0000254,.0254,914.4,1e-7,1e-6,.001,100,10000,100000,1e12,149597870700000,9460730472580800000,30856775814913673000,1200000/3937,100000/3937,3600000/3937,6336000000/3937];
  const unitCode=n=>Number.isInteger(n)&&n>=0&&n<unitFactors.length;
@@ -70,20 +72,21 @@
  function validate(definitions,objects=[]){if(!Array.isArray(definitions)||definitions.length>10000)throw Error('invalid-block-definitions');const map=new Map();
   for(const d of definitions){if(!d||typeof d.name!=='string'||!d.name.trim()||/[\x00-\x1f]/.test(d.name)||/[<>/\\":;?*=]/.test(d.name.replace(/^\*/,''))||(!d.dxfHeader&&/\|/.test(d.name))||map.has(d.name.toUpperCase())||!Array.isArray(d.objects)||d.objects.length>100000)throw Error('invalid-block-definition');map.set(d.name.toUpperCase(),d);const ids=new Set();for(const o of d.objects){if(!o.id||ids.has(o.id)||o.floorId||o.planRole)throw Error('invalid-block-member');ids.add(o.id);}}
   for(const d of definitions)validateUnits(d);
-  const visiting=new Set(),done=new Set(),cost=new Map(),height=new Map();function visit(name,depth=0){name=String(name).toUpperCase();if(depth>32||visiting.has(name))throw Error('cyclic-or-deep-block');if(done.has(name)){if(depth+height.get(name)>32)throw Error('cyclic-or-deep-block');return cost.get(name);}const d=map.get(name);if(!d)throw Error('missing-block-definition:'+name);visiting.add(name);let total=0,h=0;for(const o of d.objects){if(is(o)){if(!matrixValid(o.matrix))throw Error('invalid-block-transform');total+=visit(o.blockName,depth+1);h=Math.max(h,1+height.get(String(o.blockName).toUpperCase()));}else total+=memberCost(o);if(total>100000)throw Error('block-expansion-budget');}visiting.delete(name);done.add(name);cost.set(name,total);height.set(name,h);return total;}
+  const visiting=new Set(),done=new Set(),cost=new Map(),height=new Map();function visit(name,depth=0){name=String(name).toUpperCase();if(depth>maxBlockDepth||visiting.has(name))throw Error('cyclic-or-deep-block');if(done.has(name)){if(depth+height.get(name)>maxBlockDepth)throw Error('cyclic-or-deep-block');return cost.get(name);}const d=map.get(name);if(!d)throw Error('missing-block-definition:'+name);visiting.add(name);let total=0,h=0;for(const o of d.objects){if(is(o)){if(!matrixValid(o.matrix))throw Error('invalid-block-transform');total+=visit(o.blockName,depth+1);h=Math.max(h,1+height.get(String(o.blockName).toUpperCase()));}else total+=memberCost(o);if(total>100000)throw Error('block-expansion-budget');}visiting.delete(name);done.add(name);cost.set(name,total);height.set(name,h);return total;}
   for(const name of map.keys())visit(name);for(const o of objects)if(is(o)){if(!matrixValid(o.matrix))throw Error('invalid-block-transform');visit(o.blockName);}return definitions;
  }
  const memberCost=o=>Math.max(1,o.vertices?.length||o.points?.length||o.preview?.reduce((n,q)=>n+memberCost(q),0)||1);
  function originalDimensionPicture(o,definition){
-  if(o.type!=='cadDimension'||!o.association||!o.dxfPresentation)return null;
+  if(o.type!=='cadDimension'||!o.dxfPresentation)return null;
   const base=definition?.dxfBase;
   if(!base||(!base.x&&!base.y))return null;
+  if(!o.association&&!root.architecturalDxf?.unlinkedNativeBlockDimension(o,definition.dxfHeader))return null;
   const original=root.cadDimensionAssociation?.nativeDxf.originalBlockObject(o,base);
   const picture=original&&root.cadDimensionStyles?.presentation(original);
   return picture?{...picture,matrix:mul(matrix({x:-base.x,y:-base.y}),picture.matrix)}:null;
  }
  function bounds(instance,leafBounds){store();const styleSource=layerSource(),fitContext=root.cadTextStyles?.fitLayoutContext?.();let cacheFor=localBounds.get(leafBounds);if(!cacheFor||cacheFor.styleSource!==styleSource||cacheFor.fitContext!==fitContext){cacheFor={styleSource,fitContext,map:new Map()};localBounds.set(leafBounds,cacheFor);}const merge=(a,b)=>!a?b:!b?a:{minx:Math.min(a.minx,b.minx),maxx:Math.max(a.maxx,b.maxx),miny:Math.min(a.miny,b.miny),maxy:Math.max(a.maxy,b.maxy)},transform=(b,m)=>{if(!b)return null;const pts=[{x:b.minx,y:b.miny},{x:b.maxx,y:b.miny},{x:b.maxx,y:b.maxy},{x:b.minx,y:b.maxy}].map(p=>point(m,p));return{minx:Math.min(...pts.map(p=>p.x)),maxx:Math.max(...pts.map(p=>p.x)),miny:Math.min(...pts.map(p=>p.y)),maxy:Math.max(...pts.map(p=>p.y))};};
-  function local(name,path=[]){const key=name.toUpperCase();if(path.includes(key)||path.length>=32)throw Error('cyclic-or-deep-block');if(cacheFor.map.has(key))return cacheFor.map.get(key);const d=store().get(key);if(!d)throw Error('missing-block-definition:'+name);let b=null;for(const o of d.objects){const picture=originalDimensionPicture(o,d);
+  function local(name,path=[]){const key=name.toUpperCase();if(path.includes(key)||path.length>maxBlockDepth)throw Error('cyclic-or-deep-block');if(cacheFor.map.has(key))return cacheFor.map.get(key);const d=store().get(key);if(!d)throw Error('missing-block-definition:'+name);let b=null;for(const o of d.objects){const picture=originalDimensionPicture(o,d);
    b=merge(b,is(o)?transform(local(o.blockName,[...path,key]),o.matrix):leafBounds(o));
    if(picture)b=merge(b,transform(local(picture.blockName,[...path,key]),picture.matrix));}cacheFor.map.set(key,b);return b;}return transform(local(instance.blockName),instance.matrix);
  }
@@ -97,7 +100,7 @@
   function walk(name,m,repeats=1,insideNative=false){
    if(!matrixValid(m))throw Error('invalid-block-transform');
    const key=name.toUpperCase(),d=store().get(key);
-   if(!d||parents.includes(key)||parents.length>=32){
+   if(!d||parents.includes(key)||parents.length>maxBlockDepth){
     if(insideNative)return;
     throw Error(d?'cyclic-or-deep-block':'missing-block-definition');
    }
@@ -175,6 +178,18 @@
    });
    return root.cadPolyline.validate({...frame,vertices});
   }
+  // One unweighted circular span has an exact native elliptical image.
+  // An imported packet or multi-edge path has additional identity to preserve.
+  if(!approximate&&polyline&&!width&&!o.closed&&!o.curveFit&&!o.dxf&&!o.rawGroups&&
+     o.vertices.length===2&&o.vertices[0].outgoing?.bulge){
+   const arc=root.cadPolyline.get(o).edges[0];
+   if(arc?.type==='cadArc'){
+    const {vertices,closed,...style}=o;
+    const result=root.cadEllipse.transform({...style,type:'cadEllipse',center:arc.center,
+     major:{x:arc.radius,y:0},ratio:1,startParam:arc.startAngle*Math.PI/180,sweepParam:arc.sweep*Math.PI/180},m);
+    if(result)return result;
+   }
+  }
   if(polyline&&(width||o.curveFit||o.vertices.some(v=>v.outgoing?.bulge))){
    if(width){
     const straight=root.cadPolylineWidth.transformStraight(o,m);
@@ -226,8 +241,8 @@
    if(is(o)||attributeInsert){
     const blockName=attributeInsert?.blockName??o.blockName,name=String(blockName).toUpperCase();
     const d=draftDefinitions?.get(name)??(draftDefinition?.name.toUpperCase()===name?draftDefinition:store().get(name));
-    if(!d||seen.includes(name)||seen.length>=32){
-     if(attributeInsert||attributeDepth)return;
+    if(!d||seen.includes(name)||seen.length>maxBlockDepth){
+     if(approximate&&(attributeInsert||attributeDepth))return;
      if(!d)throw Error('missing-block-definition:'+blockName);
      throw Error('cyclic-or-deep-block');
     }
@@ -354,4 +369,108 @@
   });
  }
  root.cadBlocks=Object.freeze({capability:'cad.block.v1',unitCapability:'cad.block.units.v1',unitPreferences,unitCode,coordinateUnitFactor,validateUnits,insertionFactor,insertionMatrix,is,configure,validate,expand,previewDefinition,recordPreview,nativeInsertion,sourceFrame,instanceFrames,bounds,memberCost,previewBudget,appearance,definition,explode,matrix,matrixValid,inverse,multiply:mul,point,similarity,nativeInsert,factorNativeInsert,transformLeaf,get:name=>store().get(String(name).toUpperCase())||null});
+})();
+
+// Library import is a copy into another drawing. Never transplant a foreign handle.
+(() => {
+ 'use strict';
+ const M=globalThis.PieniPlanModules, key=s=>String(s||'').toUpperCase();
+ const geometry=new Set(['cadLine','cadCircle','cadArc','cadEllipse','cadPolyline','cadPoint']);
+ const transferableFields=new Set(('id type layerId cadLayer colorIndex color linetype lineweight linetypeScale linetypeGeneration transparency opacity '+
+  'a b center radius startAngle sweep endAngle major ratio startParam sweepParam vertices closed constantWidth curveFit plinegen point position source dxf').split(' '));
+ function eligibleMember(o){
+  return geometry.has(o.type)&&Object.keys(o).every(k=>transferableFields.has(k))&&(!o.source||['DXF','CAD'].includes(String(o.source).toUpperCase()))&&!o.readonly&&!o.association&&!o.floorId&&!o.planRole&&!o.array104&&
+   !o.affine&&!o.sourceBoundaryIds&&!o.componentId&&!o.groupId&&(!o.cadLayer||o.cadLayer==='0')&&
+   (!o.linetype||['BYLAYER','BYBLOCK','CONTINUOUS'].includes(key(o.linetype)));
+ }
+ function ordinaryInsert(o){
+  return M.cadBlocks.is(o)&&Object.keys(o).every(k=>['type','id','cadLayer','layerId','blockName','matrix','color','colorIndex','linetype','lineweight','transparency','linetypeScale'].includes(k))&&
+   (!o.cadLayer||o.cadLayer==='0')&&(!o.linetype||['BYLAYER','BYBLOCK','CONTINUOUS'].includes(key(o.linetype)));
+ }
+ function plainDefinition(d){
+  return d&&Object.keys(d).every(k=>['name','objects','base','readonly','insertionUnits95'].includes(k))&&(!d.base||d.base.x===0&&d.base.y===0)&&!d.readonly&&!d.dxfHeader&&!d.dxfEnd&&!d.name.startsWith('*')&&
+   d.objects.every(o=>(eligibleMember(o)||ordinaryInsert(o))&&!o.dxf&&!o.rawGroups);
+ }
+ function impact(state,name){
+  const affected=new Set([key(name)]),parents=new Map(),B=M.cadBlocks,D=M.architecturalDxf;
+  const reference=o=>B.is(o)?key(o.blockName):o.recordType==='INSERT'?key(D.insertBlockName(o.rawGroups)):null;
+  for(const d of state.blockDefinitions)for(const o of d.objects){
+   const n=reference(o);if(!n)continue;if(!parents.has(n))parents.set(n,[]);parents.get(n).push(d);
+  }
+  for(const n of affected)for(const d of parents.get(n)||[])affected.add(key(d.name));
+  const roots=state.objects.filter(o=>affected.has(reference(o)));
+  const opaque=state.blockDefinitions.some(d=>affected.has(key(d.name))&&(d.readonly||d.dxfHeader||d.objects.some(o=>o.type==='cadDxfRecord'&&affected.has(reference(o)))))||
+   roots.some(o=>o.type==='cadDxfRecord'||o.dxf||o.readonly);
+  return {placements:roots.length,parents:affected.size-1,protected:opaque};
+ }
+ function nativeSimple(o,owner){
+  const D=M.architecturalDxf,r=o.dxf?.raw;
+  const shapes={LINE:[10,20,30,11,21,31],POINT:[10,20,30],CIRCLE:[10,20,30,40],ARC:[10,20,30,40,50,51],ELLIPSE:[10,20,30,11,21,31,40,41,42],LWPOLYLINE:[90,70,43,10,20,40,41,42]};
+  const type=r&&D.first(r,0),tags=shapes[type];
+  if(!tags||!D.first(r,5)||!Object.keys(o.dxf).every(k=>['raw','ownerId','signature'].includes(k))||!eligibleMember(o)||String(D.first(r,330)).toUpperCase()!==owner)return false;
+  const allowed=new Set([0,5,330,100,8,62,6,370,420,210,220,230,...tags]);
+  return r.every(([c,v],i)=>allowed.has(c)&&(c!==0||i===0)&&(![30,31].includes(c)||Number(v)===0)&&
+   (c!==100||['AcDbEntity','AcDbLine','AcDbPoint','AcDbCircle','AcDbArc','AcDbEllipse','AcDbPolyline'].includes(v))&&
+   (c!==62||Number(v)>=0)&&(![210,220,230].includes(c)||Number(v)===(c===230?1:0))&&(c!==70||[0,1].includes(Number(v))))&&r.filter(([c])=>c===330).length===1;
+ }
+ function independent(def,doc,name){
+  const D=M.architecturalDxf;
+  if(!name.trim()||name.startsWith('*')||name.includes('|'))throw Error('invalid-block-definition');
+  if(!plainDefinition(def)){
+   const head=def.dxfHeader,end=def.dxfEnd;
+   const simpleHeader=(r,valid)=>Array.isArray(r)&&r.every(([c])=>valid.includes(c));
+   if(!head||!Object.keys(def).every(k=>['name','base','dxfBase','dxfHeader','dxfEnd','readonly','objects','insertionUnits95'].includes(k))||!simpleHeader(head,[0,5,330,100,8,2,70,10,20,30,3,1])||
+      !simpleHeader(end,[0,5,330,100,8])||Number(D.first(head,70,0))!==0||Number(D.first(head,30,0))!==0||
+      def.readonly||def.name.startsWith('*'))throw Error('block-transfer-ownership');
+   const owner=key(D.first(head,330)),tables=D.records(doc.archive?.sections?.find(s=>s.name==='TABLES')?.pairs||[]);
+   const table=tables.find(r=>D.first(r,0)==='BLOCK_RECORD'&&key(D.first(r,5))===owner);
+   if(!owner||!D.first(head,5)||!D.first(end,5)||key(D.first(end,330))!==owner||!table||!simpleHeader(table,[0,5,330,100,2,340,70,280,281])||key(D.first(table,2))!==key(def.name)||
+      !['0',''].includes(key(D.first(table,340)))||!def.objects.every(o=>nativeSimple(o,owner)))throw Error('block-transfer-ownership');
+   const ids=new Set([owner,key(D.first(head,5)),key(D.first(end,5)),...def.objects.map(o=>key(D.first(o.dxf.raw,5)))]);
+   const records=D.records(doc.archive?.sections?.find(s=>s.name==='OBJECTS')?.pairs||[]);
+   if(records.some(r=>r.some(([c,v])=>(c>=330&&c<=369||c>=390&&c<=399||c===1005)&&ids.has(key(v))))||
+      [...D.foreignDxfTargets(doc.objects||[],doc.blockDefinitions,doc.archive)].some(h=>ids.has(key(h))))throw Error('block-transfer-ownership');
+  }
+  const objects=def.objects.map(copyMember);
+  const result={name:name.trim(),base:{x:0,y:0},objects,...(def.insertionUnits95?{insertionUnits95:structuredClone(def.insertionUnits95)}:{})};
+  M.cadBlocks.validate([result]);return result;
+ }
+ function copyMember(o){
+  const copy=structuredClone(o);
+  delete copy.dxf;delete copy.source;copy.id='cadMember-'+crypto.randomUUID();
+  for(const vertex of copy.vertices||[]){vertex.id='v-'+crypto.randomUUID();if(vertex.outgoing)vertex.outgoing.id='e-'+crypto.randomUUID();}
+  return copy;
+ }
+ function importGraph(def,doc,target,existing){
+  if(!target.trim()||target.startsWith('*')||target.includes('|'))throw Error('invalid-block-definition');
+  const B=M.cadBlocks, sources=new Map(doc.blockDefinitions.map(d=>[key(d.name),d]));
+  const occupied=new Set(existing.map(d=>key(d.name))),names=new Map(),copies=new Map();occupied.add(key(target));
+  function visit(node,name){
+   const sourceName=key(node.name);
+   if(names.has(sourceName))return names.get(sourceName);
+   names.set(sourceName,name);
+   const children=node.objects.filter(B.is);
+   if(!children.length){copies.set(sourceName,independent(node,doc,name));return name;}
+   if(!plainDefinition(node))throw Error('block-transfer-ownership');
+   const objects=node.objects.map(o=>{
+    const copy=copyMember(o);if(!B.is(o))return copy;
+    const child=sources.get(key(o.blockName));if(!child)throw Error('missing-block-definition');
+    if(!names.has(key(child.name))){
+     const base=target+'-'+child.name;let next=base,suffix=2;while(occupied.has(key(next)))next=base+'-'+suffix++;
+     occupied.add(key(next));visit(child,next);
+    }
+    copy.blockName=names.get(key(child.name));return copy;
+   });
+   copies.set(sourceName,{...structuredClone(node),name,objects});return name;
+  }
+  visit(def,target);const next=copies.get(key(def.name)),dependencies=[...copies.values()].filter(d=>d!==next);
+  B.validate([...dependencies,next]);return {next,dependencies};
+ }
+ function canReplace(state,existing,incoming){
+  if(!existing||state.dxfArchive&&M.architecturalDxf.records(state.dxfArchive.sections?.find(s=>s.name==='TABLES')?.pairs||[]).some(r=>M.architecturalDxf.first(r,0)==='BLOCK_RECORD'&&key(M.architecturalDxf.first(r,2))===key(existing.name)))return false;
+  const oldUnits=existing?.insertionUnits95,newUnits=incoming?.insertionUnits95;
+  return plainDefinition(existing)&&!impact(state,existing.name).protected&&
+   (oldUnits?.unitCode??0)===(newUnits?.unitCode??0)&&(oldUnits?.coordinateFactor??1)===(newUnits?.coordinateFactor??1);
+ }
+ M.cadBlockTransfer=Object.freeze({impact,independent,plainDefinition,canReplace,importGraph});
 })();

@@ -75,16 +75,21 @@
    if(!needed.has(handle)){needed.add(handle);queue.push({r,follow:false});}
    if(follow&&!expanded.has(handle)){expanded.add(handle);queue.push({r,follow:true});}
   }
-  function refs(r){let depth=0;for(const [c,v] of r){
+  function refs(r){let depth=0,xrecordData=false;for(const [c,v] of r){
    if(c===102)depth+=String(v).startsWith('{')?1:v==='}'?-1:0;
-   if(c>=331&&c<=369||c>=390&&c<=399||c===1005||c===330&&depth>0)retain(key(v),true);
+   if(c===100&&!depth)xrecordData=v==='AcDbXrecord';
+   if(c>=331&&c<=369||c>=390&&c<=399||c===1005||c===330&&(depth>0||xrecordData))retain(key(v),true);
   }}
   // Resource links need their owning dictionary chain. An ancestor retained
   // solely for ownership contributes no unrelated siblings to the subset.
   seeds.forEach(refs);
   for(let i=0;i<queue.length;i++){
    const {r,follow}=queue[i];
-   if(follow)refs(r);else retain(owner(r),false);
+   if(follow)refs(r);
+   else{
+    retain(owner(r),false);
+    if(get(r,0)==='ACDBDICTIONARYWDFLT')retain(key(get(r,340)),true);
+   }
   }
   const namedRoot=objectRecords.find(r=>get(r,0)==='DICTIONARY'&&owner(r)==='0');
   if(needed.size&&namedRoot)needed.add(key(get(namedRoot,5)));
@@ -131,7 +136,7 @@
    }
   }
   root.cadBlocks.validate(definitions,objects);
-  return{objects,blockDefinitions:definitions,dimensionStyles,textStyles,layerDefinitions,archive,currentLayer:'0',dimassoc:document.dimassoc??2,ucs:null,isoplane:'off',insertionBase:clone(base),linetypeScale:document.linetypeScale??1,polylineWidth:document.polylineWidth??0};
+  return{objects,blockDefinitions:definitions,dimensionStyles,textStyles,layerDefinitions,archive,cadDrawingUnits:document.cadDrawingUnits,currentLayer:'0',dimassoc:document.dimassoc??2,ucs:null,isoplane:'off',insertionBase:clone(base),linetypeScale:document.linetypeScale??1,polylineWidth:document.polylineWidth??0};
  }
  root.cadBlockExport=Object.freeze({subset});
 })();

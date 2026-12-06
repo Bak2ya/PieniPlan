@@ -81,14 +81,19 @@
   const interval=clipLineInterval(e,r);
   return interval?{a:at(e,interval.lo),b:at(e,interval.hi)}:null;
  }
+ function paddedCorners(range,padding){
+  return rectPoints({minx:range.minx-padding,miny:range.miny-padding,
+   maxx:range.maxx+padding,maxy:range.maxy+padding});
+ }
  function createPlotClip(range,rotation){
   if(!Number.isFinite(rotation))throw Error('invalid-plot-rotation');
   const degrees=rotation%360;
-  if(degrees===0)return{bounds:range,line:object=>clipLine(object,range)};
+  if(degrees===0)return{bounds:range,line:object=>clipLine(object,range),window:padding=>paddedCorners(range,padding)};
   const cx=range.minx+(range.maxx-range.minx)/2,cy=range.miny+(range.maxy-range.miny)/2;
   const angle=rad(degrees),c=Math.cos(angle),s=Math.sin(angle);
   const view={minx:range.minx-cx,miny:range.miny-cy,maxx:range.maxx-cx,maxy:range.maxy-cy};
-  const corners=rectPoints(view).map(p=>({x:cx+p.x*c+p.y*s,y:cy-p.x*s+p.y*c}));
+  const window=padding=>paddedCorners(view,padding).map(p=>({x:cx+p.x*c+p.y*s,y:cy-p.x*s+p.y*c}));
+  const corners=window(0);
   // Round outward for the polyline index when projecting a distant drawing.
   const bounds={
    minx:Math.min(...corners.map(p=>p.x)),miny:Math.min(...corners.map(p=>p.y)),
@@ -109,7 +114,7 @@
    return {a:interval.lo===0?object.a:at(object,interval.lo),
      b:interval.hi===1?object.b:at(object,interval.hi)};
   }
-  return{bounds,line:clipModelLine};
+  return{bounds,line:clipModelLine,window};
  }
  root.geometryQuery=Object.freeze({clipLine,createPlotClip,create,tolerance,intersections,projectNearest,projectPerpendicular,parameter,pointAt,onArc,overlap});
 })();

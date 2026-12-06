@@ -9,7 +9,7 @@
   function tangent(){if(d.points.length>1){const a=d.points.at(-2),b=current();return angle(a,b)+2*Math.atan(a.bulge||0)*180/Math.PI;}return d.direction??p.continuation?.()?.tangent??p.axisAngle?.()??0;}
   function base(){return d.phase==='arcCenterEnd'||d.phase==='arcCenterAngle'||d.phase==='arcCenterLength'?d.center:current();}
   function point(e){if(e.type==='point')return p.resolvePoint(e.point,{base:base(),shift:!!e.shift}).point;if(e.type==='text'){const a=base();return p.parsePoint(e.text,{base:a,direction:a&&d.pointer?{x:d.pointer.x-a.x,y:d.pointer.y-a.y}:null})?.point;}return null;}
-  const number=e=>e.type==='text'&&String(e.text).trim()!==''?(M.cadUnits?.parseAngle?M.cadUnits.parseAngle(e.text).degrees:Number(e.text)):NaN,length=e=>e.type==='text'?p.parseLength(e.text)?.mm:null;
+  const number=e=>e.type==='text'&&String(e.text).trim()!==''?(M.cadUnits?.parseCommandAngle?M.cadUnits.parseCommandAngle(e.text).degrees:Number(e.text)):NaN,length=e=>e.type==='text'?p.parseLength(e.text)?.mm:null;
   function arcFor(q){const a=current();if(!a||!q)return null;
    if(d.phase==='arcSecondEnd')return G().arc3(a,q,d.second);
    if(d.phase==='arcCenterEnd'){const g=G().arcCenter(a,d.center,q);return g&&p.clockwise?.()?{...g,sweep:g.sweep-360}:g;}

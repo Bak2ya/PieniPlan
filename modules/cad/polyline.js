@@ -376,6 +376,8 @@
  function canExplode(o){return is(o)&&(o.curveFit?.kind!=='spline'||get(o).edges.length>1);}
  function explode(o,uid){
   if(!canExplode(o)||o.readonly)throw Error('unsupported-geometry');
+  // Independent LINE/ARC pieces do not own the editable ribbon or corner joins.
+  if(o.vertices.some(v=>v.outgoing&&(v.outgoing.startWidth>0||v.outgoing.endWidth>0)))throw Error('explode-polyline-width-protected');
   const style=strokeAppearance(o);
   return get(o).edges.map(edge=>{
    const {type}=edge;

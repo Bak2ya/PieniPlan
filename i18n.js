@@ -729,7 +729,7 @@
       "cadPrecision.polarAngle": "Polar angle",
       "cadPrecision.once": "One point only",
       "cadPrecision.noSnap": "No matching snap. Pick a point on a suitable object.",
-      "cadPrecision.angleLocked": "Next point angle: {angle}°",
+      "cadPrecision.angleLocked": "Next point angle: {angle}",
       "cadPrecision.hint": "Shift + right-click: one point override. Hover a snap briefly to acquire a tracking point. Tab: distance / angle input; Shift + Tab: cycle snap candidates.",
 
       'workspace.appMenu': 'PieniPlan menu',
@@ -2703,7 +2703,7 @@
       "cadPrecision.polarAngle": "극좌표 추적 각도",
       "cadPrecision.once": "다음 한 점에만 적용",
       "cadPrecision.noSnap": "해당 스냅이 없습니다. 적합한 객체의 점을 지정하세요.",
-      "cadPrecision.angleLocked": "다음 점 각도: {angle}°",
+      "cadPrecision.angleLocked": "다음 점 각도: {angle}",
       "cadPrecision.hint": "Shift+우클릭: 한 점 스냅. 스냅점에 잠시 머물러 추적점을 획득합니다. Tab: 거리·각도 입력, Shift+Tab: 스냅 후보 순환.",
 
       'workspace.appMenu': 'PieniPlan 메뉴',

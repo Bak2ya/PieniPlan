@@ -6,7 +6,7 @@
   const show=()=>p.prompt('A',d.phase,d),key=e=>String(e.type==='keyword'?e.value:e.text||'').trim().toUpperCase();
   const base=()=>['centerEnd','centerAngle','centerChord'].includes(d.phase)?d.center:d.start||d.center;
   const point=e=>e.type==='point'?p.resolvePoint(e.point,{base:base(),shift:!!e.shift}).point:e.type==='text'?p.parsePoint(e.text,{base:base(),direction:base()&&d.pointer?{x:d.pointer.x-base().x,y:d.pointer.y-base().y}:null})?.point:null;
-  const number=e=>e.type==='text'&&String(e.text).trim()!==''?(M.cadUnits?.parseAngle?M.cadUnits.parseAngle(e.text).degrees:Number(e.text)):NaN;
+  const number=e=>e.type==='text'&&String(e.text).trim()!==''?(M.cadUnits?.parseCommandAngle?M.cadUnits.parseCommandAngle(e.text).degrees:Number(e.text)):NaN;
   function geometry(e){const q=point(e),n=number(e);
    if(d.phase==='end')return q&&G().arc3(d.start,q,d.through);
    if(d.phase==='centerEnd'){const g=q&&G().arcCenter(d.start,d.center,q);return g&&p.clockwise?.()?{...g,sweep:g.sweep-360}:g;}

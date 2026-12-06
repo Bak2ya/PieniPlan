@@ -154,7 +154,7 @@
   return [[73,mode],[44,factor]];
  }
  // A read-only source map for safe plain-editor changes; original format controls stay native.
- function mtextContentTokens(native) {
+ function mtextContentTokens(native,{columnBreaks=false}={}) {
   if(typeof native!=='string'||native.includes('%<')||native.includes('\0'))throw Error('unsupported-native-mtext-content');
   const tokens=[];let index=0,offset=0,depth=0;
   const add=(raw,text)=>{tokens.push({raw,text,start:offset,end:offset+text.length});offset+=text.length;index+=raw.length;};
@@ -163,7 +163,7 @@
    const symbol=rest.match(/^%%[dpc]/i);if(symbol){add(symbol[0],{d:'°',p:'±',c:'Ø'}[symbol[0][2].toLowerCase()]);continue;}
    if(first!=='\\'){const char=String.fromCodePoint(native.codePointAt(index));add(char,char);continue;}
    if(/^\\[\\{}]/.test(rest)){add(rest.slice(0,2),rest[1]);continue;}
-   if(rest.startsWith('\\P')){add(rest.slice(0,2),'\n');continue;}
+   if(rest.startsWith('\\P')||columnBreaks&&rest.startsWith('\\N')){add(rest.slice(0,2),'\n');continue;}
    if(rest.startsWith('\\~')){add(rest.slice(0,2),' ');continue;}
    const unicode=rest.match(/^\\U\+([0-9a-f]{4})/i);if(unicode){add(unicode[0],String.fromCharCode(parseInt(unicode[1],16)));continue;}
    const toggle=rest.match(/^\\[LlOoKk]/);if(toggle){add(toggle[0],'');continue;}

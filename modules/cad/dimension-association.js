@@ -434,15 +434,124 @@
         // Four distinct parameters determine the entire degree-at-most-three curve, including degree elevation.
         if(![0,1/3,2/3,1].every(t=>distance(sourceAt(witness.reversed?1-t:t),bezier.at(nextEdge,t))<1e-6))continue;
         next={...anchor,sourceId,edgeId:nextEdge.edgeId,topology:refs.topology(replacement)};
-        if(next.feature==='parameter'&&witness.reversed)next.value=1-anchor.value;
+        if(next.feature==='parameter'){
+          const oldReverse=anchor.direction?.[0]===edge.toVertexId;
+          next.value=Boolean(oldReverse)!==witness.reversed?1-anchor.value:anchor.value;
+          delete next.direction;
+        }
       }else{
-        if(!sameBoundarySupport(edge,nextEdge))continue;
-        const kind=anchor.feature==='parameter'?'nearest':anchor.feature;
-        next=refs.capture(point,{objectId:sourceId,edgeId:nextEdge.edgeId,kind},byId);
+        const orientation=finiteEdgeDirection(edge,nextEdge);
+        if(!orientation||(orientation<0)!==witness.reversed)continue;
+        next={kind:'geometry96',sourceId,edgeId:nextEdge.edgeId,feature:anchor.feature};
+        if(anchor.feature==='parameter'){
+          const oldReverse=anchor.direction?.[0]===edge.toVertexId;
+          next.value=Boolean(oldReverse)!==witness.reversed?1-anchor.value:anchor.value;
+          next.direction=[nextEdge.fromVertexId,nextEdge.toVertexId];
+        }else if(anchor.value!==undefined)next.value=anchor.value;
       }
       if(next&&distance(refs.resolve(next,byId)?.point,point)<1e-6)matches.push(next);
     }
     return matches.length===1?matches[0]:null;
+  }
+  function finiteEdgeDirection(before,edge){
+    if(before.type!==edge.type||!sameBoundarySupport(before,edge))return 0;
+    const point=(e,t)=>e.type==='cadLine'?
+      {x:e.a.x+(e.b.x-e.a.x)*t,y:e.a.y+(e.b.y-e.a.y)*t}:
+      root.geometryQuery.pointAt(e,e.startAngle+t*e.sweep);
+    if(distance(point(before,.5),point(edge,.5))>=1e-6)return 0;
+    const first=point(before,0),last=point(before,1),a=point(edge,0),b=point(edge,1);
+    const forward=distance(first,a)<1e-6&&distance(last,b)<1e-6;
+    const reverse=distance(first,b)<1e-6&&distance(last,a)<1e-6;
+    return forward===reverse?0:forward?1:-1;
+  }
+  // Vertex and edge IDs are local to an input polyline. Both incident edges
+  // distinguish repeated coordinates, including after reversal or ID collisions.
+  function joinedVertexFeature(anchor,original,edit,point,byId){
+    const P=root.cadPolyline;
+    if(!edit?.retypePointSource||byId(anchor.sourceId)||!P.is(original)||original.curveFit||
+       distance(resolve(anchor,()=>original)?.point,point)>=1e-6)return null;
+    const incident=(edges,id)=>edges.filter(e=>e.fromVertexId===id||e.toVertexId===id);
+    const previous=incident(P.get(original).edges,anchor.vertexId);
+    if(!previous.length)return null;
+    let match;
+    for(const sourceId of new Set(edit.ids)){
+      const poly=byId(sourceId);
+      if(!P.is(poly)||poly.curveFit)continue;
+      const edges=P.get(poly).edges;
+      for(const vertex of poly.vertices){
+        if(distance(vertex,point)>=1e-6)continue;
+        const next=incident(edges,vertex.id);
+        const matches=(old,edge)=>{
+          const dir=finiteEdgeDirection(old,edge);
+          const oldStarts=old.fromVertexId===anchor.vertexId,newStarts=edge.fromVertexId===vertex.id;
+          return dir!==0&&(dir>0?oldStarts===newStarts:oldStarts!==newStarts);
+        };
+        if(!next.some((edge,i)=>matches(previous[0],edge)&&
+           (previous.length===1||next.some((other,j)=>j!==i&&matches(previous[1],other)))))continue;
+        if(match)return null;
+        match={kind:'vertex',sourceId,vertexId:vertex.id};
+      }
+    }
+    return match;
+  }
+  // A primitive absorbed by a polyline keeps its own finite segment. Comparing
+  // the halfway point also distinguishes two arcs with the same endpoints.
+  function joinedPrimitiveFeature(before,poly,anchor,feature,endpoint){
+    if(poly.curveFit||!['cadLine','cadArc'].includes(before.type))return null;
+    const line=before.type==='cadLine',ends=line?['a','b']:['start','end'];
+    let match;
+    for(const edge of root.cadPolyline.get(poly).edges){
+      const directionSign=finiteEdgeDirection(before,edge);
+      if(!directionSign)continue;
+      if(match)return null;
+      const base={kind:'geometry96',sourceId:poly.id,edgeId:edge.edgeId};
+      if(endpoint){
+        const oldEnd=anchor.kind==='point'?ends.indexOf(feature):anchor.value;
+        const value=directionSign>0?oldEnd:1-oldEnd,direction=[edge.fromVertexId,edge.toVertexId];
+        match=anchor.kind==='point'?{kind:'vertex',sourceId:poly.id,vertexId:direction[value]}:
+          {...base,feature:'parameter',value,direction};
+      }else match={...base,feature};
+    }
+    return match;
+  }
+  // Rebind only the same named feature on a known result of the edit. A joined
+  // seam is no longer an endpoint, even though it lies on the resulting curve.
+  function survivingBoundaryFeature(owner,slot,anchor,original,edit,byId){
+    if(!original||anchor.edgeId||anchor.topology||!edit||
+       !(edit.breakSource||edit.retypePointSource&&!byId(anchor.sourceId)))return null;
+    const before=boundaryPointEdge(original);
+    if(!before)return null;
+    const legacy=anchor.kind==='point',parameter=anchor.kind==='geometry96'&&anchor.feature==='parameter';
+    const feature=legacy?anchor.key:anchor.kind==='geometry96'?anchor.feature:null;
+    const endpoint=['a','b','start','end'].includes(feature)||parameter&&(anchor.value===0||anchor.value===1);
+    if(!endpoint&&(edit.breakSource||!['center','midpoint'].includes(feature)))return null;
+    const point=resolve(anchor,()=>original)?.point;
+    if(!point||distance(point,owner[slot])>=1e-6)return null;
+    let match;
+    for(const sourceId of new Set(edit.ids)){
+      const output=byId(sourceId);
+      if(edit.retypePointSource&&root.cadPolyline.is(output)){
+        const candidate=joinedPrimitiveFeature(before,output,anchor,feature,endpoint);
+        if(candidate&&distance(resolve(candidate,byId)?.point,point)<1e-6){
+          if(match)return null;
+          match=candidate;
+        }
+        continue;
+      }
+      const edge=boundaryPointEdge(output);
+      if(!edge||!(sameBoundarySupport(before,edge)||root.cadJoin?.sameCircularEllipseSupport?.(before,edge)))continue;
+      if(endpoint&&(edge.type==='cadCircle'||root.cadEllipse.is(edge)&&root.cadEllipse.full(edge)))continue;
+      const ends=edge.type==='cadLine'?['a','b']:['start','end'];
+      const values=endpoint?(legacy?ends:[0,1]):[feature];
+      for(const value of values){
+        const candidate=legacy?{kind:'point',sourceId,key:value}:
+          {...anchor,sourceId,...(parameter?{value}:{})};
+        if(distance(resolve(candidate,byId)?.point,point)>=1e-6)continue;
+        if(match)return null;
+        match=candidate;
+      }
+    }
+    return match;
   }
   function retainBoundaryPoints(owner, touched, fragments, byId) {
     if(!fragments)return owner;
@@ -451,6 +560,40 @@
     for(const [slot,anchor] of Object.entries(owner.association.anchors)){
       const edit=fragments.get(anchor.sourceId);
       const original=touched.get(anchor.sourceId)?.before;
+      if((slot==='jogged'||slot==='radial'&&anchor.arcExtent&&owner.radialOptions99?.sourceArc)&&edit?.retypePointSource&&original&&
+         owner.association.version===2&&witnessMatches(owner,slot,resolve(anchor,()=>original))){
+        const before=boundaryPointEdge(original,anchor.edgeId);
+        if(before?.type!=='cadArc')continue;
+        const matches=[];
+        for(const sourceId of new Set(edit.ids)){
+          const replacement=byId(sourceId);
+          if(!root.cadPolyline.is(replacement)||replacement.curveFit)continue;
+          const edges=root.cadPolyline.get(replacement).edges;
+          const draft=edit.fittedJoinDrafts?.get(sourceId);
+          const lineage=draft&&anchor.edgeId&&root.cadJoin.fittedJoinWitness(draft,anchor.sourceId,anchor.edgeId);
+          const candidates=lineage?[edges[lineage.index]]:edges;
+          for(const edge of candidates){
+            if(!edge||!finiteEdgeDirection(before,edge))continue;
+            const next=slot==='jogged'?{kind:'jogged98',sourceId,edgeId:edge.edgeId}:
+              {kind:'radial',sourceId,edgeId:edge.edgeId,arcExtent:true,direction:[edge.fromVertexId,edge.toVertexId]};
+            if(resolve(next,byId))matches.push(next);
+          }
+        }
+        if(matches.length===1){
+          if(updated===owner)updated=clone(owner);
+          updated.association.anchors[slot]=matches[0];
+        }
+        continue;
+      }
+      const surviving=anchor.kind==='vertex'?joinedVertexFeature(anchor,original,edit,owner[slot],byId):
+        survivingBoundaryFeature(owner,slot,anchor,original,edit,byId);
+      if(surviving){
+        if(surviving.sourceId!==anchor.sourceId||surviving.key!==anchor.key||surviving.value!==anchor.value){
+          if(updated===owner)updated=clone(owner);
+          updated.association.anchors[slot]=surviving;
+        }
+        continue;
+      }
       const circularJoin=(a,b)=>edit?.retypePointSource&&root.cadJoin?.sameCircularEllipseSupport?.(a,b);
       if(anchor.kind==='point'&&anchor.key==='center'&&edit?.retypePointSource){
         const matches=edit.ids.filter(id=>circularJoin(original,byId(id)));
@@ -463,12 +606,17 @@
         continue;
       }
       if(anchor.kind!=='geometry96')continue;
-      if(anchor.topology&&original?.curveFit&&edit?.fittedJoinDrafts&&witnessMatches(owner,slot,refs.resolve(anchor,()=>original))){
-        const match=joinedFittedPoint(original,anchor,owner[slot],edit,byId);
-        if(!match){released.push(slot);continue;}
-        if(updated===owner)updated=clone(owner);
-        updated.association.anchors[slot]=match;
-        continue;
+      if(anchor.edgeId&&edit?.fittedJoinDrafts&&witnessMatches(owner,slot,refs.resolve(anchor,()=>original))){
+        // Some PEDIT paths supply a result without an ordered span map. Keep
+        // the existing geometric checks for those paths.
+        const mapped=[...edit.fittedJoinDrafts.values()].some(draft=>root.cadJoin.fittedJoinWitness(draft,anchor.sourceId,anchor.edgeId));
+        if(mapped||anchor.topology){
+          const match=joinedFittedPoint(original,anchor,owner[slot],edit,byId);
+          if(!match){released.push(slot);continue;}
+          if(updated===owner)updated=clone(owner);
+          updated.association.anchors[slot]=match;
+          continue;
+        }
       }
       if(edit?.reverseFitted&&anchor.topology&&witnessMatches(owner,slot,refs.resolve(anchor,()=>original))){
         const match=reversedFittedPoint(original,byId(anchor.sourceId),anchor,owner[slot],byId);
@@ -642,7 +790,7 @@
         result.push({ before: o, after, index: positions.get(o.id) });
       }
     }
-    return root.cadAngularAssociation?root.cadAngularAssociation.augment(objects,result,{defer}):result;
+    return root.cadAngularAssociation?root.cadAngularAssociation.augment(objects,result,{defer,boundaryFragments}):result;
   }
   function refreshDefinition(before,after){
     if(!after.some(o=>o.type==='cadDimension'&&o.association))return after;
@@ -742,19 +890,19 @@
         if(b.some(p=>![72,331,73,91,301,40,10,20,30,332,74,92,302,75].includes(p[0]))||new Set(b.map(p=>p[0])).size!==b.length)throw Error('unmodeled-native-dimension-reference-data');
         const marker=numeric(b,91,0),subedge=active&&!arc&&!radial&&!angular&&marker>0;
         if(numeric(b,73,0)!==(arc||radial||angular||subedge?2:0)||[74,92,75].some(c=>numeric(b,c,0)!==0)||
-           (angular||subedge?!Number.isSafeInteger(marker)||marker<0:marker!==0)||!['','0'].includes(key(one(b,301,'')))||!['','0'].includes(key(one(b,302,'')))||!['','0'].includes(key(one(b,332,''))))throw Error('unsupported-native-dimension-subentity');
+           (angular||subedge||radial?!Number.isSafeInteger(marker)||marker<0:marker!==0)||!['','0'].includes(key(one(b,301,'')))||!['','0'].includes(key(one(b,302,'')))||!['','0'].includes(key(one(b,332,''))))throw Error('unsupported-native-dimension-subentity');
         if(!active&&(type!==0||!['','0'].includes(key(one(b,331,'')))))throw Error('unmodeled-inactive-native-dimension-reference');
-        if(active&&(!(angular?type===angularSnapTypes[n]:arc?type===arcSnapTypes[n]:subedge?[1,2,3,5,10,13].includes(type):[1,2,3,4,5,7,10].includes(type))||!hex(one(b,331))||key(one(b,331))==='0'))throw Error('unsupported-native-dimension-reference');
+        if(active&&(!(angular?[1,13].includes(type):arc?type===arcSnapTypes[n]:subedge?[1,2,3,5,10,13].includes(type):[1,2,3,4,5,7,10].includes(type))||!hex(one(b,331))||key(one(b,331))==='0'))throw Error('unsupported-native-dimension-reference');
         const point={x:numeric(b,10),y:numeric(b,20)};
         const z=numeric(b,30,0),parameter=numeric(b,40,arc||angular||type===10?undefined:0);
         if(subedge?z!==0&&z!==unsetReferenceZ:z!==((angular||arc&&n<2)?unsetReferenceZ:0))throw Error('nonplanar-native-dimension-reference');
         if((arc||angular)&&(point.x!==0||point.y!==0))throw Error('unsupported-native-curve-reference-point');
-        if(angular&&parameter!==n%2)throw Error('unsupported-native-angular-parameter');
+        if(angular&&parameter!==(type===13?0:1))throw Error('unsupported-native-angular-parameter');
         // Radial native records have one active center subentity in bit 2.
         if(radial&&(type!==3||point.x!==0||point.y!==0||parameter!==0))throw Error('unsupported-native-radial-reference');
         return {active,type,handle:key(one(b,331,'')),point,parameter,marker,subedge,raw:[body[start],...b]};
       });
-      if(angular&&[0,2].some(i=>blocks[i].handle!==blocks[i+1].handle||blocks[i].marker!==blocks[i+1].marker))
+      if(angular&&[0,2].some(i=>blocks[i].handle!==blocks[i+1].handle||blocks[i].marker!==blocks[i+1].marker||blocks[i].parameter===blocks[i+1].parameter))
         throw Error('mismatched-native-angular-endpoint-pair');
       return {blocks,radial,arc,angular};
     }
@@ -800,6 +948,51 @@
         }
       }
       return value;
+    }
+    function rebaseUnitRecords(provenance,records,scopes){
+      validateProvenance(provenance,records);
+      const byHandle=new Map();
+      const lookup=index(records),converted=new Map(),links=new Map();
+      const fail=()=>{throw Error('dxf-unit-conversion-native-dimension-association');};
+      for(const scope of scopes){
+        const byId=new Map(scope.objects.map(object=>[object.id,object]));
+        for(const object of scope.objects){
+          const raw=object.dxf?.raw||object.rawGroups||[],handle=key(get(raw,5));
+          if(handle)byHandle.set(handle,byHandle.has(handle)?null:{object,scope,byId});
+        }
+      }
+      const nativeObject=(handle,scope)=>{
+        const entry=byHandle.get(handle),object=entry?.object,raw=object?.dxf?.raw;
+        if(!raw||object.dxf.ownerId&&object.dxf.ownerId!==object.id||
+           scope&&entry.scope!==scope||!entry.scope.owner||owner(raw)!==key(entry.scope.owner)||
+           Number(get(raw,67,0))!==0)fail();
+        return entry;
+      };
+      for(const tuple of provenance.managed){
+        const [dimension,dictionary,association]=tuple.map(key);
+        const ownedRecords=owned(lookup,dimension,dictionary,association);
+        const {dict,record,at}=ownedRecords,{object:entity,scope,byId}=nativeObject(dimension);
+        const prefix=record.slice(0,at);
+        const kind=entity.kind==='arcLength'?'ARC_DIMENSION':entity.kind==='joggedRadius'?'LARGE_RADIAL_DIMENSION':'DIMENSION';
+        if(get(entity.dxf.raw,0)!==kind||extension(entity.dxf.raw)!==dictionary||
+           prefix.map(([code])=>code).join(',')!=='0,5,102,330,102,330'||
+           prefix[2][1]!=='{ACAD_REACTORS'||key(prefix[3][1])!==dimension||prefix[4][1]!=='}'||
+           dict.map(([code])=>code).slice(0,7).join(',')!=='0,5,330,100,280,281,3'||
+           dict.length!==8||get(dict,100)!=='AcDbDictionary')fail();
+        const original=packet(record,at),refs=references(entity,id=>byId.get(id));
+        if(!sameNativeSlots(original,refs,handle=>nativeObject(handle,scope).object)||
+           !sameOriginalBinding(entity,entity))fail();
+        const handles=new Set([dimension,...original.blocks.filter(ref=>ref.active).map(ref=>ref.handle)]);
+        for(const handle of handles){
+          if(!links.has(handle))links.set(handle,{reactors:new Set(),definition:scope.definition});
+          links.get(handle).reactors.add(association);
+        }
+        links.get(dimension).dictionary=dictionary;
+        converted.set(dictionary,dict);
+        converted.set(association,record.map(([code,value],i)=>
+          i>at&&(code===10||code===20)?[code,scope.scale(value)]:[code,value]));
+      }
+      return {records:converted,links};
     }
     function anchor(source,type,p,byId,parameter){
       if(!source||source.readonly||source.floorId||source.planRole||!['cadLine','cadArc','cadCircle','cadEllipse','cadPoint','cadInsert'].includes(source.type))return null;
@@ -875,16 +1068,23 @@
       if(!captured)return null;
       return {source,type,marker,parameter,point:{x:0,y:0},z:type===1||type===13?unsetReferenceZ:0};
     }
-    function radialOwner(o,source){
-      if(!['cadCircle','cadArc'].includes(source?.type))return null;
+    function radialOwner(o,source,marker=0,reading=false){
+      const edge=marker&&linearSubedges(source)[marker-1];
+      if(marker?edge?.type!=='cadArc':!['cadCircle','cadArc'].includes(source?.type))return null;
       const slot=radialSlot(o);
       const module=slot==='jogged'?root.cadJoggedRadius:root.cadRadialPlacement;
-      const match=module?.source(source);
-      const anchor=match&&module.anchor(source);
+      const match=module?.source(source,null,edge?.edgeId);
+      const anchor=match&&(edge?{kind:slot==='jogged'?'jogged98':'radial',sourceId:source.id,edgeId:edge.edgeId,
+        ...(slot==='radial'?{arcExtent:true,direction:[edge.fromVertexId,edge.toVertexId]}:{})}:module.anchor(source));
       if(!anchor)return null;
       const ownedSpan=slot==='jogged'?o.sourceArc:o.radialOptions99?.sourceArc;
-      const candidate=slot==='radial'&&match.sourceArc&&!ownedSpan?
+      let candidate=slot==='radial'&&match.sourceArc&&!ownedSpan?
         {...o,radialOptions99:{...o.radialOptions99,version:1,sourceArc:match.sourceArc}}:o;
+      // LARGE_RADIAL_DIMENSION stores extension angles counterclockwise even
+      // when the polyline describes the same finite circular edge clockwise.
+      if(reading&&marker&&slot==='jogged'&&ownedSpan&&match.sourceArc&&
+         finiteEdgeDirection({type:'cadArc',center:o.center,radius:o.radius,...ownedSpan},edge)===-1)
+        candidate={...o,sourceArc:{...match.sourceArc}};
       if(Boolean(ownedSpan)&&!match.sourceArc||!witnessMatches(candidate,slot,match))return null;
       return {candidate,anchor};
     }
@@ -972,6 +1172,7 @@
         const block=blocks[2*i],source=witness(block.handle),edges=lineSources(source);
         const index=block.marker-(source?.type==='cadLine'?0:1),edge=edges[index];
         if(!sameLine(edge,points[i]))return null;
+        if(block.parameter===1&&distance(edge.b,points[i][0])>=1e-6)return null;
         const ray=i===0?o.ray1:o.ray2;
         const end=distance(edge.a,ray)<1e-6?0:distance(edge.b,ray)<1e-6?1:null;
         const ref=S.capture(source,edge.edgeId||null);
@@ -995,7 +1196,14 @@
         const line=edges[index];
         if(line?.type!=='cadLine')return null;
         const marker=source.type==='cadLine'?0:index+1;
-        for(const n of [0,1])result.push({source,line,marker,type:angularSnapTypes[2*i+n],point:{x:0,y:0},parameter:n,z:unsetReferenceZ});
+        // A native two-line angle takes its first non-vertex definition point as the ray.
+        // Order its two definition points and the corresponding endpoint snaps together.
+        const v=value.vertex;
+        const sameRay=(line.a.x-v.x)*(line.b.x-v.x)+(line.a.y-v.y)*(line.b.y-v.y)>0;
+        const reverse=sameRay&&(i===0?a.end1:a.end2)===1&&distance(line.a,v)>1e-7;
+        const definition=reverse?{a:line.b,b:line.a}:line;
+        for(const n of reverse?[1,0]:[0,1])
+          result.push({source,line:definition,marker,type:angularSnapTypes[n],point:{x:0,y:0},parameter:n,z:unsetReferenceZ});
       }
       return result;
     }
@@ -1003,10 +1211,14 @@
       if(o.type!=='cadDimension'||o.association?.status==='detached'||!o.association)return null;
       const slot=radialSlot(o);
       if(slot){
-        const a=o.association.anchors[slot],source=a&&byId(a.sourceId),match=radialOwner(o,source);
+        const a=o.association.anchors[slot],source=a&&byId(a.sourceId);
+        const marker=a?.edgeId?linearSubedges(source).findIndex(e=>e.edgeId===a.edgeId)+1:0;
+        if(a?.edgeId&&!marker)return null;
+        const match=radialOwner(o,source,marker);
         if(!match||match.candidate!==o||Object.keys(a).length!==Object.keys(match.anchor).length||
-            Object.entries(match.anchor).some(([key,value])=>a[key]!==value))return null;
-        return [{source,type:3,point:{x:0,y:0},parameter:0}];
+            Object.entries(match.anchor).some(([key,value])=>key==='direction'?
+              !Array.isArray(a.direction)||!value.every(id=>a.direction.includes(id)):a[key]!==value))return null;
+        return [{source,type:3,marker,point:{x:0,y:0},parameter:0}];
       }
       if(o.kind==='arcLength'){
         const a=o.association.anchors.arc;
@@ -1079,7 +1291,7 @@
               return source;
             };
             if(radial){
-              const decoded=radialOwner(o,witness(blocks[0].handle));
+              const decoded=radialOwner(o,witness(blocks[0].handle),blocks[0].marker,true);
               if(!decoded)throw Error('stale-native-radial-witness');
               candidate=decoded.candidate;anchors[slot]=decoded.anchor;
             }else if(arc){
@@ -1133,9 +1345,17 @@
       const stored=originalModel(original);
       return Boolean(stored?.association&&sameBinding(stored,after));
     }
-    function sameNativeSlots(original,refs,sourceFor){
+    function sameNativeSlots(original,refs,sourceFor,{rewriteMarkers=false}={}){
+      function matchesMarker(block,ref){
+        if(block.marker===(ref.marker||0))return true;
+        if(!rewriteMarkers||!original.angular||!ref.line?.edgeId||block.marker<1||ref.marker<1)return false;
+        const saved=originalModel(ref.source);
+        if(!saved||!root.cadPolyline.is(saved))return false;
+        const previous=saved.vertices?.[block.marker-1]?.outgoing;
+        return previous?.id===ref.line.edgeId&&!previous.bulge;
+      }
       return refs&&original.blocks.length>=refs.length&&original.blocks.every((ref,i)=>
-        ref.active===Boolean(refs[i])&&(!ref.active||ref.type===refs[i].type&&ref.marker===(refs[i].marker||0)&&sourceFor(ref.handle)===refs[i].source));
+        ref.active===Boolean(refs[i])&&(!ref.active||ref.type===refs[i].type&&sourceFor(ref.handle)===refs[i].source&&matchesMarker(ref,refs[i])));
     }
     function breaksBinding(changes,protection,byId){
       if(!protection)return false;
@@ -1285,7 +1505,7 @@
         if(protects(h)){
           if(!o)throw Error('native-dimension-deleted-owner-has-foreign-dictionary');
           const original=packet(q.record,q.at);
-          if(!sameNativeSlots(original,refs,handle=>originals.get(handle))||!sameOriginalBinding(o,o)){
+          if(!sameNativeSlots(original,refs,handle=>originals.get(handle),{rewriteMarkers:true})||!sameOriginalBinding(o,o)){
             const witnesses=original.blocks.filter(ref=>ref.active).map(ref=>originals.get(ref.handle));
             if(witnesses.some(source=>!source))throw Error('native-dimension-deleted-source-has-foreign-reference');
             if(witnesses.some(source=>!unchangedWitness(source)))throw Error('native-dimension-reference-protected');
@@ -1461,7 +1681,7 @@
           return Boolean(sameNativeSlots(managed.packet,references(o,lookup),handle=>{
             const owner=ownerCounts.get(handle)===1?lookup(ownerIds.get(handle)):null;
             return owner&&(!owner.dxf?.ownerId||owner.dxf.ownerId===owner.id)&&key(get(owner.dxf?.raw||[],5))===handle?owner:null;
-          }));
+          },{rewriteMarkers:true}));
         },
         plan(changes){return register(changes.filter(c=>eligible(c.before)).map(c=>byId.get(c.before.id)));},
         reassociate(original,updated){
@@ -1547,7 +1767,7 @@
           disposablePacketHeader({record,at},h);
       }catch{return false;}
     }
-    return Object.freeze({capability:nativeCapability,nearestCapability,radialCapability,arcCapability,angularCapability,subedgeCapability,blockCapability,blockSourcesRequired,arcParameters,partialDxfReference,read,write,writeScopes,references,sameBinding,sameOriginalBinding,breaksBinding,breaksBlockScope,breaksOpaqueArcWitness,gripBreaksBinding,validateProvenance,inactiveDetachment,applyInactiveDetachment,releasesGroup,projectProvenance,readScopes,originalBlockObject,planBlockDimensionRemoval});
+    return Object.freeze({capability:nativeCapability,nearestCapability,radialCapability,arcCapability,angularCapability,subedgeCapability,blockCapability,blockSourcesRequired,arcParameters,partialDxfReference,read,write,writeScopes,references,sameBinding,sameOriginalBinding,breaksBinding,breaksBlockScope,breaksOpaqueArcWitness,gripBreaksBinding,validateProvenance,rebaseUnitRecords,inactiveDetachment,applyInactiveDetachment,releasesGroup,projectProvenance,readScopes,originalBlockObject,planBlockDimensionRemoval});
   })();
   root.cadDimensionAssociation = Object.freeze({ capability, pointCapability, pointSourcesRequired, validate, capture, resolve, regenerate, augment, retainArcGrip, scaledArcDependents, ellipseQuadrantDependents, detached, restoreCopied, dependencies, sourceIds, refreshDefinition, associationInScope, nativeDxf });
 })();

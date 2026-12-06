@@ -1,3 +1,59 @@
+## v0.101.0 · Build130
+
+- Preserve editable polyline widths when JOIN or EXPLODE cannot retain them.
+- Show detached dimension references and offer reassociation in Properties.
+- Resolve named block conflicts with explicit keep, independent copy and guarded replacement.
+
+## v0.100.0 · Build129
+
+- Keep the original angle witness through supported straight-edge splits and joins.
+- Preserve nested dictionary links in selection exports and block destructive edits through cross-record references.
+- Explode a single unweighted arc span into an exact elliptical arc under affine placement. Refuse incomplete native array expansion.
+
+## v0.99.0 · Build128
+
+- Carry associative dimension points and angular rays across supported polyline JOIN operations, including reversed edges and tapered segments.
+- Keep hatch boundaries linked when the edited pieces reconstruct the same closed loop.
+
+## v0.98.0 · Build127
+
+- Preserve supported unassociated native dimensions and their saved pictures in block definitions when exchanging drawing units.
+- Keep rotated dimension text gaps stable at exact boundaries. Prevent JOIN from absorbing distinct large ellipses.
+- Support the maximum validated block depth consistently in preview, editing and explosion.
+
+## v0.97.0 · Build126
+
+- Preserve supported native DXF dimensions and their associations inside block definitions across drawing unit changes.
+- Cover linked aligned, rotated, angular, radial, diameter and supported arc length dimensions.
+
+## v0.96.0 · Build125
+
+- Preserve supported DXF complex linetypes, MTEXT columns, HATCH patterns and gradients, and SPLINE geometry across drawing units.
+- Preserve supported native dimensions and association records when converting DXF units, including edited linear and arc length associations.
+- Retain supported paper sizes and references while converting model geometry.
+
+## v0.95.0 · Build124
+
+- Preserve supported standard R2018 DXF resources and entities on all paper layouts.
+- Convert model viewport and named view geometry, model print windows and saved UCS coordinates with drawing units while keeping the supported paper layout sizes and native object references.
+
+## v0.94.0 · Build123
+
+- Preserve supported native DXF blocks, nested inserts and rectangular arrays when changing drawing units.
+- Convert native attribute, TEXT and MTEXT coordinates and absolute text sizes while preserving supported formatting and source handles.
+
+## v0.93.0 · Build122
+
+- Add ANGBASE and ANGDIR controls for CAD angles and numeric command input.
+- Add an undoable INSUNITS drawing setting, independent of insertion defaults and plot scale.
+- Preserve world dimensions when exporting supported native DXF geometry and drawing resources in different units.
+
+## v0.92.0 · Build121
+
+- Add per-drawing AUNITS and AUPREC for CAD command input, properties and angle display.
+- Use the same sheet, title block and plot scale for CAD preview and vector PDF.
+- Preserve native hatch pattern spacing and phase in rotated plots, including title blocks.
+
 ## v0.91.0 · Build120
 
 - Add a CAD model Extents range for Plot and preserve the printable geometry of rotated Display views in vector output.

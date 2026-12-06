@@ -64,5 +64,24 @@
  function chunks(s){const out=[];let text='',bytes=0;for(const c of s){const size=byteLength(c);if(bytes+size>200){out.push(text);text='';bytes=0;}text+=c;bytes+=size;}if(text)out.push(text);return out;}
  function dxfData(o,f,body){const data=JSON.stringify({version:o.curveFit.knots?2:1,unitFactor:f,closed:o.closed,vertices:o.vertices,curveFit:o.curveFit,...(o.curveFit.knots&&typeof o.linetypeGeneration==='boolean'?{linetypeGeneration:o.linetypeGeneration}:{}),fingerprint:fingerprint(body,!!o.curveFit.knots)});if(data.length>500000)throw Error('fit-dxf-frame-budget');return[[1001,'PIENIPLAN_FIT'],...chunks(data).map(s=>[1000,s])];}
  function fromDxf(raw,f,external=null){const i=raw.findIndex(p=>p[0]===1001&&p[1]==='PIENIPLAN_FIT');if(i<0&&!external)return null;let data=external||'';if(!external)for(let j=i+1;j<raw.length&&raw[j][0]===1000;j++)data+=raw[j][1];try{const q=JSON.parse(data);if(![1,2].includes(q.version)||q.unitFactor!==f||q.fingerprint!==fingerprint(raw,q.version===2)||!Array.isArray(q.vertices))return null;return{closed:q.closed,vertices:q.vertices,curveFit:q.curveFit,...(typeof q.linetypeGeneration==='boolean'?{linetypeGeneration:q.linetypeGeneration}:{})};}catch{return null;}}
- root.cadPolylineFit=Object.freeze({capability:'cad.polyline.fit.v1',knotsCapability:'cad.polyline.knots.v1',requiresKnots:objects=>objects.some(o=>has(o)&&!!o.curveFit.knots||o.type==='cadHatch'&&(o.boundaryCurves||[]).some(q=>has(q)&&!!q.curveFit.knots)),has,validate,derive,set,permanentArcs,transferArcBoundaryDraft,arcBoundaryIndices,explicitSpline,extendFrame,dxfData,fromDxf,chunks,byteLength});
+ function reframeDxf(raw,converted,original,factor,ownerScale,external=null){
+  const stored=fromDxf(raw,original,external),fail=()=>{throw Error('dxf-unit-conversion-spline-metadata');};
+  if(!stored?.curveFit?.knots||!(Number.isFinite(ownerScale)&&ownerScale>0))fail();
+  const coordinates=code=>raw.filter(([key])=>key===code).map(([,value])=>Number(value));
+  const xs=coordinates(10),ys=coordinates(20),knots=coordinates(40),[degree]=coordinates(71),[flags]=coordinates(70);
+  const close=(a,b)=>Number.isFinite(a)&&Number.isFinite(b)&&Math.abs(a-b)<=64*Number.EPSILON*Math.max(1,Math.abs(a),Math.abs(b));
+  if(stored.vertices.length!==xs.length||xs.length!==ys.length||stored.closed!==Boolean(flags&1)||
+     stored.curveFit.degree!==degree||stored.curveFit.knots.length!==knots.length||
+     stored.curveFit.knots.some((n,i)=>n!==knots[i])||
+     stored.vertices.some(({x,y},i)=>!close(xs[i]*original,x)||!close(ys[i]*original,y)))fail();
+  let spline={...stored,id:raw.find(([code])=>code===5)?.[1],type:'cadPolyline'};
+  root.cadPolyline.validate(spline);
+  if(ownerScale!==1){
+   spline=root.cadBlocks.transformLeaf(spline,root.cadBlocks.matrix({x:0,y:0},0,ownerScale));
+   root.cadPolyline.validate(spline);
+  }
+  root.cadPolyline.get(spline);
+  return dxfData(spline,factor,converted);
+ }
+ root.cadPolylineFit=Object.freeze({capability:'cad.polyline.fit.v1',knotsCapability:'cad.polyline.knots.v1',requiresKnots:objects=>objects.some(o=>has(o)&&!!o.curveFit.knots||o.type==='cadHatch'&&(o.boundaryCurves||[]).some(q=>has(q)&&!!q.curveFit.knots)),has,validate,derive,set,permanentArcs,transferArcBoundaryDraft,arcBoundaryIndices,explicitSpline,extendFrame,dxfData,fromDxf,reframeDxf,chunks,byteLength});
 })();

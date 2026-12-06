@@ -1253,9 +1253,14 @@ M.cadFeatureMap=Object.freeze([
   "label": "단위·축척",
   "implementation": "부분 구현",
   "commands": [
+   "INSUNITS",
    "INSUNITSDEFSOURCE",
    "INSUNITSDEFTARGET",
-   "LUPREC"
+   "LUPREC",
+   "AUPREC",
+   "AUNITS",
+   "ANGBASE",
+   "ANGDIR"
   ],
   "surface": "기존 그룹 메뉴 / 명령 옵션 / 캔버스 조작",
   "kind": "command"

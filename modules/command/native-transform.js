@@ -22,9 +22,9 @@
       const pointBase=()=>draft.phase==='displacement'?commandOrigin():draft.phase==='arrayCellCorner'?draft.cellFirst:draft.phase==='polarAnchor'?draft.center:draft.phase==='pathAnchor'?draft.arrayPath.start:draft.phase==='newLength1'?null:draft.phase==='newLength2'?draft.newLengthStart:(draft.phase==='referenceEnd'?draft.refPoint:null)||draft.base||draft.p1||draft.rectStart||null;
       const resolved=e=>{const base=pointBase();if(e.type==='point'){if(id==='S'&&['select','window1','window2'].includes(draft.phase))return e.point;return port.resolve(e.point,base);}if(e.type==='text'){if(['RO','SC'].includes(id)&&draft.phase==='reference'&&String(e.text).trim()==='@'&&draft.base)return{...draft.base};const q=port.parsePoint(e.text,{base,direction:base&&draft.lastPoint?{x:draft.lastPoint.x-base.x,y:draft.lastPoint.y-base.y}:null});return q?.ok?q.point:null;}return null;};
       function ensureSelection(){if(!draft.ids.size)return false;draft.phase=firstPhase(id);port.select(draft.ids);prompt();if(['arrayType','columns'].includes(draft.phase))port.focus();return true;}
-      function planForPoint(p){if(!p)return null;if(id==='M'||id==='CO'){if(!draft.base)return null;return matrixPlan(root.cadTransformOperations.translate(p.x-draft.base.x,p.y-draft.base.y),{copy:id==='CO'});}if(id==='RO'){if(!draft.base)return null;const a=Math.atan2(p.y-draft.base.y,p.x-draft.base.x)*180/Math.PI;return matrixPlan(root.cadTransformOperations.rotate(draft.base,a-(draft.reference??port.axisAngle?.()??0)),{copy:draft.copy});}if(id==='MI'){if(!draft.p1)return null;const m=root.cadTransformOperations.mirror(draft.p1,p);return m?matrixPlan(m,{copy:true}):null;}if(id==='S'){if(!draft.base)return null;return port.planStretch(draft.stretch,{x:p.x-draft.base.x,y:p.y-draft.base.y});}return null;}
-      const angleNumber=e=>e.type==='text'?(root.cadUnits?.parseAngle?root.cadUnits.parseAngle(e.text).degrees:inputNumber(e)):NaN,absoluteAngle=n=>port.angleToWorld?.(n)??((port.axisAngle?.()??0)+n*(port.angleSign?.()??1));
-      function rotationPlan(e){if(e.type==='text'&&!/[,@<#*]/.test(e.text)){const n=angleNumber(e);if(!Number.isFinite(n))return null;const delta=draft.reference===null?n*(port.angleSign?.()??1):absoluteAngle(n)-draft.reference;return matrixPlan(root.cadTransformOperations.rotate(draft.base,delta),{copy:draft.copy});}return planForPoint(resolved(e));}
+      function planForPoint(p){if(!p)return null;if(id==='M'||id==='CO'){if(!draft.base)return null;return matrixPlan(root.cadTransformOperations.translate(p.x-draft.base.x,p.y-draft.base.y),{copy:id==='CO'});}if(id==='RO'){if(!draft.base)return null;const a=Math.atan2(p.y-draft.base.y,p.x-draft.base.x)*180/Math.PI;return matrixPlan(root.cadTransformOperations.rotate(draft.base,a-(draft.reference??port.zeroAngle?.()??port.axisAngle?.()??0)),{copy:draft.copy});}if(id==='MI'){if(!draft.p1)return null;const m=root.cadTransformOperations.mirror(draft.p1,p);return m?matrixPlan(m,{copy:true}):null;}if(id==='S'){if(!draft.base)return null;return port.planStretch(draft.stretch,{x:p.x-draft.base.x,y:p.y-draft.base.y});}return null;}
+      const angleNumber=(e,direction=false)=>e.type==='text'?(root.cadUnits?.parseCommandDirection?(direction?root.cadUnits.parseCommandDirection(e.text):root.cadUnits.parseCommandRotation(e.text)).degrees:inputNumber(e)):NaN,absoluteAngle=n=>port.angleToWorld?.(n)??((port.axisAngle?.()??0)+n*(port.angleSign?.()??1));
+      function rotationPlan(e){if(e.type==='text'&&!/[,@<#*]/.test(e.text)){const n=angleNumber(e,draft.reference!==null);if(!Number.isFinite(n))return null;const delta=draft.reference===null?n*(port.angleSign?.()??1):absoluteAngle(n)-draft.reference;return matrixPlan(root.cadTransformOperations.rotate(draft.base,delta),{copy:draft.copy});}return planForPoint(resolved(e));}
       function scaleInputPlan(e){const coordinate=e.type==='point'||e.type==='text'&&/[,@<#*]/.test(e.text),n=e.type==='text'&&!coordinate?(draft.reference?port.parseLength(e.text)?.mm:inputNumber(e)):null;return scalePlan(coordinate?resolved(e):null,n);}
       const arrayCount=(n,min=1)=>Number.isSafeInteger(n)&&n>=min&&n<=100000;
       const arraySpacing=e=>{if(e.type!=='text')return NaN;const q=port.parseLength?.(e.text);return port.parseLength?q?.ok?q.mm:NaN:inputNumber(e);};
@@ -47,7 +47,7 @@
         const params={center:draft.center,items:draft.items,...angularInput,...(draft.polarAnchor?{anchor:draft.polarAnchor}:{})};
         return editable(port.planPolarArray(draft.ids,params),{type:'polar',handedness:port.angleSign?.()??1,...params});
       }
-      const polarDefault=()=>draft.phase==='polarStep'?360/draft.items:360;
+      const polarDefault=()=>{const magnitude=draft.phase==='polarStep'?360/draft.items:360;return root.cadUnits?.toDrawingAngle?.(magnitude)??magnitude;};
       function pathPlan(event){
         if(event.type!=='text'||!port.pathAllowed(draft.pathId))return null;
         const value=draft.pathMethod==='measure'?arraySpacing(event):inputNumber(event);
@@ -115,7 +115,7 @@
         if(id==='SC'&&draft.reference&&draft.phase==='target'&&['P','POINTS'].includes(keyword)){draft.phase='newLength1';draft.newLengthStart=null;prompt();return{ok:true};}
         if(id==='SC'&&['newLength1','newLength2'].includes(draft.phase)){const p=resolved(e);if(!p)return{ok:false,code:'invalid-coordinate'};if(!draft.newLengthStart){draft.newLengthStart=p;draft.phase='newLength2';prompt();return{ok:true};}const n=Math.hypot(p.x-draft.newLengthStart.x,p.y-draft.newLengthStart.y),plan=scalePlan(null,n);return plan?{ok:true,commit:true,value:plan}:{ok:false,code:'invalid-number'};}
         if(['RO','SC'].includes(id)&&['reference','referenceEnd'].includes(draft.phase)){
-          const n=e.type==='text'&&!/[,@<]/.test(e.text)?(id==='SC'?port.parseLength(e.text)?.mm:angleNumber(e)):null;
+          const n=e.type==='text'&&!/[,@<]/.test(e.text)?(id==='SC'?port.parseLength(e.text)?.mm:angleNumber(e,true)):null;
           if(Number.isFinite(n)){if(id==='SC'&&n<=0)return{ok:false,code:'invalid-number'};draft.reference=id==='RO'?absoluteAngle(n):n;draft.phase='target';prompt();return{ok:true};}
           const p=resolved(e);if(!p)return{ok:false,code:'invalid-coordinate'};if(!draft.refPoint){draft.refPoint=p;draft.phase='referenceEnd';prompt();return{ok:true};}const dx=p.x-draft.refPoint.x,dy=p.y-draft.refPoint.y;if(Math.hypot(dx,dy)<1e-8)return{ok:false,code:'invalid-coordinate'};draft.reference=id==='RO'?Math.atan2(dy,dx)*180/Math.PI:Math.hypot(dx,dy);draft.phase='target';prompt();return{ok:true};
         }
@@ -274,7 +274,7 @@
         let value;
         if(['dx','dy','measure'].includes(field)){const q=port.parseLength(event.text);value=q?.ok?q.mm:NaN;}
         else if(['angle','spacing'].includes(field)){
-          const q=root.cadUnits.parseAngle(event.text);value=q?.ok?q.degrees*recipe.handedness:NaN;
+          const q=root.cadUnits.parseCommandRotation(event.text);value=q?.ok?q.degrees*recipe.handedness:NaN;
           if(field==='angle')delete recipe.spacing;else delete recipe.angle;
         }else value=Number(String(event.text).trim());
         if(!Number.isFinite(value))return null;

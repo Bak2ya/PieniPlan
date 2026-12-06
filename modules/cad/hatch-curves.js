@@ -214,6 +214,19 @@
     retainedFaces.add(index);
     return linked.sources;
    }
+   const parts=ids.flatMap(id=>{
+    const edit=boundaryFragments?.get(id);
+    return edit?.ids.length&&(edit.breakSource||joinBoundaries&&edit.retypePointSource)?edit.ids:[id];
+   });
+   const remapped=[...new Set(parts)];
+   if(remapped.length&&(remapped.length!==ids.length||remapped.some((id,i)=>id!==ids[i]))){
+    const owners=remapped.map(id=>next.get(id)),B=root.cadHatchBoundaries;
+    const rebuilt=owners.every(Boolean)&&B.assemble(owners,h.boundaryCurves[index].id);
+    if(rebuilt&&B.equivalentPartial(h.boundaryCurves[index],rebuilt)){
+     updated=true;
+     return remapped;
+    }
+   }
    if(!joinBoundaries||ids.length<2||!ids.every(id=>touched.has(id)))return ids;
    const survivors=ids.filter(id=>next.has(id));
    if(survivors.length!==1)return ids;
@@ -281,5 +294,17 @@
  function fingerprint(raw){const data=JSON.stringify(raw.filter(p=>[2,10,20,11,21,40,41,42,50,51,70,71,72,73,74,75,76,91,92,93,94,95,96,97].includes(p[0])).map(([c,v])=>[c,c===2?String(v):Number(v)]));let h=2166136261;for(let i=0;i<data.length;i++)h=Math.imul(h^data.charCodeAt(i),16777619);return(h>>>0).toString(16);}
  function dxfData(o,f,body){const data=JSON.stringify({version:1,unitFactor:f,boundaryCurves:o.boundaryCurves,boundaryTransform:o.boundaryTransform,spacingWorld:o.spacingWorld,patternScale:o.patternScale,fingerprint:fingerprint(body)});if(data.length>500000)throw Error('hatch-dxf-boundary-budget');return[[1001,'PIENIPLAN_HATCH'],...root.cadPolylineFit.chunks(data).map(s=>[1000,s])];}
  function fromDxf(raw,f,external=null){const i=raw.findIndex(p=>p[0]===1001&&p[1]==='PIENIPLAN_HATCH');if(i<0&&!external)return null;let data=external||'';if(!external)for(let j=i+1;j<raw.length&&raw[j][0]===1000;j++)data+=raw[j][1];try{const q=JSON.parse(data);if(q.version!==1||q.unitFactor!==f||q.fingerprint!==fingerprint(raw))return null;return{boundaryCurves:q.boundaryCurves,...(Number.isFinite(q.spacingWorld)&&q.spacingWorld>0?{spacingWorld:q.spacingWorld}:{}),...(Number.isFinite(q.patternScale)&&q.patternScale>0?{patternScale:q.patternScale}:{}),...(q.boundaryTransform?{boundaryTransform:q.boundaryTransform}:{}),sourceBoundaryId:null};}catch{return null;}}
- root.cadHatchCurves=Object.freeze({capability:'cad.hatch.curve.v1',multiSplineCapability:'cad.hatch.multispline.v1',multipleSplines,validateLoopPairs,is,closed,snapshot,validate,loops,nativeIslandPolicy,renderingLoops,at,contains,svgPath,bounds,create,regenerate,refreshDefinition,keepTransformedLinks,keepTransformedHatchLinks,augment,transform,dxfPaths,dxfData,fromDxf,nativeMatches});
+ function reframeDxf(raw,converted,original,factor,ownerScale,external=null){
+  const stored=fromDxf(raw,original,external);
+  if(!stored||!(Number.isFinite(ownerScale)&&ownerScale>0))throw Error('dxf-unit-conversion-hatch-metadata');
+  let hatch={...stored,type:'cadHatch'};
+  validate(hatch);
+  if(ownerScale!==1){
+   hatch=transform(hatch,root.cadBlocks.matrix({x:0,y:0},0,ownerScale));
+   if(hatch.spacingWorld!=null)hatch.spacingWorld*=ownerScale;
+   validate(hatch);
+  }
+  return dxfData(hatch,factor,converted);
+ }
+ root.cadHatchCurves=Object.freeze({capability:'cad.hatch.curve.v1',multiSplineCapability:'cad.hatch.multispline.v1',multipleSplines,validateLoopPairs,is,closed,snapshot,validate,loops,nativeIslandPolicy,renderingLoops,at,contains,svgPath,bounds,create,regenerate,refreshDefinition,keepTransformedLinks,keepTransformedHatchLinks,augment,transform,dxfPaths,dxfData,fromDxf,reframeDxf,nativeMatches});
 })();

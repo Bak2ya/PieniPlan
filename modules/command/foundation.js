@@ -9,13 +9,13 @@
   const error = code => ({ ok: false, code });
 
   // Parse only; interpretation (distance vs angle) belongs to the current prompt.
-  function parseInput(raw, { expect = 'point', base = null, direction = null, keywords = {} } = {}) {
+  function parseInput(raw, { expect = 'point', base = null, direction = null, keywords = {}, parsePolarAngle = null } = {}) {
     const text = String(raw ?? '').trim(), upper = normalize(text);
     if (!text) return { ok: true, kind: 'enter' };
     if (Object.hasOwn(keywords, upper)) return { ok: true, kind: 'keyword', value: keywords[upper] };
     if (expect === 'keyword') return error('unknown-keyword');
     if (expect === 'angle' || expect === 'distance' || expect === 'number') {
-      const value = expect==='angle'&&root.cadUnits?.parseAngle?root.cadUnits.parseAngle(text).degrees:numeric(text)?Number(text):NaN;
+      const value = expect==='angle'&&root.cadUnits?.parseCommandAngle?root.cadUnits.parseCommandAngle(text).degrees:numeric(text)?Number(text):NaN;
       if (!Number.isFinite(value)) return error('invalid-number');
       if (expect === 'distance' && value < 0) return error('negative-distance');
       return { ok: true, kind: expect, value };
@@ -31,8 +31,10 @@
       point = { x: origin.x + Number(parts[0]), y: origin.y + Number(parts[1]) };
     } else if (body.includes('<')) {
       parts = body.split('<').map(v => v.trim());
-      if (parts.length !== 2 || !parts.every(numeric) || Number(parts[0]) < 0) return error('invalid-polar');
-      const angle = Number(parts[1]) * Math.PI / 180, distance = Number(parts[0]);
+      if (parts.length !== 2 || !numeric(parts[0]) || Number(parts[0]) < 0) return error('invalid-polar');
+      const degrees = parsePolarAngle ? parsePolarAngle(parts[1]).degrees : numeric(parts[1]) ? Number(parts[1]) : NaN;
+      if (!Number.isFinite(degrees)) return error('invalid-polar');
+      const angle = degrees * Math.PI / 180, distance = Number(parts[0]);
       point = { x: origin.x + distance * Math.cos(angle), y: origin.y + distance * Math.sin(angle) };
     } else if (!relative && numeric(body)) {
       if (!finitePoint(base) || !finitePoint(direction) || Math.hypot(direction.x, direction.y) === 0) return error('direction-required');

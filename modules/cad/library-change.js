@@ -23,9 +23,10 @@
    const index=document.definitions.findIndex(d=>key(d.name)===key(entry.name));
    const current=index<0?null:document.definitions[index];
    if(!equal(current,expected))throw Error('stale-library-change');
-   definitions=document.definitions.slice();
-   if(value){if(index<0)definitions.push(clone(value));else definitions[index]=clone(value);}
-   else definitions.splice(index,1);
+   definitions=entry.dependencies?applyAdded(document.definitions,entry.dependencies,inverse):document.definitions.slice();
+   const targetIndex=entry.dependencies?definitions.findIndex(d=>key(d.name)===key(entry.name)):index;
+   if(value){if(targetIndex<0)definitions.push(clone(value));else definitions[targetIndex]=clone(value);}
+   else definitions.splice(targetIndex,1);
   }
   const objects=root.cadChangeSet.apply(entry.objects,document.objects,{inverse});
   root.cadBlocks.validate(definitions,objects);

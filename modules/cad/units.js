@@ -34,6 +34,80 @@
     const m=s.match(/^([+-]?(?:(?:\d+(?:\s+|\s*-\s*))?\d+\s*\/\s*\d+|(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?))\s*(mm|cm|m|in|inch|inches|ft|feet|foot|')?$/i);if(!m)return{ok:false,code:'invalid-length'};
     const v=parseMixedNumber(m[1]);if(!finite(v))return{ok:false,code:'invalid-length'};let u=(m[2]||defaultUnit).toLowerCase();if(u==="'")u='ft';const f={mm:1,cm:10,m:1000,in:25.4,inch:25.4,inches:25.4,ft:304.8,feet:304.8,foot:304.8}[u];if(!f)return{ok:false,code:'unknown-unit'};return converted(v,f,u);
   }
+  let getAngleMode=()=>0;
+  const configureAngleMode=getMode=>{getAngleMode=getMode;};
+  const isAngleUnits=mode=>Number.isInteger(mode)&&mode>=0&&mode<=4;
+  function parseAngleUnits(raw){
+    const text=String(raw??'').trim(),mode=Number(text);
+    return /^\+?\d+$/.test(text)&&isAngleUnits(mode)?mode:undefined;
+  }
+  function parseDrawingAngle(raw,{mode=0}={}){
+    const parsed=parseAngle(raw);
+    if(!parsed.ok||parsed.unit!=='degree'||/[d°]$/i.test(String(raw).trim()))return parsed;
+    if(mode===2)return parseAngle(String(raw).trim()+'g');
+    if(mode===3)return parseAngle(String(raw).trim()+'r');
+    return parsed;
+  }
+  const parseCommandAngle=raw=>parseDrawingAngle(raw,{mode:getAngleMode()});
+  // A drawing direction is measured from its zero. A signed increment only uses
+  // the drawing's rotation direction; magnitudes and stored geometry use neither.
+  const isAngleBase=value=>finite(value)&&value>=0&&value<360;
+  const isAngleDirection=value=>value===0||value===1;
+  function canonicalAngle(degrees){
+    const remainder=degrees%360;
+    const normalized=remainder<0?remainder+360:remainder;
+    return normalized===360||normalized===0?0:normalized;
+  }
+  function parseAngleBaseHeader(raw){
+    const text=String(raw??'').trim(),value=Number(text);
+    return /^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.test(text)&&finite(value)?canonicalAngle(value):undefined;
+  }
+  function parseAngleDirection(raw){
+    const text=String(raw??'').trim(),value=Number(text);
+    return /^\+?\d+$/.test(text)&&isAngleDirection(value)?value:undefined;
+  }
+  function parseAngleBaseSetting(raw){
+    const value=parseCommandAngle(raw);
+    return value.ok?canonicalAngle(value.degrees):undefined;
+  }
+  let getAngleFrame=()=>({});
+  const configureAngleFrame=getFrame=>{getAngleFrame=getFrame;};
+  const angleSign=direction=>direction===1?-1:1;
+  function toDrawingAngle(degrees,{direction=false,bearing=false}={}){
+    const {base=0,direction:sense=0}=getAngleFrame();
+    if(direction&&bearing)return degrees;
+    const value=(degrees-(direction?base:0))*angleSign(sense);
+    return value===0?0:value;
+  }
+  function parseCommandDirection(raw){
+    const value=parseCommandAngle(raw);
+    if(!value.ok||value.unit==='bearing')return value;
+    const {base=0,direction=0}=getAngleFrame();
+    return {...value,degrees:base+value.degrees*angleSign(direction)};
+  }
+  function parseCommandRotation(raw){
+    const value=parseCommandAngle(raw);
+    return value.ok?{...value,degrees:toDrawingAngle(value.degrees)}:value;
+  }
+  const drawingUnitsCapability='cad.units.drawing-insertion.v1';
+  const angleFrameCapability='cad.units.angle-frame.v1';
+  function formatDrawingAngle(degrees,{mode=0,precision=1}={}){
+    if(!Number.isFinite(degrees))return '—';
+    if(mode===1)return root.cadDimensionAngular.dms(degrees,precision,0);
+    if(mode===2)return (degrees/.9).toFixed(precision)+'g';
+    if(mode===3)return (degrees*Math.PI/180).toFixed(precision)+'r';
+    if(mode===4){
+      const turn=((degrees%360)+360)%360;
+      const cardinal={0:'E',90:'N',180:'W',270:'S'}[turn];
+      if(cardinal)return cardinal;
+      const north=turn<180,east=turn<90||turn>270;
+      const magnitude=north?Math.abs(turn-90):Math.abs(turn-270);
+      return `${north?'N':'S'} ${root.cadDimensionAngular.dms(magnitude,precision,0)} ${east?'E':'W'}`;
+    }
+    return formatAngle(degrees,{precision});
+  }
+  const angleUnitsCapability='cad.units.angle-format.v1';
+  const anglePrecisionCapability='cad.units.angle-precision.v1';
   const lengthPrecisionCapability='cad.units.length-precision.v1';
   const isLengthPrecision=value=>Number.isInteger(value)&&value>=0&&value<=8;
   function parseLengthPrecision(raw){
@@ -44,5 +118,9 @@
   function formatArea(mm2,{system='metric',precision=2}={}){if(system==='imperial')return`${(Number(mm2)/92903.04).toFixed(precision)} ft²`;return`${(Number(mm2)/1e6).toFixed(precision)} m²`;}
   function formatAngle(deg,{precision=1}={}){return`${Number(deg).toFixed(precision)}°`;}
   root.cadUnits=Object.freeze({parseLength,parseAngle,formatLength,formatArea,formatAngle,
-    lengthPrecisionCapability,isLengthPrecision,parseLengthPrecision});
+    lengthPrecisionCapability,isLengthPrecision,parseLengthPrecision,anglePrecisionCapability,
+    isAnglePrecision:isLengthPrecision,parseAnglePrecision:parseLengthPrecision,angleUnitsCapability,
+    configureAngleMode,isAngleUnits,parseAngleUnits,parseDrawingAngle,parseCommandAngle,formatDrawingAngle,
+    drawingUnitsCapability,angleFrameCapability,configureAngleFrame,isAngleBase,isAngleDirection,parseAngleBaseHeader,parseAngleDirection,
+    parseAngleBaseSetting,toDrawingAngle,parseCommandDirection,parseCommandRotation});
 })();

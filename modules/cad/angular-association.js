@@ -43,6 +43,69 @@
   q.association=relation(q,anchors,lost);q.segments=segments;if(changed.some(({ks})=>ks.some(k=>!equal(o[k],q[k]))))delete q.dxfPresentation;
   return equal(o,q)?o:q;
  }
+ // Transfer an angular ray only when JOIN proves which finite input edge
+ // survived, including its direction after final vertex IDs were allocated.
+ function joinedRay(ref,edit,oldById,byId){
+  if(!edit?.fittedJoinDrafts)return ref;
+  const old=S.resolve(ref,oldById);
+  if(!old||old.type!=='cadLine')return ref;
+  let match;
+  for(const [id,draft] of edit.fittedJoinDrafts){
+   const witness=M.cadJoin.fittedJoinWitness(draft,ref.sourceId,ref.edgeId),owner=byId(id);
+   if(!witness||!M.cadPolyline.is(owner)||owner.curveFit)continue;
+   const edge=M.cadPolyline.get(owner).edges[witness.index];
+   if(edge?.type!=='cadLine')continue;
+   const near=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)<1e-6;
+   const forward=near(old.a,edge.a)&&near(old.b,edge.b),reverse=near(old.a,edge.b)&&near(old.b,edge.a);
+   if(forward===reverse||match)return ref;
+   match=S.capture(owner,edge.edgeId);
+   if(match&&reverse)match.direction.reverse();
+  }
+  return match||ref;
+ }
+ const nearPoint=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)<=1e-6;
+ function editedRay(ref,end,edit,original,byId){
+  if(!edit?.breakSource&&!(ref.edgeId&&edit?.splitEdgeId===ref.edgeId))
+   return {ref:joinedRay(ref,edit,original,byId),end};
+  const old=S.resolve(ref,original);
+  if(old?.type!=='cadLine')return null;
+  const tip=end?old.b:old.a,other=end?old.a:old.b;
+  const dx=other.x-tip.x,dy=other.y-tip.y,length=Math.hypot(dx,dy);
+  if(length<=1e-6)return null;
+  const ux=dx/length,uy=dy/length;
+  let match=null;
+  for(const id of new Set(edit.ids)){
+   const owner=byId(id);
+   if(!owner||owner.curveFit)continue;
+   const edges=M.cadPolyline.is(owner)?M.cadPolyline.get(owner).edges:[owner];
+   for(const edge of edges){
+    if(edge.type!=='cadLine'||edge.mode==='line'||edge.mode==='ray')continue;
+    const atA=nearPoint(edge.a,tip),atB=nearPoint(edge.b,tip);
+    if(atA===atB)continue;
+    const p=atA?edge.b:edge.a,x=p.x-tip.x,y=p.y-tip.y;
+    const along=x*ux+y*uy;
+    if(along<=1e-6||along>length+1e-6||Math.abs(x*uy-y*ux)>1e-6)continue;
+    const candidate=S.capture(owner,edge.edgeId);
+    if(!candidate||match)return null;
+    match={ref:candidate,end:atA?0:1};
+   }
+  }
+  return match;
+ }
+ function joinedLines(o,touched,fragments,byId){
+  const a=o.association.anchors.angularSource;
+  if(!fragments||a?.method!=='lines')return o;
+  const original=id=>touched.get(id)?.before||byId(id);
+  const first=editedRay(a.first,a.end1,fragments.get(a.first.sourceId),original,byId);
+  const second=editedRay(a.second,a.end2,fragments.get(a.second.sourceId),original,byId);
+  if(!first||!second)return release(o,['angularSource']);
+  if(first.ref===a.first&&second.ref===a.second)return o;
+  if(first.ref.sourceId===second.ref.sourceId&&first.ref.edgeId===second.ref.edgeId)return release(o,['angularSource']);
+  const anchor={...a,sourceId:first.ref.sourceId,first:first.ref,second:second.ref,end1:first.end,end2:second.end};
+  const old=S.value(a,original),next=S.value(anchor,byId);
+  if(!old||!next||!fields(a).every(k=>nearPoint(old[k],next[k])))return release(o,['angularSource']);
+  return {...o,association:relation(o,{...o.association.anchors,angularSource:anchor},o.association.lost)};
+ }
  function augment(objects,changes,options={}){
   const touched=new Map(changes.map(c=>[(c.after||c.before).id,c])),next=new Map(objects.map(o=>[o.id,o]));
   const indexes=new Map(changes.map((c,i)=>[(c.after||c.before).id,i]));let positions=null;
@@ -57,6 +120,7 @@
     if(slot==='angularSource'&&a.method==='circle'&&anchorTouched){const adjusted=S.explicitCircle(a,o,byId);if(!adjusted)lost.push(slot);else if(!equal(adjusted,a)){anchors=anchors||clone(o.association.anchors);anchors[slot]=adjusted;}}
     else if(!anchorTouched&&v&&ks.some(k=>!equal(o[k],slot==='angularSource'?v[k]:v.point)))lost.push(slot);
    }if(anchors)o={...o,association:relation(o,anchors,o.association.lost)};if(lost.length)o=release(o,lost);}
+   if(!explicit)o=joinedLines(o,touched,options.boundaryFragments,byId);
    const after=regenerate(o,byId);if(equal(after,original))continue;
    if(explicit)result[indexes.get(original.id)]={...explicit,after};else{
     positions??=new Map(objects.map((owner,index)=>[owner.id,index]));

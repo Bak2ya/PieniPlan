@@ -23,10 +23,74 @@
    if(previous)queueMicrotask(()=>{if(!overlay&&document.activeElement===document.body&&previous.isConnected)previous.focus();});
   }
   function button(text,run){const b=document.createElement('button');b.type='button';b.textContent=text;b.onclick=run;return b;}
+  function importPanel(box,token){
+   const input=document.createElement('input');input.type='file';input.accept='.pprj,.dxf';input.hidden=true;
+   const openFile=button(L('블록 정의 가져오기…','Import block definition…'),()=>input.click());
+   const pane=document.createElement('div');pane.className='feature-field';pane.dataset.blockImport='';
+   const notice=document.createElement('p');notice.setAttribute('role','status');
+   box.append(openFile,input,pane,notice);
+   let request=0;
+   input.onchange=async()=>{
+    const file=input.files[0],revision=++request;input.value='';pane.replaceChildren();notice.textContent='';
+    if(!file)return;
+    const live=()=>revision===request&&box.isConnected&&p.current(token);
+    try{
+     let doc;
+     if(/\.pprj$/i.test(file.name)){
+      const drawing=root.projectStaging.validate(JSON.parse(await file.text())).drawing;
+      doc={blockDefinitions:drawing.blockDefinitions||[],objects:drawing.objects,archive:drawing.dxfArchive};
+     }else if(/\.dxf$/i.test(file.name))doc=await root.architecturalDxfBridge.parse(await file.arrayBuffer());
+     else throw Error('invalid-block-file');
+     if(!live())return;
+     const defs=doc.blockDefinitions.filter(def=>!def.name.startsWith('*')&&!def.name.includes('|'));
+     if(!defs.length){notice.textContent=L('가져올 이름 있는 블록 정의가 없습니다.','No named block definitions in this file.');return;}
+     const field=(title,control)=>{const label=document.createElement('label');label.className='feature-field';const text=document.createElement('span');text.textContent=title;label.append(text,control);pane.append(label);return label;};
+     const select=document.createElement('select');field(L('원본 블록','Source block'),select);
+     defs.forEach((def,i)=>select.add(new Option(def.name,String(i))));
+     const action=document.createElement('select'),method=field(L('동명 블록 처리','Name conflict'),action);
+     const name=document.createElement('input'),rename=field(L('새 블록 이름','New block name'),name);
+     const submit=button('',apply);pane.append(submit);
+     function update(reset){
+      const def=defs[Number(select.value)],prior=root.cadBlocks.get(def.name);
+      if(reset){
+       action.replaceChildren();
+       if(prior){action.add(new Option(L('기존 정의 유지','Keep existing definition'),'keep'));action.add(new Option(L('새 이름으로 독립 가져오기','Import independently with a new name'),'rename'));action.add(new Option(L('기존 정의 교체','Replace existing definition'),'replace'));}
+       else action.add(new Option(L('가져오기','Import'),'import'));
+       name.value=prior?def.name+'-2':def.name;
+      }
+      method.hidden=!prior;rename.hidden=!['rename','import'].includes(action.value);
+      const replace=action.value==='replace',keep=action.value==='keep';
+      notice.textContent='';submit.disabled=false;
+      submit.textContent=keep?L('기존 정의 유지','Keep definition'):replace?L('기존 배치에 교체 적용','Apply replacement to existing placements'):L('정의 가져오기','Import definition');
+      if(keep)return;
+      if(replace){
+       const impact=root.cadBlockTransfer.impact(p.state,prior.name);
+       notice.textContent=L('변경될 도면 배치 '+impact.placements+'개 · 상위 정의 '+impact.parents+'개','Affected placements: '+impact.placements+' · parent definitions: '+impact.parents);
+       if(!root.cadBlockTransfer.canReplace(p.state,prior,def)){submit.disabled=true;notice.textContent+=' · '+protectedMessage();}
+      }else if(!name.value.trim()||root.cadBlocks.get(name.value.trim())){submit.disabled=true;notice.textContent=L('사용하지 않는 이름을 입력하세요.','Enter an unused name.');}
+     }
+     function protectedMessage(){return L('원본 소유권·참조 또는 단위 보존을 보장할 수 없습니다.','Original ownership, references or units cannot be safely preserved.');}
+     function apply(){
+      if(!live()){notice.textContent=L('도면이 바뀌었습니다. 블록 창을 다시 여세요.','Drawing changed. Reopen the block dialog.');return;}
+      const def=defs[Number(select.value)],prior=root.cadBlocks.get(def.name),replace=action.value==='replace';
+      try{
+       if(action.value==='keep'){open(prior?.name);return;}
+       if(replace&&(!prior||!root.cadBlockTransfer.canReplace(p.state,prior,def)))throw Error('block-transfer-ownership');
+       const target=replace?prior.name:name.value.trim();
+       if(!replace&&root.cadBlocks.get(target))throw Error('block-name-exists');
+       const {next,dependencies}=root.cadBlockTransfer.importGraph(def,doc,target,p.state.blockDefinitions);
+       p.commit(replace?prior:null,next,dependencies);open(target);
+      }catch(error){notice.textContent=error.message==='block-transfer-ownership'?protectedMessage():p.error(error.message);}
+     }
+     select.onchange=()=>update(true);action.onchange=name.oninput=()=>update(false);update(true);select.focus();
+    }catch(error){if(live())notice.textContent=p.error(error.message);}
+   };
+  }
+
   function open(name){if(p.state.toolset!=='cad')return false;close();const token=p.token();name=name||selectedDefinition(p.state)||p.state.blockDefinitions[0]?.name;
    overlay=document.createElement('div');overlay.className='feature-backdrop';overlay.dataset.cadBlockDialog='';const box=document.createElement('section');box.className='feature-dialog';box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');box.setAttribute('aria-label',L('CAD 블록','CAD blocks'));overlay.append(box);document.body.append(overlay);overlay.onclick=e=>{if(e.target===overlay)close();};overlay.onkeydown=e=>{e.stopPropagation();if(e.key==='Escape'){e.preventDefault();close();}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s')e.preventDefault();};
    const heading=document.createElement('h2');heading.textContent=L('CAD 블록 · 공유 정의','CAD blocks · shared definitions');box.append(heading);
-   const controls=document.createElement('div');controls.className='feature-actions';controls.append(button(L('선택 객체로 만들기 · BLOCK','Create from selection · BLOCK'),()=>{close();p.run('BLOCK');}),button(L('닫기','Close'),close));box.append(controls);
+   const controls=document.createElement('div');controls.className='feature-actions';controls.append(button(L('선택 객체로 만들기 · BLOCK','Create from selection · BLOCK'),()=>{close();p.run('BLOCK');}),button(L('닫기','Close'),close));box.append(controls);importPanel(box,token);
    if(!p.state.blockDefinitions.length){const msg=document.createElement('p');msg.textContent=L('CAD 도형을 선택하고 블록을 만드세요. Plan 구성품은 기존 라이브러리를 사용합니다.','Select CAD geometry and create a block. Plan components use their existing library.');box.append(msg);return true;}
    const select=document.createElement('select');select.setAttribute('aria-label',L('블록 정의','Block definition'));for(const d of p.state.blockDefinitions){const o=document.createElement('option');o.value=d.name;o.textContent=d.name;select.append(o);}select.value=root.cadBlocks.get(name)?.name||p.state.blockDefinitions[0].name;box.append(select);
    const host=document.createElement('div');box.append(host);

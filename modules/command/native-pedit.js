@@ -95,7 +95,7 @@
   }
   function all(fn){const plans=d.sources.map(fn);if(!plans.length||plans.some(p=>!p))return null;return{before:plans.flatMap(p=>p.before),after:plans.flatMap(p=>p.after),topology:'cadPolyline'};}
   function point(e){const base=d.source?.vertices?.[d.vertex];if(e.type==='point')return e.point&&port.resolve(e.point,base);if(e.type==='text'){const q=port.parsePoint(e.text,{base});return q?.ok?q.point:null;}return null;}
-  const numericAngle=e=>e.type==='text'?(root.cadUnits?.parseAngle?root.cadUnits.parseAngle(e.text).degrees:Number(e.text)):NaN;
+  const numericAngle=e=>e.type==='text'?(root.cadUnits?.parseCommandAngle?root.cadUnits.parseCommandAngle(e.text).degrees:Number(e.text)):NaN;
   function bulgePlan(n){return Number.isFinite(n)&&Math.abs(n)<360&&Math.abs(n)>=1e-8?P.segment(d.source,d.vertex,Math.tan(n*(port.angleSign?.()??1)*Math.PI/720)):null;}
   function tangentPlan(e){
    const vertex=d.source.vertices[d.vertex];

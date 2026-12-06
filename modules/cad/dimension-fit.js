@@ -12,7 +12,34 @@
  function decide(span,width,arrow,gap,n){const full=width+2*gap+2*arrow<=span+1e-9,textFits=width+2*gap<=span+1e-9,arrowsFit=2*arrow<=span+1e-9;let textOutside=false,arrowsOutside=false;if(!full){if(n.mode===0)textOutside=arrowsOutside=true;else if(n.mode===1){arrowsOutside=true;textOutside=!textFits;}else if(n.mode===2){textOutside=true;arrowsOutside=!arrowsFit;}else if(textFits)arrowsOutside=true;else{textOutside=true;arrowsOutside=!arrowsFit;}}if(n.keepTextInside){textOutside=false;arrowsOutside=!full;}return{textOutside,arrowsOutside,arrowsSuppressed:n.keepTextInside&&n.suppressOutsideArrows&&arrowsOutside};}
  // Remove only the part of a straight dimension line that crosses its rotated
  // text footprint; this same vector geometry is used for screen and export.
- function clip(segment,center,width,height,rotation,gap=0){if(width<=0||height<=0)return[segment];const r=rotation*Math.PI/180,c=Math.cos(r),s=Math.sin(r),local=p=>({x:(p.x-center.x)*c+(p.y-center.y)*s,y:-(p.x-center.x)*s+(p.y-center.y)*c}),a=local(segment.a),b=local(segment.b),dx=b.x-a.x,dy=b.y-a.y;let lo=0,hi=1;for(const[p,q]of [[-dx,a.x+width/2+gap],[dx,width/2+gap-a.x],[-dy,a.y+height/2+gap],[dy,height/2+gap-a.y]]){if(Math.abs(p)<1e-12){if(q<0)return[segment];continue;}const t=q/p;if(p<0)lo=Math.max(lo,t);else hi=Math.min(hi,t);if(lo>=hi)return[segment];}const delta={x:segment.b.x-segment.a.x,y:segment.b.y-segment.a.y},out=[];if(lo>1e-10)out.push({a:segment.a,b:at(segment.a,delta,lo)});if(hi<1-1e-10)out.push({a:at(segment.a,delta,hi),b:segment.b});return out;}
+ function clip(segment,center,width,height,rotation,gap=0){
+  if(width<=0||height<=0)return[segment];
+  const r=rotation*Math.PI/180,c=Math.cos(r),s=Math.sin(r);
+  const halfWidth=width/2+gap,halfHeight=height/2+gap;
+  // A line coincident with a label edge stays coincident across DXF unit changes.
+  // Only absorb roundoff in the projection, bounded by the local box extent.
+  function boundary(value,extent,projectionMagnitude){
+   const tolerance=Math.min(extent*1e-8,16*Number.EPSILON*(projectionMagnitude+extent));
+   return Math.abs(Math.abs(value)-extent)<=tolerance?Math.sign(value)*extent:value;
+  }
+  function local(p){
+   const x=p.x-center.x,y=p.y-center.y;
+   return {x:boundary(x*c+y*s,halfWidth,Math.abs(x*c)+Math.abs(y*s)),
+    y:boundary(-x*s+y*c,halfHeight,Math.abs(x*s)+Math.abs(y*c))};
+  }
+  const a=local(segment.a),b=local(segment.b),dx=b.x-a.x,dy=b.y-a.y;
+  let lo=0,hi=1;
+  for(const [p,q] of [[-dx,a.x+halfWidth],[dx,halfWidth-a.x],[-dy,a.y+halfHeight],[dy,halfHeight-a.y]]){
+   if(p===0){if(q<0)return[segment];continue;}
+   const t=q/p;
+   if(p<0)lo=Math.max(lo,t);else hi=Math.min(hi,t);
+   if(lo>=hi)return[segment];
+  }
+  const delta={x:segment.b.x-segment.a.x,y:segment.b.y-segment.a.y},out=[];
+  if(lo>1e-10)out.push({a:segment.a,b:at(segment.a,delta,lo)});
+  if(hi<1-1e-10)out.push({a:at(segment.a,delta,hi),b:segment.b});
+  return out;
+ }
  function linear(o,g,d,{width,height,rotation=0}){if(!d?.fit98||!['aligned','linear'].includes(g?.kind))return g;const n=validate(d.fit98),dx=g.d2.x-g.d1.x,dy=g.d2.y-g.d1.y,L=Math.hypot(dx,dy);if(L<1e-9)return g;const u={x:dx/L,y:dy/L},normal={x:-u.y,y:u.x},s=d.overallScale||1,gap=(d.textGap??.625)*s,arrow=d.arrow==='none'?0:(d.arrowSize??2.5)*s,rel=rotation*Math.PI/180-Math.atan2(u.y,u.x),projected=Math.abs(Math.cos(rel))*width+Math.abs(Math.sin(rel))*height,result=decide(L,projected,arrow,gap,n),tail=Math.max(arrow*1.5,height*.6,gap),shift=(g.labelPoint.x-(g.d1.x+g.d2.x)/2)*normal.x+(g.labelPoint.y-(g.d1.y+g.d2.y)/2)*normal.y;
   let labelPoint=g.labelPoint;if(!o.dimText96&&result.textOutside)labelPoint=at(at(g.d2,u,(result.arrowsOutside?tail:0)+gap+projected/2),normal,shift);if(o.dimText96){const t=(labelPoint.x-g.d1.x)*u.x+(labelPoint.y-g.d1.y)*u.y;result.textOutside=t-projected/2-gap<0||t+projected/2+gap>L;}
   const intervals=[];if(!result.textOutside||n.drawInside)intervals.push([0,L]);if(result.arrowsOutside&&!result.arrowsSuppressed)intervals.push([-tail,0],[L,L+tail]);if(result.textOutside&&!o.dimText96){const end=(labelPoint.x-g.d1.x)*u.x+(labelPoint.y-g.d1.y)*u.y-projected/2-gap;if(end>L+1e-9)intervals.push([L,end]);}

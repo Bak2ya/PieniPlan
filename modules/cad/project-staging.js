@@ -8,6 +8,10 @@
     if(raw?.format!=='PieniPlan'||!raw.drawing||typeof raw.drawing!=='object'||Array.isArray(raw.drawing))bad('drawing');
     if(raw.schemaVersion!=null&&(!Number.isInteger(raw.schemaVersion)||raw.schemaVersion<1||raw.schemaVersion>9||raw.schemaVersion>=8&&raw.drawing?.drawingModel?.version!==2||raw.schemaVersion===9&&!raw.drawing?.drawingModel?.backgrounds))bad('unsupported-schema');
     const caps=raw.requiredCapabilities??[],allowedCaps=new Set(['plan.stair.label-size.v1','plan.stair.direction.v1','plan.history.application.v1','plan.door.shutter.v1','cad.stroke.defaults.v1','plan.backgrounds.v1','plan.versions.v1','cad.dimension.current-sizes.v1','cad.dimension.current-notation.v1','cad.dimension.current-overrides.v1','cad.dimension.primary-units.v1','cad.color-source.v1','cad.layerFilter.appearance.v1','cad.dimension.radial-options.v1','cad.dimension.radial-direction.v1','cad.dimension.linear-options.v1','cad.dimension.arc-reference.v1',root.cadArcLength?.ellipseReferenceCapability,'cad.dimension.angular-placement.v1','cad.dimension.angular-format.v1','sheet.plot-transparency.v1','cad.transparency.defaults.v1','cad.dimension.jogged.v1','cad.transparency.v1','cad.dimension.chain-settings.v1','cad.dimension.fit.v1','cad.dimension.notation.v1','cad.dimension.arclength.v1','cad.dimension.ordinate.v1','cad.dimension.partial.v1','cad.dimension.creation.v1',root.cadDimensionReferences?.capability,'cad.dimension.text.v1','cad.ucs.v1','cad.hatch.groups.v1','cad.block.units.v1','cad.hatch.definition.v1','cad.polyline.knots.v1','plan.components.v2','plan.door.mechanism.v1','cad.layer.freeze.v1','cad.hatch.pattern.v1','cad.layerFilter.tree.v1','cad.stroke.v1','cad.polyline.closed2.v1',root.planDrawings?.capability,root.planNature?.capability,root.cadPolyline?.capability,root.cadPolylineFit?.capability,root.cadHatchCurves?.capability,root.cadHatchCurves?.multiSplineCapability,root.cadDimensionAssociation?.capability,root.cadPolylineWidth?.capability,root.cadEllipse?.capability,root.cadTextStyles?.capability,root.cadTextStyles?.faceCapability,root.cadTextStyles?.overrideCapability,root.cadTextStyles?.paperTextCapability,root.cadDimensionStyles?.sheetScaleCapability,root.cadPlotAnnotationScales?.capability,'cad.annotation.v1','cad.annotation.v2','reference.pdf.v1','cad.block.v1','cad.construction.v1','cad.dxf.roundtrip.v1','cad.dimstyle.v1','sheet.architectural.v1','building.structure.v1','plan.recognition.review.v1'].filter(Boolean));
+    if(root.cadUnits?.drawingUnitsCapability)allowedCaps.add(root.cadUnits.drawingUnitsCapability);
+    if(root.cadUnits?.angleFrameCapability)allowedCaps.add(root.cadUnits.angleFrameCapability);
+    if(root.cadUnits?.angleUnitsCapability)allowedCaps.add(root.cadUnits.angleUnitsCapability);
+    if(root.cadUnits?.anglePrecisionCapability)allowedCaps.add(root.cadUnits.anglePrecisionCapability);
     if(root.cadUnits?.lengthPrecisionCapability)allowedCaps.add(root.cadUnits.lengthPrecisionCapability);
     if(root.rasterRecognition?.capability)allowedCaps.add(root.rasterRecognition.capability);
     if(root.cadHatchBoundaries?.partialCapability)allowedCaps.add(root.cadHatchBoundaries.partialCapability);
@@ -25,6 +29,23 @@
     if(root.cadLeaderAnnotation){allowedCaps.add(root.cadLeaderAnnotation.capability);allowedCaps.add(root.cadLeaderAnnotation.blockCapability);allowedCaps.add(root.cadLeaderAnnotation.arrowCapability);}
     if(!Array.isArray(caps)||caps.some(c=>!allowedCaps.has(c)))bad('unsupported-capability');
     const d=raw.drawing;
+    if(Object.hasOwn(d.toolSettings||{},'cadDrawingUnits')){
+      if(!root.cadUnits||!caps.includes(root.cadUnits.drawingUnitsCapability))bad('drawing-units-capability-required');
+      if(!root.cadBlocks.unitCode(d.toolSettings.cadDrawingUnits))bad('drawing-units-value');
+    }
+    for(const [key,validate] of [['cadAngleBase','isAngleBase'],['cadAngleDirection','isAngleDirection']]){
+      if(!Object.hasOwn(d.toolSettings||{},key))continue;
+      if(!root.cadUnits||!caps.includes(root.cadUnits.angleFrameCapability))bad('angle-frame-capability-required');
+      if(!root.cadUnits[validate](d.toolSettings[key]))bad('angle-frame-value');
+    }
+    if(Object.hasOwn(d.toolSettings||{},'cadAngleUnits')){
+      if(!root.cadUnits||!caps.includes(root.cadUnits.angleUnitsCapability))bad('angle-format-capability-required');
+      if(!root.cadUnits.isAngleUnits(d.toolSettings.cadAngleUnits))bad('angle-format-value');
+    }
+    if(Object.hasOwn(d.toolSettings||{},'cadAnglePrecision')){
+      if(!root.cadUnits||!caps.includes(root.cadUnits.anglePrecisionCapability))bad('angle-precision-capability-required');
+      if(!root.cadUnits.isAnglePrecision(d.toolSettings.cadAnglePrecision))bad('angle-precision-value');
+    }
     if(Object.hasOwn(d.toolSettings||{},'cadLengthPrecision')){
       if(!root.cadUnits||!caps.includes(root.cadUnits.lengthPrecisionCapability))bad('length-precision-capability-required');
       if(!root.cadUnits.isLengthPrecision(d.toolSettings.cadLengthPrecision))bad('length-precision-value');
