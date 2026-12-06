@@ -6,7 +6,7 @@
   const fail = code => { throw Error('drawing-model:' + code); };
   const own = (o, k) => Object.hasOwn(o, k);
   const validId = id => typeof id === 'string' && id.length > 0 && id.length <= 255 && !/[\x00-\x1f]/.test(id) && !['__proto__', 'constructor', 'prototype'].includes(id);
-  const elementFields = new Set(('id type floorId layerId cadLayer planRole planGeometry planNature a b center radius startAngle sweep point p1 p2 polygon points seed width height thickness depth rotation scaleX scaleY wallType geometry constraints attachments wallId wallIds t t1 t2 offset axis axisBounds mirrorX mirrorY hinge swing swingSide swingDirection doorType elementKind fireProtection fireRating slideDirection doubleLeafSplit openingDirection name text mtext alignment verticalAlignment lineSpacing textStyle textOverrides spaceUuid spaceType areaM2 areaMode invalid managedAreaM2 managedAreaSource manualAreaM2 sourceRegionId sourceObjectIds recognitionSourceIds recognitionBaselineSignature recognitionConfidence recognizedFromCad recognitionReviewState recognitionReference110 stairType treadCount upDirection direction102 label106 assetId assetVersion componentDefinition doorModel93 color strokeColor fillColor lineStyle lineWidth lineWeight lineweight linetype opacity planLineAppearance vertices closed curveFit').split(' '));
+  const elementFields = new Set(('id type floorId layerId cadLayer planRole planGeometry planNature architecture axisProvenance a b center radius startAngle sweep point p1 p2 polygon points seed width height thickness depth rotation scaleX scaleY wallType geometry constraints attachments wallId wallIds t t1 t2 offset axis axisBounds mirrorX mirrorY hinge swing swingSide swingDirection doorType elementKind fireProtection fireRating slideDirection firstLeafRatio doubleLeafSplit openingDirection name text mtext alignment verticalAlignment lineSpacing textStyle textOverrides spaceUuid spaceType areaM2 areaMode invalid managedAreaM2 managedAreaSource manualAreaM2 sourceRegionId sourceObjectIds recognitionSourceIds recognitionBaselineSignature recognitionConfidence recognizedFromCad recognitionReviewState recognitionReference110 stairType treadCount upDirection direction102 label106 assetId assetVersion componentDefinition doorModel93 color strokeColor fillColor lineStyle lineWidth lineWeight lineweight linetype opacity planLineAppearance vertices closed curveFit').split(' '));
   const nonDrawing = key => /^(?:passwords?|credentials?|auth(?:entication|orization)?|accessTokens?|secretKeys?|encryptionKeys?|facilityData|facilityAssets|assetMaintenance|departmentAssignments|repairHistory|constructionCosts|inspectionHistory|userAccounts|faci)$/i.test(key);
   function cleanTechnical(value) {
     if (Array.isArray(value)) return value.map(cleanTechnical);
@@ -16,7 +16,13 @@
   function projectElement(element,{includeExactRecognition=false}={}) {
     return Object.fromEntries(Object.entries(element).filter(([key]) => elementFields.has(key)||key==='recognitionExactBaseline'&&(includeExactRecognition||Boolean(element.recognitionReference110))).map(([key, value]) => [key, cleanTechnical(value)]));
   }
-  const elementHash = element => hash(projectElement(element));
+  function elementHash(element) {
+    // V1 drawing ledgers predate exchange of the double door's leaf ratio.
+    // Their signed field set must remain readable; V2 hashes full owned content.
+    const fields=projectElement(element);
+    delete fields.firstLeafRatio;
+    return hash(fields);
+  }
   function canonical(value) {
     if (Array.isArray(value)) return '[' + value.map(v => canonical(v) ?? 'null').join(',') + ']';
     if (value && typeof value === 'object') return '{' + Object.keys(value).sort().filter(k => value[k] !== undefined).map(k => JSON.stringify(k) + ':' + canonical(value[k])).join(',') + '}';

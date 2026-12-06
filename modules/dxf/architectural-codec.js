@@ -1734,6 +1734,38 @@
    throw Error('dxf-unit-conversion-array-unreadable');
   return next;
  }
+ // Map a proven native attribute packet into the new block's zero-based coordinate frame.
+ function transferAttributePacket(raw,{original,factor,ownerScale,childScale=1,base}){
+  const invalid=()=>{throw Error('block-transfer-ownership');};
+  if(![original,factor,ownerScale,childScale].every(n=>Number.isFinite(n)&&n>0))invalid();
+  const ratio=original/factor*ownerScale;
+  const scale=(value,multiplier=ratio)=>{
+   const n=Number(value),result=n*multiplier;
+   if(!String(value).trim()||!Number.isFinite(result)||n!==0&&!result)invalid();
+   return multiplier===1?value:String(result);
+  };
+  const type=first(raw,0);
+  let converted;
+  if(type==='ATTDEF')converted=convertNativeUnitAttribute(raw,true,original,factor,ratio,scale);
+  else{
+   const placement=attributedInsert(raw,original);if(!placement)invalid();
+   converted=convertNativeUnitInsertPacket(raw,placement,{frame:childScale},original,factor,ownerScale,ratio,scale);
+  }
+  if(!base.x&&!base.y)return converted;
+  const shift={x:base.x*ownerScale/factor,y:base.y*ownerScale/factor};
+  return records(converted).flatMap(record=>{
+   if(first(record,0)==='SEQEND')return record;
+   // In embedded MTEXT, group 11 is the direction vector. In ATTRIB it is an alignment point.
+   let embedded=false;
+   return record.map(([c,v])=>{
+    if(c===101)embedded=true;
+    if(c!==10&&c!==20&&(embedded||c!==11&&c!==21))return [c,v];
+    const n=Number(v)-(c<20?shift.x:shift.y);if(!Number.isFinite(n))invalid();
+    return [c,String(n)];
+   });
+  });
+ }
+
  function drawingUnitExportFrame({cadDrawingUnits,archive,objects=[],blockDefinitions=[],layerDefinitions=[],textStyles=[],dimensionStyles=[]}){
   const unit=archive?.unitCode??4,original=archive?.unitFactor??1;
   if(cadDrawingUnits===undefined)return {unit,factor:original,archive,objects,blockDefinitions,layerDefinitions,textStyles,dimensionStyles};
@@ -2759,5 +2791,5 @@
   nextSections[index]={...section,pairs:(start<0?section.pairs:section.pairs.slice(0,start)).concat(next.flat())};
   return {...archive,sections:nextSections};
  }
- root.architecturalDxf=Object.freeze({capability:'cad.dxf.roundtrip.v1',decode,parse,pairs,sections,records,first,num,point,currentTextStyleName,currentTextStyleHeader,lengthPrecisionHeader,anglePrecisionHeader,angleUnitsHeader,angleBaseHeader,angleDirectionHeader,drawingUnitExportFrame,signature,aci,properties,visibilityPair,isInvisible,fieldsOutsideAppData,insertBlockName,dimensionPictureName,unlinkedNativeBlockDimension,attributedInsert,arrayInsert,arrayOffsets,canFlattenArray,attributedInsertLifter,applyAddedBlockRecords,attributeCarrierShared,blockAttribute,attributeValues,planAttributeValues,nativePolylineIdentity,nativePolylineRetainedHandles,foreignDxfTargets,hasOpaqueDimensionTarget,hasForeignEraseDependency,hasRestorationHandleConflict,dimensionPacketHandles,withoutRetiredReactors,planErasedExtensions,applyErasedExtensions});
+ root.architecturalDxf=Object.freeze({capability:'cad.dxf.roundtrip.v1',decode,parse,pairs,sections,records,first,num,point,currentTextStyleName,currentTextStyleHeader,lengthPrecisionHeader,anglePrecisionHeader,angleUnitsHeader,angleBaseHeader,angleDirectionHeader,transferAttributePacket,drawingUnitExportFrame,signature,aci,properties,visibilityPair,isInvisible,fieldsOutsideAppData,insertBlockName,dimensionPictureName,unlinkedNativeBlockDimension,attributedInsert,arrayInsert,arrayOffsets,canFlattenArray,attributedInsertLifter,applyAddedBlockRecords,attributeCarrierShared,blockAttribute,attributeValues,planAttributeValues,nativePolylineIdentity,nativePolylineRetainedHandles,foreignDxfTargets,hasOpaqueDimensionTarget,hasForeignEraseDependency,hasRestorationHandleConflict,dimensionPacketHandles,withoutRetiredReactors,planErasedExtensions,applyErasedExtensions});
 })();

@@ -61,7 +61,8 @@
     return value;
   }
   function content(s, v) {
-    return M.planDrawings.hash({ objects: objects(s, v.drawingId).map(o => M.planDrawings.cleanTechnical(o)),
+    const floor=s.floors.find(f=>f.id===v.drawingId),building=s.buildings.find(b=>b.id===floor?.buildingId);
+    return M.planDrawings.hash({ ...(floor?.architecture?{floorArchitecture:floor.architecture}:{}),...((floor?.architectureBase?Object.keys(floor.architectureBase).length:building?.architecture)?{buildingArchitecture:floor?.architectureBase||building.architecture}:{}),objects: objects(s, v.drawingId).map(o => M.planDrawings.cleanTechnical(o)),
       assignments: v.assignments, origins: v.origins, layers: v.layers.map(({ id, group, name }) => ({ id, group, name })),
       retiredSpaces: Object.entries(s.drawingModel.spaceRegistry || {}).flatMap(([uuid, entry]) => Object.values(entry.instances).filter(i => i.drawingId === v.drawingId && i.excluded).map(i => ({ uuid, rootObjectId: entry.rootObjectId, ...i }))).sort((a, b) => a.snapshot.id < b.snapshot.id ? -1 : a.snapshot.id > b.snapshot.id ? 1 : 0),
       lineage: (s.drawingModel.lineage || []).filter(i => i.drawingId === v.drawingId) });
@@ -164,6 +165,14 @@
       planned: options.planned, current: false, sourceDrawingId: source.drawingId, sourceFingerprint: next.drawingModel.records[source.drawingId].fingerprint,
       createdAt: now, updatedAt: now, layers, assignments: {}, origins: {}, excluded: objects(s, source.drawingId).filter(o => !ids.has(o.id)).map(o => o.id), activeLayerId: layers[0]?.id || null, activeLayerExplicit: false, sealedFingerprint: null };
     for (const o of selected.objects) { const instanceId = ids.get(o.id); v.assignments[instanceId] = source.assignments[o.id]; v.origins[instanceId] = { rootObjectId: source.origins[o.id]?.rootObjectId || o.id, sourceObjectId: o.id }; }
+    if(Object.hasOwn(floor,'architectureBase')&&M.planArchitecture){
+      const b=next.buildings.find(b=>b.id===floor.buildingId),base={...floor,architectureBase:floor.architectureBase};
+      delete floor.architectureBase;
+      for(const key of M.planArchitecture.options){
+        const previous=M.planArchitecture.resolve(key,b,base).value,current=M.planArchitecture.resolve(key,b,floor).value;
+        if(previous!==current)floor.architecture={...floor.architecture,[key]:previous};
+      }
+    }
     const parent = row(next, source.drawingId); parent.sealedFingerprint ||= content(next, parent);
     next.floors.push(floor); next.objects.push(...clones); next.drawingModel.versions.push(v); next.activeFloorId = drawingId; next.activeBuildingId = floor.buildingId;
     M.planBackgrounds?.fork(s, next, source.drawingId, drawingId, fresh);

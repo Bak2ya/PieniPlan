@@ -634,11 +634,11 @@
         continue;
       }
       const conicCenter=anchor.feature==='center'&&edit?.ids.some(id=>circularJoin(original,byId(id)));
-      const supportedFeature=['parameter','quadrant'].includes(anchor.feature)||conicCenter||edit?.refinedSpline&&anchor.feature==='midpoint';
+      const supportedFeature=['parameter','quadrant'].includes(anchor.feature)||conicCenter||edit?.fittedDrafts&&original?.curveFit?.kind==='spline'&&anchor.feature==='midpoint';
       if(!edit?.corner&&(!(edit?.preserveBoundaryPoints||edit?.retypePointSource)||!supportedFeature))continue;
       if(anchor.topology){
         if(!edit.preserveBoundaryPoints||original?.curveFit?.kind!=='spline'||
-           !(anchor.feature==='parameter'||edit.refinedSpline&&anchor.feature==='midpoint')||
+           !['parameter','midpoint'].includes(anchor.feature)||
            !witnessMatches(owner,slot,refs.resolve(anchor,()=>original)))continue;
         if(!edit.refinedSpline&&!original.closed&&(anchor.value===0||anchor.value===1)){
           const edges=root.cadPolyline.get(original).edges;
@@ -1011,6 +1011,37 @@
       const matches=options.filter(a=>{try{return distance(resolve(a,byId)?.point,p)<1e-6;}catch{return false;}});
       return matches.length===1?matches[0]:null;
     }
+    // A whole SPLINE uses its knot parameter. Span indices are local editor IDs and never DXF markers.
+    function splineSpans(source){
+      if(source?.curveFit?.kind!=='spline'||source.readonly||source.floorId||source.planRole)return [];
+      const {degree,knots}=source.curveFit;
+      if(!knots||source.dxf?.raw&&get(source.dxf.raw,0)!=='SPLINE')return [];
+      const edges=root.cadPolyline.get(source).edges,spans=[];
+      for(let i=degree;i<source.vertices.length;i++){
+        if(knots[i]===knots[i+1])continue;
+        const edge=edges[spans.length];if(edge?.type!=='cadBezier')return [];
+        spans.push({edge,from:knots[i],to:knots[i+1]});
+      }
+      return spans.length===edges.length?spans:[];
+    }
+    function splineAnchor(source,parameter,point,byId){
+      if(!Number.isFinite(parameter))return null;
+      const all=splineSpans(source);
+      if(source.closed&&all.length&&(parameter===all[0].from||parameter===all.at(-1).to))return null;
+      const spans=all.filter(s=>s.from<=parameter&&parameter<=s.to);
+      if(spans.length!==1)return null;
+      const {edge,from,to}=spans[0],value=(parameter-from)/(to-from);
+      const a={kind:'geometry96',sourceId:source.id,feature:'parameter',value,edgeId:edge.edgeId,topology:root.cadDimensionReferences.topology(source)};
+      return distance(resolve(a,byId)?.point,point)<1e-6?a:null;
+    }
+    function splineReference(source,a,point,byId){
+      if(a.kind!=='geometry96'||!a.topology||!['parameter','midpoint'].includes(a.feature)||distance(resolve(a,byId)?.point,point)>=1e-6)return null;
+      const span=splineSpans(source).find(s=>s.edge.edgeId===a.edgeId);if(!span)return null;
+      const parameter=span.from+(span.to-span.from)*(a.feature==='midpoint'?.5:a.value);
+      const recovered=splineAnchor(source,parameter,point,byId);
+      return recovered?.edgeId===a.edgeId?{source,type:10,point,parameter}:null;
+    }
+
     function linearSubedges(source){
       if(!source||source.readonly||source.floorId||source.planRole||!root.cadPolyline.is(source)||source.curveFit||root.cadPolylineWidth?.isAffine(source))return [];
       const raw=source.dxf?.raw||[];
@@ -1233,7 +1264,7 @@
       for(const slot of ['p1','p2']){
         const a=o.association.anchors[slot],source=a&&byId(a.sourceId);let type;
         if(root.cadPolyline.is(source)){
-          result.push(linearSubedgeReference(source,a,o[slot],byId));
+          result.push(source.curveFit?.kind==='spline'?splineReference(source,a,o[slot],byId):linearSubedgeReference(source,a,o[slot],byId));
           continue;
         }
         if(a?.kind==='point')type=({center:3,midpoint:2,point:4,insertion:7})[a.key]??1;
@@ -1309,7 +1340,7 @@
               const unsetPoint=b.subedge&&p.x===0&&p.y===0;
               if(![p.x,p.y].every(Number.isFinite)||!unsetPoint&&distance(p,o[position])>=1e-6)throw Error('stale-native-dimension-witness');
               const source=witness(b.handle),lookup=id=>byId.get(id);
-              const a=b.subedge?linearSubedgeAnchor(source,b,o[position],lookup):anchor(source,type,p,lookup,b.parameter);
+              const a=b.subedge?linearSubedgeAnchor(source,b,o[position],lookup):type===10&&source?.curveFit?.kind==='spline'?splineAnchor(source,b.parameter,p,lookup):anchor(source,type,p,lookup,b.parameter);
               if(!a)throw Error('unavailable-native-dimension-source');anchors[position]=a;
             }
             const after={...candidate,association:root.cadDimensionPartial.relation(candidate,anchors)};validate(after);
@@ -1588,7 +1619,9 @@
         managedOwners.set(h,watch(h,dh,entry,q,packet(q.record,q.at),[]));
       }
       const writableScopes=definitionReactors?[objects,externalObjects,...definitions.map(d=>d.objects)]:[objects];
+      const fragmentCopy=o=>root.cadPolyline.is(o)&&o.dxf?.ownerId&&o.dxf.ownerId!==o.id;
       for(const scope of writableScopes)for(const o of scope){
+        if(fragmentCopy(o))continue;
         const h=key(get(o.dxf?.raw||o.rawGroups||[],5));
         if(h){
           ownerCounts.set(h,(ownerCounts.get(h)||0)+1);
@@ -1637,7 +1670,10 @@
         const raw=o.dxf?.raw||o.rawGroups||[],h=key(get(raw,5));
         // Opaque entities bypass the writer's known-reactor cleanup.
         const writable=['cadDimension','cadLine','cadArc','cadCircle','cadEllipse','cadPoint','cadInsert'].includes(o.type)||root.cadPolyline.is(o);
-        inspect(raw,writable&&ownerCounts.get(h)===1&&(!o.dxf?.ownerId||o.dxf.ownerId===o.id)?h:null);
+        // The DXF writer removes inherited DIMASSOC reactors on copied geometry.
+        // Other foreign pointers, including XDATA, must still protect their owners.
+        const liveRaw=fragmentCopy(o)?D.withoutRetiredReactors(raw,new Set(byPacket.keys())):raw;
+        inspect(liveRaw,writable&&ownerCounts.get(h)===1&&(!o.dxf?.ownerId||o.dxf.ownerId===o.id)?h:null);
         inspect(o.dxf?.leaderAnnotation107?.raw||[]);inspect(o.dxf?.leaderAnnotation107?.glyphRaw||[]);
       }
       for(const b of definitions){

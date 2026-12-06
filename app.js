@@ -1,13 +1,13 @@
 (() => {
   'use strict';
 
-  const VERSION = '0.101.0';
-  const BUILD = 130;
+  const VERSION = '0.105.0';
+  const BUILD = 134;
   let activeImportJob=null;
   let stairOptions102={rotation:null,upDirection:null,direction:{version:1,arrowSense:'up',showLabel:true}};
   const INTERNAL_UNIT = 'mm';
   const PROJECT_SCHEMA = 7;
-  const PROJECT_CAPABILITIES = (objects=state.objects,definitions=state.blockDefinitions||[],styles=state.dimensionStyles||[],dxfArchive=state.dxfArchive)=>[...(modules.rasterRecognition&&(modules.rasterRecognition.required(objects)||(state.recognitionHistory||[]).some(h=>h.referenceScan110))?[modules.rasterRecognition.capability]:[]),...(objects.some(o=>Object.hasOwn(o,'label106'))?['plan.stair.label-size.v1']:[]),...(modules.cadDimensionStyles?.sheetScaleRequired([...objects,...definitions.flatMap(d=>d.objects||[])])?[modules.cadDimensionStyles.sheetScaleCapability]:[]),...(modules.cadPlotAnnotationScales?.required([...objects,...definitions.flatMap(d=>d.objects||[])])?[modules.cadPlotAnnotationScales.capability]:[]),...(modules.cadTextStyles?.paperTextRequired([...objects,...definitions.flatMap(d=>d.objects||[])])?[modules.cadTextStyles.paperTextCapability]:[]),...(modules.cadLeaderAnnotation?.arrowRequired([...objects,...definitions.flatMap(d=>d.objects||[])])?[modules.cadLeaderAnnotation.arrowCapability]:[]),...(modules.cadLeaderAnnotation?.blockRequired([...objects,...definitions.flatMap(d=>d.objects||[])])?[modules.cadLeaderAnnotation.blockCapability]:[]),...(modules.cadLeaderAnnotation?.required([...objects,...definitions.flatMap(d=>d.objects||[])])?[modules.cadLeaderAnnotation.capability]:[]),...(modules.cadRadialPlacement.directionRequired([...objects,...definitions.flatMap(d=>d.objects||[])])?[modules.cadRadialPlacement.directionCapability]:[]),...(modules.cadDimensionOblique.required([...objects,...definitions.flatMap(d=>d.objects)])?[modules.cadDimensionOblique.capability]:[]),...(modules.cadDimensionAssociation.nativeDxf.blockSourcesRequired(definitions,dxfArchive)?[modules.cadDimensionAssociation.nativeDxf.blockCapability]:[]),...(dxfArchive?.dimensionAssociations104?.nearestSources?[modules.cadDimensionAssociation.nativeDxf.nearestCapability]:[]),...(dxfArchive?.dimensionAssociations104?.radialSources?[modules.cadDimensionAssociation.nativeDxf.radialCapability]:[]),...(dxfArchive?.dimensionAssociations104?.arcSources?[modules.cadDimensionAssociation.nativeDxf.arcCapability]:[]),...(dxfArchive?.dimensionAssociations104?.angularSources?[modules.cadDimensionAssociation.nativeDxf.angularCapability]:[]),...(dxfArchive?.dimensionAssociations104?.subedgeSources?[modules.cadDimensionAssociation.nativeDxf.subedgeCapability]:[]),...(modules.cadDimensionAssociation.pointSourcesRequired([...objects,...definitions.flatMap(d=>d.objects)],dxfArchive)?[modules.cadDimensionAssociation.pointCapability]:[]),...(dxfArchive?.dimensionAssociations104?[modules.cadDimensionAssociation.nativeDxf.capability]:[]),...(objects.some(o=>o.array104?.replacement||o.array104?.recipe.sources)?[modules.cadTransformOperations.arrayReplacementCapability]:[]),...(objects.some(o=>Object.hasOwn(o,'array104'))?[modules.cadTransformOperations.arrayCapability]:[]),...(objects.some(o=>Object.hasOwn(o,'direction102'))?['plan.stair.direction.v1']:[]),...(modules.planVersions?.historyRequired(state)?[modules.planVersions.historyCapability]:[]),...(objects.some(o=>o.type==='door'&&o.doorType==='shutter')?['plan.door.shutter.v1']:[]),...(modules.planBackgrounds?.enabled(state)?[modules.planBackgrounds.capability]:[]),...(modules.cadDimensionCurrent.sizeRequired(state.toolSettings.cadDimensionOverrides100)?[modules.cadDimensionCurrent.sizeCapability]:[]),...(modules.cadDimensionCurrent.notationRequired(state.toolSettings.cadDimensionOverrides100)?[modules.cadDimensionCurrent.notationCapability]:[]),...(state.toolSettings.cadDimensionOverrides100!=null?[modules.cadDimensionCurrent.capability]:[]),...(modules.cadPrimaryUnits.required([...objects,...definitions.flatMap(d=>d.objects)],styles)?[modules.cadPrimaryUnits.capability]:[]),...(modules.cadNativeColor.required([...objects,...definitions.flatMap(d=>d.objects)])?[modules.cadNativeColor.capability]:[]),...(modules.cadPropertyWorkflows.requiresFilterAppearance(state.toolSettings.cadLayerFilters92)?[modules.cadPropertyWorkflows.filterAppearanceCapability]:[]),...(modules.cadRadialPlacement.required([...objects,...definitions.flatMap(d=>d.objects)])?[modules.cadRadialPlacement.capability]:[]),...(modules.cadLinearPlacement.required([...objects,...definitions.flatMap(d=>d.objects)])?[modules.cadLinearPlacement.capability]:[]),...(modules.cadArcLength.referenceRequired([...objects,...definitions.flatMap(d=>d.objects)])?[modules.cadArcLength.referenceCapability]:[]),...(modules.cadArcLength.ellipseReferenceRequired(objects,definitions)?[modules.cadArcLength.ellipseReferenceCapability]:[]),...(modules.cadAngularPlacement.required([...objects,...definitions.flatMap(d=>d.objects)])?[modules.cadAngularPlacement.capability]:[]),...(modules.cadDimensionAngular.required([...objects,...definitions.flatMap(d=>d.objects)],styles)?[modules.cadDimensionAngular.capability]:[]),...(modules.plotTransparency.required(state.sheets||[])?[modules.plotTransparency.capability]:[]),...(modules.cadCreationAppearance.required(state.toolSettings)?[modules.cadCreationAppearance.capability]:[]),...(modules.cadJoggedRadius.required([...objects,...definitions.flatMap(d=>d.objects)],styles)?[modules.cadJoggedRadius.capability]:[]),...(modules.cadTransparency.required([...objects,...definitions.flatMap(d=>d.objects)],state.cadLayerDefinitions)?[modules.cadTransparency.capability]:[]),...(state.toolSettings.cadLengthPrecision!=null?[modules.cadUnits.lengthPrecisionCapability]:[]),...(state.toolSettings.cadAnglePrecision!=null?[modules.cadUnits.anglePrecisionCapability]:[]),...(state.toolSettings.cadAngleUnits!=null?[modules.cadUnits.angleUnitsCapability]:[]),...(state.toolSettings.cadDrawingUnits!=null?[modules.cadUnits.drawingUnitsCapability]:[]),...(state.toolSettings.cadAngleBase!=null||state.toolSettings.cadAngleDirection!=null?[modules.cadUnits.angleFrameCapability]:[]),...(modules.cadDimensionChains.required([...objects,...definitions.flatMap(d=>d.objects)],styles,state.toolSettings)?[modules.cadDimensionChains.capability]:[]),...(modules.cadDimensionFit.required([...objects,...definitions.flatMap(d=>d.objects)],styles)?[modules.cadDimensionFit.capability]:[]),...(modules.cadDimensionNotation.required([...objects,...definitions.flatMap(d=>d.objects)],styles)?['cad.dimension.notation.v1']:[]),...([...objects,...definitions.flatMap(d=>d.objects)].some(o=>o.kind==='arcLength')?['cad.dimension.arclength.v1']:[]),...([...objects,...definitions.flatMap(d=>d.objects)].some(o=>o.kind==='ordinate')?['cad.dimension.ordinate.v1']:[]),...([...objects,...definitions.flatMap(d=>d.objects)].some(o=>o.association?.version===2)?['cad.dimension.partial.v1']:[]),...(state.toolSettings?.cadDimassoc96!=null?['cad.dimension.creation.v1']:[]),...(state.toolSettings?.cadUcs96?['cad.ucs.v1']:[]),...([...objects,...definitions.flatMap(d=>d.objects)].some(o=>Object.values({...o.association?.anchors,...o.association?.lost}).some(a=>a.kind==='geometry96'))?[modules.cadDimensionReferences.capability]:[]),...([...objects,...definitions.flatMap(d=>d.objects)].some(o=>o.dimText96)?['cad.dimension.text.v1']:[]),...([...objects,...definitions.flatMap(d=>d.objects)].some(o=>o.boundarySourceGroups95||o.boundaryCurves?.some(q=>q.type==='cadBoundaryLoop'))?['cad.hatch.groups.v1']:[]),...([...objects,...definitions.flatMap(d=>d.objects)].some(o=>o.boundaryFace120)?[modules.cadHatchBoundaries.partialCapability]:[]),...(definitions.some(d=>d.insertionUnits95)?['cad.block.units.v1']:[]),...([...objects,...definitions.flatMap(d=>d.objects)].some(o=>o.hatchDefinition94)?['cad.hatch.definition.v1']:[]),...(modules.cadPolylineFit.requiresKnots([...objects,...definitions.flatMap(d=>d.objects)])?['cad.polyline.knots.v1']:[]),...(objects.some(o=>o.componentDefinition)?['plan.components.v2']:[]),...(objects.some(o=>o.doorModel93)?['plan.door.mechanism.v1']:[]),...(modules.cadLayers.requiresFreeze(state.cadLayerDefinitions,state.toolSettings.cadLayerFilters92)?['cad.layer.freeze.v1']:[]),...([...objects,...definitions.flatMap(d=>d.objects)].some(o=>o.patternSource93==='dxf')?['cad.hatch.pattern.v1']:[]),...(state.toolSettings.cadLayerFilters92?.some(f=>f.parentId)?['cad.layerFilter.tree.v1']:[]),...(modules.cadStroke.currentRequired(state.toolSettings)?[modules.cadStroke.currentCapability]:[]),...(modules.cadStroke.required([...objects,...definitions.flatMap(d=>d.objects)],state.toolSettings)?['cad.stroke.v1']:[]),...(modules.cadPolyline.requiresClosed2(definitions.length?[...objects,...definitions.flatMap(d=>d.objects)]:objects)?['cad.polyline.closed2.v1']:[]),...((definitions.length?[...objects,...definitions.flatMap(d=>d.objects)]:objects).some(o=>o.association)?[modules.cadDimensionAssociation.capability]:[]),...((definitions.length?[...objects,...definitions.flatMap(d=>d.objects)]:objects).some(o=>modules.cadHatchCurves.multipleSplines(o))?[modules.cadHatchCurves.multiSplineCapability]:[]),...(modules.planDrawings?.enabled(state)?[modules.planVersions?.enabled(state)?modules.planVersions.capability:modules.planDrawings.capability]:[]),...((definitions.length?[...objects,...definitions.flatMap(d=>d.objects)]:objects).some(o=>modules.cadHatchCurves.is(o))?[modules.cadHatchCurves.capability]:[]),...((definitions.length?[...objects,...definitions.flatMap(d=>d.objects)]:objects).some(o=>o.textOverrides)?[modules.cadTextStyles.overrideCapability]:[]),...((definitions.length?[...objects,...definitions.flatMap(d=>d.objects)]:objects).some(o=>modules.cadPolylineFit.has(o))?[modules.cadPolylineFit.capability]:[]),...((definitions.length?[...objects,...definitions.flatMap(d=>d.objects)]:objects).some(o=>modules.cadPolylineWidth.requires(o))?[modules.cadPolylineWidth.capability]:[]),...(state.textStyles?.length?[modules.cadTextStyles.capability]:[]),...(modules.cadTextStyles.facesRequired?.(state.textStyles||[])?[modules.cadTextStyles.faceCapability]:[]),...((definitions.length?[...objects,...definitions.flatMap(d=>d.objects)]:objects).some(o=>o.type==='cadEllipse')?[modules.cadEllipse.capability]:[]),...((objects.some(o=>modules.planNature.isGeometry(o))||Object.keys(state.toolSettings?.planObjectStyles||{}).length)?[modules.planNature.capability]:[]),...(objects.some(o=>o.recognitionExactBaseline)?['plan.recognition.review.v1']:[]),...(state.buildings?.some(b=>b.structuralReferences?.length)?['building.structure.v1']:[]),modules.cadPolyline.capability,'cad.annotation.v2','reference.pdf.v1',...(state.sheets?.some(s=>s.titleBlock||s.drawingNumber!=null||s.revision!=null)?['sheet.architectural.v1']:[]),...(state.dimensionStyles?.length||objects.some(o=>o.type==='cadDimension'&&(o.styleName||o.kind==='linear'))?['cad.dimstyle.v1']:[]),...(dxfArchive||objects.some(o=>o.type==='cadDxfRecord'||o.type==='cadPoint')||definitions.some(d=>d.objects.some(o=>o.type==='cadDxfRecord'||o.type==='cadPoint'))?['cad.dxf.roundtrip.v1']:[]),...(definitions.length||objects.some(o=>o.type==='cadInsert')?['cad.block.v1']:[]),...((definitions.length?[...objects,...definitions.flatMap(d=>d.objects)]:objects).some(o=>['cadXline','cadRay'].includes(o.type))?['cad.construction.v1']:[])];
+  const PROJECT_CAPABILITIES = (objects=state.objects,definitions=state.blockDefinitions||[],styles=state.dimensionStyles||[],dxfArchive=state.dxfArchive)=>[...(modules.planArchitecture?.required({objects,buildings:state.buildings,floors:state.floors})?[modules.planArchitecture.capability]:[]),...(modules.rasterRecognition&&(modules.rasterRecognition.required(objects)||(state.recognitionHistory||[]).some(h=>h.referenceScan110))?[modules.rasterRecognition.capability]:[]),...(objects.some(o=>Object.hasOwn(o,'label106'))?['plan.stair.label-size.v1']:[]),...(modules.cadDimensionStyles?.sheetScaleRequired([...objects,...definitions.flatMap(d=>d.objects||[])])?[modules.cadDimensionStyles.sheetScaleCapability]:[]),...(modules.cadPlotAnnotationScales?.required([...objects,...definitions.flatMap(d=>d.objects||[])])?[modules.cadPlotAnnotationScales.capability]:[]),...(modules.cadTextStyles?.paperTextRequired([...objects,...definitions.flatMap(d=>d.objects||[])])?[modules.cadTextStyles.paperTextCapability]:[]),...(modules.cadLeaderAnnotation?.arrowRequired([...objects,...definitions.flatMap(d=>d.objects||[])])?[modules.cadLeaderAnnotation.arrowCapability]:[]),...(modules.cadLeaderAnnotation?.blockRequired([...objects,...definitions.flatMap(d=>d.objects||[])])?[modules.cadLeaderAnnotation.blockCapability]:[]),...(modules.cadLeaderAnnotation?.required([...objects,...definitions.flatMap(d=>d.objects||[])])?[modules.cadLeaderAnnotation.capability]:[]),...(modules.cadRadialPlacement.directionRequired([...objects,...definitions.flatMap(d=>d.objects||[])])?[modules.cadRadialPlacement.directionCapability]:[]),...(modules.cadDimensionOblique.required([...objects,...definitions.flatMap(d=>d.objects)])?[modules.cadDimensionOblique.capability]:[]),...(modules.cadDimensionAssociation.nativeDxf.blockSourcesRequired(definitions,dxfArchive)?[modules.cadDimensionAssociation.nativeDxf.blockCapability]:[]),...(dxfArchive?.dimensionAssociations104?.nearestSources?[modules.cadDimensionAssociation.nativeDxf.nearestCapability]:[]),...(dxfArchive?.dimensionAssociations104?.radialSources?[modules.cadDimensionAssociation.nativeDxf.radialCapability]:[]),...(dxfArchive?.dimensionAssociations104?.arcSources?[modules.cadDimensionAssociation.nativeDxf.arcCapability]:[]),...(dxfArchive?.dimensionAssociations104?.angularSources?[modules.cadDimensionAssociation.nativeDxf.angularCapability]:[]),...(dxfArchive?.dimensionAssociations104?.subedgeSources?[modules.cadDimensionAssociation.nativeDxf.subedgeCapability]:[]),...(modules.cadDimensionAssociation.pointSourcesRequired([...objects,...definitions.flatMap(d=>d.objects)],dxfArchive)?[modules.cadDimensionAssociation.pointCapability]:[]),...(dxfArchive?.dimensionAssociations104?[modules.cadDimensionAssociation.nativeDxf.capability]:[]),...(objects.some(o=>o.array104?.replacement||o.array104?.recipe.sources)?[modules.cadTransformOperations.arrayReplacementCapability]:[]),...(objects.some(o=>Object.hasOwn(o,'array104'))?[modules.cadTransformOperations.arrayCapability]:[]),...(objects.some(o=>Object.hasOwn(o,'direction102'))?['plan.stair.direction.v1']:[]),...(modules.planVersions?.historyRequired(state)?[modules.planVersions.historyCapability]:[]),...(objects.some(o=>o.type==='door'&&o.doorType==='shutter')?['plan.door.shutter.v1']:[]),...(modules.planBackgrounds?.enabled(state)?[modules.planBackgrounds.capability]:[]),...(modules.cadDimensionCurrent.sizeRequired(state.toolSettings.cadDimensionOverrides100)?[modules.cadDimensionCurrent.sizeCapability]:[]),...(modules.cadDimensionCurrent.notationRequired(state.toolSettings.cadDimensionOverrides100)?[modules.cadDimensionCurrent.notationCapability]:[]),...(state.toolSettings.cadDimensionOverrides100!=null?[modules.cadDimensionCurrent.capability]:[]),...(modules.cadPrimaryUnits.required([...objects,...definitions.flatMap(d=>d.objects)],styles)?[modules.cadPrimaryUnits.capability]:[]),...(modules.cadNativeColor.required([...objects,...definitions.flatMap(d=>d.objects)])?[modules.cadNativeColor.capability]:[]),...(modules.cadPropertyWorkflows.requiresFilterAppearance(state.toolSettings.cadLayerFilters92)?[modules.cadPropertyWorkflows.filterAppearanceCapability]:[]),...(modules.cadRadialPlacement.required([...objects,...definitions.flatMap(d=>d.objects)])?[modules.cadRadialPlacement.capability]:[]),...(modules.cadLinearPlacement.required([...objects,...definitions.flatMap(d=>d.objects)])?[modules.cadLinearPlacement.capability]:[]),...(modules.cadArcLength.referenceRequired([...objects,...definitions.flatMap(d=>d.objects)])?[modules.cadArcLength.referenceCapability]:[]),...(modules.cadArcLength.ellipseReferenceRequired(objects,definitions)?[modules.cadArcLength.ellipseReferenceCapability]:[]),...(modules.cadAngularPlacement.required([...objects,...definitions.flatMap(d=>d.objects)])?[modules.cadAngularPlacement.capability]:[]),...(modules.cadDimensionAngular.required([...objects,...definitions.flatMap(d=>d.objects)],styles)?[modules.cadDimensionAngular.capability]:[]),...(modules.plotTransparency.required(state.sheets||[])?[modules.plotTransparency.capability]:[]),...(modules.cadCreationAppearance.required(state.toolSettings)?[modules.cadCreationAppearance.capability]:[]),...(modules.cadJoggedRadius.required([...objects,...definitions.flatMap(d=>d.objects)],styles)?[modules.cadJoggedRadius.capability]:[]),...(modules.cadTransparency.required([...objects,...definitions.flatMap(d=>d.objects)],state.cadLayerDefinitions)?[modules.cadTransparency.capability]:[]),...(state.toolSettings.cadLengthPrecision!=null?[modules.cadUnits.lengthPrecisionCapability]:[]),...(state.toolSettings.cadAnglePrecision!=null?[modules.cadUnits.anglePrecisionCapability]:[]),...(state.toolSettings.cadAngleUnits!=null?[modules.cadUnits.angleUnitsCapability]:[]),...(state.toolSettings.cadDrawingUnits!=null?[modules.cadUnits.drawingUnitsCapability]:[]),...(state.toolSettings.cadAngleBase!=null||state.toolSettings.cadAngleDirection!=null?[modules.cadUnits.angleFrameCapability]:[]),...(modules.cadDimensionChains.required([...objects,...definitions.flatMap(d=>d.objects)],styles,state.toolSettings)?[modules.cadDimensionChains.capability]:[]),...(modules.cadDimensionFit.required([...objects,...definitions.flatMap(d=>d.objects)],styles)?[modules.cadDimensionFit.capability]:[]),...(modules.cadDimensionNotation.required([...objects,...definitions.flatMap(d=>d.objects)],styles)?['cad.dimension.notation.v1']:[]),...([...objects,...definitions.flatMap(d=>d.objects)].some(o=>o.kind==='arcLength')?['cad.dimension.arclength.v1']:[]),...([...objects,...definitions.flatMap(d=>d.objects)].some(o=>o.kind==='ordinate')?['cad.dimension.ordinate.v1']:[]),...([...objects,...definitions.flatMap(d=>d.objects)].some(o=>o.association?.version===2)?['cad.dimension.partial.v1']:[]),...(state.toolSettings?.cadDimassoc96!=null?['cad.dimension.creation.v1']:[]),...(state.toolSettings?.cadUcs96?['cad.ucs.v1']:[]),...([...objects,...definitions.flatMap(d=>d.objects)].some(o=>Object.values({...o.association?.anchors,...o.association?.lost}).some(a=>a.kind==='geometry96'))?[modules.cadDimensionReferences.capability]:[]),...([...objects,...definitions.flatMap(d=>d.objects)].some(o=>o.dimText96)?['cad.dimension.text.v1']:[]),...([...objects,...definitions.flatMap(d=>d.objects)].some(o=>o.boundarySourceGroups95||o.boundaryCurves?.some(q=>q.type==='cadBoundaryLoop'))?['cad.hatch.groups.v1']:[]),...([...objects,...definitions.flatMap(d=>d.objects)].some(o=>o.boundaryFace120)?[modules.cadHatchBoundaries.partialCapability]:[]),...(definitions.some(d=>d.insertionUnits95)?['cad.block.units.v1']:[]),...([...objects,...definitions.flatMap(d=>d.objects)].some(o=>o.hatchDefinition94)?['cad.hatch.definition.v1']:[]),...(modules.cadPolylineFit.requiresKnots([...objects,...definitions.flatMap(d=>d.objects)])?['cad.polyline.knots.v1']:[]),...(objects.some(o=>o.componentDefinition)?['plan.components.v2']:[]),...(objects.some(o=>o.doorModel93)?['plan.door.mechanism.v1']:[]),...(modules.cadLayers.requiresFreeze(state.cadLayerDefinitions,state.toolSettings.cadLayerFilters92)?['cad.layer.freeze.v1']:[]),...([...objects,...definitions.flatMap(d=>d.objects)].some(o=>o.patternSource93==='dxf')?['cad.hatch.pattern.v1']:[]),...(state.toolSettings.cadLayerFilters92?.some(f=>f.parentId)?['cad.layerFilter.tree.v1']:[]),...(modules.cadStroke.currentRequired(state.toolSettings)?[modules.cadStroke.currentCapability]:[]),...(modules.cadStroke.required([...objects,...definitions.flatMap(d=>d.objects)],state.toolSettings)?['cad.stroke.v1']:[]),...(modules.cadPolyline.requiresClosed2(definitions.length?[...objects,...definitions.flatMap(d=>d.objects)]:objects)?['cad.polyline.closed2.v1']:[]),...((definitions.length?[...objects,...definitions.flatMap(d=>d.objects)]:objects).some(o=>o.association)?[modules.cadDimensionAssociation.capability]:[]),...((definitions.length?[...objects,...definitions.flatMap(d=>d.objects)]:objects).some(o=>modules.cadHatchCurves.multipleSplines(o))?[modules.cadHatchCurves.multiSplineCapability]:[]),...(modules.planDrawings?.enabled(state)?[modules.planVersions?.enabled(state)?modules.planVersions.capability:modules.planDrawings.capability]:[]),...((definitions.length?[...objects,...definitions.flatMap(d=>d.objects)]:objects).some(o=>modules.cadHatchCurves.is(o))?[modules.cadHatchCurves.capability]:[]),...((definitions.length?[...objects,...definitions.flatMap(d=>d.objects)]:objects).some(o=>o.textOverrides)?[modules.cadTextStyles.overrideCapability]:[]),...((definitions.length?[...objects,...definitions.flatMap(d=>d.objects)]:objects).some(o=>modules.cadPolylineFit.has(o))?[modules.cadPolylineFit.capability]:[]),...((definitions.length?[...objects,...definitions.flatMap(d=>d.objects)]:objects).some(o=>modules.cadPolylineWidth.requires(o))?[modules.cadPolylineWidth.capability]:[]),...(state.textStyles?.length?[modules.cadTextStyles.capability]:[]),...(modules.cadTextStyles.facesRequired?.(state.textStyles||[])?[modules.cadTextStyles.faceCapability]:[]),...((definitions.length?[...objects,...definitions.flatMap(d=>d.objects)]:objects).some(o=>o.type==='cadEllipse')?[modules.cadEllipse.capability]:[]),...((objects.some(o=>modules.planNature.isGeometry(o))||Object.keys(state.toolSettings?.planObjectStyles||{}).length)?[modules.planNature.capability]:[]),...(objects.some(o=>o.recognitionExactBaseline)?['plan.recognition.review.v1']:[]),...(state.buildings?.some(b=>b.structuralReferences?.length)?['building.structure.v1']:[]),modules.cadPolyline.capability,'cad.annotation.v2','reference.pdf.v1',...(state.sheets?.some(s=>s.titleBlock||s.drawingNumber!=null||s.revision!=null)?['sheet.architectural.v1']:[]),...(state.dimensionStyles?.length||objects.some(o=>o.type==='cadDimension'&&(o.styleName||o.kind==='linear'))?['cad.dimstyle.v1']:[]),...(dxfArchive||objects.some(o=>o.type==='cadDxfRecord'||o.type==='cadPoint')||definitions.some(d=>d.objects.some(o=>o.type==='cadDxfRecord'||o.type==='cadPoint'))?['cad.dxf.roundtrip.v1']:[]),...(definitions.length||objects.some(o=>o.type==='cadInsert')?['cad.block.v1']:[]),...((definitions.length?[...objects,...definitions.flatMap(d=>d.objects)]:objects).some(o=>['cadXline','cadRay'].includes(o.type))?['cad.construction.v1']:[])];
   const i18n = window.PieniPlanI18n;
   const t = (key, vars) => i18n.t(key, vars);
   const modules = window.PieniPlanModules || {};
@@ -1010,7 +1010,7 @@
   }
   function ensureBuildingModel(){
     if(!Array.isArray(state.buildings)||!state.buildings.length)state.buildings=[{id:'building_1',name:defaultBuildingName(0),order:0}];
-    state.buildings=state.buildings.map((b,i)=>({id:b.id||stableId('building'),name:String(b.name||defaultBuildingName(i)),nameSource:b.nameSource||null,order:Number.isFinite(Number(b.order))?Number(b.order):i,...(b.structuralReferences?{structuralReferences:b.structuralReferences}:{})})).sort((a,b)=>a.order-b.order);
+    state.buildings=state.buildings.map((b,i)=>({id:b.id||stableId('building'),name:String(b.name||defaultBuildingName(i)),nameSource:b.nameSource||null,order:Number.isFinite(Number(b.order))?Number(b.order):i,...(b.architecture?{architecture:b.architecture}:{}),...(b.structuralReferences?{structuralReferences:b.structuralReferences}:{})})).sort((a,b)=>a.order-b.order);
     if(!state.buildings.some(b=>b.id===state.activeBuildingId))state.activeBuildingId=state.buildings[0].id;
     return state.buildings;
   }
@@ -3065,15 +3065,61 @@
     if(isArcWall(wall)){drawEditablePill(`R ${formatNumber(wall.radius,1)}`,{x:base.x+52,y:base.y},wall.id,'wallRadius',wall.radius,{accent:true});}
     else{const ang=angleDeg(wall.a,wall.b);drawEditablePill(`${formatNumber(ang,1)}°`,{x:base.x+48,y:base.y},wall.id,'wallAngle',ang,{accent:true});}
   }
-  function planWallPolygons93(wall){const half=(wall.thickness||150)/2,out=[];for(const seg of wallVisibleSegments(wall)){if(seg.kind==='line'){const v=wallVector(wall);out.push([{x:seg.a.x+v.nx*half,y:seg.a.y+v.ny*half},{x:seg.b.x+v.nx*half,y:seg.b.y+v.ny*half},{x:seg.b.x-v.nx*half,y:seg.b.y-v.ny*half},{x:seg.a.x-v.nx*half,y:seg.a.y-v.ny*half}]);}else{const count=Math.max(4,Math.ceil(Math.abs(wall.sweep)*(seg.t1-seg.t0)/3)),side=sign=>Array.from({length:count+1},(_,i)=>{const t=seg.t0+(seg.t1-seg.t0)*i/count,p=wallPointAt(wall,t),v=wallTangentAt(wall,t);return{x:p.x-v.uy*half*sign,y:p.y+v.ux*half*sign};});out.push([...side(1),...side(-1).reverse()]);}}return out;}
+  function planWallPolygons93(wall,extendConnectedEnds=true){const half=(wall.thickness||150)/2,out=[];for(const seg of wallVisibleSegments(wall,{extendConnectedEnds})){if(seg.kind==='line'){const v=wallVector(wall);out.push([{x:seg.a.x+v.nx*half,y:seg.a.y+v.ny*half},{x:seg.b.x+v.nx*half,y:seg.b.y+v.ny*half},{x:seg.b.x-v.nx*half,y:seg.b.y-v.ny*half},{x:seg.a.x-v.nx*half,y:seg.a.y-v.ny*half}]);}else{const count=Math.max(4,Math.ceil(Math.abs(wall.sweep)*(seg.t1-seg.t0)/3)),side=sign=>Array.from({length:count+1},(_,i)=>{const t=seg.t0+(seg.t1-seg.t0)*i/count,p=wallPointAt(wall,t),v=wallTangentAt(wall,t);return{x:p.x-v.uy*half*sign,y:p.y+v.ux*half*sign};});out.push([...side(1),...side(-1).reverse()]);}}return out;}
   // Plan presentation is schematic; physical slab geometry remains authoritative
   // for CAD outlines, bounds and the existing project/PPKG data contracts.
   function planWallDisplaySegments(obj){return wallVisibleSegments(obj,{extendConnectedEnds:false});}
+  function architecturalWallWidth(wall,schematic,modelPerUnit){
+    return state.toolSettings.wallView==='physical' && Number.isFinite(wall.thickness) && wall.thickness>0 ? wall.thickness/modelPerUnit :
+      state.toolSettings.wallView==='thin' ? schematic : Math.abs(schematic-2.2)<1e-8 ? 4 : schematic;
+  }
+  function wallJunctionPatches(wall,walls,modelWidth){
+    if(wall.architecture?.material==='glass')return [];
+    const patches=[],spans=planWallDisplaySegments(wall);
+    function ray(w,end){const t=wallTangentAt(w,end);return {x:end?-t.ux:t.ux,y:end?-t.uy:t.uy};}
+    for(const end of [0,1]){
+      if(!spans.some(s=>end?s.t1>=1-1e-9:s.t0<=1e-9))continue;
+      const p=end?wall.b:wall.a,u=ray(wall,end);
+      for(const other of walls){
+        if(other===wall||other.type!=='wall'||other.floorId!==wall.floorId||other.architecture?.material==='glass')continue;
+        for(const oe of [0,1]){
+          const q=oe?other.b:other.a;if(distance(p,q)>.01)continue;
+          if(!planWallDisplaySegments(other).some(s=>oe?s.t1>=1-1e-9:s.t0<=1e-9))continue;
+          const v=ray(other,oe),cross=u.x*v.y-u.y*v.x;if(Math.abs(cross)<1e-6)continue;
+          const sign=Math.sign(cross),h=modelWidth(wall)/2,k=modelWidth(other)/2;
+          patches.push([p,{x:p.x+u.y*h*sign,y:p.y-u.x*h*sign},{x:q.x-v.y*k*sign,y:q.y+v.x*k*sign}]);
+        }
+      }
+    }
+    return patches;
+  }
+  function wallDisplayRails(wall,modelWidth){
+    const glass=wall.architecture?.material==='glass',result=[];
+    for(const seg of planWallDisplaySegments(wall)){
+      for(const sign of glass?[-1,1]:[0]){
+        const off=sign*modelWidth*.36;
+        if(seg.kind==='arc'){
+          const radius=wall.radius-off*Math.sign(wall.sweep);
+          if(radius>0)result.push({...seg,radius});
+        }else{
+          const v=wallVector(wall);
+          result.push({...seg,a:{x:seg.a.x+off*v.nx,y:seg.a.y+off*v.ny},b:{x:seg.b.x+off*v.nx,y:seg.b.y+off*v.ny}});
+        }
+      }
+    }
+    return result;
+  }
+
   function drawWallPlan(obj, color) {
     const selected=isSelectedId(obj.id),preview=isSelectionPreviewId(obj.id),hovered=obj.id===state.hoveredObjectId&&!selected&&!preview;
     const styles=getComputedStyle(document.documentElement),stroke=selected?styles.getPropertyValue('--selection').trim():preview?styles.getPropertyValue('--hover').trim():hovered?styles.getPropertyValue('--hover').trim():color;
-    const appearance=planLineAppearance(),natureStyle=planObjectAppearance(obj,appearance.color);ctx.save();ctx.strokeStyle=selected||preview||hovered?stroke:natureStyle.color;ctx.setLineDash(planDisplayDash(natureStyle.pattern));ctx.lineWidth=selected?Math.max(3,appearance.width):preview||hovered?Math.max(2.6,appearance.width):appearance.width;ctx.lineCap='round';ctx.lineJoin='round';
-    for(const seg of planWallDisplaySegments(obj)){ctx.beginPath();if(seg.kind==='line'){const a=toScreenCss(seg.a),b=toScreenCss(seg.b);ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);}else{const c=toScreenCss(obj.center);ctx.arc(c.x,c.y,obj.radius*state.camera.zoom,-rad(obj.startAngle+obj.sweep*seg.t0+viewAngle()),-rad(obj.startAngle+obj.sweep*seg.t1+viewAngle()),obj.sweep>=0);}ctx.stroke();}
+    const appearance=planLineAppearance(),natureStyle=planObjectAppearance(obj,appearance.color);ctx.save();ctx.strokeStyle=selected||preview||hovered?stroke:natureStyle.color;ctx.setLineDash(planDisplayDash(natureStyle.pattern));const width=architecturalWallWidth(obj,appearance.width,1/state.camera.zoom),glass=obj.architecture?.material==='glass';
+    ctx.lineWidth=glass?Math.max(.5,width*.22):width;ctx.lineCap='butt';ctx.lineJoin='bevel';
+    if(!glass&&natureStyle.pattern==='solid'){
+      ctx.fillStyle=ctx.strokeStyle;
+      for(const patch of wallJunctionPatches(obj,planGeometryIndex().walls.filter(w=>layerVisible(w.layerId||'walls')&&(!modules.planVersions?.enabled(state)||modules.planVersions.visible(state,w))),w=>architecturalWallWidth(w,appearance.width,1/state.camera.zoom)/state.camera.zoom)){canvasPolygon(patch);ctx.fill();}
+    }
+    for(const seg of wallDisplayRails(obj,width/state.camera.zoom)){ctx.beginPath();if(seg.kind==='line'){const a=toScreenCss(seg.a),b=toScreenCss(seg.b);ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);}else{const c=toScreenCss(obj.center);ctx.arc(c.x,c.y,seg.radius*state.camera.zoom,-rad(obj.startAngle+obj.sweep*seg.t0+viewAngle()),-rad(obj.startAngle+obj.sweep*seg.t1+viewAngle()),obj.sweep>=0);}ctx.stroke();}
     ctx.lineWidth=1;const handles=[toScreenCss(obj.a),toScreenCss(obj.b)];if(isArcWall(obj))handles.push(toScreenCss(arcControlPoint(obj)));drawSelectionHandles(obj,handles);ctx.restore();
     if(selected){drawWallEditLabels(obj);drawWallConstraintHints(obj);}
   }
@@ -4339,7 +4385,7 @@
     const old={objects:state.objects,styles:state.dimensionStyles,current:currentBefore,running:state.toolSettings.cadDimensionOverrides100};state.objects=objects;state.dimensionStyles=styles;state.toolSettings.dimensionStyleName=currentAfter;if(runningAfter===null)delete state.toolSettings.cadDimensionOverrides100;else state.toolSettings.cadDimensionOverrides100=modules.cadChangeSet.clone(runningAfter);try{touchCadLayer();rebuildObjectSnapIndex();}catch(e){state.objects=old.objects;state.dimensionStyles=old.styles;state.toolSettings.dimensionStyleName=old.current;if(old.running===undefined)delete state.toolSettings.cadDimensionOverrides100;else state.toolSettings.cadDimensionOverrides100=old.running;rebuildObjectSnapIndex({touch:false});throw e;}appendHistoryEntry(entry);markDirty(true);updateAll();return true;
   }
   function applyDimensionStyleHistory(entry,inverse){if(Object.hasOwn(entry,'runningBefore')&&JSON.stringify(state.toolSettings.cadDimensionOverrides100??null)!==JSON.stringify(inverse?entry.runningAfter:entry.runningBefore))throw Error('stale-current-dimension-setting');const expected=inverse?entry.after:entry.before,value=inverse?entry.before:entry.after,name=expected?.name||value?.name,index=state.dimensionStyles.findIndex(d=>d.name.toUpperCase()===name.toUpperCase()),actual=index<0?null:state.dimensionStyles[index];if(JSON.stringify(actual)!==JSON.stringify(expected))throw Error('stale-dimension-style');const objects=modules.cadChangeSet.apply(entry.objects,state.objects,{inverse}),styles=state.dimensionStyles.slice();if(value){if(index<0)styles.push(modules.cadChangeSet.clone(value));else styles[index]=modules.cadChangeSet.clone(value);}else styles.splice(index,1);const previous={objects:state.objects,styles:state.dimensionStyles,current:state.toolSettings.dimensionStyleName,running:state.toolSettings.cadDimensionOverrides100};state.objects=objects;state.dimensionStyles=styles;state.toolSettings.dimensionStyleName=inverse?entry.currentBefore:entry.currentAfter;if(Object.hasOwn(entry,'runningBefore')){const value=inverse?entry.runningBefore:entry.runningAfter;if(value===null)delete state.toolSettings.cadDimensionOverrides100;else state.toolSettings.cadDimensionOverrides100=modules.cadChangeSet.clone(value);}try{touchCadLayer();rebuildObjectSnapIndex();}catch(e){state.objects=previous.objects;state.dimensionStyles=previous.styles;state.toolSettings.dimensionStyleName=previous.current;if(previous.running===undefined)delete state.toolSettings.cadDimensionOverrides100;else state.toolSettings.cadDimensionOverrides100=previous.running;rebuildObjectSnapIndex({touch:false});throw e;}markDirty(true);clearMultiSelection();}
-  function commitCadLibrary(label,before,after,changes=[],attributeEdit=null,dependencies=[]){changes=modules.cadDimensionAssociation.augment(state.objects,modules.cadHatchCurves.augment(state.objects,changes));
+  function commitCadLibrary(label,before,after,changes=[],attributeEdit=null,dependencies=[],resources=null,imported=false){changes=modules.cadDimensionAssociation.augment(state.objects,modules.cadHatchCurves.augment(state.objects,changes));
     if(state.toolset!=='cad')throw Error('cad-mode-required');
     if(!before&&after&&(label==='BLOCK'||label==='WBLOCK')&&state.dxfArchive&&
       modules.cadDimensionAssociation.nativeDxf.breaksBlockScope(state.dxfArchive,state.objects,state.blockDefinitions,after,changes))
@@ -4381,7 +4427,8 @@
         planCadAttributeValues(attributeEdit.object,attributeEdit.changes);
       const attributeValuesOnly=scoped&&JSON.stringify(after)===JSON.stringify({...before,objects:[scoped]});
       if(before.objects.some(o=>cadLayerLocked(o.cadLayer||'0'))&&!attributeValuesOnly)throw Error('locked-layer');
-      for(const o of before.objects)if((o.readonly||o.type==='cadDxfRecord')&&!attributeValuesOnly){
+      const checkedImport=imported&&label==='BEDIT'&&after&&modules.cadBlockTransfer.canReplace(state,before,after);
+      for(const o of before.objects)if(!(checkedImport&&o.recordType==='ATTDEF')&&(o.readonly||o.type==='cadDxfRecord')&&!attributeValuesOnly){
         const q=after?.objects.find(q=>q.id===o.id);
         if(JSON.stringify(o)!==JSON.stringify(q))throw Error('block-content-readonly');
       }
@@ -4420,6 +4467,7 @@
       if(!after||dependencies.some(d=>d.name.toUpperCase()===after.name.toUpperCase()))throw Error('invalid-library-change');
       entry.dependencies=modules.cadChangeSet.clone(dependencies);
     }
+    if(resources)entry.resources=resources;
     const old={objects:state.objects,definitions:state.blockDefinitions},next=modules.cadLibraryChange.apply(entry,old);
     if(label==='BEDIT'&&before){
       const members=after?.objects||[];
@@ -4437,13 +4485,16 @@
       }
     }
     modules.projectStaging.validate({format:'PieniPlan',schemaVersion:PROJECT_SCHEMA,requiredCapabilities:[...new Set([...PROJECT_CAPABILITIES(next.objects,next.definitions),'cad.block.v1'])],drawing:{objects:changes.filter(c=>c.after).map(c=>c.after),blockDefinitions:next.definitions,dimensionStyles:state.dimensionStyles}});
+    if(resources&&entry.dxfArchiveChange)throw Error('block-transfer-ownership');
+    modules.cadBlockResources.apply(state,resources);
     state.objects=next.objects;state.blockDefinitions=next.definitions;
     if(entry.dxfArchiveChange)state.dxfArchive=nextArchive;
     try{
       for(const o of state.objects)if(modules.cadBlocks.is(o))modules.cadBlocks.previewBudget(o);
       for(const owner of nativeArraysWithinBudget)modules.cadBlocks.previewBudget(owner);
+      if(resources){refreshCadAppearance();touchCadLayer();}
       rebuildObjectSnapIndex();
-    }catch(e){state.objects=old.objects;state.blockDefinitions=old.definitions;if(entry.dxfArchiveChange)state.dxfArchive=previousArchive;rebuildObjectSnapIndex({touch:false});throw e;}
+    }catch(e){modules.cadBlockResources.apply(state,resources,true);if(resources)refreshCadAppearance();state.objects=old.objects;state.blockDefinitions=old.definitions;if(entry.dxfArchiveChange)state.dxfArchive=previousArchive;rebuildObjectSnapIndex({touch:false});throw e;}
     appendHistoryEntry(entry);if(label==='BLOCK'||label==='WBLOCK')rememberCadErase95(entry.objects,old.objects);markDirty(true);updateAll();return true;
   }
   let blockUnitPrefs95=null;
@@ -4930,9 +4981,11 @@
       const previous={objects:state.objects,definitions:state.blockDefinitions},next=modules.cadLibraryChange.apply(entry,previous,{inverse});
       const previousArchive=state.dxfArchive,change=entry.dxfArchiveChange;
       const nextArchive=applyCadArchiveHistoryChange(previousArchive,change,inverse);
+      modules.cadBlockResources.apply(state,entry.resources,inverse);
       state.objects=next.objects;state.blockDefinitions=next.definitions;
       if(change)state.dxfArchive=nextArchive;
-      try{rebuildObjectSnapIndex();}catch(error){
+      try{if(entry.resources){refreshCadAppearance();touchCadLayer();}rebuildObjectSnapIndex();}catch(error){
+        modules.cadBlockResources.apply(state,entry.resources,!inverse);if(entry.resources)refreshCadAppearance();
         state.objects=previous.objects;state.blockDefinitions=previous.definitions;
         if(change)state.dxfArchive=previousArchive;
         rebuildObjectSnapIndex({touch:false});throw error;
@@ -6390,6 +6443,11 @@
   function planObjectsForDrawing(floorId){return state.objects.filter(o=>o.floorId===floorId&&(isSemanticObject(o)||o.type==='line'||isPlanText(o)||isPlanGeometry(o))).map(o=>modules.planDrawings.projectElement(o));}
   function makePlanPackage({buildingName=projectBaseName(),discipline='',kind='full',buildingId=state.activeBuildingId,drawingId=state.activeFloorId,scopeDiscipline=activeFloor()?.discipline||'architectural'}={}){
     ensureFloorModel();ensureSpaceMetadata();
+    if(modules.planArchitecture?.required(state)&&!modules.planVersions.enabled(state)){
+      if(kind!=='full'||state.floors.some(f=>f.baseDrawingId))throw Error('architecture-requires-full-versioned-exchange');
+      const versioned=modules.planVersions.upgrade(drawingDraftState());
+      return modules.planVersionPackage.make(versioned,{app:{version:VERSION,build:BUILD},styles:state.toolSettings.planObjectStyles||{}});
+    }
     if(state.drawingModel||kind!=='full'||modules.rasterRecognition?.required(state.objects)){const draft=drawingDraftState();if(discipline){draft.floors=draft.floors.map(f=>({...f,discipline}));draft.drawingModel=modules.planDrawings.sync(draft);}return modules.planPackageExchange.make(draft,{kind,buildingId,drawingId,discipline:scopeDiscipline,buildingName,app:{version:VERSION,build:BUILD},styles:state.toolSettings.planObjectStyles||{}});}
     const buildings=state.buildings.map((building,buildingIndex)=>{const drawings=floorsForBuilding(building.id).map((floor,index)=>({id:floor.id,name:floor.name||`${t('floor.drawing')} ${index+1}`,order:index,discipline:discipline||floor.discipline||'architectural',sourceProjectId:state.projectId||null,sourceRegionId:floor.sourceRegionId||null,objects:planObjectsForDrawing(floor.id)}));return{id:building.id||stableId('building'),name:String(state.buildings.length===1?(buildingName||building.name):(building.name||defaultBuildingName(buildingIndex))).trim()||defaultBuildingName(buildingIndex),order:buildingIndex,drawings};});
     return{format:'PieniPlanPlanPackage',fileType:'pieniplan-plan-package',schemaVersion:1,...((state.objects.some(isPlanGeometry)||Object.keys(state.toolSettings.planObjectStyles||{}).length)?{requiredCapabilities:[modules.planNature.capability],planObjectStyles:structuredClone(state.toolSettings.planObjectStyles||{})}:{}),...((state.objects.some(o=>o.componentDefinition||o.doorModel93))?{requiredCapabilities:[...(state.objects.some(isPlanGeometry)||Object.keys(state.toolSettings.planObjectStyles||{}).length?[modules.planNature.capability]:[]),...(state.objects.some(o=>o.componentDefinition)?['plan.components.v2']:[]),...(state.objects.some(o=>o.doorModel93)?['plan.door.mechanism.v1']:[])]}:{}),packageId:state.projectId,createdAt:new Date().toISOString(),app:{version:VERSION,build:BUILD},buildings};
@@ -6589,7 +6647,7 @@
       if(len<minLength)continue;
       let angle=angleDeg(clipped[0],clipped[1])%180;
       if(angle<0)angle+=180;
-      result.push({id:o.id,layer,a:clipped[0],b:clipped[1],length:len,angle});
+      result.push({id:o.id,layer,linetype:o.linetype||o.lineType||'',a:clipped[0],b:clipped[1],length:len,angle});
     }
     return result;
   }
@@ -6630,10 +6688,99 @@
 
   function angleDiff180(a,b){let d=Math.abs(a-b)%180;if(d>90)d=180-d;return d;}
 
+  function wallReferenceHint(line) {
+    // A CAD reference mark is a clue about intended use, never a thickness witness.
+    const name=String(line.layer || '').trim();
+    if (/(?:^|[ _-])(?:GRID|AXIS|축선|그리드)(?:$|[ _0-9-])/iu.test(name)) return 'grid';
+    return /(?:^|[ _-])(?:CEN|CENTER(?:LINE)?|CENTRE(?:LINE)?|중심선)(?:$|[ _0-9-])/iu.test(name) ||
+      /^CENTER(?:2|X2)?$/i.test(line.linetype || '') ? 'center' : null;
+  }
+
+  function verifiedPlanWallAxes(walls,rawLines,openings) {
+    const references=rawLines.filter(wallReferenceHint),byId=new Map(rawLines.map(line=>[line.id,line]));
+    const counts={pairedFaces:0,sourceSupported:0,gridOrOverrun:0,partialSupport:0,ambiguous:0};
+    const hosted=new Set(openings.map(o=>o.wallCandidateId));
+    for(const wall of walls){
+      if(wall.geometry==='arc')continue;
+      const length=distance(wall.a,wall.b),ux=(wall.b.x-wall.a.x)/length,uy=(wall.b.y-wall.a.y)/length;
+      const along=p=>(p.x-wall.a.x)*ux+(p.y-wall.a.y)*uy;
+      const across=p=>(p.y-wall.a.y)*ux-(p.x-wall.a.x)*uy;
+      const tol=Math.min(15,wall.thickness*.06);
+      const sides=[[],[]];
+      for(const id of wall.sourceIds){
+        const line=byId.get(id);if(!line || wallReferenceHint(line))continue;
+        const oa=across(line.a),ob=across(line.b);
+        if(oa*ob<=0 || Math.max(Math.abs(Math.abs(oa)-wall.thickness/2),Math.abs(Math.abs(ob)-wall.thickness/2))>tol)continue;
+        sides[Number(oa>0)].push({id,lo:Math.max(0,Math.min(along(line.a),along(line.b))),hi:Math.min(length,Math.max(along(line.a),along(line.b)))});
+      }
+      function intervals(lines){
+        const out=[];
+        for(const s of lines.filter(p=>p.hi>p.lo).sort((a,b)=>a.lo-b.lo)){
+          const last=out.at(-1);
+          if(!last || s.lo>last.hi+2)out.push({lo:s.lo,hi:s.hi});
+          else last.hi=Math.max(last.hi,s.hi);
+        }
+        return out;
+      }
+      const left=intervals(sides[0]),right=intervals(sides[1]);let i=0,j=0,supported=0;
+      while(i<left.length && j<right.length){
+        supported+=Math.max(0,Math.min(left[i].hi,right[j].hi)-Math.max(left[i].lo,right[j].lo));
+        if(left[i].hi<right[j].hi)i++;else j++;
+      }
+      const full=length>0 && length-supported<=2*tol,verified=[],grid=[];
+      for(const line of references){
+        if(Math.max(Math.abs(across(line.a)),Math.abs(across(line.b)))>tol)continue;
+        const a=along(line.a),b=along(line.b),lo=Math.min(a,b),hi=Math.max(a,b);
+        if(Math.min(hi,length)-Math.max(lo,0)<Math.max(280,.8*length))continue;
+        if(wallReferenceHint(line)==='grid'||lo < -tol||hi>length+tol){grid.push(line.id);continue;}
+        if(full && lo<=tol && hi>=length-tol)verified.push(line.id);
+      }
+      // Three unmarked, coterminal rails are also a common frame detail.
+      // Keep them in review when the rails are the only structural evidence.
+      const parallelMiddle=full && !verified.length && !hosted.has(wall.id) && wall.sourceIds.some(id=>{
+        const line=byId.get(id);if(!line||wallReferenceHint(line))return false;
+        const a=along(line.a),b=along(line.b);
+        return Math.max(Math.abs(across(line.a)),Math.abs(across(line.b)))<=tol &&
+          Math.abs(Math.min(a,b))<=tol && Math.abs(Math.max(a,b)-length)<=tol;
+      });
+      // One long axis and one isolated face can look exactly like two wall
+      // faces. A drawn closure or another face interval can disambiguate.
+      let isolatedOverlap=false;
+      if(!hosted.has(wall.id) && !verified.length && sides.every(side=>side.length===1)){
+        const [l,r]=sides.map(side=>byId.get(side[0].id));
+        const bounds=line=>[Math.min(along(line.a),along(line.b)),Math.max(along(line.a),along(line.b))];
+        const [short,long]=[bounds(l),bounds(r)].sort((a,b)=>(a[1]-a[0])-(b[1]-b[0]));
+        const overhang=Math.max(2*wall.thickness,(short[1]-short[0])*.12);
+        if(short[0]-long[0]>overhang && long[1]-short[1]>overhang){
+          const hasClosure=rawLines.some(line=>{
+            if(Math.abs(line.length-wall.thickness)>2*tol || wallReferenceHint(line))return false;
+            const x=along(line.a),y=along(line.b),a=across(line.a),b=across(line.b);
+            return short.some(t=>Math.max(Math.abs(x-t),Math.abs(y-t))<=tol) &&
+              Math.abs(Math.min(a,b)+wall.thickness/2)<=tol && Math.abs(Math.max(a,b)-wall.thickness/2)<=tol;
+          });
+          isolatedOverlap=!hasClosure;
+        }
+      }
+      const ambiguous=parallelMiddle||isolatedOverlap||verified.length>1;
+      const axisOrigin=ambiguous?'ambiguous':verified.length===1?'source-supported':full?'paired-faces':'partial-support';
+      wall.axisEvidence={origin:axisOrigin,
+        supportLength:supported,referenceIds:verified,gridIds:grid};
+      if(ambiguous)counts.ambiguous++;else if(verified.length===1)counts.sourceSupported++;else if(full)counts.pairedFaces++;else counts.partialSupport++;
+      if(grid.length)counts.gridOrOverrun++;
+    }
+    return counts;
+  }
+
   function pairWallCandidate(a,b){
     if(angleDiff180(a.angle,b.angle)>2.4)return null;const ax=lineAxis(a),bx=lineAxis(b);let ux=ax.ux,uy=ax.uy;if(ux*bx.ux+uy*bx.uy<0){/* canonical lineAxis normally prevents this */}
     const nx=-uy,ny=ux,proj=p=>p.x*ux+p.y*uy,off=p=>p.x*nx+p.y*ny,a0=Math.min(proj(a.a),proj(a.b)),a1=Math.max(proj(a.a),proj(a.b)),b0=Math.min(proj(b.a),proj(b.b)),b1=Math.max(proj(b.a),proj(b.b)),lo=Math.max(a0,b0),hi=Math.min(a1,b1),overlap=hi-lo;if(overlap<280)return null;
-    const oa=(off(a.a)+off(a.b))/2,ob=(off(b.a)+off(b.b))/2,thickness=Math.abs(ob-oa);if(thickness<55||thickness>560)return null;const shorter=Math.min(a.length,b.length),overlapRatio=overlap/Math.max(shorter,1);if(overlapRatio<.26)return null;const centerOff=(oa+ob)/2,p1={x:ux*lo+nx*centerOff,y:uy*lo+ny*centerOff},p2={x:ux*hi+nx*centerOff,y:uy*hi+ny*centerOff},preferred=thickness>=80&&thickness<=360?1:.68,score=overlapRatio*2+Math.min(overlap/4500,1)+preferred-angleDiff180(a.angle,b.angle)/8;
+    // Measure only the interval shared by the two faces. Their remote end
+    // points may be thousands of drawing units apart.
+    const offsetAt=(line,t)=>off(line.a)+(off(line.b)-off(line.a))*(t-proj(line.a))/(proj(line.b)-proj(line.a));
+    const aLo=offsetAt(a,lo),aHi=offsetAt(a,hi),bLo=offsetAt(b,lo),bHi=offsetAt(b,hi);
+    const gapLo=bLo-aLo,gapHi=bHi-aHi,thickness=Math.abs((gapLo+gapHi)/2);
+    if(gapLo*gapHi<=0 || Math.abs(gapHi-gapLo)>Math.max(12,thickness*.12))return null;
+    const oa=(aLo+aHi)/2,ob=(bLo+bHi)/2;if(thickness<55||thickness>560)return null;const shorter=Math.min(a.length,b.length),overlapRatio=overlap/Math.max(shorter,1);if(overlapRatio<.26)return null;const centerOff=(oa+ob)/2,p1={x:ux*lo+nx*centerOff,y:uy*lo+ny*centerOff},p2={x:ux*hi+nx*centerOff,y:uy*hi+ny*centerOff},preferred=thickness>=80&&thickness<=360?1:.68,score=overlapRatio*2+Math.min(overlap/4500,1)+preferred-angleDiff180(a.angle,b.angle)/8;
     return{a:p1,b:p2,thickness,score,overlap,overlapRatio,sourceIds:[...(a.sourceIds||[a.id]),...(b.sourceIds||[b.id])],sourceLayers:[a.layer,b.layer],angle:ax.angle,geometry:'straight'};
   }
 
@@ -6699,7 +6846,15 @@
     const bins=new Map();for(const p of pairs){const k=Math.round(p.thickness/10)*10,b=bins.get(k)||{value:k,weight:0,count:0};b.weight+=Math.max(1,p.overlap)*Math.max(.4,p.overlapRatio);b.count++;bins.set(k,b);}const sorted=[...bins.values()].sort((a,b)=>b.weight-a.weight),chosen=[];for(const b of sorted){if(chosen.some(c=>Math.abs(c.value-b.value)<25))continue;chosen.push(b);if(chosen.length>=7)break;}return chosen.sort((a,b)=>a.value-b.value);
   }
   function dominantArchitecturalAxes(lines){
-    const bins=new Map();for(const l of lines){if(l.length<450)continue;const k=Math.round(l.angle)%180,b=bins.get(k)||{angle:k,weight:0};b.weight+=Math.min(l.length,16000);bins.set(k,b);}const ordered=[...bins.values()].sort((a,b)=>b.weight-a.weight),axes=[];for(const b of ordered){if(axes.some(a=>angleDiff180(a.angle,b.angle)<4))continue;axes.push(b);if(axes.length>=6)break;}return axes;
+    const bins=new Map();for(const l of lines){if(l.length<450)continue;const k=Math.round(l.angle)%180,b=bins.get(k)||{angle:k,weight:0,delta:0,min:Infinity,max:-Infinity};
+      const weight=Math.min(l.length,16000), delta=((l.angle-k+270)%180)-90;
+      b.weight+=weight;b.delta+=weight*delta;b.min=Math.min(b.min,delta);b.max=Math.max(b.max,delta);
+      // Preserve a consistently drawn oblique family. The degree bin ranks
+      // directions, but its integer label is not the measured wall bearing.
+      if(b.max-b.min<.05 && Math.min(Math.abs(b.min),Math.abs(b.max))>.025 && b.min*b.max>0)
+        b.angle=(k+b.delta/b.weight+180)%180;
+      else b.angle=k;
+      bins.set(k,b);}const ordered=[...bins.values()].sort((a,b)=>b.weight-a.weight),axes=[];for(const b of ordered){if(axes.some(a=>angleDiff180(a.angle,b.angle)<4))continue;axes.push(b);if(axes.length>=6)break;}return axes;
   }
   function snapWallCandidateToAxis(w,axes){
     if(w.geometry==='arc'||!axes.length)return w;const current=angleDeg(w.a,w.b)%180;let best=null,bestD=Infinity;for(const a of axes){const d=angleDiff180(current,a.angle);if(d<bestD){bestD=d;best=a.angle;}}if(best==null||bestD>4)return w;const m=wallMidPoint(w),len=distance(w.a,w.b),r=rad(best),ux=Math.cos(r),uy=Math.sin(r);return{...w,a:{x:m.x-ux*len/2,y:m.y-uy*len/2},b:{x:m.x+ux*len/2,y:m.y+uy*len/2},angle:best};
@@ -6985,9 +7140,29 @@
       const axis=lineAxis(wall),length=distance(wall.a,wall.b),origin=axis.project(wall.a),wallLo=Math.min(origin,axis.project(wall.b)),wallHi=Math.max(origin,axis.project(wall.b)),wallOff=axis.offset(wall.a),half=(wall.thickness||150)/2;
       const eligible=linework.filter(line=>line.length>=300&&line.length<=6000&&angleDiff180(line.angle,axis.angle)<1.5).map(line=>({line,lo:Math.min(axis.project(line.a),axis.project(line.b)),hi:Math.max(axis.project(line.a),axis.project(line.b)),off:(axis.offset(line.a)+axis.offset(line.b))/2})).filter(item=>Math.abs(item.off-wallOff)<half-5&&item.lo>=wallLo-10&&item.hi<=wallHi+10&&item.hi-item.lo<length-150);
       const groups=new Set();
+      const transverse=linework.filter(line=>angleDiff180(line.angle,axis.angle)>85&&line.length<=Math.max(800,wall.thickness*1.8)).map(line=>({
+        x1:axis.project(line.a),x2:axis.project(line.b),low:Math.min(axis.offset(line.a),axis.offset(line.b)),high:Math.max(axis.offset(line.a),axis.offset(line.b))
+      }));
       for(const seed of eligible){
-        const tolerance=Math.max(12,Math.min(30,(seed.hi-seed.lo)*.015)),rails=eligible.filter(item=>Math.abs(item.lo-seed.lo)<=tolerance&&Math.abs(item.hi-seed.hi)<=tolerance).sort((a,b)=>a.off-b.off),key=rails.map(item=>[item.line.id,item.lo.toFixed(3),item.hi.toFixed(3),item.off.toFixed(3)].join(':')).sort().join('|');
+        const tolerance=Math.max(12,Math.min(30,(seed.hi-seed.lo)*.015)),rails=eligible.filter(item=>Math.abs(item.lo-seed.lo)<=tolerance+1e-6&&Math.abs(item.hi-seed.hi)<=tolerance+1e-6).sort((a,b)=>a.off-b.off),key=rails.map(item=>[item.line.id,item.lo.toFixed(3),item.hi.toFixed(3),item.off.toFixed(3)].join(':')).sort().join('|');
         if(groups.has(key))continue;groups.add(key);if(rails.length<2)continue;
+        // A coincident finish or hatch edge can have the same projected length
+        // as a window. Keep only rails actually reached by a jamb at both ends.
+        const ends=[seed.lo,seed.hi].map(x=>transverse.filter(j=>Math.abs(j.x1-x)<=tolerance&&Math.abs(j.x2-x)<=tolerance));
+        // Keep one connected frame at both ends. A separate trim edge can
+        // meet a different jamb at the same station without belonging to it.
+        const bands=[];
+        for(const left of ends[0])for(const right of ends[1]){
+          const lower=Math.max(left.low,right.low)-5,upper=Math.min(left.high,right.high)+5;
+          if(upper-lower<20)continue;
+          const members=rails.filter(r=>r.off>=lower&&r.off<=upper);
+          const offsets=[...new Set(members.map(r=>Math.round(r.off*10)/10))];
+          if(offsets.length>=2)bands.push({members,count:offsets.length,span:offsets.at(-1)-offsets[0],low:offsets[0]});
+        }
+        bands.sort((a,b)=>b.count-a.count||b.span-a.span);
+        const best=bands[0];
+        if(!best||bands.some(b=>b!==best&&b.count===best.count&&Math.abs(b.span-best.span)<3&&Math.abs(b.low-best.low)>5))continue;
+        rails.splice(0,rails.length,...best.members);
         const levels=[];for(const item of rails)if(!levels.length||item.off-levels.at(-1)>3)levels.push(item.off);
         if(levels.length<2||levels.length>8||levels.at(-1)-levels[0]<20||levels.at(-1)-levels[0]>Math.min(300,half*1.8))continue;
         const loValues=rails.map(item=>item.lo).sort((a,b)=>a-b),hiValues=rails.map(item=>item.hi).sort((a,b)=>a-b),lo=loValues[Math.floor(rails.length/2)],hi=hiValues[Math.floor(rails.length/2)],width=hi-lo;
@@ -7026,12 +7201,107 @@
     return detectFacesFromSegments(walls.flatMap(sampleCandidateWallSegments),{minArea:1_000_000,maxArea:regionArea*.82,snapTol:3,connectNearJunctions:true}).filter(face=>face.area<600_000_000);
   }
 
+  function refineArchitecturalWallEvidence(walls, rawLines, doors, windows) {
+    const byId = new Map(rawLines.map(line => [line.id, line]));
+    const hosts = new Map(walls.map(wall => [wall.id, wall]));
+    const openings = [...doors, ...windows];
+    const leaves = doors.filter(door => hosts.has(door.wallCandidateId)).map(door => ({
+      host: door.wallCandidateId, ...recognitionDoorLeaf109(door, hosts.get(door.wallCandidateId))
+    }));
+    const segments = new Map();
+    let cappedGaps = 0, doorLeaves = 0;
+    const result = [];
+    for (const wall of walls) {
+      const attached = openings.filter(item => item.wallCandidateId === wall.id);
+      if (wall.geometry === 'arc') { result.push(wall); continue; }
+      const source = [...new Set(wall.sourceIds || [])].map(id => byId.get(id)).filter(Boolean);
+      const half = wall.thickness / 2, slack = Math.min(20, half * .15);
+      const length = distance(wall.a, wall.b);
+      const ux = (wall.b.x-wall.a.x)/length, uy = (wall.b.y-wall.a.y)/length;
+      const along = p => (p.x-wall.a.x)*ux+(p.y-wall.a.y)*uy;
+      const across = p => -(p.x-wall.a.x)*uy+(p.y-wall.a.y)*ux;
+      const at = t => ({x:wall.a.x+t*ux,y:wall.a.y+t*uy});
+      const faces = [[], []];
+      for (const line of source) {
+        const a = across(line.a), b = across(line.b);
+        if (a*b <= 0 || Math.max(Math.abs(Math.abs(a)-half), Math.abs(Math.abs(b)-half)) > slack) continue;
+        faces[Number(a>0)].push([Math.min(along(line.a),along(line.b)),Math.max(along(line.a),along(line.b)),line.id]);
+      }
+      // A swung leaf is a wall false positive only when its two rails also
+      // terminate at the hinge and tip of a door anchored to another wall.
+      const tipTolerance = Math.min(45, half);
+      if (!attached.length && source.length === 2 && faces.every(side => side.length === 1 &&
+          Math.abs(side[0][0]) <= tipTolerance && Math.abs(side[0][1]-length) <= tipTolerance) &&
+          leaves.some(leaf => leaf.host !== wall.id && Math.min(
+            Math.max(distance(wall.a,leaf.hinge),distance(wall.b,leaf.leafEnd)),
+            Math.max(distance(wall.b,leaf.hinge),distance(wall.a,leaf.leafEnd))) <= tipTolerance)) {
+        doorLeaves++; continue;
+      }
+      if (faces.some(side => side.length < 2)) { result.push(wall); continue; }
+      const gaps = faces.map(side => {
+        const spans = [];
+        for (const [lo,hi] of side.sort((a,b) => a[0]-b[0])) {
+          const last = spans.at(-1);
+          if (!last || lo > last[1]+slack) spans.push([lo,hi]);
+          else last[1] = Math.max(last[1],hi);
+        }
+        return spans.slice(1).map(([lo],i) => [spans[i][1],lo]);
+      });
+      const capAt = t => rawLines.some(line => {
+        if (Math.abs(line.length-wall.thickness) > slack*2) return false;
+        const a = across(line.a), b = across(line.b);
+        return Math.abs(along(line.a)-t) <= slack && Math.abs(along(line.b)-t) <= slack &&
+          Math.abs(Math.min(a,b)+half) <= slack && Math.abs(Math.max(a,b)-half) <= slack;
+      });
+      const cuts = [];
+      for (const [lo,hi] of gaps[0]) {
+        const other = gaps[1].find(g => Math.abs(g[0]-lo)<=slack && Math.abs(g[1]-hi)<=slack);
+        if (!other) continue;
+        const left=(lo+other[0])/2, right=(hi+other[1])/2;
+        if (right-left <= Math.max(50,slack*4) || left-(cuts.at(-1)?.[1] || 0)<250 || length-right<250) continue;
+        if (attached.some(o => o.t*length+o.width/2>=left-slack && o.t*length-o.width/2<=right+slack)) continue;
+        if (capAt(left) && capAt(right)) cuts.push([left,right]);
+      }
+      if (!cuts.length) { result.push(wall); continue; }
+      const parts = [], stops = [...cuts,[length,length]];
+      let start=0;
+      for (const [end,next] of stops) {
+        const ids = source.filter(line => Math.max(along(line.a),along(line.b))>=start-slack &&
+          Math.min(along(line.a),along(line.b))<=end+slack).map(line => line.id);
+        const part = {...wall,id:wall.id+'-span-'+parts.length,a:at(start),b:at(end),sourceIds:ids};
+        parts.push({part,start,end});result.push(part);start=next;
+      }
+      segments.set(wall.id,{parts,length});cappedGaps+=cuts.length;
+    }
+    function rehost(item) {
+      const split=segments.get(item.wallCandidateId);
+      if (!split) return item;
+      const t=item.t*split.length, hit=split.parts.find(p => p.start<=t && t<=p.end);
+      return {...item,wallCandidateId:hit.part.id,t:(t-hit.start)/(hit.end-hit.start)};
+    }
+    return {walls:result,doors:doors.map(rehost),windows:windows.map(rehost),cappedGaps,doorLeaves};
+  }
+
   function detectWallCandidates(region,input={}){
-    const primitives=input.primitives||cadRecognitionPrimitives(region),rawLines=wallRecognitionSourceLines(region,{minLength:12,primitives,respectLayers:input.respectCadLayers!==false}),prepared=normalizeRecognitionLines109(rawLines),lines=rawLines.filter(line=>line.length>=120),arcs=wallRecognitionSourceArcs(region,primitives),stairs=detectStairCandidates(lines,region),stairIds=new Set(stairs.flatMap(s=>s.sourceIds)),segmentedAll=detectSegmentedWallArcs109(lines.filter(line=>!stairIds.has(line.id))),doorCurves=detectSegmentedArcCandidates(prepared.lines.filter(line=>!stairIds.has(line.id))),segAllIds=new Set(segmentedAll.flatMap(a=>a.sourceIds||[])),structural=lines.filter(l=>l.length>=280&&!stairIds.has(l.id)&&!segAllIds.has(l.id)),bins=new Map();for(const line of structural){const key=Math.round(line.angle/2)*2;if(!bins.has(key))bins.set(key,[]);bins.get(key).push(line);}const pairs=[];
+    const primitives=input.primitives||cadRecognitionPrimitives(region),rawLines=wallRecognitionSourceLines(region,{minLength:12,primitives,respectLayers:input.respectCadLayers!==false}),prepared=normalizeRecognitionLines109(rawLines),lines=rawLines.filter(line=>line.length>=120),arcs=wallRecognitionSourceArcs(region,primitives),stairs=detectStairCandidates(lines,region),stairIds=new Set(stairs.flatMap(s=>s.sourceIds)),segmentedAll=detectSegmentedWallArcs109(lines.filter(line=>!stairIds.has(line.id))),doorCurves=detectSegmentedArcCandidates(prepared.lines.filter(line=>!stairIds.has(line.id))),segAllIds=new Set(segmentedAll.flatMap(a=>a.sourceIds||[])),structural=lines.filter(l=>l.length>=280&&!wallReferenceHint(l)&&!stairIds.has(l.id)&&!segAllIds.has(l.id)),bins=new Map();for(const line of structural){const key=(Math.round(line.angle/2)*2)%180;if(!bins.has(key))bins.set(key,[]);bins.get(key).push(line);}const pairs=[];
     for(const bucket of bins.values()){
       if(bucket.length<2)continue;const axis=lineAxis(bucket[0]),prepared=bucket.map(line=>({...line,offset:(axis.offset(line.a)+axis.offset(line.b))/2})).sort((a,b)=>a.offset-b.offset);for(let i=0;i<prepared.length;i++){let checked=0;for(let j=i+1;j<prepared.length&&checked<22;j++){const delta=prepared[j].offset-prepared[i].offset;if(delta>600)break;if(delta<50)continue;checked++;const cand=pairWallCandidate(prepared[i],prepared[j]);if(cand)pairs.push(cand);if(pairs.length>18000)break;}if(pairs.length>18000)break;}if(pairs.length>18000)break;}
-    const thicknessClusters=clusterCommonWallThicknesses(pairs),straightWalls=mergeArchitecturalWallBands(pairs.sort((a,b)=>b.score-a.score),thicknessClusters,structural),arcWalls=detectArcWallCandidates(arcs),provisionalWalls=[...straightWalls,...arcWalls],segmentedDoors=detectSegmentedDoorCandidates([...segmentedAll,...doorCurves],provisionalWalls),doorSegIds=new Set(segmentedDoors.flatMap(d=>d.sourceIds||[])),segmentedArcs=segmentedAll.filter(a=>!(a.sourceIds||[]).some(id=>doorSegIds.has(id))),walls=[...straightWalls,...arcWalls,...segmentedArcs],arcWallSourceIds=new Set(arcWalls.flatMap(w=>w.sourceIds||[])),segments=walls.flatMap(sampleCandidateWallSegments),regionArea=Math.max(1,(region.maxx-region.minx)*(region.maxy-region.miny)),faces=recognitionSpaceFaces110(walls,region),spaces=faces.map((f,i)=>({id:`spaceCandidate_${i+1}`,...f,confidence:clamp(.68+Math.min(.24,(f.wallIds?.length||0)*.03),.68,.92)})),arcDoors=detectDoorCandidates(region,walls,arcWallSourceIds,arcs),doors=distinctRecognitionDoors109([...arcDoors,...segmentedDoors]),windows=detectWindowCandidates109(rawLines,walls,doors);
-    return{lines,arcs,segmentedArcs,segmentedDoors,structural,pairs,walls,candidates:walls,spaces,doors,windows,stairs,thicknessClusters,diagnostics109:{duplicateLines:prepared.duplicates,joinedFragments:prepared.joins,curveInputLines:prepared.lines.length},truncated:pairs.length>=18000,safetyExceeded:walls.length>=280};
+    const thicknessClusters=clusterCommonWallThicknesses(pairs),straightWalls=mergeArchitecturalWallBands(pairs.sort((a,b)=>b.score-a.score),thicknessClusters,structural),arcWalls=detectArcWallCandidates(arcs),provisionalWalls=[...straightWalls,...arcWalls],segmentedDoors=detectSegmentedDoorCandidates([...segmentedAll,...doorCurves],provisionalWalls),doorSegIds=new Set(segmentedDoors.flatMap(d=>d.sourceIds||[])),segmentedArcs=segmentedAll.filter(a=>!(a.sourceIds||[]).some(id=>doorSegIds.has(id)));
+    const candidates = [...straightWalls,...arcWalls,...segmentedArcs];
+    const arcWallSources = new Set(arcWalls.flatMap(wall => wall.sourceIds || []));
+    const arcDoors = detectDoorCandidates(region,candidates,arcWallSources,arcs);
+    const provisionalDoors = distinctRecognitionDoors109([...arcDoors,...segmentedDoors]);
+    const provisionalWindows = detectWindowCandidates109(rawLines,candidates,provisionalDoors);
+    const refined = refineArchitecturalWallEvidence(candidates,rawLines,provisionalDoors,provisionalWindows);
+    const {doors,windows} = refined;
+    const axisEvidence=verifiedPlanWallAxes(refined.walls,rawLines,[...doors,...windows]);
+    const reviewAxes=refined.walls.filter(wall=>wall.axisEvidence?.origin==='ambiguous');
+    const walls=refined.walls.filter(wall=>wall.axisEvidence?.origin!=='ambiguous');
+    const columns=modules.planColumnRecognition?.recognize(primitives,region,walls,candidateWallProjectPoint)||[];
+    const spaces = recognitionSpaceFaces110(walls,region).map((face,i) => ({
+      id:'spaceCandidate_'+(i+1),...face,confidence:clamp(.68+Math.min(.24,(face.wallIds?.length||0)*.03),.68,.92)
+    }));
+    return{lines,arcs,segmentedArcs,segmentedDoors,structural,pairs,walls,reviewAxes,columns,candidates:walls,spaces,doors,windows,stairs,thicknessClusters,diagnostics109:{axisEvidence,cappedGaps:refined.cappedGaps,doorLeaves:refined.doorLeaves,duplicateLines:prepared.duplicates,joinedFragments:prepared.joins,curveInputLines:prepared.lines.length},truncated:pairs.length>=18000,safetyExceeded:walls.length>=280};
   }
 
   function candidateWallTangentAt(w,t){
@@ -7097,11 +7367,32 @@
     for(const [element,normal,scan]of labels){if(!element)continue;const key=reference?scan:normal;if(element.dataset)element.dataset.i18n=key;element.textContent=t(key);}
   }
   function beginWallRecognition(region,options={}){
-    if(!region)return;if(modules.planVersions?.enabled(state)&&modules.planVersions.readonly(state)){setCommandStatus(i18n.language==='ko'?'과거 도면은 변경 도면으로 복제한 뒤 인식해 주세요.':'Create a change drawing before recognizing a historical drawing.','error');return;}const result=options.result||detectWallCandidates(region);if(!result.walls.length&&!result.spaces.length&&!result.stairs.length){alert(t('recognition.none'));return;}state.selectedRegionId=region.id;state.wallRecognitionPreview={regionId:region.id,projectId:state.projectId,sourceFloorId:state.activeFloorId,sourceEpoch:documentWriteEpoch,...result,...(options.referenceScan110?{referenceScan110:structuredClone(options.referenceScan110),referenceToken110:options.referenceToken110,referenceFloorId110:options.referenceFloorId110,referenceRegion110:{...region},referenceDiagnostics110:options.referenceDiagnostics110}:{} )};recognitionReviewContext110(Boolean(options.referenceScan110));dom.recognitionTitle.textContent=t('recognition.title');dom.recognitionCopy.textContent=options.referenceScan110?t('recognition.referenceCopy',{name:region.name}):t('recognition.copy',{name:region.name});dom.recognitionStats.textContent=t('recognition.stats',{walls:result.walls.length.toLocaleString(),lines:result.lines.length.toLocaleString()})+(result.truncated?` · ${t('recognition.truncated')}`:'');
-    for(const [kind,key] of [['walls','recognition.wallsCount'],['spaces','recognition.spacesCount'],['doors','recognition.doorsCount'],['windows','recognition.windowsCount'],['stairs','recognition.stairsCount']]){const count=result[kind].length,el=dom.recognitionCountEls?.[kind];if(el)el.textContent=t(key,{count:count.toLocaleString()});}const previous=[...(state.recognitionHistory||[])].reverse().find(h=>h.regionId===region.id&&(options.referenceScan110?h.referenceScan110?.referenceId===options.referenceScan110.referenceId:!h.referenceScan110))?.applied||null;dom.recognitionCreateWalls.checked=result.walls.length>0&&(previous?.walls??true);dom.recognitionCreateSpaces.checked=result.spaces.length>0&&(previous?.spaces??false);dom.recognitionCreateDoors.checked=result.doors.length>0&&(previous?.doors??false);dom.recognitionCreateWindows.checked=result.windows.length>0&&(previous?.windows??false);dom.recognitionCreateStairs.checked=result.stairs.length>0&&(previous?.stairs??false);for(const [kind,box]of [['walls',dom.recognitionCreateWalls],['spaces',dom.recognitionCreateSpaces],['doors',dom.recognitionCreateDoors],['windows',dom.recognitionCreateWindows],['stairs',dom.recognitionCreateStairs]])box.disabled=!result[kind].length;dom.recognitionApplyBtn.disabled=result.safetyExceeded;dom.recognitionBackdrop.hidden=false;installRecognitionDiagnostics(result,region);render();
+    if(!region)return;if(modules.planVersions?.enabled(state)&&modules.planVersions.readonly(state)){setCommandStatus(i18n.language==='ko'?'과거 도면은 변경 도면으로 복제한 뒤 인식해 주세요.':'Create a change drawing before recognizing a historical drawing.','error');return;}const result=options.result||detectWallCandidates(region);if(!result.walls.length&&!result.spaces.length&&!result.stairs.length&&!result.reviewAxes?.length&&!result.columns?.length){alert(t('recognition.none'));return;}state.selectedRegionId=region.id;state.wallRecognitionPreview={regionId:region.id,projectId:state.projectId,sourceFloorId:state.activeFloorId,sourceEpoch:documentWriteEpoch,...result,...(options.referenceScan110?{referenceScan110:structuredClone(options.referenceScan110),referenceToken110:options.referenceToken110,referenceFloorId110:options.referenceFloorId110,referenceRegion110:{...region},referenceDiagnostics110:options.referenceDiagnostics110}:{} )};recognitionReviewContext110(Boolean(options.referenceScan110));dom.recognitionTitle.textContent=t('recognition.title');dom.recognitionCopy.textContent=options.referenceScan110?t('recognition.referenceCopy',{name:region.name}):t('recognition.copy',{name:region.name});dom.recognitionStats.textContent=t('recognition.stats',{walls:result.walls.length.toLocaleString(),lines:result.lines.length.toLocaleString()})+(result.truncated?` · ${t('recognition.truncated')}`:'');
+    for(const [kind,key] of [['walls','recognition.wallsCount'],['spaces','recognition.spacesCount'],['doors','recognition.doorsCount'],['windows','recognition.windowsCount'],['stairs','recognition.stairsCount']]){const count=result[kind].length,el=dom.recognitionCountEls?.[kind];if(el)el.textContent=t(key,{count:count.toLocaleString()});}const previous=[...(state.recognitionHistory||[])].reverse().find(h=>h.regionId===region.id&&(options.referenceScan110?h.referenceScan110?.referenceId===options.referenceScan110.referenceId:!h.referenceScan110))?.applied||null;dom.recognitionCreateWalls.checked=result.walls.length>0&&(previous?.walls??true);dom.recognitionCreateSpaces.checked=result.spaces.length>0&&(previous?.spaces??false);dom.recognitionCreateDoors.checked=result.doors.length>0&&(previous?.doors??false);dom.recognitionCreateWindows.checked=result.windows.length>0&&(previous?.windows??false);dom.recognitionCreateStairs.checked=result.stairs.length>0&&(previous?.stairs??false);for(const [kind,box]of [['walls',dom.recognitionCreateWalls],['spaces',dom.recognitionCreateSpaces],['doors',dom.recognitionCreateDoors],['windows',dom.recognitionCreateWindows],['stairs',dom.recognitionCreateStairs]])box.disabled=!result[kind].length;dom.recognitionApplyBtn.disabled=result.safetyExceeded||![result.walls,result.spaces,result.stairs,result.windows,result.doors].some(group=>group.length);dom.recognitionBackdrop.hidden=false;installRecognitionDiagnostics(result,region);render();
   }
   function installRecognitionDiagnostics(result,region){
-    document.getElementById('recognitionGeometryReview')?.remove();const box=document.createElement('details');box.id='recognitionGeometryReview';const title=document.createElement('summary');title.textContent=i18n.language==='ko'?'원본·경계 진단 · 보기 전용':'Source/boundary diagnostics · read-only';box.append(title);const data=modules.structuralAlignment.diagnostics(result.walls,result.lines),summary=document.createElement('p');summary.textContent=(i18n.language==='ko'?`동일 원본 선 ${data.sourceDuplicateLines} · 중복 벽 후보 ${data.duplicateWallCandidates} · 1~30mm 끝점 간격 ${data.nearEndpointGaps.length} · T 접합 근접 ${data.nearTJunctions.length}. 오인식 확정값이 아니라 검토 단서이며 원본은 바뀌지 않습니다.`:`Duplicate source lines ${data.sourceDuplicateLines} · duplicate walls ${data.duplicateWallCandidates} · 1–30mm endpoint gaps ${data.nearEndpointGaps.length} · near T junctions ${data.nearTJunctions.length}. Review clues, not certified detection errors; no mutation.`);box.append(summary);if(state.objects.some(o=>o.type==='space'&&o.sourceRegionId===region.id)){const note=document.createElement('p');note.textContent=i18n.language==='ko'?'기존 공간의 형상이나 경계가 달라지면 기존 공간과 UUID를 유지합니다. 겹치는 새 공간 후보는 자동 적용하지 않으므로 분할·병합은 직접 검토해 주세요.':'Existing spaces and UUIDs are retained when boundaries change. Overlapping new space proposals are not applied automatically; review splits and merges manually.';box.append(note);}if(result.diagnostics109){const note=document.createElement('p'),diagnostics=result.diagnostics109;note.textContent=i18n.language==='ko'?`문 호 전처리 · 중복 ${diagnostics.duplicateLines}개 · 2mm 이내 연속 조각 ${diagnostics.joinedFragments}개. 신뢰도는 기하 규칙의 검토 점수이며 실측 정확도가 아닙니다.`:`Door-arc preprocessing · ${diagnostics.duplicateLines} duplicates · ${diagnostics.joinedFragments} fragment joins within 2 mm. Confidence is a geometric review score, not measured accuracy.`;box.append(note);}if(!Number.isInteger(state.dxfArchive?.unitCode)||state.dxfArchive.unitCode===0){const note=document.createElement('p');note.textContent=i18n.language==='ko'?'원본의 길이 단위 선언을 확인할 수 없습니다. 현재 mm 좌표를 유지하므로 알려진 실제 치수와 배율을 비교해 주세요.':'The source length unit declaration is unavailable. Current millimetre coordinates are retained; verify the scale against a known dimension.';box.append(note);}const legacy=state.objects.filter(o=>o.recognizedFromCad&&o.sourceRegionId===region.id&&!o.recognitionExactBaseline).length;if(legacy){const note=document.createElement('p');note.textContent=i18n.language==='ko'?`이전 버전 인식 결과 ${legacy}개는 미세한 수동 수정 여부를 확인할 수 없어 유지합니다. 갱신이 필요하면 기존 Plan 결과와 후보를 비교해 필요한 대상을 직접 수정하세요.`:`${legacy} legacy recognition objects have no exact edit baseline and are retained. Compare existing Plan results with the proposals and edit the intended objects manually.`;box.append(note);}const button=document.createElement('button');button.type='button';button.textContent=i18n.language==='ko'?'공유 기하 분석으로 폐곡선 단서 보기':'Review enclosure clues with shared geometry analysis';button.onclick=async()=>{const preview=state.wallRecognitionPreview,project=state.projectId;button.disabled=true;try{const objects=result.lines.slice(0,30000).map(o=>({id:o.id,type:'cadLine',a:o.a,b:o.b,cadLayer:o.layer})),floors=await modules.structuralExchange.worker('extract',[{id:region.id,name:region.name,objects}]);if(preview!==state.wallRecognitionPreview||project!==state.projectId)return;summary.textContent+=(i18n.language==='ko'?` · 폐곡선/기둥 모양 후보 ${floors[0].candidates.length}개(최대30,000선 분석). 반복해도 구조 의미를 확정하지 않습니다.`:` · ${floors[0].candidates.length} enclosure/column-like clues (up to30,000lines). Repetition does not certify structural meaning.`);}catch(e){summary.textContent=String(e.message||e);}finally{button.disabled=false;}};box.append(button);dom.recognitionStats.after(box);
+    document.getElementById('recognitionGeometryReview')?.remove();const box=document.createElement('details');box.id='recognitionGeometryReview';const title=document.createElement('summary');title.textContent=i18n.language==='ko'?'원본·경계 진단 · 보기 전용':'Source/boundary diagnostics · read-only';box.append(title);
+    if(result.columns?.length){
+      const list=document.createElement('details'),heading=document.createElement('summary'),ko=i18n.language==='ko';
+      heading.textContent=ko?'기둥 후보 검토 ('+result.columns.length+')':'Review column candidates ('+result.columns.length+')';
+      list.append(heading);box.append(list);
+      for(const c of result.columns){
+        const label=document.createElement('label'),check=document.createElement('input');
+        check.type='checkbox';check.disabled=c.concentric;label.className='recognition-action-row';
+        label.append(check,document.createTextNode((c.circle?(ko?'원형':'Circle'):(ko?'다각형':'Polygon'))+' · '+c.size.map(v=>Math.round(v)).join(' × ')+' mm · '+c.layer+' · ('+Math.round(c.center.x)+', '+Math.round(c.center.y)+')'+(c.concentric?(ko?' · 중복 윤곽 검토':' · overlapping outlines'):'')));
+        check.onchange=()=>{c.accepted=check.checked;dom.recognitionApplyBtn.disabled=result.safetyExceeded||![result.walls,result.spaces,result.stairs,result.windows,result.doors].some(a=>a.length)&&!result.columns.some(x=>x.accepted);};
+        list.append(label);
+      }
+    }
+    const evidence=result.diagnostics109?.axisEvidence;
+    if(evidence){
+      const note=document.createElement('p');
+      note.textContent=i18n.language==='ko'
+        ?`벽면에서 산출한 기준선 ${evidence.pairedFaces}개 · 원본 중앙선과 일치 ${evidence.sourceSupported}개 · 일부 구간만 지지 ${evidence.partialSupport}개 · 판정 보류(생성 제외) ${evidence.ambiguous}개`
+        :`Paired faces: ${evidence.pairedFaces} · Matching source axes: ${evidence.sourceSupported} · Partial support: ${evidence.partialSupport} · Withheld for review: ${evidence.ambiguous}`;
+      box.append(note);
+    }
+    const data=modules.structuralAlignment.diagnostics(result.walls,result.lines),summary=document.createElement('p');summary.textContent=(i18n.language==='ko'?`동일 원본 선 ${data.sourceDuplicateLines} · 중복 벽 후보 ${data.duplicateWallCandidates} · 1~30mm 끝점 간격 ${data.nearEndpointGaps.length} · T 접합 근접 ${data.nearTJunctions.length}. 오인식 확정값이 아니라 검토 단서이며 원본은 바뀌지 않습니다.`:`Duplicate source lines ${data.sourceDuplicateLines} · duplicate walls ${data.duplicateWallCandidates} · 1–30mm endpoint gaps ${data.nearEndpointGaps.length} · near T junctions ${data.nearTJunctions.length}. Review clues, not certified detection errors; no mutation.`);box.append(summary);if(state.objects.some(o=>o.type==='space'&&o.sourceRegionId===region.id)){const note=document.createElement('p');note.textContent=i18n.language==='ko'?'기존 공간의 형상이나 경계가 달라지면 기존 공간과 UUID를 유지합니다. 겹치는 새 공간 후보는 자동 적용하지 않으므로 분할·병합은 직접 검토해 주세요.':'Existing spaces and UUIDs are retained when boundaries change. Overlapping new space proposals are not applied automatically; review splits and merges manually.';box.append(note);}if(result.diagnostics109){const note=document.createElement('p'),diagnostics=result.diagnostics109;note.textContent=i18n.language==='ko'?`문 호 전처리 · 중복 ${diagnostics.duplicateLines}개 · 2mm 이내 연속 조각 ${diagnostics.joinedFragments}개. 신뢰도는 기하 규칙의 검토 점수이며 실측 정확도가 아닙니다.`:`Door-arc preprocessing · ${diagnostics.duplicateLines} duplicates · ${diagnostics.joinedFragments} fragment joins within 2 mm. Confidence is a geometric review score, not measured accuracy.`;box.append(note);}if(!Number.isInteger(state.dxfArchive?.unitCode)||state.dxfArchive.unitCode===0){const note=document.createElement('p');note.textContent=i18n.language==='ko'?'원본의 길이 단위 선언을 확인할 수 없습니다. 현재 mm 좌표를 유지하므로 알려진 실제 치수와 배율을 비교해 주세요.':'The source length unit declaration is unavailable. Current millimetre coordinates are retained; verify the scale against a known dimension.';box.append(note);}const legacy=state.objects.filter(o=>o.recognizedFromCad&&o.sourceRegionId===region.id&&!o.recognitionExactBaseline).length;if(legacy){const note=document.createElement('p');note.textContent=i18n.language==='ko'?`이전 버전 인식 결과 ${legacy}개는 미세한 수동 수정 여부를 확인할 수 없어 유지합니다. 갱신이 필요하면 기존 Plan 결과와 후보를 비교해 필요한 대상을 직접 수정하세요.`:`${legacy} legacy recognition objects have no exact edit baseline and are retained. Compare existing Plan results with the proposals and edit the intended objects manually.`;box.append(note);}const button=document.createElement('button');button.type='button';button.textContent=i18n.language==='ko'?'공유 기하 분석으로 폐곡선 단서 보기':'Review enclosure clues with shared geometry analysis';button.onclick=async()=>{const preview=state.wallRecognitionPreview,project=state.projectId;button.disabled=true;try{const objects=result.lines.slice(0,30000).map(o=>({id:o.id,type:'cadLine',a:o.a,b:o.b,cadLayer:o.layer})),floors=await modules.structuralExchange.worker('extract',[{id:region.id,name:region.name,objects}]);if(preview!==state.wallRecognitionPreview||project!==state.projectId)return;summary.textContent+=(i18n.language==='ko'?` · 폐곡선/기둥 모양 후보 ${floors[0].candidates.length}개(최대30,000선 분석). 반복해도 구조 의미를 확정하지 않습니다.`:` · ${floors[0].candidates.length} enclosure/column-like clues (up to30,000lines). Repetition does not certify structural meaning.`);}catch(e){summary.textContent=String(e.message||e);}finally{button.disabled=false;}};box.append(button);dom.recognitionStats.after(box);
   }
   function cancelWallRecognition(){state.wallRecognitionPreview=null;dom.recognitionBackdrop.hidden=true;dom.recognitionApplyBtn.disabled=false;render();}
   function findWallCandidateDuplicateExisting(c,regionId=null,floorId=null){
@@ -7114,7 +7405,12 @@
 
   function recognitionBaselineWallSignatures(regionId){const set=new Set();for(const h of state.recognitionHistory||[]){if(h.regionId!==regionId)continue;for(const sig of h.accepted?.walls||[])set.add(sig);}return set;}
   function recognizedWallSourceMatch(candidate,regionId,floorId=state.activeFloorId){const ids=new Set(candidate.sourceIds||[]);if(!ids.size)return null;let best=null,bestScore=0,bestGeom=Infinity;for(const w of state.objects){if(w.type!=='wall'||!w.recognizedFromCad||w.sourceRegionId!==regionId||floorId&&w.floorId&&w.floorId!==floorId)continue;if((candidate.geometry==='arc')!==isArcWall(w))continue;const wids=w.recognitionSourceIds||[];if(!wids.length)continue;let hit=0;for(const id of wids)if(ids.has(id))hit++;if(!hit)continue;const score=hit/Math.max(1,Math.min(ids.size,wids.length)),geom=candidate.geometry==='arc'?distance(candidate.center,w.center)+Math.abs((candidate.radius||0)-(w.radius||0)):(distance(wallMidPoint(candidate),wallMidPoint(w))+angleDiff180(angleDeg(candidate.a,candidate.b),angleDeg(w.a,w.b))*120+Math.abs(distance(candidate.a,candidate.b)-distance(w.a,w.b))*.08);if(score>bestScore+1e-6||(Math.abs(score-bestScore)<=1e-6&&geom<bestGeom)){best=w;bestScore=score;bestGeom=geom;}}return bestScore>=.45?best:null;}
-  function refreshRecognizedWallFromCandidate(w,c){w.a={...c.a};w.b={...c.b};w.thickness=Math.round(c.thickness/5)*5;w.geometry=c.geometry==='arc'?'arc':'straight';w.recognitionSourceIds=[...(c.sourceIds||[])];w.recognitionConfidence=c.confidence||null;if(c.geometry==='arc'){w.center={...c.center};w.radius=c.radius;w.startAngle=c.startAngle;w.sweep=c.sweep;}else{delete w.center;delete w.radius;delete w.startAngle;delete w.sweep;}return w;}
+  function recognizedPlanThickness(candidate){
+    const proven=candidate.axisEvidence?.origin;
+    if(proven==='paired-faces'||proven==='source-supported')return candidate.thickness;
+    return Math.round(candidate.thickness/5)*5;
+  }
+  function refreshRecognizedWallFromCandidate(w,c){if(c.axisEvidence)w.axisProvenance=structuredClone(c.axisEvidence);else delete w.axisProvenance;w.a={...c.a};w.b={...c.b};w.thickness=recognizedPlanThickness(c);w.geometry=c.geometry==='arc'?'arc':'straight';w.recognitionSourceIds=[...(c.sourceIds||[])];w.recognitionConfidence=c.confidence||null;if(c.geometry==='arc'){w.center={...c.center};w.radius=c.radius;w.startAngle=c.startAngle;w.sweep=c.sweep;}else{delete w.center;delete w.radius;delete w.startAngle;delete w.sweep;}return w;}
   function sourceIdOverlapRatio(a,b){const aa=new Set(a||[]),bb=new Set(b||[]);if(!aa.size||!bb.size)return 0;let hit=0;for(const id of aa)if(bb.has(id))hit++;return hit/Math.max(1,Math.min(aa.size,bb.size));}
   function polygonRecognitionSignature(poly){if(!poly?.length)return'none';const c=polygonCentroid(poly),area=Math.abs(polygonArea(poly));return`${poly.length}:${Math.round(c.x/10)}:${Math.round(c.y/10)}:${Math.round(area/10000)}`;}
   function recognitionObjectSignature(o){
@@ -7199,12 +7495,17 @@
     const p=state.wallRecognitionPreview;let region=state.drawingRegions.find(r=>r.id===p?.regionId);if(p?.referenceScan110){modules.rasterRecognition.validateProfile(p.referenceScan110);if(!referenceRecognitionCurrent110(p.referenceScan110,p.referenceToken110)||p.referenceFloorId110!==state.activeFloorId){setCommandStatus(t('recognition.referenceStale'),'error');return;}region=p.referenceRegion110;}if(!p||!region)return cancelWallRecognition();if(p.safetyExceeded){alert(t('recognition.safetyExceeded'));return;}
     if(p.projectId&&p.projectId!==state.projectId||p.sourceFloorId&&p.sourceFloorId!==state.activeFloorId||p.sourceEpoch!=null&&p.sourceEpoch!==documentWriteEpoch||modules.planVersions?.enabled(state)&&modules.planVersions.readonly(state)){setCommandStatus(i18n.language==='ko'?'도면이 바뀌었습니다. 자동 인식을 다시 실행하세요.':'Drawing changed. Run recognition again.','error');return;}
     const createWalls=dom.recognitionCreateWalls?.checked!==false,createDoors=dom.recognitionCreateDoors?.checked!==false,createStairs=dom.recognitionCreateStairs?.checked!==false,createSpaces=dom.recognitionCreateSpaces?.checked!==false,createWindows=dom.recognitionCreateWindows?.checked===true;
-    if(!createWalls&&!createDoors&&!createStairs&&!createSpaces&&!createWindows)return cancelWallRecognition();
+    const columns=(p.columns||[]).filter(c=>c.accepted&&!c.concentric);
+    if(!columns.length&&!createWalls&&!createDoors&&!createStairs&&!createSpaces&&!createWindows)return cancelWallRecognition();
     const referenceFloor=p.referenceScan110&&state.floors.find(floor=>floor.id===p.referenceFloorId110);if(p.referenceScan110&&!referenceFloor)return;
     if(p.referenceScan110&&modules.planVersions?.enabled(state)&&!allowPlanVersionEdit(state.objects.filter(o=>o.floorId===referenceFloor.id&&o.recognitionReference110?.referenceId===p.referenceScan110.referenceId).map(o=>o.id),{creation:true}))return;
     pushHistory();
     if(p.referenceScan110){const old=state.drawingRegions.find(item=>item.id===region.id);if(old)Object.assign(old,region);else state.drawingRegions.push({...region});}
     const floor=referenceFloor||ensureFloorForRegion(region);state.activeFloorId=floor.id;
+    for(const c of columns){
+      const previous=state.objects.some(o=>o.floorId===floor.id&&modules.planNature.isColumn(o)&&(o.recognitionSourceIds?.some(id=>c.sourceIds.includes(id))||c.circle&&o.center&&distance(c.center,o.center)<1&&Math.abs(c.radius-o.radius)<1));
+      if(!previous)state.objects.push(modules.planColumnRecognition.owner(c,floor.id,region.id,uid));
+    }
     const wallBaselines=recognitionBaselineWallSignatures(region.id),regionRecognized=state.objects.filter(o=>isSemanticObject(o)&&o.recognizedFromCad&&o.sourceRegionId===region.id&&(!o.floorId||o.floorId===floor.id));
     const autoOwnedIds=new Set(regionRecognized.filter(o=>recognizedObjectIsAutoOwned(o,region.id,p,wallBaselines)).map(o=>o.id));
     const enabledTypes=new Set([...(createDoors?['door']:[]),...(createWindows?['window']:[]),...(createStairs?['stair']:[]),...(createSpaces?['space']:[])]);
@@ -7224,7 +7525,7 @@
       for(const c of p.walls){
         const matched=mapExistingWall(c);
         if(matched){if(autoOwnedIds.has(matched.id)&&!protectedWallIds.has(matched.id)){refreshRecognizedWallFromCandidate(matched,c);matched.recognizedFromCad=true;matched.sourceRegionId=region.id;matched.floorId=floor.id;stampRecognitionBaseline(matched);}continue;}
-        const w={id:uid('wall'),type:'wall',layerId:'walls',a:{...c.a},b:{...c.b},thickness:Math.round(c.thickness/5)*5,geometry:c.geometry==='arc'?'arc':'straight',attachments:{},recognizedFromCad:true,sourceRegionId:region.id,recognitionSourceIds:[...(c.sourceIds||[])],recognitionConfidence:c.confidence||null,floorId:floor.id};
+        const w={id:uid('wall'),type:'wall',layerId:'walls',a:{...c.a},b:{...c.b},thickness:recognizedPlanThickness(c),...(c.axisEvidence?{axisProvenance:structuredClone(c.axisEvidence)}:{}),geometry:c.geometry==='arc'?'arc':'straight',attachments:{},recognizedFromCad:true,sourceRegionId:region.id,recognitionSourceIds:[...(c.sourceIds||[])],recognitionConfidence:c.confidence||null,floorId:floor.id};
         if(c.geometry==='arc'){w.center={...c.center};w.radius=c.radius;w.startAngle=c.startAngle;w.sweep=c.sweep;}
         stampRecognitionBaseline(w);state.objects.push(w);newWallIds.add(w.id);wallMap.set(c.id,w.id);usedWallIds.add(w.id);
       }
@@ -7627,7 +7928,91 @@
   function localizedObjectType(type){if(state.toolset==='plan'&&type==='wall')return t('value.planEdge');const key=type==='cadLine'?'value.cadLine':type==='cadPolyline'?'value.cadPolyline':`value.${type}`;return t(key);}
   function localizedToolName(tool){const keys={select:'tool.select',constraint:'tool.constraint',line:'tool.line',polyline:'tool.polyline',wall:'tool.wall',door:'tool.door',window:'tool.window',space:'tool.space',component:'tool.component',region:'tool.region',measure:'tool.measure',trim:'tool.trim',extend:'tool.extend',rotate:'tool.rotate',reconstruct:'tool.curveReconstruct',delete:'tool.delete'};return t(keys[tool]||`tool.${tool}`);}
   function wallConstraintSummary(wall){const c=wallConstraintView97(wall),parts=[];if(c.reference)parts.push(t(`constraint.${c.reference.type}`));if(c.orientation)parts.push(t(`constraint.${c.orientation}`));if(Number.isFinite(c.fixedAngle))parts.push(t('constraint.fixedAngleValue',{value:formatNumber(c.fixedAngle,1)}));if(Number.isFinite(c.fixedLength))parts.push(t('constraint.fixedLengthValue',{value:formatNumber(c.fixedLength,1)}));if(c.fixed)parts.push(t('constraint.fixed'));for(const ep of['a','b']){const att=wall.attachments?.[ep];if(att)parts.push(t(att.kind==='coincident'?'constraint.endpointCoincident':'constraint.pointOnLine',{endpoint:ep.toUpperCase()}));}return parts.length?parts.join(' · '):t('constraint.none');}
-  function renderProperties(){queueSelectionInspector106();if(state.toolset==='plan'&&state.activeTool==='select')updateContextBar();dom.propertiesPanel.innerHTML='';const ids=selectionIds();if(state.toolset==='plan'&&modules.planVersions?.enabled(state)&&planVersionSession?.reason([...ids])){propertyText(t('property.status'),planVersionError(new Error('plan-versions:'+planVersionSession.reason([...ids]))));return;}if(state.toolset==='plan'&&ids.size)renderNatureProperties([...ids].map(id=>state.objects.find(o=>o.id===id)).filter(Boolean));if(ids.size>1){propertyText(t('property.selection'),t('value.objectsSelected',{count:ids.size}));if(state.toolset==='cad'){const objects=[...ids].map(id=>cadContext?.getById(id)||state.objects.find(o=>o.id===id)).filter(Boolean),cadObjects=objects.filter(o=>cadSourceKind(o)==='cad-source');const layers=new Set(cadObjects.map(cadLayerForObject));propertyText(t('property.layers'),layers.size?`${layers.size}`:'—');if(cadObjects.length===objects.length&&cadObjects.length){const options=cadKnownLayers().sort((a,b)=>a.localeCompare(b)).map(name=>({value:name,label:name}));const value=layers.size===1?[...layers][0]:'__mixed__';if(value==='__mixed__')options.unshift({value:'__mixed__',label:t('value.mixed')});propertySelect(t('property.layer'),value,options,v=>{if(v!=='__mixed__')reassignCadObjects(ids,v);});renderCadAppearanceProperties(cadObjects);const denied=cadObjects.find(o=>!cadPolicy(o.id,'modify').allowed);if(denied)propertyText(t('property.status'),cadPolicy(denied.id,'modify').reason==='locked-layer'?t('layer.locked'):t('cad.readOnly'));}else propertyText(t('property.status'),t('cad.readOnlySelection'));}return;}const onlyId=ids.size===1?[...ids][0]:state.selectedObjectId,obj=cadContext?.getById(onlyId)||state.objects.find(o=>o.id===onlyId);if(obj){state.selectedObjectId=obj.id;propertyText(t('property.type'),localizedObjectType(obj.type));if(state.toolset==='plan'&&isPlanGeometry(obj)){renderPlanGeometryProperties(obj);return;}if(obj.type==='component'){const asset=componentLibrary.resolve(obj);propertyText(t('component.asset'),asset?componentLibrary.label(asset,i18n.language):(obj.assetId||'—'));propertyText(t('component.category'),asset?componentLibrary.categoryLabel(asset.category,i18n.language):'—');propertyNumber(t('component.rotation'),Number(obj.rotation)||0,v=>{if(Number.isFinite(v))editComponent(obj,{rotation:((v%360)+360)%360},'rotation');},'°');if(asset){propertyNumber(t('component.width'),asset.width*Math.abs(Number(obj.scaleX)||1),v=>{if(Number.isFinite(v)&&v>0&&v<100000)editComponent(obj,{scaleX:Math.sign(obj.scaleX||1)*v/asset.width},'width');},'mm');propertyNumber(t('component.depth'),asset.depth*Math.abs(Number(obj.scaleY)||1),v=>{if(Number.isFinite(v)&&v>0&&v<100000)editComponent(obj,{scaleY:Math.sign(obj.scaleY||1)*v/asset.depth},'depth');},'mm');}propertyActions([...(asset&&componentLibrary.list().find(a=>a.previousId===asset.id)?[{label:i18n.language==='ko'?'새 형상으로 변경':'Use new geometry',run:()=>{const next=componentLibrary.list().find(a=>a.previousId===asset.id);editComponent(obj,{assetId:next.id,assetVersion:2,componentDefinition:structuredClone(next),scaleX:(Number(obj.scaleX)||1)*asset.width/next.width,scaleY:(Number(obj.scaleY)||1)*asset.depth/next.depth},'definition');}}]:[]),{label:t('component.rotate90'),run:()=>rotateComponent90(obj)},{label:t('component.mirrorX'),run:()=>mirrorComponent(obj,'x')},{label:t('component.mirrorY'),run:()=>mirrorComponent(obj,'y')},{label:t('action.duplicate'),run:()=>duplicateObject(obj)}]);return;}if(state.toolset==='cad'&&cadSourceKind(obj)!=='cad-source'){propertyText(t('property.status'),t('cad.planOverlayReadonly'));return;}
+  function inspectPlanFootprint(space){
+    const ring=space.polygon,sections=[],objects=state.objects.filter(o=>o.floorId===space.floorId),walls=objects.filter(o=>o.type==='wall');
+    if(space.invalid||!ring?.length)throw Error('invalid-space-boundary');
+    const bounds=ring.reduce((b,p)=>[Math.min(b[0],p.x),Math.min(b[1],p.y),Math.max(b[2],p.x),Math.max(b[3],p.y)],[Infinity,Infinity,-Infinity,-Infinity]);
+    function relevant(poly){return ![0,1,2,3].some((i)=>poly.every(p=>i===0?p.x<bounds[0]:i===1?p.y<bounds[1]:i===2?p.x>bounds[2]:p.y>bounds[3]));}
+    for(const o of objects){
+      if(o.type==='wall'){
+        if(!Number.isFinite(o.thickness)||o.thickness<=0)throw Error('unmeasured-wall');
+        for(const poly of [...planWallPolygons93(o,false),...wallJunctionPatches(o,walls,w=>w.thickness)])if(relevant(poly))sections.push(poly);
+      }else if(modules.planNature.isColumn(o)){
+        const c=modules.planNature.contour([o]);
+        const count=c.kind==='circle'?Math.min(720,Math.max(32,Math.ceil(Math.PI/Math.acos(Math.max(-1,1-.25/c.radius))))):0;
+        const poly=c.kind==='circle'?Array.from({length:count},(_,i)=>({x:c.center.x+c.radius*Math.cos(i*2*Math.PI/count),y:c.center.y+c.radius*Math.sin(i*2*Math.PI/count)})):c.points;
+        if(relevant(poly))sections.push(poly);
+      }
+    }
+    return modules.planArchitecture.occupiedFloorArea(ring,sections);
+  }
+
+  function architectureProperties(obj){
+    const api=modules.planArchitecture,floor=activeFloor(),building=state.buildings.find(b=>b.id===floor?.buildingId);
+    if(!api||!floor||!building||obj&&!api.keysFor[api.kind(obj)])return;
+    const ko=i18n.language==='ko',L=(a,b)=>ko?a:b;
+    const names={floorHeight:['층고','Floor-to-floor height'],wallHeight:['벽체 높이','Wall height'],doorHeight:['문 높이','Door height'],doorBase:['문 하단','Door sill'],windowBase:['창 하단','Window sill'],windowHeight:['창 높이','Window height'],columnHeight:['기둥 높이','Column height'],columnBase:['기둥 하단','Column base'],wallBase:['벽체 하단','Wall base'],elevation:['층 기준 높이','Floor elevation']};
+    const details=document.createElement('details'),summary=document.createElement('summary');
+    summary.textContent=L('건축 치수 · mm','Architectural dimensions · mm');details.append(summary);dom.propertiesPanel.append(details);
+    const scope=document.createElement('select'),fields=document.createElement('div');
+    for(const [value,title] of [...(obj?[['object',L('선택한 객체','Selected object')]]:[]),['floor',L('이 층의 기본값','Floor defaults')],['building',L('건물 기본값','Building defaults')]]){
+      scope.add(new Option(title,value));
+    }
+    scope.setAttribute('aria-label',L('적용 범위','Applies to'));details.append(scope,fields);
+    function commit(key,value){
+      if(!allowPlanVersionEdit(obj?[obj.id]:[]))return;
+      const role=scope.value,owner=role==='object'?obj:role==='floor'?floor:building;
+      const fields={...owner.architecture};
+      if(value==null)delete fields[key];else fields[key]=value;
+      if(JSON.stringify(fields)===JSON.stringify(owner.architecture||{}))return;
+      const next={...owner};if(Object.keys(fields).length)next.architecture=fields;else delete next.architecture;
+      const slot={object:'objects',floor:'floors',building:'buildings'}[role];
+      const draft={...state,[slot]:state[slot].map(x=>x.id===owner.id?next:x)};
+      if(role==='building'){
+        const sealed=new Set((state.drawingModel?.versions||[]).filter(v=>v.sealedFingerprint).map(v=>v.drawingId));
+        draft.floors=state.floors.map(f=>f.buildingId===owner.id&&sealed.has(f.id)&&!Object.hasOwn(f,'architectureBase')?{...f,architectureBase:{...owner.architecture}}:f);
+      }
+      try{
+        api.validate(draft);
+        for(const v of state.drawingModel?.versions||[])if(v.sealedFingerprint&&modules.planVersions.content(draft,v)!==v.sealedFingerprint)throw Error('sealed-content-change');
+      }catch(e){setCommandStatus(L('치수 적용 불가 · 개구부 높이와 확정된 도면 이력을 확인하세요.','Cannot apply. Check opening limits and sealed drawing history.')+' ('+e.message+')','error');show();return;}
+      pushHistory();if(role==='building')state.floors=draft.floors;if(next.architecture)state[slot].find(x=>x.id===owner.id).architecture=fields;else delete state[slot].find(x=>x.id===owner.id).architecture;
+      markDirty(true);updateAll();
+    }
+    function show(){
+      fields.replaceChildren();const role=scope.value,owner=role==='object'?obj:role==='floor'?floor:building;
+      const keys=role==='object'?api.keysFor[api.kind(obj)]:role==='floor'?[...api.options,'elevation']:api.options;
+      if(role==='object'&&obj.type==='wall'){
+        const label=document.createElement('label'),select=document.createElement('select');
+        label.textContent=L('벽체 유형','Wall material');select.add(new Option(L('일반벽','Solid wall'),'solid'));select.add(new Option(L('전체 유리벽','Full glass wall'),'glass'));
+        select.value=owner.architecture?.material||'solid';select.onchange=()=>commit('material',select.value==='solid'?null:'glass');label.append(select);fields.append(label);
+        const sources=modules.planFacmap.wallOrigins(obj),note=document.createElement('small');
+        const axisNames={'user':L('사용자 형상','User geometry'),'legacy':L('이전 도면 · 근거 미기록','Legacy · no witness recorded'),'paired-faces':L('양쪽 벽면에서 산출','Derived from both faces'),'source-supported':L('양면과 원본 중앙선 확인','Both faces and a source centre line'),'partial-support':L('일부 구간에서 양면 확인','Both faces on part of the run')};
+        const widths={'face-spacing':L('도면의 양면 간격','Drawing face spacing'),'user':L('객체 설정값','Object setting'),'unknown':L('출처 미확인','Unknown source')};
+        note.textContent=L('기준선 · ','Axis · ')+axisNames[sources.axisOrigin]+L(' / 두께 · ',' / Thickness · ')+widths[sources.thicknessOrigin];fields.append(note);
+      }
+      for(const key of keys){
+        const label=document.createElement('label'),input=document.createElement('input');
+        const {value,source}=api.resolve(key,building,role==='building'?null:floor,role==='object'?obj:null);
+        label.className='property-row';label.textContent=L(...names[key]);input.type='number';input.step='any';input.value=owner.architecture?.[key]??'';
+        input.placeholder=value==null?L('미지정','Unspecified'):String(value)+' · '+L('상속','inherited');
+        input.title=L('비우면 상속','Clear to inherit')+' ('+source+')';input.onchange=()=>commit(key,input.value===''?null:input.valueAsNumber);label.append(input);fields.append(label);
+      }
+    }
+    scope.onchange=show;show();
+  }
+
+  function renderProperties(){queueSelectionInspector106();if(state.toolset==='plan'&&state.activeTool==='select')updateContextBar();dom.propertiesPanel.innerHTML='';const ids=selectionIds();if(state.toolset==='plan'&&modules.planVersions?.enabled(state)&&planVersionSession?.reason([...ids])){propertyText(t('property.status'),planVersionError(new Error('plan-versions:'+planVersionSession.reason([...ids]))));return;}if(state.toolset==='plan'&&ids.size<=1){
+      const target=ids.size?state.objects.find(o=>o.id===[...ids][0]):null;
+      architectureProperties(target);
+      if(!target||target.type==='wall'){
+        const ko=i18n.language==='ko';
+        propertySelect(ko?'벽체 표시':'Wall display',state.toolSettings.wallView||'uniform',[{value:'thin',label:ko?'얇은 선':'Thin lines'},{value:'uniform',label:ko?'균일 굵기':'Uniform width'},{value:'physical',label:ko?'실제 두께':'Model thickness'}],value=>{
+          state.toolSettings.wallView=value;markDirty(true);render();
+        });
+      }
+    }
+    if(state.toolset==='plan'&&ids.size)renderNatureProperties([...ids].map(id=>state.objects.find(o=>o.id===id)).filter(Boolean));if(ids.size>1){propertyText(t('property.selection'),t('value.objectsSelected',{count:ids.size}));if(state.toolset==='cad'){const objects=[...ids].map(id=>cadContext?.getById(id)||state.objects.find(o=>o.id===id)).filter(Boolean),cadObjects=objects.filter(o=>cadSourceKind(o)==='cad-source');const layers=new Set(cadObjects.map(cadLayerForObject));propertyText(t('property.layers'),layers.size?`${layers.size}`:'—');if(cadObjects.length===objects.length&&cadObjects.length){const options=cadKnownLayers().sort((a,b)=>a.localeCompare(b)).map(name=>({value:name,label:name}));const value=layers.size===1?[...layers][0]:'__mixed__';if(value==='__mixed__')options.unshift({value:'__mixed__',label:t('value.mixed')});propertySelect(t('property.layer'),value,options,v=>{if(v!=='__mixed__')reassignCadObjects(ids,v);});renderCadAppearanceProperties(cadObjects);const denied=cadObjects.find(o=>!cadPolicy(o.id,'modify').allowed);if(denied)propertyText(t('property.status'),cadPolicy(denied.id,'modify').reason==='locked-layer'?t('layer.locked'):t('cad.readOnly'));}else propertyText(t('property.status'),t('cad.readOnlySelection'));}return;}const onlyId=ids.size===1?[...ids][0]:state.selectedObjectId,obj=cadContext?.getById(onlyId)||state.objects.find(o=>o.id===onlyId);if(obj){state.selectedObjectId=obj.id;propertyText(t('property.type'),localizedObjectType(obj.type));if(state.toolset==='plan'&&isPlanGeometry(obj)){renderPlanGeometryProperties(obj);return;}if(obj.type==='component'){const asset=componentLibrary.resolve(obj);propertyText(t('component.asset'),asset?componentLibrary.label(asset,i18n.language):(obj.assetId||'—'));propertyText(t('component.category'),asset?componentLibrary.categoryLabel(asset.category,i18n.language):'—');propertyNumber(t('component.rotation'),Number(obj.rotation)||0,v=>{if(Number.isFinite(v))editComponent(obj,{rotation:((v%360)+360)%360},'rotation');},'°');if(asset){propertyNumber(t('component.width'),asset.width*Math.abs(Number(obj.scaleX)||1),v=>{if(Number.isFinite(v)&&v>0&&v<100000)editComponent(obj,{scaleX:Math.sign(obj.scaleX||1)*v/asset.width},'width');},'mm');propertyNumber(t('component.depth'),asset.depth*Math.abs(Number(obj.scaleY)||1),v=>{if(Number.isFinite(v)&&v>0&&v<100000)editComponent(obj,{scaleY:Math.sign(obj.scaleY||1)*v/asset.depth},'depth');},'mm');}propertyActions([...(asset&&componentLibrary.list().find(a=>a.previousId===asset.id)?[{label:i18n.language==='ko'?'새 형상으로 변경':'Use new geometry',run:()=>{const next=componentLibrary.list().find(a=>a.previousId===asset.id);editComponent(obj,{assetId:next.id,assetVersion:2,componentDefinition:structuredClone(next),scaleX:(Number(obj.scaleX)||1)*asset.width/next.width,scaleY:(Number(obj.scaleY)||1)*asset.depth/next.depth},'definition');}}]:[]),{label:t('component.rotate90'),run:()=>rotateComponent90(obj)},{label:t('component.mirrorX'),run:()=>mirrorComponent(obj,'x')},{label:t('component.mirrorY'),run:()=>mirrorComponent(obj,'y')},{label:t('action.duplicate'),run:()=>duplicateObject(obj)}]);return;}if(state.toolset==='cad'&&cadSourceKind(obj)!=='cad-source'){propertyText(t('property.status'),t('cad.planOverlayReadonly'));return;}
       if(state.toolset==='cad'&&obj.type!=='space'){const layer=cadLayerForObject(obj),sourceKind=cadSourceKind(obj);if(sourceKind==='cad-source'){propertySelect(t('property.layer'),layer,cadKnownLayers().sort((a,b)=>a.localeCompare(b)).map(name=>({value:name,label:name})),v=>reassignCadObjects([obj.id],v));propertyText(t('property.layerState'),cadLayerLocked(layer)?t('layer.locked'):t('layer.unlocked'));propertyActions([{label:cadLayerVisible(layer)?t('action.hideLayer'):t('action.showLayer'),run:()=>setCadLayerVisibilityUndoable(layer,!cadLayerVisible(layer))},{label:cadLayerLocked(layer)?t('layer.unlock'):t('layer.lock'),run:()=>setCadLayerLocked(layer,!cadLayerLocked(layer))},{label:t('action.soloLayer'),run:()=>soloLayer(layer)},{label:t('action.showInLayers'),run:()=>{state.layerRevealRequested=true;openInspector('primary',{object:obj});}}]);}else{propertyText(t('property.layer'),layer||'—');propertyText(t('property.status'),t('cad.planOverlayReadonly'));}}
       if(state.toolset==='cad'){renderCadAppearanceProperties([obj]);
         if(state.toolset==='cad'&&modules.cadTextStyles.paperTextEditable(obj))propertyNumber(t('annotation.paperTextHeight'),obj.paperTextHeight120??0,v=>setCadPaperTextHeight(obj,v),'mm');
@@ -7691,7 +8076,11 @@
       }
       if(obj.type==='door'||obj.type==='window'){propertyNumber(t('property.width'),obj.width,v=>{const wall=state.objects.find(o=>o.id===obj.wallId);if(obj.doorModel93&&(!wall||v>wallLength(wall)||!Number.isFinite(v))){setCommandStatus(t('door93.invalid'),'error');return;}if(v>0){pushHistory();obj.width=v;markDirty(true);rebuildObjectSnapIndex();updateAll();}},'mm');if(obj.type==='door'){const dt=obj.doorType||'hingedSingle';propertySelect(i18n.language==='ko'?'방화 속성':'Fire protection',modules.doorKind.protection(obj)||'none',[['none',i18n.language==='ko'?'없음':'None'],...(isFireShutterDoorType(dt)?[['fireShutter',i18n.language==='ko'?'방화셔터':'Fire shutter']]:[['fireDoor',i18n.language==='ko'?'방화문':'Fire door']])].map(([value,label])=>({value,label})),v=>setDoorFireAttribute(obj,v));propertyText(t('property.doorType'),t(`doorType.${modules.doorKind.mechanism(obj)}`));renderDoorModel93(obj);if(isHingedDoorType(dt)){propertyText(t('property.openingSide'),`${isDoubleLeafDoorType(dt)?t('value.doubleLeaf'):obj.hinge==='end'?t('value.hingeEnd'):t('value.hingeStart')} · ${doorSwingSide(obj)===-1?t('value.swingReverse'):t('value.swingNormal')}`);if(isDoubleLeafDoorType(dt))propertyNumber(t('property.firstLeafRatio'),Math.round(doubleLeafSplit(obj)*100),v=>{if(!Number.isFinite(v)||v<10||v>90)return;pushHistory();obj.firstLeafRatio=v/100;markDirty(true);updateAll();},'%');const actions=[];if(!isDoubleLeafDoorType(dt))actions.push({label:t('action.flipHinge'),run:()=>{pushHistory();flipDoorHingePreserveSide(obj);markDirty(true);updateAll();}});actions.push({label:t('action.flipSwing'),run:()=>{pushHistory();flipDoorSwingSide(obj);markDirty(true);updateAll();}});propertyActions(actions);}else if(dt==='folding')propertyActions([{label:i18n.language==='ko'?'접힘 면 반전':'Reverse fold side',run:()=>editDoorModel93(obj,{foldSide:-obj.doorModel93.foldSide})}]);else if(!isFireShutterDoorType(dt))propertyActions([{label:t('action.flipSlide'),run:()=>{pushHistory();obj.slideDirection=obj.slideDirection===-1?1:-1;markDirty(true);updateAll();}}]);else if(modules.doorKind.protection(obj)==='fireShutter')propertyText(t('property.fireProtection'),t('doorType.fireShutter'));}}
       if(obj.type==='dimension'){const g=dimensionGeometry(obj);if(g){if(g.associated)propertyNumber(t('property.length'),g.len,v=>applyNumericLabelEdit({objectId:obj.id,kind:'dimensionLength'},v),'mm');else propertyText(t('property.length'),`${formatNumber(g.len,2)} mm`);if(g.associated)propertyText(t('property.association'),t('value.wallLinked'));propertyNumber(t('property.offset'),g.offset,v=>{pushHistory();obj.offset=v;markDirty(true);updateAll();},'mm');}}
-      if(obj.type==='space'){propertyTextInput(t('property.spaceName'),obj.name||nextSpaceName(obj.floorId),v=>{const name=String(v||'').trim();if(!name||name===obj.name)return;pushHistory();obj.name=name;markSpaceUserEdited(obj);markDirty(true);updateAll();});propertySelect(t('property.spaceType'),obj.spaceType||'unspecified',spaceTypeCatalog.map(x=>({value:x.id,label:t(x.labelKey)})),v=>{if(v===obj.spaceType)return;pushHistory();obj.spaceType=v;markSpaceUserEdited(obj);markDirty(true);updateAll();});propertySelect(t('property.areaMode'),usesManualSpaceArea(obj)?'manual':'calculated',[{value:'calculated',label:t('space.areaCalculated')},{value:'manual',label:t('space.areaManual')}],v=>{if(v==='calculated'){if(usesManualSpaceArea(obj))setSpaceCalculatedArea(obj);return;}if(!usesManualSpaceArea(obj)){pushHistory();obj.managedAreaM2=Math.max(.01,calculatedSpaceAreaM2(obj));obj.managedAreaSource='user';obj.areaMode='manual';obj.manualAreaM2=obj.managedAreaM2;markSpaceUserEdited(obj);markDirty(true);updateAll();}});if(usesManualSpaceArea(obj))propertyNumber(t('space.managedArea'),obj.managedAreaM2,v=>setSpaceManualArea(obj,v),'m²');propertyText(t('property.calculatedArea'),`${formatNumber(calculatedSpaceAreaM2(obj),2)} m²`);propertyText(t('property.spaceId'),obj.spaceUuid||'—');propertyText(t('property.boundaryWalls'),String(obj.wallIds?.length||0));if(obj.invalid)propertyText(t('property.status'),t('space.invalid'));}
+      if(obj.type==='space'){
+        propertyActions([{label:i18n.language==='ko'?'벽·기둥 점유 면적 계산':'Calculate occupied floor area',run:()=>{
+          try{const metrics=inspectPlanFootprint(obj);propertyText(i18n.language==='ko'?'도형 점유 / 남은 바닥 (근사)':'Occupied / remaining floor (approx.)',(metrics.occupied/1e6).toFixed(2)+' / '+(metrics.usable/1e6).toFixed(2)+' m²');}
+          catch(error){setCommandStatus(String(error.message||error),'error');}
+        }}]);propertyTextInput(t('property.spaceName'),obj.name||nextSpaceName(obj.floorId),v=>{const name=String(v||'').trim();if(!name||name===obj.name)return;pushHistory();obj.name=name;markSpaceUserEdited(obj);markDirty(true);updateAll();});propertySelect(t('property.spaceType'),obj.spaceType||'unspecified',spaceTypeCatalog.map(x=>({value:x.id,label:t(x.labelKey)})),v=>{if(v===obj.spaceType)return;pushHistory();obj.spaceType=v;markSpaceUserEdited(obj);markDirty(true);updateAll();});propertySelect(t('property.areaMode'),usesManualSpaceArea(obj)?'manual':'calculated',[{value:'calculated',label:t('space.areaCalculated')},{value:'manual',label:t('space.areaManual')}],v=>{if(v==='calculated'){if(usesManualSpaceArea(obj))setSpaceCalculatedArea(obj);return;}if(!usesManualSpaceArea(obj)){pushHistory();obj.managedAreaM2=Math.max(.01,calculatedSpaceAreaM2(obj));obj.managedAreaSource='user';obj.areaMode='manual';obj.manualAreaM2=obj.managedAreaM2;markSpaceUserEdited(obj);markDirty(true);updateAll();}});if(usesManualSpaceArea(obj))propertyNumber(t('space.managedArea'),obj.managedAreaM2,v=>setSpaceManualArea(obj,v),'m²');propertyText(t('property.calculatedArea'),`${formatNumber(calculatedSpaceAreaM2(obj),2)} m²`);propertyText(t('property.spaceId'),obj.spaceUuid||'—');propertyText(t('property.boundaryWalls'),String(obj.wallIds?.length||0));if(obj.invalid)propertyText(t('property.status'),t('space.invalid'));}
       if(obj.type==='stair'){const f=modules.planStair.frame(obj);if(f){propertyNumber(t('stair106.x'),f.origin.x,v=>editStair(obj,{x:v}),'mm');propertyNumber(t('stair106.y'),f.origin.y,v=>editStair(obj,{y:v}),'mm');propertyNumber(t('stair.length'),f.length,v=>editStair(obj,{length:v}),'mm');propertyNumber(t('stair.width'),f.width,v=>editStair(obj,{width:v}),'mm');propertyNumber(t('property.treads'),Number(obj.treadCount)||12,v=>editStair(obj,{treadCount:v}),'');propertyNumber(t('stair.spacing'),f.length/(obj.treadCount||12),v=>editStair(obj,{length:v*(obj.treadCount||12)}),'mm');propertyNumber(t('component.rotation'),f.rotation,v=>editStair(obj,{rotation:v}),'°');const label=modules.planStair.annotation(obj);propertySelect(t('stair106.labelSize'),obj.label106?.mode||'auto',[{value:'auto',label:t('stair106.auto')},{value:'manual',label:t('stair106.manual')}],v=>editStair(obj,{label106:v==='auto'?{version:1,mode:'auto'}:{version:1,mode:'manual',height:label?.height||100}}));if(obj.label106?.mode==='manual')propertyNumber(t('stair106.labelHeight'),obj.label106.height,v=>editStair(obj,{label106:{version:1,mode:'manual',height:v}}),'mm');if(label?.warning)propertyText(t('property.status'),t('stair106.overlap'));const direction=stairDirection102(obj);propertySelect(i18n.language==='ko'?'화살표 표기':'Arrow label',direction.showLabel?(direction.arrowSense==='up'?'UP':'DN'):'none',[{value:'UP',label:'UP'},{value:'DN',label:'DN'},{value:'none',label:i18n.language==='ko'?'표시 안 함':'No label'}],v=>editStairLabel102(obj,v));propertyActions([{label:t('stair106.arrowReverse'),run:()=>reverseStairArrow102(obj)}]);propertyActions([{label:t('stair.reverse'),run:()=>editStair(obj,{upDirection:obj.upDirection===-1?1:-1})},{label:t('component.rotate90'),run:()=>rotateStairQuarter102(obj)},{label:t('action.duplicate'),run:()=>duplicateObject(obj)}]);}propertyText(t('property.status'),obj.recognizedFromCad?t('value.recognizedFromCad'):t('value.free'));}
       if(obj.type==='cadCircle')propertyText(t('property.length'),`R ${cadLengthText(obj.radius,{precision:2})}`);if(obj.source)propertyText(t('property.source'),obj.source);return;}
     const ref=state.references.find(r=>r.id===state.selectedReferenceId);if(ref){propertyText(t('property.reference'),ref.name);propertyText(t('property.type'),ref.type==='dxf'?'DXF':ref.type==='pdf'?'PDF':ref.type==='linkedCadRegion'?t('value.linkedCadReference'):t('value.image'));if(ref.type==='linkedCadRegion'){const region=state.drawingRegions.find(x=>x.id===ref.regionId);if(region)propertyText(t('property.region'),region.name);propertyText(t('property.layers'),String(ref.visibleLayers?.size||0));}else{propertyText(t('property.scale'),`${formatNumber(ref.scale,6)}×`);propertyText(t('property.origin'),`${formatNumber(ref.origin.x,1)}, ${formatNumber(ref.origin.y,1)}`);}propertyText(t('property.opacity'),`${Math.round(ref.opacity*100)}%`);const actions=[{label:t('action.fit'),run:()=>fitReference(ref)}];if(ref.type!=='linkedCadRegion'){actions.push({label:t('reference.reconnect'),run:()=>beginReferenceReconnect(ref)},{label:t(ref.clip?'reference.reclip':'reference.clip'),run:()=>beginReferenceClip(ref)});if(ref.clip)actions.push({label:t('reference.clearClip'),run:()=>clearReferenceClip(ref)});}if(state.toolset==='plan'&&ref.type!=='linkedCadRegion')actions.push({label:t('action.referenceDimension'),run:()=>beginCalibration(ref.id,{preferSelection:true})});propertyActions(actions);return;}
@@ -8146,7 +8535,13 @@
     for(const o of objects){if(!visible(o))continue;const out=[],style=planObjectAppearance(o,'#111'),pattern=style.pattern!=='solid'&&!isFireShutterDoorType(o.doorType)?` stroke-dasharray="${planDisplayDash(style.pattern).map(v=>v*sw/1.4).join(' ')}"`:'',stroke=`stroke="${style.color}"${pattern} stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"`;
       if(isPlanGeometry(o)){out.push(planGeometryMarkup(o,sw));}
       else if(o.type==='wall'){
-        if(sheet.mode==='plan'){const app=`stroke="${planObjectAppearance(o,appearance.color).color}"${pattern} stroke-width="${sw*appearance.width/1.4}" stroke-linecap="round" stroke-linejoin="round"`;for(const seg of planWallDisplaySegments(o))out.push(seg.kind==='line'?line(seg.a,seg.b,app):arc(o.center,o.radius,o.startAngle+o.sweep*seg.t0,o.sweep*(seg.t1-seg.t0),app));}
+        if(sheet.mode==='plan'){
+          const color=planObjectAppearance(o,appearance.color).color,glass=o.architecture?.material==='glass',unit=sw/1.4;
+          const modelWidth=w=>architecturalWallWidth(w,appearance.width,unit)*unit,width=modelWidth(o);
+          const attrs='stroke="'+color+'"'+pattern+' stroke-width="'+(glass?width*.22:width)+'" stroke-linecap="butt"';
+          if(!glass&&!pattern)for(const patch of wallJunctionPatches(o,objects.filter(visible),modelWidth))out.push('<polygon points="'+patch.map(P).join(' ')+'" fill="'+color+'"/>');
+          for(const seg of wallDisplayRails(o,width))out.push(seg.kind==='line'?line(seg.a,seg.b,attrs):arc(o.center,seg.radius,o.startAngle+o.sweep*seg.t0,o.sweep*(seg.t1-seg.t0),attrs));
+        }
         else{const mapping=state.cadMapping||defaultCadMapping(),mode=mapping.wallRepresentation||'outline';if(mode==='outline'||mode==='both')for(const [a,b]of wallOutlineVisibleWorld(o))out.push(line(a,b,stroke));if(mode==='centerline'||mode==='both')for(const seg of wallVisibleSegments(o,{extendConnectedEnds:false}))out.push(seg.kind==='line'?line(seg.a,seg.b,stroke):arc(o.center,o.radius,o.startAngle+o.sweep*seg.t0,o.sweep*(seg.t1-seg.t0),stroke));}
       }else if(o.type==='line'){const dash=planDisplayDash(o.lineStyle||'solid',appearance).map(v=>v*scale*.18/1.4).join(' '),attrs=`stroke="${appearance.color}" stroke-width="${sw*appearance.width/1.4}"${dash?` stroke-dasharray="${dash}"`:''}`;out.push(isPlanDisplayArc(o)?arc(o.center,o.radius,o.startAngle,o.sweep,attrs):line(o.a,o.b,attrs));}
       else if(o.type==='door'||o.type==='window'){
@@ -8558,6 +8953,10 @@
   dom.projectFileInput.addEventListener('change',async()=>{const file=dom.projectFileInput.files?.[0];if(file)await openProjectFile(file);dom.projectFileInput.value='';});
   dom.planPackageFileInput?.addEventListener('change',async()=>{const file=dom.planPackageFileInput.files?.[0];if(file)await importPlanPackageFile(file,{mode:state.planPackageOpenMode||'import'});});
   dom.planMergeFileInput?.addEventListener('change',async()=>{const files=[...(dom.planMergeFileInput.files||[])];dom.planMergeFileInput.value='';if(files.length)await addPlanMergeFiles(files);});
+  $('facmapFloorExport')?.addEventListener('click',()=>{
+      try{const floor=activeFloor(),doc=modules.planFacmap.make(state,floor.id,{version:VERSION});downloadBlob(new Blob([JSON.stringify(doc)],{type:'application/json'}),sanitizeFilename(floor.name)+'.facmap');closePlanPackageExportDialog();}
+      catch(error){setCommandStatus(String(error.message||error),'error');}
+    });
   dom.planPackageCancelBtn?.addEventListener('click',closePlanPackageExportDialog);dom.planPackageExportBtn?.addEventListener('click',exportPlanPackageNow);$('planPackageScope').addEventListener('change',updatePlanPackageScope);dom.planPackageBackdrop?.addEventListener('pointerdown',e=>{if(e.target===dom.planPackageBackdrop)closePlanPackageExportDialog();});
   dom.planMergeAddBtn?.addEventListener('click',()=>dom.planMergeFileInput.click());dom.planMergeCancelBtn?.addEventListener('click',closePlanMergeDialog);dom.planMergeExportBtn?.addEventListener('click',exportMergedPlanPackage);dom.planMergeBackdrop?.addEventListener('pointerdown',e=>{if(e.target===dom.planMergeBackdrop)closePlanMergeDialog();});
   dom.saveProjectBtn.addEventListener('click',saveProjectFile);
@@ -8753,7 +9152,7 @@
   cadGripSettings96=modules.cadGripSettings.create();
   cadBlockExportUI96=modules.cadBlockExportUI.create({state,language:()=>i18n.language,token:cadContextToken,current:cadContextTokenCurrent,selection:selectionIds,source:()=>({...architecturalDxfDocument(),objects:state.objects.filter(cadSourceObject)}),modifiable:o=>cadObjectModifiable(o),write:d=>modules.architecturalDxfBridge.write(d),save:(b,n)=>saveDxfBlob(b,n,{awaitFallback:true}),error:cadFaultMessage,status:reportDxfExportWarnings,
     preflight:planCadWblockRetention,convertDefinition:(name,objects,base)=>modules.cadBlocks.definition(name,objects,base),commit:commitCadWblockRetention});
-  cadBlockUI=modules.cadBlockUI.create({state,language:()=>i18n.language,token:cadContextToken,current:cadContextTokenCurrent,run:runCommand,commit:(before,after,dependencies=[])=>commitCadLibrary(before?'BEDIT':'BLOCK',before,after,[],null,dependencies),status:(code,kind)=>setCommandStatus(cadFaultMessage(code),kind),error:cadFaultMessage,textLayout:o=>cadTextLayout(o,{natural:true}),uid});
+  cadBlockUI=modules.cadBlockUI.create({state,language:()=>i18n.language,token:cadContextToken,current:cadContextTokenCurrent,run:runCommand,commit:(before,after,dependencies=[],resources=null,imported=false)=>commitCadLibrary(before?'BEDIT':'BLOCK',before,after,[],null,dependencies,resources,imported),status:(code,kind)=>setCommandStatus(cadFaultMessage(code),kind),error:cadFaultMessage,textLayout:o=>cadTextLayout(o,{natural:true}),uid});
   featureFill=modules.postFeatureFill.create({state,host,canvas,ctx,t,language:()=>i18n.language,status:setCommandStatus,render,update:updateAll,history:pushHistory,changed:()=>markDirty(true),rebuild:()=>rebuildObjectSnapIndex(),uid,eventWorld:e=>screenCssToWorld(fromPointerEvent(e)),snap:nearestSnap,screen:toScreenCss,canvasSize:cssCanvasSize,cancelEditing:()=>{cancelTransient();if(state.pan)try{canvas.releasePointerCapture(state.pan.pointerId);}catch{}state.pan=null;state.spaceDown=false;state.spaceGesture=null;host.dataset.pan='false';},setFloor:setActiveFloor,viewFloor,buildingCamera,drawGhost:drawFloorGhost,floorGeometry:featureFloorGeometry,revision:()=>documentWriteEpoch,selectObjects:ids=>{setSelectionIds(new Set(ids));updateAll();},structuralAnalysisInput,structuralPackageCurrent,commitStructuralMetadata,refinementPlan:planFloorRefinement,refinementCommit:commitFloorRefinement,selectionIds:()=>[...selectionIds()],tool:setTool,openElementCatalog:()=>elementCatalog?.open('all'),inspector:switchInspector,currentRegion:activeCadWorkRegion,planOutputPages,cadOutputExtents,currentOutputView,outputContentDefaults,plotOverride:cadPlotOverride98,manageSheets:()=>{featureFill.discardTransient();sheetUI.open();},prepareOutputReferences,outputSheetModels,exportPdf:exportSheetPdfJob,svg:sheetSvg,print:printSheetOutputJob,closeMenus:closeTopMenus});
   cadPrecisionUI=modules.cadPrecisionUI.create({host,t,kinds:cadPrecision.kinds,settings:cadPrecision.status,configure:patch=>{cadPrecision.configure(patch);render();},focus:()=>host.focus(),toScreen:p=>toScreenCss(modules.cadUcs.toWorld(cadUcsFrame96(),p)),toFieldPoint:p=>modules.cadUcs.toLocal(cadUcsFrame96(),p),fromFieldPoint:p=>modules.cadUcs.toWorld(cadUcsFrame96(),p),
     handleToggleShortcut:e=>handlePersonalShortcut(e,{fromDynamicInput:true}),

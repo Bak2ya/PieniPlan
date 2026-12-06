@@ -70,6 +70,9 @@
         text.setAttribute('font-family',face.family);text.setAttribute('font-weight','normal');
       }
       const holder=document.createElement('div');holder.style.cssText='position:fixed;left:-100000px;top:0;pointer-events:none';holder.append(document.importNode(svg,true));document.body.append(holder);
+      // jsPDF carries the previous page's last cap into addPage. svg2pdf
+      // assumes a fresh butt cap and omits the change on a default-capped wall.
+      if(i && svg.querySelector('g[data-type="wall"] [stroke-linecap="butt"]'))doc.setLineCap('butt');
       try{await doc.svg(holder.firstElementChild,{x:0,y:0,width:page.width,height:page.height});}finally{holder.remove();}
     }
     return{blob:doc.output('blob'),pages:pages.map(p=>({width:p.width,height:p.height,name:p.name})),pageCount:pages.length};

@@ -38,7 +38,7 @@
      let doc;
      if(/\.pprj$/i.test(file.name)){
       const drawing=root.projectStaging.validate(JSON.parse(await file.text())).drawing;
-      doc={blockDefinitions:drawing.blockDefinitions||[],objects:drawing.objects,archive:drawing.dxfArchive};
+      doc={blockDefinitions:drawing.blockDefinitions||[],objects:drawing.objects,archive:drawing.dxfArchive,layerDefinitions:drawing.cadLayerDefinitions,layerVisibility:drawing.cadLayerVisibility,textStyles:drawing.textStyles,linetypeScale:drawing.toolSettings?.cadLinetypeScale93};
      }else if(/\.dxf$/i.test(file.name))doc=await root.architecturalDxfBridge.parse(await file.arrayBuffer());
      else throw Error('invalid-block-file');
      if(!live())return;
@@ -78,8 +78,8 @@
        if(replace&&(!prior||!root.cadBlockTransfer.canReplace(p.state,prior,def)))throw Error('block-transfer-ownership');
        const target=replace?prior.name:name.value.trim();
        if(!replace&&root.cadBlocks.get(target))throw Error('block-name-exists');
-       const {next,dependencies}=root.cadBlockTransfer.importGraph(def,doc,target,p.state.blockDefinitions);
-       p.commit(replace?prior:null,next,dependencies);open(target);
+       const {next,dependencies,resources}=root.cadBlockTransfer.transferGraph(def,doc,target,p.state);
+       p.commit(replace?prior:null,next,dependencies,resources,true);open(target);
       }catch(error){notice.textContent=error.message==='block-transfer-ownership'?protectedMessage():p.error(error.message);}
      }
      select.onchange=()=>update(true);action.onchange=name.oninput=()=>update(false);update(true);select.focus();

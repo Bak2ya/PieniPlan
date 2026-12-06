@@ -466,11 +466,446 @@
   visit(def,target);const next=copies.get(key(def.name)),dependencies=[...copies.values()].filter(d=>d!==next);
   B.validate([...dependencies,next]);return {next,dependencies};
  }
+ // Source metadata is checked before any drawing-owned handle or name is allocated.
+ function transferGraph(def,doc,target,state){
+  const B=M.cadBlocks,D=M.architecturalDxf,resources=M.cadBlockResources.planner(doc,state,target);
+  const fail=()=>{throw Error('block-transfer-ownership');};
+  const fields=(obj,keys)=>Object.keys(obj).every(k=>keys.includes(k));
+  const tags=(r,allowed)=>Array.isArray(r)&&r.every(([c])=>allowed.includes(c));
+  const sources=new Map(),names=new Map(),copies=new Map(),visiting=new Set();
+  const occupied=new Set(state.blockDefinitions.map(d=>key(d.name)));
+  const tables=D.records(state.dxfArchive?.sections?.find(s=>s.name==='TABLES')?.pairs||[]);
+  for(const r of tables)if(D.first(r,0)==='BLOCK_RECORD')occupied.add(key(D.first(r,2)));
+  for(const d of state.dxfArchive?.preservedBlocks||[])occupied.add(key(d.name));
+  if(!M.cadTextStyles.validName(target)||occupied.has(key(target))&&!state.blockDefinitions.some(d=>key(d.name)===key(target)))fail();
+  occupied.add(key(target));
+  for(const d of doc.blockDefinitions){if(sources.has(key(d.name)))fail();sources.set(key(d.name),d);}
+  let foreign;
+  function nativeDefinition(node){
+   const h=node.dxfHeader,e=node.dxfEnd,owner=key(D.first(h,330));
+   if(!fields(node,['name','base','objects','readonly','insertionUnits95','dxfBase','dxfHeader','dxfEnd'])||
+      !tags(h,[0,5,330,100,8,2,70,10,20,30,3,1])||!tags(e,[0,5,330,100,8])||
+      ![0,2].includes(+D.first(h,70,0))||+D.first(h,30,0)||D.first(h,1,'')||D.first(h,8,'0')!=='0'||D.first(e,8,'0')!=='0'||
+      key(D.first(e,330))!==owner||!D.first(h,5)||!D.first(e,5))fail();
+   const symbols=resources.sourceRecords.filter(r=>D.first(r,0)==='BLOCK_RECORD'&&key(D.first(r,5))===owner);
+   if(!owner||symbols.length!==1||!tags(symbols[0],[0,5,330,100,2,340,70,280,281])||!['','0'].includes(key(D.first(symbols[0],340,'')))||key(D.first(symbols[0],2))!==key(node.name))fail();
+   const ids=new Set([owner,key(D.first(h,5)),key(D.first(e,5))]);
+   for(const o of node.objects)for(const [c,v] of o.dxf?.raw||o.rawGroups||[])if(c===5){if(ids.has(key(v)))fail();ids.add(key(v));}
+   foreign??=new Set(D.foreignDxfTargets(doc.objects||[],doc.blockDefinitions,doc.archive));
+   const records=D.records(doc.archive?.sections?.find(s=>s.name==='OBJECTS')?.pairs||[]);
+   if([...foreign].some(v=>ids.has(key(v)))||records.some(r=>r.some(([c,v])=>(c>=320&&c<=369||c>=390&&c<=399||c===1005)&&ids.has(key(v)))))fail();
+   return owner;
+  }
+  function visit(node,name){
+   const k=key(node.name);
+   if(visiting.has(k)||visiting.size>=32)fail();
+   if(names.has(k))return names.get(k);
+   if(node.readonly||node.name.startsWith('*')||node.name.includes('|')||node.base&&(node.base.x||node.base.y))fail();
+   visiting.add(k);names.set(k,name);
+   const owner=node.dxfHeader?nativeDefinition(node):null;
+   if(!owner&&!fields(node,['name','base','objects','readonly','insertionUnits95']))fail();
+   const frame=d=>{
+    const units=d?.insertionUnits95;
+    if(units&&units.coordinateFactor!==resources.original)fail();
+    return units?resources.factor/resources.original:1;
+   };
+   const ownerScale=frame(node);
+   let destOwner;
+   function child(sourceName){
+    const d=sources.get(key(sourceName));if(!d||visiting.has(key(sourceName)))fail();
+    if(names.has(key(sourceName)))return names.get(key(sourceName));
+    const base=(target+'-'+d.name).slice(0,238);let n=2,next=base;
+    while(occupied.has(key(next)))next=base+'-'+n++;
+    if(!M.cadTextStyles.validName(next))fail();occupied.add(key(next));return visit(d,next);
+   }
+   function packet(o){
+    if(!owner||!['ATTDEF','INSERT'].includes(o.recordType)||
+      !fields(o,['type','id','cadLayer','layerId','colorIndex','color','lineweight','linetype','readonly','recordType','rawGroups','reason','preview'])||o.preview?.length)fail();
+    const rows=[];
+    const base=node.dxfBase||{x:0,y:0};
+    const recorded=D.point(node.dxfHeader,10,resources.original);
+    if(recorded.x!==base.x||recorded.y!==base.y)fail();
+    const targetDef=o.recordType==='INSERT'?sources.get(key(D.insertBlockName(o.rawGroups))):null;
+    let converted;
+    try{converted=D.transferAttributePacket(o.rawGroups,{original:resources.original,factor:resources.factor,ownerScale,childScale:frame(targetDef),base});}catch{fail();}
+    for(const pair of converted){if(pair[0]===0)rows.push([]);if(!rows.length)fail();rows.at(-1).push(pair);}
+    const head=rows[0],kind=D.first(head,0);
+    if(kind!==o.recordType||key(D.first(head,330))!==owner)fail();
+    const factor=resources.factor;
+    if(kind==='ATTDEF'?(rows.length!==1||!D.blockAttribute(head,factor,true)):!D.attributedInsert(o.rawGroups,factor))fail();
+    const hdr=[0,5,330,100,8,6,62,370,420,60],pt=[10,20,30,11,21,31,210,220,230];
+    const text=[...hdr,...pt,1,2,3,7,39,40,41,50,51,70,71,72,73,74,280];
+    const local=new Map();
+    for(const r of rows){
+     const t=D.first(r,0),h=key(D.first(r,5));
+     const embedded=r.findIndex(p=>p[0]===101);
+     const main=embedded<0?r:r.slice(0,embedded);
+     if(embedded>=0&&r.slice(embedded+1).some(([c,v])=>[1,3].includes(c)&&String(v).includes('%<')))fail();
+     if(!tags(main,t==='ATTDEF'||t==='ATTRIB'?text:t==='INSERT'?[...hdr,...pt,2,41,42,43,50,66,70,71]:t==='SEQEND'?hdr:[])||
+        !h||local.has(h)||r.filter(p=>p[0]===330).length!==1||r.filter(p=>p[0]===5).length!==1||
+        r.some(([c,v])=>c===100&&!['AcDbEntity','AcDbText','AcDbAttribute','AcDbAttributeDefinition','AcDbBlockReference','AcDbSequenceEnd'].includes(v))||
+        r.some(([c,v])=>[1,3].includes(c)&&String(v).includes('%<')))fail();
+     local.set(h,resources.handle());
+    }
+    const prior=state.blockDefinitions.find(d=>key(d.name)===key(name));
+    destOwner??=prior?.dxfHeader&&replaceableNative(state,prior,node)?key(D.first(prior.dxfHeader,330)):resources.blockOwner(name,0,node.insertionUnits95?.unitCode);
+    const raw=rows.flatMap(r=>{
+     const type=D.first(r,0),body=r.map(([c,v])=>{
+     if(c===5)return [c,local.get(key(v))];
+     if(c===330){const n=key(v)===owner?destOwner:local.get(key(v));if(!n)fail();return [c,n];}
+     if(c===8)return [c,resources.layer(v)];if(c===6)return [c,resources.ltype(v)];
+     if(c===7)return [c,resources.style(v)];
+     if(c===2&&D.first(r,0)==='INSERT')return [c,child(v)];return [c,v];
+     });
+     if(['ATTDEF','ATTRIB'].includes(type)&&!r.some(p=>p[0]===7)){
+      const style=resources.style('Standard');
+      if(key(style)!=='STANDARD'){const at=body.findIndex(p=>p[0]===100&&p[1]==='AcDbText');if(at<0)fail();body.splice(at+1,0,[7,style]);}
+     }
+     return body;
+    });
+    return {...structuredClone(o),id:'cadMember-'+crypto.randomUUID(),cadLayer:resources.layer(o.cadLayer),rawGroups:raw};
+   }
+   const objects=node.objects.map(o=>{
+    if(o.type==='cadDxfRecord')return packet(o);
+    const q={...o,cadLayer:'0',linetype:'BYLAYER'},raw=o.dxf?.raw;
+    if(B.is(o)){
+     delete q.dxf;delete q.source;
+     if(!ordinaryInsert(q)||o.source&&!['DXF','CAD'].includes(key(o.source)))fail();
+     if(raw&&(!owner||key(D.first(raw,330))!==owner||!tags(raw,[0,5,330,100,8,6,62,370,420,2,10,20,30,41,42,43,50])||
+       D.first(raw,0)!=='INSERT'||+D.first(raw,30,0)||+D.first(raw,43,1)!==1||key(D.first(raw,2))!==key(o.blockName)))fail();
+    }else if(o.type==='cadText'){
+     if(!fields(o,['type','id','cadLayer','layerId','color','colorIndex','lineweight','linetype','linetypeScale','point','text','height','rotation','alignment','verticalAlignment','textStyle','mtext','width','textOverrides','lineSpacing','mirrored','leaderAnchor','source','dxf'])||
+        o.text?.includes('%<')||o.mirrored||o.leaderAnchor)fail();
+     if(raw&&(!owner||key(D.first(raw,330))!==owner||D.first(raw,0)!=='TEXT'||
+       !tags(raw,[0,5,330,100,8,6,62,370,420,10,20,30,40,1,7,50,72,73,71])||
+       [30,72,73,71].some(c=>+D.first(raw,c,0)!==0)||D.first(raw,1)!==o.text))fail();
+    }else if(!eligibleMember(q)||raw&&(!owner||!nativeSimple(q,owner)))fail();
+    if(o.dxf&&(!raw||!fields(o.dxf,['raw','ownerId','signature'])))fail();
+    let obj=copyMember(o);
+    if(ownerScale!==1)obj=B.transformLeaf(obj,B.matrix({x:0,y:0},0,ownerScale),{approximate:false});
+    if(B.is(o)){
+     const childScale=frame(sources.get(key(o.blockName)));
+     if(childScale!==1)obj.matrix=B.multiply(obj.matrix,B.matrix({x:0,y:0},0,1/childScale));
+    }
+    if(o.cadLayer)obj.cadLayer=resources.layer(o.cadLayer);
+    if(o.linetype)obj.linetype=resources.ltype(o.linetype);
+    if(o.type==='cadText')obj.textStyle=resources.style(o.textStyle);
+    if(B.is(o))obj.blockName=child(o.blockName);
+    return obj;
+   });
+   const result={name,base:{x:0,y:0},objects};
+   if(node.insertionUnits95)result.insertionUnits95={...node.insertionUnits95,coordinateFactor:resources.factor};
+   if(destOwner){
+    result.dxfBase={x:0,y:0};
+    result.dxfHeader=[[0,'BLOCK'],[5,resources.handle()],[330,destOwner],[100,'AcDbEntity'],[8,'0'],[100,'AcDbBlockBegin'],[2,name],[70,D.first(node.dxfHeader,70,'0')],[10,'0'],[20,'0'],[30,'0'],[3,name],[1,'']];
+    result.dxfEnd=[[0,'ENDBLK'],[5,resources.handle()],[330,destOwner],[100,'AcDbEntity'],[8,'0'],[100,'AcDbBlockEnd']];
+   }
+   const prior=state.blockDefinitions.find(d=>key(d.name)===key(name));
+   if(prior?.dxfHeader){
+    if(!replaceableNative(state,prior,result))fail();
+    result.dxfHeader=structuredClone(prior.dxfHeader);result.dxfEnd=structuredClone(prior.dxfEnd);
+    if(prior.dxfBase)result.dxfBase=structuredClone(prior.dxfBase);
+    if(destOwner){const flags=result.dxfHeader.find(p=>p[0]===70);if(!flags)fail();flags[1]=D.first(node.dxfHeader,70,'0');}
+   }
+   visiting.delete(k);copies.set(k,result);return name;
+  }
+  visit(def,target);const next=copies.get(key(def.name)),dependencies=[...copies.values()].filter(d=>d!==next);
+  B.validate([...dependencies,next]);return {next,dependencies,resources:resources.finish()};
+ }
+
+ // Prove that replacing native members cannot invalidate an external reference.
+ // Keep the BLOCK_RECORD, BLOCK and ENDBLK of the destination throughout the edit.
+ // Existing ATTRIB packets belong to their placements. Keep them byte-for-byte when
+ // their tag definitions still describe the same attachment, alignment, and style.
+ function attributeSchema(def){
+  const D=M.architecturalDxf,map=new Map();
+  for(const o of def?.objects||[]){
+   if(o.recordType!=='ATTDEF')continue;
+   const raw=o.rawGroups,tag=key(D.first(raw,2,''));
+   if(!tag||map.has(tag)||!D.blockAttribute(raw,1,true))return null;
+   const main=raw.findIndex(p=>p[0]===101);
+   const shape=raw.filter(([code],index)=>![5,330].includes(code)&&
+    !([1,3].includes(code)&&(main<0||index<main)));
+   map.set(tag,JSON.stringify(shape));
+  }
+  return map;
+ }
+ function matchingAttributeSchema(a,b){
+  const old=attributeSchema(a),next=attributeSchema(b);
+  return old&&next&&old.size===next.size&&[...old].every(([tag,shape])=>next.get(tag)===shape);
+ }
+
+ function replaceableNative(state,def,incoming){
+  if(!def?.dxfHeader||!def.dxfEnd||def.readonly||def.dxfBase&&(def.dxfBase.x||def.dxfBase.y)||
+     !Object.keys(def).every(k=>['name','base','objects','insertionUnits95','readonly','dxfBase','dxfHeader','dxfEnd'].includes(k)))return false;
+  const D=M.architecturalDxf,header=def.dxfHeader,owner=key(D.first(header,330));
+  const basic=(r,codes)=>Array.isArray(r)&&r.every(([c])=>codes.includes(c));
+  if(!basic(header,[0,2,3,1,5,330,100,8,70,10,20,30])||!basic(def.dxfEnd,[0,5,330,100,8])||
+     D.first(header,8,'0')!=='0'||D.first(header,1,'')||![0,2].includes(+D.first(header,70,0))||!owner||key(D.first(def.dxfEnd,330))!==owner)return false;
+  const section=n=>state.dxfArchive?.sections?.find(s=>s.name===n)?.pairs||[];
+  const table=D.records(section('TABLES')).filter(r=>D.first(r,0)==='BLOCK_RECORD'&&key(D.first(r,2))===key(def.name));
+  if(table.length!==1||key(D.first(table[0],5))!==owner||!basic(table[0],[0,5,330,100,2,340,70,280,281])||!['','0'].includes(key(D.first(table[0],340,''))))return false;
+  const ids=new Set();
+  for(const o of def.objects){
+   let raw=o.dxf?.raw;
+   if(o.recordType==='ATTDEF'){
+    raw=o.rawGroups;
+    if(!incoming||!matchingAttributeSchema(def,incoming)||key(D.first(raw,330))!==owner)return false;
+    try{D.transferAttributePacket(raw,{original:1,factor:1,ownerScale:1,base:{x:0,y:0}});}catch{return false;}
+   }else if(!raw||!nativeSimple({...o,cadLayer:'0',linetype:'BYLAYER'},owner))return false;
+   const h=key(D.first(raw,5));if(!h)return false;if(ids.has(h))return false;ids.add(h);
+  }
+  const dependent=new Set([key(def.name)]);
+  const all=[...state.objects,...state.blockDefinitions.flatMap(d=>d.objects)];
+  for(const name of dependent){
+   for(const o of all){
+    if(o.recordType==='INSERT'&&key(D.insertBlockName(o.rawGroups))===name){
+     if(name!==key(def.name)||!incoming||!matchingAttributeSchema(def,incoming))return false;
+     const original=state.dxfArchive?.unitFactor||1,packet=D.attributedInsert(o.rawGroups,original),tags=attributeSchema(def);
+     if(!packet?.attributes.length||packet.attributes.some(a=>!tags.has(key(a.tag)))||
+        new Set(packet.attributes.map(a=>key(a.tag))).size!==packet.attributes.length)return false;
+     try{D.transferAttributePacket(o.rawGroups,{original,factor:original,ownerScale:1,base:{x:0,y:0}});}catch{return false;}
+    }
+    if(!M.cadBlocks.is(o)||key(o.blockName)!==name)continue;
+    const raw=o.dxf?.raw;
+    if(o.readonly||raw&&(!basic(raw,[0,5,330,100,8,2,6,62,370,420,10,20,30,41,42,43,50])||D.first(raw,0)!=='INSERT'))return false;
+   }
+   for(const parent of state.blockDefinitions)if(parent.objects.some(o=>M.cadBlocks.is(o)&&key(o.blockName)===name))dependent.add(key(parent.name));
+  }
+  const ptr=c=>c>=320&&c<=369||c>=390&&c<=399||c===480||c===481||c===1005;
+  const used=r=>r?.some(([c,v])=>ptr(c)&&ids.has(key(v)));
+  if(all.some(o=>used(o.dxf?.raw)||used(o.rawGroups)))return false;
+  for(const d of state.dxfArchive?.preservedBlocks||[]){
+   if(used(d.rawHeader)||used(d.rawEnd)||d.rawRecords.some(r=>used(r)||D.first(r,0)==='INSERT'&&dependent.has(key(D.first(r,2)))))return false;
+  }
+  return !(state.dxfArchive?.sections||[]).some(s=>used(s.pairs));
+ }
+
  function canReplace(state,existing,incoming){
-  if(!existing||state.dxfArchive&&M.architecturalDxf.records(state.dxfArchive.sections?.find(s=>s.name==='TABLES')?.pairs||[]).some(r=>M.architecturalDxf.first(r,0)==='BLOCK_RECORD'&&key(M.architecturalDxf.first(r,2))===key(existing.name)))return false;
+  if(!existing)return false;
+  const safeNative=replaceableNative(state,existing,incoming);
+  if(!safeNative&&state.dxfArchive&&M.architecturalDxf.records(state.dxfArchive.sections?.find(s=>s.name==='TABLES')?.pairs||[]).some(r=>M.architecturalDxf.first(r,0)==='BLOCK_RECORD'&&key(M.architecturalDxf.first(r,2))===key(existing.name)))return false;
   const oldUnits=existing?.insertionUnits95,newUnits=incoming?.insertionUnits95;
-  return plainDefinition(existing)&&!impact(state,existing.name).protected&&
+  const authored=plainDefinition(existing)||!existing.dxfHeader&&!existing.readonly&&existing.objects.every(o=>{
+   if(!Object.keys(existing).every(k=>['name','base','objects','readonly','insertionUnits95'].includes(k))||o.dxf||o.rawGroups||o.readonly)return false;
+   const q={...o,cadLayer:'0',linetype:'BYLAYER'};
+   return eligibleMember(q)||ordinaryInsert(q)||o.type==='cadText'&&!o.association&&!o.floorId&&!o.planRole;
+  });
+  return (safeNative||authored&&!impact(state,existing.name).protected)&&
    (oldUnits?.unitCode??0)===(newUnits?.unitCode??0)&&(oldUnits?.coordinateFactor??1)===(newUnits?.coordinateFactor??1);
  }
- M.cadBlockTransfer=Object.freeze({impact,independent,plainDefinition,canReplace,importGraph});
+ M.cadBlockTransfer=Object.freeze({impact,independent,plainDefinition,canReplace,importGraph,transferGraph});
+})();
+// Cross-drawing symbol mapping. Build the entire dependency closure before publishing it.
+(() => {
+ 'use strict';
+ const M=globalThis.PieniPlanModules, upper=s=>String(s).toUpperCase(), copy=value=>structuredClone(value);
+ const fail=()=>{throw Error('block-transfer-ownership');};
+ const allowed=(pairs,codes)=>pairs.every(([code])=>codes.includes(code));
+ const same=(a,b)=>a===b||JSON.stringify(a)===JSON.stringify(b);
+ const byName=(list,name)=>list.find(item=>upper(item.name)===upper(name));
+ function nextName(name,occupied,prefix){
+  if(!M.cadTextStyles.validName(name))fail();
+  if(!occupied.has(upper(name)))return name;
+  const base=(prefix+'-'+name).slice(0,240);let candidate=base,i=2;
+  while(occupied.has(upper(candidate)))candidate=base+'-'+i++;
+  return candidate;
+ }
+ function planner(doc,state,prefix){
+  const D=M.architecturalDxf,B=M.cadBlocks,first=D.first;
+  const archive=state.dxfArchive||null,source=doc.archive;
+  const srcFactor=source?.unitFactor||1,factor=archive?.unitFactor||B.coordinateUnitFactor(state.toolSettings?.cadDrawingUnits??4);
+  const section=a=>a?.sections?.find(s=>s.name==='TABLES');
+  const records=a=>D.records(section(a)?.pairs||[]);
+  const srcRecords=records(source),destRecords=records(archive);
+  const table=(records,type,name)=>{const matches=records.filter(r=>first(r,0)===type&&upper(first(r,2,''))===upper(name));if(matches.length>1)fail();return matches[0];};
+  const pending=new Map(),occupiedHandles=new Set();
+  let serial=1,scanned=false;
+  function handle(){
+   if(!scanned){
+    // Reserve incoming pointers as well as live handles, including orphan pointers in opaque data.
+    const visit=v=>{
+     if(!v||typeof v!=='object')return;
+     if(Array.isArray(v)&&v.length===2&&Number.isInteger(v[0])){
+      const [c,h]=v;if(c===5||c===105||c>=320&&c<=369||c>=390&&c<=399||c===480||c===481||c===1005)occupiedHandles.add(upper(h));
+     }else for(const child of Object.values(v))visit(child);
+    };
+    for(const value of [archive,state.blockDefinitions,state.objects,state.textStyles,[...state.cadLayerDefinitions.values()]])visit(value);
+    scanned=true;
+   }
+   let name;do{name=(serial++).toString(16).toUpperCase();}while(occupiedHandles.has(name));
+   occupiedHandles.add(name);return name;
+  }
+  function addRecord(type,name,subclass,body){
+   const row=[[0,type],[5,handle()],[330,'0'],[100,'AcDbSymbolTableRecord'],[100,subclass],[2,name],...body].map(([c,v])=>[c,String(v)]);
+   if(!pending.has(type))pending.set(type,[]);pending.get(type).push(row);return row;
+  }
+  function updatedArchive(){
+   if(!pending.size)return null;
+   const base=archive||D.parse(['0','SECTION','2','HEADER','9','$ACADVER','1','AC1027','9','$INSUNITS','70',String(state.toolSettings?.cadDrawingUnits??4),'0','ENDSEC','0','EOF'].join('\n')).archive;
+   const oldTable=section(base);let pairs=(oldTable?.pairs||[]).slice();
+   for(const [type,rows] of pending){
+    const starts=[];pairs.forEach(([c,v],i)=>{if(c===0&&v==='TABLE'&&pairs[i+1]?.[0]===2&&pairs[i+1][1]===type)starts.push(i);});
+    if(starts.length>1)fail();
+    const start=starts[0]??pairs.length;
+    const end=start===pairs.length?start:pairs.findIndex(([c,v],i)=>i>start&&c===0&&v==='ENDTAB');
+    if(end<0)fail();
+    const old=D.records(pairs.slice(start,end));
+    const head=old.length?copy(old[0]):[[0,'TABLE'],[2,type],[5,handle()],[330,'0'],[100,'AcDbSymbolTable'],[70,'0']];
+    const owner=first(head,5);if(!owner)fail();
+    const count=head.find(p=>p[0]===70);if(!count)fail();
+    count[1]=String(old.length?old.length-1+rows.length:rows.length);
+    for(const row of rows)row.find(p=>p[0]===330)[1]=owner;
+    pairs=pairs.slice(0,start).concat(head,old.slice(1).flat(),rows.flat(),[[0,'ENDTAB']],pairs.slice(end+1));
+   }
+   return {before:oldTable?.pairs||null,after:pairs,emptyArchive:archive?null:base};
+  }
+  const addedLayers=[],addedStyles=[],mappedLayers=new Map(),mappedStyles=new Map(),mappedTypes=new Map();
+  const layers=[...state.cadLayerDefinitions.values()],styles=state.textStyles||[];
+  const layerNames=new Set([...layers.map(l=>upper(l.name)),...Array.from(state.cadLayerVisibility?.keys()||[],upper)]);
+  const styleNames=new Set(styles.map(s=>upper(s.name)));
+  const typeNames=new Set(['BYLAYER','BYBLOCK','CONTINUOUS','CENTER','DASHED','DOTTED',...destRecords.filter(r=>first(r,0)==='LTYPE').map(r=>upper(first(r,2)))]);
+  const nativeCodes=[0,2,5,330,100,70];
+  // A reference can use an implicit resource even if no table row exists yet.
+  for(const o of [...state.objects,...state.blockDefinitions.flatMap(d=>d.objects)]){
+   if(o.cadLayer)layerNames.add(upper(o.cadLayer));if(o.linetype)typeNames.add(upper(o.linetype));if(o.textStyle)styleNames.add(upper(o.textStyle));
+   for(const [code,value] of o.rawGroups||o.dxf?.raw||[]){
+    if(code===6)typeNames.add(upper(value));if(code===7)styleNames.add(upper(value));if(code===8)layerNames.add(upper(value));
+   }
+  }
+  for(const d of state.dimensionStyles||[])if(d.textStyle)styleNames.add(upper(d.textStyle));
+  function ltype(name){
+   const k=upper(name||'BYLAYER');if(k==='BYLAYER'||k==='BYBLOCK')return k;
+   if(mappedTypes.has(k))return mappedTypes.get(k);
+   const raw=table(srcRecords,'LTYPE',k),dest=table(destRecords,'LTYPE',k);
+   if(!raw&&!['CONTINUOUS','CENTER','DASHED','DOTTED'].includes(k))fail();
+   const plain=r=>allowed(r,[...nativeCodes,3,72,73,40,49,74])&&+first(r,70,0)===0&&+first(r,72,65)===65&&r.filter(p=>p[0]===74).every(p=>+p[1]===0)&&+first(r,73,0)===r.filter(p=>p[0]===49).length;
+   if(raw&&!plain(raw))fail();
+   const pattern=(r,scale)=>r.filter(p=>p[0]===49).map(p=>Number(p[1])*scale);
+   const builtin=M.cadStroke.patterns(null).get(k)||[];
+   const src=raw?pattern(raw,srcFactor):builtin;
+   if(!src.every(Number.isFinite)||src.length>128)fail();
+   if(raw&&Math.abs(+first(raw,40,0)*srcFactor-src.reduce((n,v)=>n+Math.abs(v),0))>1e-7)fail();
+   const match=dest?plain(dest)&&same(src,pattern(dest,factor)):typeNames.has(k)&&same(src,builtin)&&(!src.length||factor===1);
+   let result;
+   if(match)result=dest?first(dest,2):k;
+   else{
+    result=nextName(name,typeNames,prefix);typeNames.add(upper(result));
+    addRecord('LTYPE',result,'AcDbLinetypeTableRecord',[[70,0],[3,raw?first(raw,3,name):name],[72,65],[73,src.length],[40,src.reduce((n,v)=>n+Math.abs(v),0)/factor],...src.flatMap(v=>[[49,v/factor],[74,0]])]);
+   }
+   if(src.length&&(doc.linetypeScale??1)!==(state.toolSettings?.cadLinetypeScale93??1))fail();
+   mappedTypes.set(k,result);return result;
+  }
+  const objectsOf=arch=>D.records(arch?.sections?.find(s=>s.name==='OBJECTS')?.pairs||[]);
+  function namedResource(rows,group,h){
+   const byHandle=handle=>{const matches=rows.filter(r=>upper(first(r,5,''))===upper(handle));return matches.length===1?matches[0]:null;};
+   const row=byHandle(h);if(!row||first(row,0)!==(group===347?'MATERIAL':'ACDBPLACEHOLDER'))return null;
+   const owner=first(row,330),dict=byHandle(owner),root=dict&&byHandle(first(dict,330));
+   if(!root||first(root,0)!=='DICTIONARY'||first(root,330,'0')!=='0')return null;
+   function dictionaryKey(d,id){
+    const matches=d.filter(([c,v],i)=>c===3&&[350,360].includes(d[i+1]?.[0])&&upper(d[i+1][1])===upper(id));
+    return matches.length===1?matches[0][1]:null;
+   }
+   const dictionary=dictionaryKey(root,owner),name=dictionaryKey(dict,h);
+   if(!name||upper(dictionary)!==(group===347?'ACAD_MATERIAL':'ACAD_PLOTSTYLENAME'))return null;
+   if(row.some(([c,v])=>c===330&&upper(v)!==upper(owner)||c>=320&&c<=369&&c!==330||c>=390&&c<=399||c===480||c===481||c>=1000))return null;
+   return [dictionary,name,row.filter(([c])=>c!==5&&c!==330)];
+  }
+  function destinationPointer(group,h){
+   if(h==='0')return h;
+   const symbol=namedResource(objectsOf(source),group,h);if(!symbol)fail();
+   const rows=objectsOf(archive),matches=rows.filter(r=>first(r,0)===(group===347?'MATERIAL':'ACDBPLACEHOLDER')&&same(namedResource(rows,group,first(r,5,'')),symbol));
+   if(matches.length!==1)fail();return first(matches[0],5);
+  }
+  function layer(name){
+   if(!name||name==='0')return '0';
+   const k=upper(name);if(mappedLayers.has(k))return mappedLayers.get(k);
+   const sourceLayers=doc.layerDefinitions||[];
+   const original=byName(sourceLayers,name);if(!original||original.locked||original.frozen)fail();
+   const {dxf,...fields}=original;
+   if(!Object.keys(fields).every(n=>['name','color','colorIndex','linetype','lineweight','locked','printable','visible','frozen','transparency98'].includes(n)))fail();
+   const raw=dxf?.raw;
+   if(raw&&(!allowed(raw,[...nativeCodes,6,62,370,420,290,440,347,390])||(+first(raw,70,0)&~5)))fail();
+   const pointers=new Map();for(const [c,h] of raw||[])if(c===347||c===390){if(pointers.has(c))fail();pointers.set(c,destinationPointer(c,h));}
+   const visible=new Map(doc.layerVisibility||[]).get(original.name)??(original.visible!==false);
+   const normalized={...M.cadLayers.defaults(original.name),...copy(fields),linetype:ltype(fields.linetype||'CONTINUOUS')};
+   const prior=byName(layers,name);
+   function comparable(l){return ['color','colorIndex','linetype','lineweight','locked','printable','frozen','transparency98'].map(k=>k==='linetype'?upper(l[k]||'CONTINUOUS'):l[k]??null);}
+   if(prior&&!prior.dxf&&!pointers.size&&same(comparable(prior),comparable(normalized))&&(state.cadLayerVisibility?.get(prior.name)!==false)===visible){
+    mappedLayers.set(k,prior.name);return prior.name;
+   }
+   normalized.name=nextName(original.name,layerNames,prefix);layerNames.add(upper(normalized.name));
+   if(raw){
+    // Preserve indexed colour and native plotting/material semantics under a destination-owned handle.
+    const symbol=destRecords.find(r=>first(r,0)==='TABLE'&&first(r,2)==='LAYER');
+    if(pointers.size&&!symbol)fail();
+    const id=handle(),owner=first(symbol||[],5,'0');
+    normalized.dxf={raw:raw.map(([c,v])=>[c,pointers.get(c)??(c===5?id:c===330?owner:c===2?normalized.name:c===6?normalized.linetype:v)])};
+   }
+   addedLayers.push({definition:normalized,visible});mappedLayers.set(k,normalized.name);return normalized.name;
+  }
+  function style(name){
+   name=name||'Standard';const k=upper(name);if(mappedStyles.has(k))return mappedStyles.get(k);
+   const original=byName(doc.textStyles||[],name),prior=byName(styles,name);
+   if(!original){if(k==='STANDARD'&&!prior)return 'Standard';if(k!=='STANDARD')fail();}
+   const input=original||M.cadTextStyles.defaults('Standard'),{dxf,...fields}=input;
+   if(!Object.keys(fields).every(k=>['name','height','widthFactor','oblique','font','managed'].includes(k)))fail();
+   const raw=dxf?.raw;
+   if(raw&&(!allowed(raw,[...nativeCodes,40,41,50,71,42,3,4])||+first(raw,70,0)||+first(raw,71,0)||first(raw,4,'')))fail();
+   if(!input.managed&&!raw)fail();
+   const prop=s=>[s.font,s.height,s.widthFactor,s.oblique,s.managed];
+   const symbolBody=r=>r.filter(([c])=>c!==5&&c!==330);
+   const identicalNative=raw&&prior?.dxf?.raw&&srcFactor===factor&&same(symbolBody(raw),symbolBody(prior.dxf.raw));
+   if(prior&&(!prior.dxf||identicalNative)&&same(prop(input),prop(prior))){mappedStyles.set(k,prior.name);return prior.name;}
+   // An implicit Standard is already in use even in a drawing with an empty style table.
+   styleNames.add('STANDARD');
+   const result=nextName(input.name,styleNames,prefix);styleNames.add(upper(result));
+   const created={...copy(fields),name:result};M.cadTextStyles.validate([created]);
+   if(!created.managed){
+    const body=[[70,0],[40,created.height/factor],[41,created.widthFactor],[50,created.oblique],[71,0],[42,Number(first(raw,42,0))*srcFactor/factor],[3,created.font],[4,'']];
+    created.dxf={raw:addRecord('STYLE',result,'AcDbTextStyleTableRecord',body)};
+   }
+   addedStyles.push(created);mappedStyles.set(k,result);return result;
+  }
+  function blockOwner(name,flags,unit){
+   if(table(destRecords,'BLOCK_RECORD',name))fail();
+   const row=addRecord('BLOCK_RECORD',name,'AcDbBlockTableRecord',[[70,unit||0],[280,1],[281,0]]);
+   return first(row,5);
+  }
+  function finish(){
+   const tables=updatedArchive();
+   return addedLayers.length||addedStyles.length||tables?{layers:addedLayers,styles:addedStyles,tables}:null;
+  }
+  return {layer,ltype,style,handle,blockOwner,finish,original:srcFactor,factor,sameUnits:srcFactor===factor,sourceRecords:srcRecords};
+ }
+ function archiveAfter(archive,t,inverse){
+  if(!t)return archive;
+  const old=archive?.sections?.find(s=>s.name==='TABLES'),expected=inverse?t.after:t.before;
+  if(!same(old?.pairs||null,expected))throw Error('stale-library-change');
+  if(inverse&&t.emptyArchive){
+   const rest={...archive,sections:archive.sections.filter(s=>s.name!=='TABLES')};
+   if(!same(rest,t.emptyArchive))throw Error('stale-library-change');
+   return null;
+  }
+  const base=archive||t.emptyArchive,next=inverse?t.before:t.after;
+  const sections=(base.sections||[]).filter(s=>s.name!=='TABLES'||next).map(s=>s.name==='TABLES'?{...s,pairs:next}:s);
+  if(!old&&next)sections.push({name:'TABLES',pairs:next});
+  return {...base,sections};
+ }
+ function apply(state,change,inverse=false){
+  if(!change)return;
+  const layers=state.cadLayerDefinitions,visibility=state.cadLayerVisibility,styles=state.textStyles;
+  for(const {definition:d,visible} of change.layers){
+   if(inverse?!same(layers.get(d.name),d)||visibility.get(d.name)!==visible:layers.has(d.name)||visibility.has(d.name))throw Error('stale-library-change');
+  }
+  for(const d of change.styles){const old=byName(styles,d.name);if(inverse?!same(old,d):old)throw Error('stale-library-change');}
+  const archive=archiveAfter(state.dxfArchive,change.tables,inverse);
+  for(const {definition:d,visible} of change.layers){
+   if(inverse){layers.delete(d.name);visibility.delete(d.name);}else{layers.set(d.name,copy(d));visibility.set(d.name,visible);}
+  }
+  const removed=new Set(change.styles.map(d=>upper(d.name)));
+  if(change.styles.length)state.textStyles=inverse?styles.filter(d=>!removed.has(upper(d.name))):styles.concat(copy(change.styles));
+  state.dxfArchive=archive;
+ }
+ M.cadBlockResources=Object.freeze({planner,apply});
 })();
