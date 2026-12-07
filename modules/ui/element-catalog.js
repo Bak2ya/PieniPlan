@@ -6,10 +6,10 @@
     const screen=document.createElement('section');screen.className='element-catalog';screen.setAttribute('aria-label',p.t('catalog93.title'));
     const L=(ko,en)=>p.language()==='ko'?ko:en;
     let current='all',query='',open=false;
-    const groups=()=>[['all',L('전체 요소','All elements')],['doors',L('문','Doors')],['windows',L('창','Windows')],['bathroom',L('위생설비','Sanitary fixtures')],['kitchen',L('주방설비','Kitchen')],['equipment',L('가전·기기','Appliances')],['furniture',L('가구','Furniture')],['other',L('기타','Other')]];
+    const groups=()=>[['all',L('전체 요소','All elements')],['doors',L('문','Doors')],['windows',L('창','Windows')],['bathroom',L('고정 위생 기구','Built-in sanitary fixtures')],['kitchen',L('고정 주방 기구','Built-in kitchen fixtures')]];
     function button(label,run){const b=document.createElement('button');b.type='button';b.className='small-button';b.textContent=label;b.onclick=run;return b;}
     function close(){if(open)p.tabs().close('elements');}
-    function cards(){const components=root.componentLibrary.list().map(asset=>({id:asset.id,category:['laundry'].includes(asset.category)?'equipment':asset.category,name:root.componentLibrary.label(asset,p.language()),size:`${Math.round(asset.width)} × ${Math.round(asset.depth)} mm`,svg:p.componentThumbnail(asset),pick:()=>{p.state.activeComponentAssetId=asset.id;p.pick('component');}}));
+    function cards(){const components=root.componentLibrary.list().filter(root.componentLibrary.authoringAsset).map(asset=>({id:asset.id,category:asset.category,name:root.componentLibrary.label(asset,p.language()),size:`${Math.round(asset.width)} × ${Math.round(asset.depth)} mm`,svg:p.componentThumbnail(asset),pick:()=>{p.state.activeComponentAssetId=asset.id;p.pick('component');}}));
       const doors=p.doors().map(item=>({id:item.id,category:'doors',name:p.t(item.labelKey),size:'',svg:p.doorThumbnail(item.id),pick:()=>p.pick('door',item.id)}));
       return [...doors,{id:'window',category:'windows',name:p.t('tool.window'),size:'',svg:p.doorThumbnail('window'),pick:()=>p.pick('window')},...components];}
     function render(){screen.replaceChildren();

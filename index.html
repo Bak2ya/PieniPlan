@@ -58,7 +58,7 @@
         <button id="settingsMenuBtn" class="icon-button" aria-label="Settings" data-i18n-aria="settings.title" data-tooltip-title-key="settings.title"><span class="ui-icon icon-settings" aria-hidden="true"></span></button>
       </div>
 
-      <input id="projectFileInput" type="file" accept=".pprj,.ppln,.pieniplan,application/json" hidden />
+      <input id="projectFileInput" type="file" accept=".pprj,.ppkg" hidden />
       <input id="planPackageFileInput" type="file" accept=".ppkg,application/json" hidden />
       <input id="planMergeFileInput" type="file" accept=".ppkg,application/json" multiple hidden />
       <input id="dxfEditFileInput" type="file" accept=".dxf" hidden />
@@ -279,19 +279,28 @@
   </div>
 
   <div id="fileMenu" class="top-menu file-menu" role="menu" hidden>
-    <button id="fileNewAction" class="menu-row menu-row-icon"><span class="ui-icon icon-file" aria-hidden="true"></span><span data-i18n="action.new">New drawing</span></button>
-    <button id="fileOpenProjectAction" data-tooltip-key="file.tooltipProject" class="menu-row menu-row-icon"><span class="ui-icon icon-folder" aria-hidden="true"></span><span data-i18n="action.openProjectPprj">Open project</span></button>
+    <button id="fileNewAction" class="menu-row menu-row-icon"><span class="ui-icon icon-file" aria-hidden="true"></span><span data-i18n="file.newProject">New drawing</span></button>
+    <details class="file-action-group"><summary class="menu-row menu-row-icon"><span class="ui-icon icon-folder" aria-hidden="true"></span><span data-i18n="file.open">Open</span></summary>
+    <button id="fileOpenProjectAction" data-tooltip-key="file.tooltipProject" class="menu-row menu-row-icon"><span class="ui-icon icon-folder" aria-hidden="true"></span><span data-i18n="file.thisComputer">Open project</span></button>
+    <button id="fileOpenDriveAction" type="button" class="menu-row menu-row-icon"><span data-i18n="file.googleDrive">Google Drive</span></button>
+    </details>
     <button id="fileSaveProjectAction" data-tooltip-key="file.tooltipSave" class="menu-row menu-row-icon"><span class="ui-icon icon-save" aria-hidden="true"></span><span data-i18n="action.saveProjectPprj">Save project</span></button>
-    <button id="fileDownloadProjectAction" data-tooltip-key="file.tooltipSaveAs" class="menu-row menu-row-icon"><span class="ui-icon icon-download" aria-hidden="true"></span><span data-i18n="action.downloadProjectPprj">Save as</span></button>
-    <div class="menu-divider"></div>
-    <button id="fileImportPlanPackageAction" data-tooltip-key="file.tooltipPlanImport" class="menu-row menu-row-icon"><span class="ui-icon icon-folder" aria-hidden="true"></span><span data-i18n="action.importPlanPackage">Import plan</span></button>
-    <button id="fileExportPlanPackageAction" data-tooltip-key="file.tooltipPlanExport" class="menu-row menu-row-icon"><span class="ui-icon icon-download" aria-hidden="true"></span><span data-i18n="action.exportPlanPackage">Export plan</span></button>
-    <div class="menu-divider"></div>
-    <button id="fileOpenDxfAction" data-tooltip-key="file.tooltipDxfImport" class="menu-row menu-row-icon"><span class="ui-icon icon-folder" aria-hidden="true"></span><span data-i18n="action.openDxfEdit">Import DXF</span></button>
-    <button id="fileExportDxfAction" data-tooltip-key="file.tooltipDxfExport" class="menu-row menu-row-icon"><span class="ui-icon icon-download" aria-hidden="true"></span><span data-i18n="action.exportDxf">Export DXF</span></button>
-    <div class="menu-divider"></div>
+    <details class="file-action-group"><summary class="menu-row menu-row-icon"><span class="ui-icon icon-copy" aria-hidden="true"></span><span data-i18n="action.downloadProjectPprj">Save as</span></summary>
+    <button id="fileDownloadProjectAction" data-tooltip-key="file.tooltipSaveAs" class="menu-row menu-row-icon"><span class="ui-icon icon-download" aria-hidden="true"></span><span data-i18n="file.thisComputer">Save as</span></button>
+    <button id="fileDriveCopyAction" type="button" class="menu-row menu-row-icon"><span data-i18n="file.googleDrive">Google Drive</span></button>
+    </details>
+    <details class="file-action-group"><summary class="menu-row menu-row-icon"><span class="ui-icon icon-folder" aria-hidden="true"></span><span data-i18n="file.import">Import</span></summary>
+    <button id="fileOpenDxfAction" data-tooltip-key="file.tooltipDxfImport" class="menu-row menu-row-icon"><span class="ui-icon icon-folder" aria-hidden="true"></span><span data-i18n="file.cadDrawing">Import DXF</span></button>
+    <button id="fileImportPlanPackageAction" data-tooltip-key="file.tooltipPlanImport" class="menu-row menu-row-icon"><span class="ui-icon icon-folder" aria-hidden="true"></span><span data-i18n="file.planDrawing">Import plan</span></button>
+    </details>
+    <details class="file-action-group"><summary class="menu-row menu-row-icon"><span class="ui-icon icon-download" aria-hidden="true"></span><span data-i18n="file.export">Export</span></summary>
+    <button id="fileExportDxfAction" data-tooltip-key="file.tooltipDxfExport" class="menu-row menu-row-icon"><span class="ui-icon icon-download" aria-hidden="true"></span><span data-i18n="file.cadDrawing">Export DXF</span></button>
+    <button id="fileExportPlanPackageAction" data-tooltip-key="file.tooltipPlanExport" class="menu-row menu-row-icon"><span class="ui-icon icon-download" aria-hidden="true"></span><span data-i18n="file.planDrawing">Export plan</span></button>
+    </details>
     <button id="fileSheetPdfAction" data-tooltip-key="file.tooltipSheet" class="menu-row menu-row-icon"><span class="ui-icon icon-print" aria-hidden="true"></span><span data-i18n="action.sheetPdf">Sheet / PDF</span></button>
-    <button id="fileViewOptionsAction" class="menu-row menu-row-icon"><span class="ui-icon icon-viewport" aria-hidden="true"></span><span data-i18n="view93.menu">View / Fit options</span></button>
+    <details id="fileDriveManagement" class="file-action-group"><summary class="menu-row menu-row-icon"><span class="ui-icon icon-save" aria-hidden="true"></span><span data-i18n="file.googleDrive">Google Drive</span></summary>
+    </details>
+    <p id="fileStorageStatus" class="file-storage-status" role="status"></p>
   </div>
 
   <div id="settingsMenu" class="top-menu settings-menu" role="menu" hidden>
@@ -333,7 +342,7 @@
 <option data-i18n="units.metric" value="metric">Metric (mm)</option>
 <option data-i18n="units.imperial" value="imperial">Imperial (ft/in)</option>
 </select>
-</div><div class="settings-section"><div class="settings-section-title" data-i18n="settings.importProjectTitle">Import project settings</div><div class="settings-section-copy" data-i18n="settings.importProjectCopy">Copy supported settings only. Drawing, units, layers and project name are not imported.</div><label class="settings-check-row"><input checked="" id="settingsImportPlan" type="checkbox"/><span><strong data-i18n="settings.importPlan">Plan line/curve appearance</strong></span></label><button class="small-button" data-i18n="settings.importChoose" id="settingsImportProject" type="button">Choose PPRJ…</button><input accept=".pprj,.ppln,.pieniplan,application/json" hidden="" id="settingsImportFile" type="file"/></div><div class="settings-section">
+</div><div class="settings-section"><div class="settings-section-title" data-i18n="settings.importProjectTitle">Import project settings</div><div class="settings-section-copy" data-i18n="settings.importProjectCopy">Copy supported settings only. Drawing, units, layers and project name are not imported.</div><label class="settings-check-row"><input checked="" id="settingsImportPlan" type="checkbox"/><span><strong data-i18n="settings.importPlan">Plan line/curve appearance</strong></span></label><button class="small-button" data-i18n="settings.importChoose" id="settingsImportProject" type="button">Choose PPRJ…</button><input accept=".pprj" hidden="" id="settingsImportFile" type="file"/></div><div class="settings-section">
 <div class="settings-section-title" data-i18n="settings.recovery">Auto save / recovery</div>
 <label class="settings-check-row">
 <input id="settingsRecoveryEnabled" type="checkbox"/>
@@ -459,27 +468,13 @@
         <option value="full" data-i18n="ppkg.scopeFull">Whole package</option>
         <option value="building" data-i18n="ppkg.scopeBuilding">Current building</option>
         <option value="drawing" data-i18n="ppkg.scopeDrawing">Current drawing and dependencies</option>
-        <option value="discipline" data-i18n="ppkg.scopeDiscipline">Drawing discipline and dependencies</option>
+        <option value="selected" data-i18n="ppkg.scopeSelected">Select drawings</option>
       </select>
-      <label class="field-label" hidden><span data-i18n="ppkg.discipline">Drawing discipline</span><select id="planPackageScopeDiscipline" class="select-input"></select></label>
-      <div id="planPackageScopeHint" class="dialog-copy"></div>
-      <label class="field-label" for="planPackageBuildingName" data-i18n="ppkg.buildingName">Building name</label>
-      <input id="planPackageBuildingName" class="text-input" type="text" autocomplete="off" />
-      <label class="field-label" for="planPackageDiscipline" data-i18n="ppkg.discipline">Drawing discipline</label>
-      <select id="planPackageDiscipline" class="select-input">
-        <option value="" data-i18n="ppkg.keepDiscipline">Keep drawing disciplines</option>
-        <option value="architectural" data-i18n="ppkg.disciplineArchitectural">Architectural</option>
-        <option value="fire" data-i18n="ppkg.disciplineFire">Fire</option>
-        <option value="electrical" data-i18n="ppkg.disciplineElectrical">Electrical</option>
-        <option value="communications" data-i18n="ppkg.disciplineCommunications">Communications</option>
-        <option value="mechanical" data-i18n="ppkg.disciplineMechanical">Mechanical</option>
-        <option value="facility" data-i18n="ppkg.disciplineFacility">Facility</option>
-        <option value="structural" data-i18n="ppkg.disciplineStructural">Structural</option>
-        <option value="other" data-i18n="ppkg.disciplineOther">Other</option>
-      </select>
+      <label class="field-label" id="planPackageBuildingField" hidden><span data-i18n="ppkg.buildingName">Building</span><select id="planPackageBuilding" class="select-input"></select></label>
+      <fieldset id="planPackageDrawings" class="plan-merge-list" aria-label="Plan drawings" data-i18n-aria="ppkg.scopeSelected" hidden></fieldset>
+      <div id="planPackageScopeHint" class="dialog-copy" role="status"></div>
       <div class="dialog-actions">
         <button id="planPackageCancelBtn" class="toolbar-button" data-i18n="action.cancel">Cancel</button>
-        <button id="facmapFloorExport" type="button" class="toolbar-button">FACMAP</button>
         <button id="planPackageExportBtn" class="toolbar-button primary" data-i18n="ppkg.exportAction">Export PPKG</button>
       </div>
     </div>
@@ -643,8 +638,6 @@
   <script src="modules/ui/cad-feature-menu.js"></script>
   <script src="modules/command/pgp-aliases.js"></script>
   <script src="modules/command/preferences.js"></script>
-  <script src="modules/plan/facmap-architecture.js"></script>
-  <script src="modules/plan/facmap-export.js"></script>
   <script src="modules/plan/architecture.js"></script>
   <script src="modules/plan/column-recognition.js"></script>
   <script src="modules/plan-nature.js"></script>

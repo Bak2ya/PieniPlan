@@ -30,8 +30,12 @@
   const timestamp = value => typeof value === 'string' && /^\d{4}-\d\d-\d\dT/.test(value) && Number.isFinite(Date.parse(value));
   const readonly = (s, drawingId = s.activeFloorId) => Boolean(row(s, drawingId)?.sealedFingerprint);
   const status = v => v.planned ? 'planned' : v.current ? 'current' : v.sealedFingerprint ? 'past' : 'draft';
-  function defaultLayer(o, discipline = 'architectural') {
-    const group = ['wall', 'door', 'window', 'stair', 'space'].includes(o.type) ? 'architecture' : ({ fire: 'fire', electrical: 'electrical', lighting: 'electrical', communication: 'communication', security: 'communication', mechanical: 'mechanical' })[discipline] || 'architecture';
+  const authoringGroups = groups.filter(group => ['architecture', 'custom'].includes(group.id));
+  const formerGroups = new Map([['fire','fire'],['electrical','electrical'],['lighting','electrical'],
+    ['communication','communication'],['security','communication'],['mechanical','mechanical']]);
+  function defaultLayer(o, existingDiscipline) {
+    const structural = ['wall', 'door', 'window', 'stair', 'space'].includes(o.type);
+    const group = structural ? 'architecture' : formerGroups.get(existingDiscipline) || 'architecture';
     const names = { wall: '벽', door: '문', window: '창', stair: '계단', space: '공간', dimension: '치수', line: '기초 형상', cadText: '문자', component: '구성품' };
     const item = names[o.type] ? o.type : 'other';
     return { id: group + ':' + item, group, name: names[o.type] || '기타 객체', visible: true, locked: false };
@@ -87,6 +91,7 @@
     if ((s.floors || []).some(f => f.baseDrawingId)) fail('legacy-derived-requires-materialization');
     const next = domainCopy(s), old = next.drawingModel || null;
     next.drawingModel = { version: 2, packageId: old?.packageId || s.projectId, levels: [], versions: [], records: {}, lineage: [], spaceRegistry: {}, legacy: old };
+    if (old?.exchangeScope?.completePackage === false) next.drawingModel.exchangeSubset = true;
     if (!id(next.drawingModel.packageId)) fail('package-id');
     for (const floor of next.floors || []) {
       const levelId = floor.levelId || floor.id;
@@ -108,6 +113,8 @@
       if (v.sealedFingerprint) { if (content(s, v) !== v.sealedFingerprint) fail('sealed-content-change'); }
       else {
         for (const o of objects(s, v.drawingId)) if (!Object.hasOwn(v.assignments, o.id)) {
+          const explicit = v.layers.find(l => l.id === v.activeLayerId);
+          if (v.activeLayerExplicit && explicit && !authoringGroups.some(group => group.id === explicit.group)) v.activeLayerExplicit = false;
           let l = v.activeLayerExplicit ? v.layers.find(l => l.id === v.activeLayerId && !l.locked && l.visible) : null;
           if (v.activeLayerExplicit && !l) fail('layer-not-editable');
           if (!l) { const fallback = defaultLayer(o); l = v.layers.find(l => l.id === fallback.id); if (!l) v.layers.push(l = fallback); }
@@ -196,17 +203,17 @@
   }
   function addLayer(s, drawingId, { id: layerId, name, group }) {
     validate(s); if (readonly(s, drawingId)) fail('readonly'); const next = domainCopy(s), v = row(next, drawingId);
-    if (!v || !id(layerId) || v.layers.some(l => l.id === layerId) || typeof name !== 'string' || !name.trim() || name.length > 255 || !groups.some(g => g.id === group)) fail('new-layer');
+    if (!v || !id(layerId) || v.layers.some(l => l.id === layerId) || typeof name !== 'string' || !name.trim() || name.length > 255 || !authoringGroups.some(g => g.id === group)) fail('new-layer');
     v.layers.push({ id: layerId, name: name.trim(), group, visible: true, locked: false }); v.activeLayerId = layerId; v.activeLayerExplicit = true;
     next.drawingModel = sync(next); validate(next); return next;
   }
   function setActiveLayer(s, drawingId, layerId) {
     validate(s); if (readonly(s, drawingId)) fail('readonly'); const next = domainCopy(s), v = row(next, drawingId), l = v?.layers.find(l => l.id === layerId);
-    if (!l || l.locked || !l.visible) fail('layer-not-editable'); v.activeLayerId = layerId; v.activeLayerExplicit = true; validate(next); return next;
+    if (!l || l.locked || !l.visible || !authoringGroups.some(group => group.id === l.group)) fail('layer-not-editable'); v.activeLayerId = layerId; v.activeLayerExplicit = true; validate(next); return next;
   }
   function assign(s, drawingId, objectIds, layerId) {
     validate(s); if (readonly(s, drawingId)) fail('readonly'); const next = domainCopy(s), v = row(next, drawingId), l = v?.layers.find(l => l.id === layerId);
-    if (!l || l.locked || !l.visible || !objectIds.length || new Set(objectIds).size !== objectIds.length) fail('layer-assignment');
+    if (!l || l.locked || !l.visible || !authoringGroups.some(group => group.id === l.group) || !objectIds.length || new Set(objectIds).size !== objectIds.length) fail('layer-assignment');
     for (const oid of objectIds) { const o = s.objects.find(o => o.id === oid && o.floorId === drawingId); if (!o || !editable(s, o)) fail('layer-assignment'); v.assignments[oid] = layerId; }
     next.drawingModel = sync(next); validate(next); return next;
   }
@@ -312,7 +319,8 @@
   }
   function validate(s) {
     if (!enabled(s)) fail('version'); const m = s.drawingModel;
-    if (Object.keys(m).some(k => !['version', 'packageId', 'levels', 'versions', 'records', 'lineage', 'spaceRegistry', 'legacy', 'backgrounds', 'applicationHistory102'].includes(k))) fail('model-fields');
+    if (Object.keys(m).some(k => !['version', 'packageId', 'levels', 'versions', 'records', 'lineage', 'spaceRegistry', 'legacy', 'backgrounds', 'applicationHistory102', 'exchangeSubset'].includes(k))
+      || Object.hasOwn(m, 'exchangeSubset') && m.exchangeSubset !== true) fail('model-fields');
     if (!id(m.packageId) || !Array.isArray(m.levels) || !Array.isArray(m.versions) || !Array.isArray(m.lineage) || !m.records || typeof m.records !== 'object') fail('model');
     const unique = (list, key) => { const set = new Set(); for (const o of list) { if (!id(o[key]) || set.has(o[key])) fail('duplicate-' + key); set.add(o[key]); } return set; };
     const buildings = unique(s.buildings || [], 'id'), floors = unique(s.floors || [], 'id'), levels = unique(m.levels, 'id'), instances = unique(s.objects || [], 'id'), drawings = unique(m.versions, 'drawingId');
@@ -373,5 +381,5 @@
     if (m.backgrounds) { if (!M.planBackgrounds) fail('background-module-required'); M.planBackgrounds.validate(s); }
     return s;
   }
-  M.planVersions = Object.freeze({ capability, historyCapability, historyRequired, schema, groups, enabled, row, objects, date, status, readonly, layerId, layer, visible, editable, references, content, upgrade, sync, inheritance, fork, apply, setLayer, addLayer, setActiveLayer, assign, addLevel, addBuilding, renameLayer, renameContainer, moveContainer, updateMetadata, recordLineage, validate, initialRow:initializeRow, remapOwner:remap });
+  M.planVersions = Object.freeze({ capability, historyCapability, historyRequired, schema, groups, authoringGroups, enabled, row, objects, date, status, readonly, layerId, layer, visible, editable, references, content, upgrade, sync, inheritance, fork, apply, setLayer, addLayer, setActiveLayer, assign, addLevel, addBuilding, renameLayer, renameContainer, moveContainer, updateMetadata, recordLineage, validate, initialRow:initializeRow, remapOwner:remap });
 })();

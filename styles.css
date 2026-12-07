@@ -2451,3 +2451,17 @@ html, body { font-size:var(--font-body); }
 @media(max-width:900px){.save-state108{max-width:26px}.save-indicator-label108{display:none}.save-indicator108{padding-inline:4px}}
 .settings-copy-actions106{justify-content:flex-start;margin-top:8px}
 @media(max-width:640px){.start-support-sections{grid-template-columns:1fr;grid-template-rows:none}.start-support-section{grid-row:auto;grid-template-rows:auto;display:flex}.start-support-section>.start-tool-row,.start-support-section>.start-continue-row{height:auto}.start-dwg-tool{flex-wrap:nowrap}}
+.file-action-group > summary {
+  cursor: pointer;
+  list-style: none;
+}
+.file-action-group > summary::-webkit-details-marker { display: none; }
+.file-action-group > summary::after { content: '›'; margin-inline-start: auto; }
+.file-action-group[open] > summary::after { transform: rotate(90deg); }
+.file-action-group > button { padding-inline-start: 2rem; }
+.file-menu { max-height: min(32rem, 75vh); overflow-y: auto; }
+.file-storage-status {
+  margin: .4rem .65rem .15rem;
+  color: var(--muted);
+  font-size: .8rem;
+}

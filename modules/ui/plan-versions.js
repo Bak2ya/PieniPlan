@@ -240,7 +240,8 @@
       const values = () => ({ name: name.value, description: description.value, modifiedDate: modified.value || null, appliedDate: applied.value || null, planned: planned.checked }), initial = JSON.stringify(values()); modal.__dirty = () => JSON.stringify(values()) !== initial;
       const dates = el('div', 'plan-version-dates'), error = el('p', 'plan-version-error'); error.setAttribute('role', 'alert');
       dates.append(label(L('수정일', 'Modification date'), modified), label(L('적용일', 'Application date'), applied));
-      body.append(el('p', 'plan-version-note', status(v) + (readonly ? L(' · 원본 이력은 변경하지 않습니다.', ' / Original history is protected.') : '')), label(L('도면 이름', 'Drawing name'), name), label(L('변경 내용', 'Change description'), description), dates, label(L('예정', 'Planned'), planned), error);
+      const levelName=s.drawingModel.levels.find(level=>level.id===v.levelId)?.name;
+      body.append(el('p', 'plan-version-note', status(v) + (readonly ? L(' · 원본 이력은 변경하지 않습니다.', ' / Original history is protected.') : '')), label(L('도면 이름', 'Drawing name'), name), el('p','plan-version-note',L('층 연결 · ','Floor link / ')+(levelName||'')), label(L('변경 내용', 'Change description'), description), dates, label(L('예정', 'Planned'), planned), error);
       footer.append(button(readonly ? L('닫기', 'Close') : L('취소', 'Cancel'), () => close()));
       if (!readonly && p.updateMetadata) { const save = button(L('저장', 'Save'), () => {}, 'toolbar-button primary'); save.type = 'submit'; footer.append(save); }
       form.onsubmit = e => { e.preventDefault(); if (readonly || !p.updateMetadata) return; try { if (!p.current(token)) throw Error(L('문서가 바뀌었습니다.', 'The document changed.')); p.updateMetadata(drawingId, values(), token); close(true); } catch (err) { error.textContent = p.error(err); } };
@@ -361,20 +362,26 @@
       } else {
         const active = v.layers.find(l => l.id === v.activeLayerId);
         list.append(el('p', 'plan-version-note', L('현재 편집 레이어: ', 'Current editing layer: ') + (active?.name || L('도구 기본값', 'Tool default')) + (v.activeLayerExplicit ? '' : L(' · 자동', ' / automatic'))));
-        for (const group of V.groups) {
+        const groups = [...V.authoringGroups];
+        if(v.layers.some(layer=>!groups.some(group=>group.id===layer.group))) groups.push({id:'legacy',ko:'이전 시설 레이어',en:'Existing facility layers'});
+        for (const group of groups) {
           const block = disclosure(v.drawingId + ':group:' + group.id, 'plan-version-layer-group', L(group.ko, group.en));
-          for (const l of v.layers.filter(l => l.group === group.id)) {
+          for (const l of v.layers.filter(l => group.id==='legacy'?!V.authoringGroups.some(item=>item.id===l.group):l.group===group.id)) {
             const line = el('div', 'plan-version-layer-row'), choose = el('input'); choose.type = 'radio'; choose.name = 'plan-version-active-layer'; choose.checked = l.id === v.activeLayerId;
-            choose.disabled = V.readonly(s) || l.locked || !l.visible; choose.setAttribute('aria-label', L('편집 레이어 선택: ', 'Edit layer: ') + l.name); choose.onchange = () => p.activeLayer(l.id);
+            choose.disabled = group.id==='legacy' || V.readonly(s) || l.locked || !l.visible; choose.setAttribute('aria-label', L('편집 레이어 선택: ', 'Edit layer: ') + l.name); choose.onchange = () => p.activeLayer(l.id);
             const count = V.objects(s, v.drawingId).filter(o => v.assignments[o.id] === l.id).length;
             const name = el('input', 'text-input'); name.type = 'text'; name.value = l.name; name.maxLength = 255; name.disabled = V.readonly(s) || !p.renameLayer; name.setAttribute('aria-label', L('레이어 이름', 'Layer name')); name.onchange = () => p.renameLayer?.(l.id, name.value);
             const eye = el('input'); eye.type = 'checkbox'; eye.checked = l.visible; eye.setAttribute('aria-label', L('표시: ', 'Visible: ') + l.name); eye.onchange = () => p.layer(l.id, { visible: eye.checked });
             const lock = el('input'); lock.type = 'checkbox'; lock.checked = l.locked; lock.setAttribute('aria-label', L('잠금: ', 'Locked: ') + l.name); lock.onchange = () => p.layer(l.id, { locked: lock.checked });
             line.append(choose, name, el('span', '', String(count)), label(L('표시', 'Visible'), eye), label(L('잠금', 'Lock'), lock));
-            if (p.assign) { const move = button(L('선택 객체 배치', 'Place selected objects'), () => p.assign(l.id)); move.disabled = V.readonly(s) || l.locked || !l.visible || !p.selectionIds?.().length; line.append(move); }
+            if (p.assign && group.id!=='legacy') { const move = button(L('선택 객체 배치', 'Place selected objects'), () => p.assign(l.id)); move.disabled = V.readonly(s) || l.locked || !l.visible || !p.selectionIds?.().length; line.append(move); }
             block.append(line);
           }
-          const add = button(L('레이어 추가', 'Add layer'), () => p.addLayer(group.id)); add.disabled = V.readonly(s); block.append(add); list.append(block);
+          if (group.id!=='legacy') {
+            const add = button(L('레이어 추가', 'Add layer'), () => p.addLayer(group.id));
+            add.disabled = V.readonly(s); block.append(add);
+          }
+          list.append(block);
         }
       }
       return true;

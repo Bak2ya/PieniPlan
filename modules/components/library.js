@@ -43,6 +43,7 @@
   ];
   assets.push(...(root.componentDefinitions93||[]));
   const byId = new Map(assets.map(a=>[a.id,Object.freeze(a)]));
+  const authoringAsset = asset => Boolean(asset?.id?.startsWith('fixture.'));
 
   const capability='plan.components.v2';
   function validateDefinition(a){const fields=new Set('id previousId definitionVersion nameKo nameEn category width depth datum source license sourceUrl sourceSha256 sourceUnit normalized paths nominalHeightMm installationElevationMm'.split(' '));if(a&&Object.keys(a).some(k=>!fields.has(k)))throw Error('component-definition-field');if(a)for(const [k,v]of Object.entries(a)){if(typeof v==='string'&&v.length>2048)throw Error('component-definition-text');if(['nominalHeightMm','installationElevationMm'].includes(k)&&(!Number.isFinite(v)||v<0||v>100000))throw Error('component-installation-dimension');}if(!a||typeof a.id!=='string'||!a.id.trim()||a.id.length>255||a.definitionVersion!==2||![a.width,a.depth].every(n=>Number.isFinite(n)&&n>0&&n<100000)||!['back-center','center','back-left','near-left'].includes(a.datum)||!Array.isArray(a.paths)||!a.paths.length||a.paths.length>256)throw Error('component-definition');let count=0;for(const path of a.paths){if(!Array.isArray(path.points)||path.points.length<2||typeof path.closed!=='boolean')throw Error('component-path');for(const p of path.points){if(!Number.isFinite(p.x)||!Number.isFinite(p.y)||Math.abs(p.x)>100000||Math.abs(p.y)>100000)throw Error('component-point');if(++count>20000)throw Error('component-budget');}}return a;}
@@ -127,5 +128,5 @@
     if(asset.symbol==='drain'){poly([{x:b.minx+w*.23,y:cy},{x:b.maxx-w*.23,y:cy}]);poly([{x:cx,y:b.miny+d*.23},{x:cx,y:b.maxy-d*.23}]);}
     return paths;
   }
-  root.componentLibrary=Object.freeze({assets:Object.freeze(assets.slice()),get:id=>byId.get(id)||null,list:()=>assets.filter(a=>!assets.some(b=>b.previousId===a.id)),capability,validateDefinition,resolve,label,categoryLabel,localBounds,localPoint,worldPoint,bounds,hitDistance,snapPoints,vectorPaths});
+  root.componentLibrary=Object.freeze({assets:Object.freeze(assets.slice()),get:id=>byId.get(id)||null,list:()=>assets.filter(a=>!assets.some(b=>b.previousId===a.id)),authoringAsset,capability,validateDefinition,resolve,label,categoryLabel,localBounds,localPoint,worldPoint,bounds,hitDistance,snapPoints,vectorPaths});
 })();

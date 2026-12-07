@@ -7,6 +7,17 @@
   const isColumn=o=>o?.planGeometry===true && o.planNature==='column';
   const kind=o=>isColumn(o)?'column':o?.type;
   const keysFor={wall:['wallBase','wallHeight'],door:['doorBase','doorHeight'],window:['windowBase','windowHeight'],column:['columnBase','columnHeight']};
+  function wallOrigins(wall){
+    const initial=wall.axisProvenance?.origin || (wall.recognizedFromCad?'legacy':'user');
+    const fallback={axisOrigin:initial,thicknessOrigin:wall.axisProvenance?'face-spacing':wall.recognizedFromCad?'unknown':'user'};
+    if(!wall.recognitionExactBaseline)return wall.recognitionDetached?{axisOrigin:'user',thicknessOrigin:'unknown'}:fallback;
+    try{
+      const witnesses=new Map(JSON.parse(wall.recognitionExactBaseline));
+      const matches=key=>witnesses.has(key)&&JSON.stringify(witnesses.get(key))===JSON.stringify(wall[key]??null);
+      const moved=['a','b','center','radius','startAngle','sweep','geometry'].some(key=>!matches(key));
+      return {axisOrigin:moved?'user':fallback.axisOrigin,thicknessOrigin:matches('thickness')?fallback.thicknessOrigin:'user'};
+    }catch{return {axisOrigin:'legacy',thicknessOrigin:'unknown'};}
+  }
   function resolve(key,b,f,o){
     for(const [source,owner] of [['object',o],['floor',f],['building',f&&Object.hasOwn(f,'architectureBase')?{architecture:f.architectureBase}:b]]){
       if(owner?.architecture?.[key]!=null)return {value:owner.architecture[key],source};
@@ -98,5 +109,5 @@
     return {gross,occupied,usable:gross-occupied};
   }
 
-  M.planArchitecture=Object.freeze({occupiedFloorArea,capability,initial,options,keysFor,kind,section,resolve,validate,required});
+  M.planArchitecture=Object.freeze({occupiedFloorArea,capability,initial,options,keysFor,kind,section,resolve,validate,required,wallOrigins});
 })();
