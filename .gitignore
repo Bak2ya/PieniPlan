@@ -7,3 +7,23 @@ Thumbs.db
 # Local collaboration instructions and optional Windows helper
 /AGENTS.md
 /RUN_WINDOWS.cmd
+
+# Local project management and private drawings
+/00_MASTER/
+/10_SOURCE/
+/20_DOCUMENTATION/
+/30_RESOURCES/
+/40_VALIDATION/
+/50_PRIVATE_DATA/
+/60_INTEROPERABILITY/
+/70_BUILDS/
+/80_WORKSPACE/
+/90_ARCHIVE/
+*.pprj
+!samples/architectural-blocks.pprj
+!samples/synthetic-project.pprj
+*.ppkg
+*.faci
+.env
+.env.*
+node_modules/

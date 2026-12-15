@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="theme-color" content="#17191d" />
+  <meta name="theme-color" content="#17181A" />
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png" />
   <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png" />
@@ -11,7 +11,7 @@
   <meta name="application-name" content="PieniPlan" />
   <title>PieniPlan</title>
   <script>try{const t=localStorage.getItem('pieniplan-theme');if(t==='light'||t==='dark'||t==='black')document.documentElement.dataset.theme=t;}catch(_){}</script>
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="src/styles.css" />
 </head>
 <body>
   <div id="appShell" class="app-shell plan-tools" aria-hidden="true">
@@ -355,6 +355,14 @@
 <div class="settings-recovery-meta" data-i18n="settings.noRecovery" id="settingsRecoveryMeta">No recovery snapshot is available yet.</div>
 </div></section><section class="settings-page" data-settings-panel="environment" hidden=""><div class="settings-page-title" data-i18n="settings.environment">Environment</div><div class="settings-section">
 <div class="settings-section-title" data-i18n="appearance.theme">Theme</div>
+<div class="accent-controls" id="uiAccentControls">
+<label for="uiAccentPicker" class="accent-picker-label"><span class="accent-name" data-i18n="appearance.pickAccent">Choose accent color</span><input type="color" id="uiAccentPicker" value="#65c6fa"></label>
+<select class="select-input" id="uiAccentMode">
+<option value="system" data-i18n="appearance.accentSystem">Follow system</option>
+<option value="custom" data-i18n="appearance.accentCustom">Custom</option>
+</select>
+</div>
+<label for="uiAccentMode" id="uiAccentLabel" data-i18n="appearance.accent">Accent color</label>
 <div aria-label="Theme" class="appearance-options settings-theme-options" id="settingsThemeChoices" role="group">
 <button class="appearance-option" data-i18n="appearance.system" data-theme-choice="system">System</button>
 <button class="appearance-option" data-i18n="appearance.light" data-theme-choice="light">Light</button>
@@ -624,8 +632,8 @@
   <div id="fileDropHint" class="file-drop-hint" hidden data-i18n="drop.hint">Drop the file to choose how to use it</div>
   <div id="uiTooltip" class="ui-tooltip" role="tooltip" hidden></div>
 
-  <script src="i18n.js"></script>
-  <script src="drawing-studio.js"></script>
+  <script src="src/i18n.js"></script>
+  <script src="src/drawing-studio.js"></script>
   <script src="modules/cad/layer-visibility.js"></script>
   <script src="modules/cad/layers.js"></script>
   <script src="modules/cad/document-context.js"></script>
@@ -828,6 +836,7 @@
   <script src="modules/ui/cad-precision.js"></script>
 <script src="modules/ui/selection-cycling.js"></script>
 <script src="modules/recognition/raster-lines.js"></script>
-  <script src="app.js"></script>
+  <script src="modules/ui/house-accent.js"></script>
+  <script src="src/app.js"></script>
 </body>
 </html>

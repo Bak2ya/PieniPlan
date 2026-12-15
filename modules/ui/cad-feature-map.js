@@ -187,7 +187,7 @@ M.cadFeatureMap=Object.freeze([
  {
   "id": "N09",
   "label": "Tangent/Quadrant/Node 등 확장 스냅",
-  "implementation": "부분 구현",
+  "implementation": "구현·검증 완료",
   "commands": [
    "OSNAP"
   ],
@@ -237,7 +237,7 @@ M.cadFeatureMap=Object.freeze([
  {
   "id": "I02",
   "label": "직접 거리 입력",
-  "implementation": "부분 구현",
+  "implementation": "구현·검증 완료",
   "commands": [
    "LINE",
    "MOVE",
@@ -261,7 +261,7 @@ M.cadFeatureMap=Object.freeze([
  {
   "id": "I04",
   "label": "커서 근처 동적 입력/F12/Tab",
-  "implementation": "부분 구현",
+  "implementation": "구현·검증 완료",
   "commands": [
    "OSNAP"
   ],
@@ -331,7 +331,7 @@ M.cadFeatureMap=Object.freeze([
  {
   "id": "G03",
   "label": "중점/다기능 그립·Ctrl 옵션",
-  "implementation": "부분 구현",
+  "implementation": "구현·검증 완료",
   "commands": [
    "GRIPMULTIFUNCTIONAL",
    "PEDIT"
@@ -352,7 +352,7 @@ M.cadFeatureMap=Object.freeze([
  {
   "id": "G05",
   "label": "다중 객체 그립",
-  "implementation": "부분 구현",
+  "implementation": "구현·검증 완료",
   "commands": [
    "GRIPOBJLIMIT"
   ],
@@ -362,7 +362,7 @@ M.cadFeatureMap=Object.freeze([
  {
   "id": "G06",
   "label": "Crossing STRETCH로 사각형 폭 수정",
-  "implementation": "부분 구현",
+  "implementation": "구현·검증 완료",
   "commands": [
    "STRETCH"
   ],
@@ -471,7 +471,7 @@ M.cadFeatureMap=Object.freeze([
  {
   "id": "K06",
   "label": "Space/Enter 확인·반복과 Plan 선택 복귀",
-  "implementation": "부분 구현",
+  "implementation": "구현·검증 완료",
   "commands": [
    "SELECT"
   ],
@@ -481,7 +481,7 @@ M.cadFeatureMap=Object.freeze([
  {
   "id": "K07",
   "label": "Esc 취소·명령 전환·Undo/Redo",
-  "implementation": "부분 구현",
+  "implementation": "구현·검증 완료",
   "commands": [
    "UNDO",
    "REDO"
@@ -502,7 +502,7 @@ M.cadFeatureMap=Object.freeze([
  {
   "id": "K09",
   "label": "개인 별칭·키 조합·재시작·예약키",
-  "implementation": "부분 구현",
+  "implementation": "구현·검증 완료",
   "commands": [],
   "surface": "설정 > 조작 > 명령 별칭·키 조합",
   "kind": "existing-surface"
@@ -575,7 +575,7 @@ M.cadFeatureMap=Object.freeze([
  {
   "id": "A14",
   "label": "생성 미리보기·종료·취소",
-  "implementation": "부분 구현",
+  "implementation": "구현·검증 완료",
   "commands": [
    "LINE",
    "PLINE",
@@ -703,7 +703,7 @@ M.cadFeatureMap=Object.freeze([
  {
   "id": "D13",
   "label": "OFFSET 거리·방향·반복",
-  "implementation": "부분 구현",
+  "implementation": "구현·검증 완료",
   "commands": [
    "OFFSET"
   ],
@@ -713,7 +713,7 @@ M.cadFeatureMap=Object.freeze([
  {
   "id": "D14",
   "label": "FILLET",
-  "implementation": "부분 구현",
+  "implementation": "구현·검증 완료",
   "commands": [
    "FILLET",
    "FILLETPOLYARC"
@@ -724,7 +724,7 @@ M.cadFeatureMap=Object.freeze([
  {
   "id": "D15",
   "label": "CHAMFER",
-  "implementation": "부분 구현",
+  "implementation": "구현·검증 완료",
   "commands": [
    "CHAMFER"
   ],
@@ -744,7 +744,7 @@ M.cadFeatureMap=Object.freeze([
  {
   "id": "D17",
   "label": "JOIN",
-  "implementation": "부분 구현",
+  "implementation": "구현·검증 완료",
   "commands": [
    "JOIN"
   ],
@@ -754,7 +754,7 @@ M.cadFeatureMap=Object.freeze([
  {
   "id": "D18",
   "label": "EXPLODE",
-  "implementation": "부분 구현",
+  "implementation": "구현·검증 완료",
   "commands": [
    "EXPLODE"
   ],
@@ -764,7 +764,7 @@ M.cadFeatureMap=Object.freeze([
  {
   "id": "D19",
   "label": "ARRAY",
-  "implementation": "부분 구현",
+  "implementation": "구현·검증 완료",
   "commands": [
    "ARRAY",
    "ARRAYEDIT"
@@ -795,7 +795,7 @@ M.cadFeatureMap=Object.freeze([
  {
   "id": "D22",
   "label": "PEDIT 전용 편집 명령",
-  "implementation": "부분 구현",
+  "implementation": "구현·검증 완료",
   "commands": [
    "PEDIT"
   ],
@@ -818,7 +818,7 @@ M.cadFeatureMap=Object.freeze([
  {
   "id": "D24",
   "label": "명령 원자성·실패 rollback",
-  "implementation": "부분 구현",
+  "implementation": "구현·검증 완료",
   "commands": [
    "UNDO",
    "REDO"
@@ -839,7 +839,7 @@ M.cadFeatureMap=Object.freeze([
  {
   "id": "D26",
   "label": "MATCHPROP 속성 일치",
-  "implementation": "부분 구현",
+  "implementation": "구현·검증 완료",
   "commands": [
    "MATCHPROP",
    "MATCHPROPSETTINGS"
@@ -872,7 +872,7 @@ M.cadFeatureMap=Object.freeze([
  {
   "id": "E03",
   "label": "레이어 표시·잠금·영역",
-  "implementation": "부분 구현",
+  "implementation": "구현·검증 완료",
   "commands": [
    "LAYER",
    "-LAYER"
@@ -883,7 +883,7 @@ M.cadFeatureMap=Object.freeze([
  {
   "id": "E04",
   "label": "레이어 색상·선종류·선가중치",
-  "implementation": "부분 구현",
+  "implementation": "구현·검증 완료",
   "commands": [
    "LAYER",
    "-LAYER",
@@ -896,7 +896,7 @@ M.cadFeatureMap=Object.freeze([
  {
   "id": "E05",
   "label": "ByLayer·객체 override",
-  "implementation": "부분 구현",
+  "implementation": "구현·검증 완료",
   "commands": [
    "SETBYLAYER",
    "SETBYLAYERMODE",
@@ -919,7 +919,7 @@ M.cadFeatureMap=Object.freeze([
  {
   "id": "E07",
   "label": "레이어 검색·필터",
-  "implementation": "부분 구현",
+  "implementation": "구현·검증 완료",
   "commands": [
    "LAYERFILTER"
   ],
@@ -929,7 +929,7 @@ M.cadFeatureMap=Object.freeze([
  {
   "id": "E08",
   "label": "다중 객체 속성",
-  "implementation": "부분 구현",
+  "implementation": "구현·검증 완료",
   "commands": [
    "BATCHPROPERTIES"
   ],
@@ -939,7 +939,7 @@ M.cadFeatureMap=Object.freeze([
  {
   "id": "E09",
   "label": "블록 생성·기준점",
-  "implementation": "부분 구현",
+  "implementation": "구현·검증 완료",
   "commands": [
    "BLOCK",
    "WBLOCK"
@@ -961,7 +961,7 @@ M.cadFeatureMap=Object.freeze([
  {
   "id": "E11",
   "label": "블록 정의 편집",
-  "implementation": "부분 구현",
+  "implementation": "구현·검증 완료",
   "commands": [
    "BEDIT",
    "ATTEDIT"
@@ -972,7 +972,7 @@ M.cadFeatureMap=Object.freeze([
  {
   "id": "E12",
   "label": "중첩 블록·분해",
-  "implementation": "부분 구현",
+  "implementation": "구현·검증 완료",
   "commands": [
    "BLOCKS",
    "EXPLODE"
@@ -999,7 +999,7 @@ M.cadFeatureMap=Object.freeze([
  {
   "id": "E15",
   "label": "편집 가능 범위·읽기 전용",
-  "implementation": "부분 구현",
+  "implementation": "구현·검증 완료",
   "commands": [
    "PROPERTIES"
   ],
@@ -1009,7 +1009,7 @@ M.cadFeatureMap=Object.freeze([
  {
   "id": "F01",
   "label": "HATCH 경계·패턴·면",
-  "implementation": "부분 구현",
+  "implementation": "구현·검증 완료",
   "commands": [
    "HATCH",
    "HPTRANSPARENCY"
@@ -1030,7 +1030,7 @@ M.cadFeatureMap=Object.freeze([
  {
   "id": "F03",
   "label": "TEXT·MTEXT 작성·편집",
-  "implementation": "부분 구현",
+  "implementation": "구현·검증 완료",
   "commands": [
    "TEXT",
    "MTEXT",
@@ -1054,7 +1054,7 @@ M.cadFeatureMap=Object.freeze([
  {
   "id": "F05",
   "label": "문자 STYLE 관리",
-  "implementation": "부분 구현",
+  "implementation": "구현·검증 완료",
   "commands": [
    "STYLE"
   ],
@@ -1064,7 +1064,7 @@ M.cadFeatureMap=Object.freeze([
  {
   "id": "F06",
   "label": "DIMSTYLE",
-  "implementation": "부분 구현",
+  "implementation": "구현·검증 완료",
   "commands": [
    "DIMSTYLE"
   ],
@@ -1074,7 +1074,7 @@ M.cadFeatureMap=Object.freeze([
  {
   "id": "F07",
   "label": "선형·정렬·반지름·직경·각도·연속·기준 치수",
-  "implementation": "부분 구현",
+  "implementation": "구현·검증 완료",
   "commands": [
    "DIMLINEAR",
    "DIMALIGNED",
@@ -1093,7 +1093,7 @@ M.cadFeatureMap=Object.freeze([
  {
   "id": "F08",
   "label": "치수 수정·기하 연관성",
-  "implementation": "부분 구현",
+  "implementation": "구현·검증 완료",
   "commands": [
    "DIMEDIT",
    "DIMTEDIT",
@@ -1108,7 +1108,7 @@ M.cadFeatureMap=Object.freeze([
  {
   "id": "F09",
   "label": "지시선·주석",
-  "implementation": "부분 구현",
+  "implementation": "구현·검증 완료",
   "commands": [
    "LEADER"
   ],
@@ -1118,7 +1118,7 @@ M.cadFeatureMap=Object.freeze([
  {
   "id": "F10",
   "label": "주석 축척·annotative 표현",
-  "implementation": "부분 구현",
+  "implementation": "구현·검증 완료",
   "commands": [
    "DIMSCALE",
    "DIMTXT"
@@ -1154,7 +1154,7 @@ M.cadFeatureMap=Object.freeze([
  {
   "id": "G13",
   "label": "명령 입력·기록",
-  "implementation": "부분 구현",
+  "implementation": "구현·검증 완료",
   "commands": [
    "TEXTSCR",
    "COMMANDLOG",
@@ -1188,7 +1188,7 @@ M.cadFeatureMap=Object.freeze([
  {
   "id": "G16",
   "label": "포커스·브라우저 예약키",
-  "implementation": "부분 구현",
+  "implementation": "구현·검증 완료",
   "commands": [
    "SELECT"
   ],
@@ -1206,7 +1206,7 @@ M.cadFeatureMap=Object.freeze([
  {
   "id": "G18",
   "label": "명령 등록·미등록·내부 구현 구분",
-  "implementation": "부분 구현",
+  "implementation": "구현·검증 완료",
   "commands": [],
   "surface": "그룹 드롭다운 및 명령 입력",
   "kind": "existing-surface"
@@ -1214,7 +1214,7 @@ M.cadFeatureMap=Object.freeze([
  {
   "id": "H01",
   "label": "DXF 편집 import/export",
-  "implementation": "부분 구현",
+  "implementation": "검증 보류",
   "commands": [],
   "surface": "파일 메뉴 > DXF 열기·내보내기",
   "kind": "existing-surface"
@@ -1222,7 +1222,7 @@ M.cadFeatureMap=Object.freeze([
  {
   "id": "H02",
   "label": "미지원 DXF entity/extension 원본 보존",
-  "implementation": "부분 구현",
+  "implementation": "검증 보류",
   "commands": [],
   "surface": "DXF 열기·내보내기의 RAW 보존 경로",
   "kind": "existing-surface"
@@ -1230,7 +1230,7 @@ M.cadFeatureMap=Object.freeze([
  {
   "id": "H03",
   "label": "레이어·블록·치수·문자 DXF 의미",
-  "implementation": "부분 구현",
+  "implementation": "검증 보류",
   "commands": [
    "LAYER",
    "BLOCKS",
@@ -1251,7 +1251,7 @@ M.cadFeatureMap=Object.freeze([
  {
   "id": "H05",
   "label": "단위·축척",
-  "implementation": "부분 구현",
+  "implementation": "검증 보류",
   "commands": [
    "INSUNITS",
    "INSUNITSDEFSOURCE",
@@ -1284,7 +1284,7 @@ M.cadFeatureMap=Object.freeze([
  {
   "id": "H08",
   "label": "벡터 PDF",
-  "implementation": "부분 구현",
+  "implementation": "구현·검증 완료",
   "commands": [
    "SHEET"
   ],
@@ -1294,7 +1294,7 @@ M.cadFeatureMap=Object.freeze([
  {
   "id": "H09",
   "label": "용지·범위·배율·출력선",
-  "implementation": "부분 구현",
+  "implementation": "구현·검증 완료",
   "commands": [
    "SHEET",
    "SHEETMANAGER",
@@ -1306,7 +1306,7 @@ M.cadFeatureMap=Object.freeze([
  {
   "id": "H10",
   "label": "여러 도면·Region·Floor 작업",
-  "implementation": "부분 구현",
+  "implementation": "구현·검증 완료",
   "commands": [
    "REGIONROTATE"
   ],

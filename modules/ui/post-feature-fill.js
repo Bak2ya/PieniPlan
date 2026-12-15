@@ -18,20 +18,44 @@
     function openDialog(title,wide=false){if(selection.current)cancelSelection();closeDialog();focusBefore=document.activeElement;dialog=document.createElement('section');dialog.className=`feature-dialog ${wide?'feature-dialog-wide':''}`;dialog.setAttribute('role','dialog');dialog.setAttribute('aria-modal','true');dialog.setAttribute('aria-label',title);const header=document.createElement('header'),h=document.createElement('h2');h.textContent=title;header.append(h,button('×',closeDialog));dialog.append(header);backdrop.replaceChildren(dialog);backdrop.hidden=false;queueMicrotask(()=>dialog?.querySelector('button')?.focus());return dialog;}
     function controls(container,...items){const row=document.createElement('div');row.className='feature-actions';row.append(...items);container.append(row);return row;}
     function instruction(){const s=selection.current;hud.hidden=!s;if(!s){hud.replaceChildren();host.dataset.specialSelection='false';return;}host.dataset.specialSelection='true';const text=document.createElement('strong');text.textContent=s.instruction||L('범위를 드래그하세요. 모서리로 크기, 내부로 위치를 조정합니다.','Drag a range. Resize corners or move its interior.');const row=document.createElement('div');
-      if(s.nameInput)row.append(s.nameInput);
-      const apply=button(L('적용','Apply'),()=>{selection.apply();ghost=null;instruction();p.update();},true);apply.disabled=s.mode==='points'?!ghost:!(s.rect&&s.rect.maxx>s.rect.minx&&s.rect.maxy>s.rect.miny);
+      if(s.nameInput){
+        if(s.rect)text.textContent=L('영역 이름을 입력하세요. 모서리와 내부를 끌어 범위를 조정할 수 있습니다.','Name the region. Drag corners to resize or drag inside to move.');
+        row.append(s.nameInput);
+      }
+      const apply=button(s.nameInput?L('적용 · Enter','Apply · Enter'):L('적용','Apply'),()=>finishSelection(false),true);apply.disabled=s.mode==='points'?!ghost:!(s.rect&&s.rect.maxx>s.rect.minx&&s.rect.maxy>s.rect.miny);
       if(s.expand)row.append(button(L('용지 비율에 맞추기','Expand to paper ratio'),()=>{if(s.rect)s.rect=layout.expand(s.rect,s.expand);instruction();p.render();}));
       if(s.mode!=='points')row.append(button(L('다시 지정','Retry'),()=>{selection.retry();instruction();p.render();}));
-      row.append(apply,button(L('취소 · Esc','Cancel · Esc'),cancelSelection));hud.replaceChildren(text,row);
+      row.append(apply);
+      if(s.nameInput&&s.allowNext){
+        const next=button(L('적용 후 계속','Apply & next'),()=>finishSelection(true));
+        next.title=L('Shift + Enter로 다음 영역 지정','Shift + Enter to draw another region');
+        next.setAttribute('aria-keyshortcuts','Shift+Enter');next.disabled=apply.disabled;row.append(next);
+      }
+      row.append(button(L('취소 · Esc','Cancel · Esc'),cancelSelection));hud.replaceChildren(text,row);
+    }
+    function finishSelection(next){
+      const s=selection.current;
+      if(!s||s.drag||s.mode==='rect'&&!(s.rect&&s.rect.maxx>s.rect.minx&&s.rect.maxy>s.rect.miny))return;
+      try{
+        if(!selection.apply())return;
+        ghost=null;instruction();p.update();
+        if(s.nameInput){if(next&&s.allowNext)selectRegion();else host.focus({preventScroll:true});}
+      }catch(err){status(err);}
+    }
+    function focusName(s){
+      if(!s?.nameInput||!s.rect||s.rect.maxx<=s.rect.minx||s.rect.maxy<=s.rect.miny)return;
+      const input=s.nameInput;
+      input.focus({preventScroll:true});
+      if(input.value===input.defaultValue)input.select();
     }
     function startSelection(options){p.cancelEditing();selection.start(options);instruction();host.focus();p.render();}
-    function cancelSelection(){selection.cancel();ghost=null;instruction();p.render();}
+    function cancelSelection(){const naming=selection.current?.nameInput;selection.cancel();ghost=null;instruction();p.render();if(naming)host.focus({preventScroll:true});}
     function cancelActive(){if(selection.current){cancelSelection();return true;}if(dialog){closeDialog();return true;}return false;}
     function discardTransient(){abortAnalysis();analysisPackage=null;structureErrors=null;selection.current&&(selection.current.onCancel=null);selection.cancel();ghost=null;overlayIds.clear();closeDialog();outputJob=null;instruction();}
     function checkProject(){if(projectId!==state.projectId){discardTransient();projectId=state.projectId;}}
     function pointerDown(e){if(!selection.current)return false;e.preventDefault();e.stopPropagation();if(e.button!==0)return true;if(selection.current.phase==='result')return true;state.ctrlDown=Boolean(e.ctrlKey);state.shiftDown=Boolean(e.shiftKey);selection.down(p.snap(p.eventWorld(e)),9/state.camera.zoom);if(selection.current?.mode!=='points')try{canvas.setPointerCapture(e.pointerId);}catch{}instruction();p.render();return true;}
     function pointerMove(e){if(!selection.current)return false;e.preventDefault();state.ctrlDown=Boolean(e.ctrlKey);const world=p.eventWorld(e);state.cursorWorld=selection.current.mode==='points'?p.snap(world):world;selection.move(world);p.render();return true;}
-    function pointerUp(e){if(!selection.current)return false;e.preventDefault();selection.up();try{canvas.releasePointerCapture(e.pointerId);}catch{}instruction();p.render();return true;}
+    function pointerUp(e){if(!selection.current)return false;e.preventDefault();const wasDragging=selection.current.drag;selection.up();try{canvas.releasePointerCapture(e.pointerId);}catch{}instruction();p.render();if(wasDragging)focusName(selection.current);return true;}
     function corners(r){return[{x:r.minx,y:r.miny},{x:r.maxx,y:r.miny},{x:r.maxx,y:r.maxy},{x:r.minx,y:r.maxy}].map(p.screen);}
     function path(points){ctx.beginPath();points.forEach((q,i)=>i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y));ctx.closePath();}
     // A destination-out/canvas snapshot reblit was unreliable on high-DPI and Safari
@@ -46,8 +70,16 @@
       if(s.mode==='points'){if(ghost){p.drawGhost(ghost.reference,ghost.reference.viewAlignment,.6);p.drawGhost(ghost.floor,ghost.transform,.95);}ctx.strokeStyle='#63b3ff';ctx.lineWidth=2;for(const pt of s.points){const q=p.screen(pt);ctx.beginPath();ctx.moveTo(q.x-8,q.y);ctx.lineTo(q.x+8,q.y);ctx.moveTo(q.x,q.y-8);ctx.lineTo(q.x,q.y+8);ctx.stroke();}}
       ctx.restore();
     }
-    function selectRegion(region=null){if(state.toolset!=='cad')return false;const input=document.createElement('input');input.className='selection-name';input.setAttribute('aria-label',L('도면 영역 이름','Drawing region name'));input.value=region?.name||`Region ${state.drawingRegions.length+1}`;const documentId=state.projectId;
-      startSelection({mode:'rect',rect:region?layout.rect(region):null,nameInput:input,onApply:r=>{if(state.projectId!==documentId)throw new Error('stale-selection');p.history();if(region){const live=state.drawingRegions.find(x=>x.id===region.id);if(!live)throw new Error('missing-region');Object.assign(live,r,{name:input.value.trim()||region.name});}else{region={id:p.uid('region'),name:input.value.trim()||'Region',...r};state.drawingRegions.push(region);}state.selectedRegionId=region.id;p.changed();p.rebuild();}});return true;
+    function selectRegion(region=null){if(state.toolset!=='cad')return false;const input=document.createElement('input');input.className='selection-name';input.setAttribute('aria-label',L('도면 영역 이름','Drawing region name'));let n=state.drawingRegions.length+1;
+      const names=new Set(state.drawingRegions.map(r=>r.name));
+      while(names.has(L('영역 ','Region ')+n))n++;
+      input.defaultValue=region?.name||L('영역 ','Region ')+n;input.autocomplete='off';
+      const documentId=state.projectId;
+      let composing=false;
+      input.addEventListener('compositionstart',()=>{composing=true;});
+      input.addEventListener('compositionend',()=>{composing=false;});
+      const inComposition=()=>composing;
+      startSelection({mode:'rect',rect:region?layout.rect(region):null,nameInput:input,inComposition,allowNext:!region,onApply:r=>{if(state.projectId!==documentId)throw new Error('stale-selection');p.history();if(region){const live=state.drawingRegions.find(x=>x.id===region.id);if(!live)throw new Error('missing-region');Object.assign(live,r,{name:input.value.trim()||region.name});}else{region={id:p.uid('region'),name:input.value.trim()||input.defaultValue,...r};state.drawingRegions.push(region);}state.selectedRegionId=region.id;p.changed();p.rebuild();}});if(region)focusName(selection.current);return true;
     }
     function captureView(){return{project:state.projectId,floor:p.viewFloor()?.id||state.activeFloorId,region:state.cadWorkRegionId,camera:{...state.camera}};}
     function restoreView(saved){if(saved.project!==state.projectId)return;p.setFloor(saved.floor);state.cadWorkRegionId=saved.region;state.camera={...saved.camera};p.rebuild();p.update();}
@@ -152,7 +184,15 @@
       controls(direct,button(L('범위 지정 / 조정','Select / adjust range'),chooseRange),button(L('용지 비율에 맞추기','Expand to paper ratio'),()=>{read();if(j.tempRange)j.tempRange=layout.expand(j.tempRange,layout.printable(j).w/layout.printable(j).h);refresh();}));range.addEventListener('change',()=>{if(range.value==='view')j.viewPage=p.currentOutputView();});for(const el of [plot,paper,orientation,range,size,scale,margin,aspect,name,title,titleWidth,titleHeight,...Object.values(metadata),...Object.values(mm)])el.addEventListener('change',refresh);controls(box,button(L('취소','Cancel'),closeDialog),button(L('저장된 시트 관리','Manage saved sheets'),()=>{closeDialog();p.manageSheets?.();}),print,exportButton);refresh();return true;
     }
     // Capture special-mode keys before the normal CAD command/undo/delete handlers.
-    document.addEventListener('keydown',e=>{if(!selection.current&&!dialog)return;const target=e.target;if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();cancelActive();return;}if(dialog){e.stopImmediatePropagation();if(e.key==='Tab'){const f=[...dialog.querySelectorAll('button,input,select,textarea')].filter(x=>!x.disabled&&!x.closest('[hidden]'));const i=f.indexOf(document.activeElement);if(f.length&&(e.shiftKey?i<=0:i===f.length-1)){e.preventDefault();f[e.shiftKey?f.length-1:0].focus();}}return;}if(['INPUT','TEXTAREA','SELECT'].includes(target.tagName))return;e.preventDefault();e.stopImmediatePropagation();if(e.key==='Enter'&&selection.current){try{selection.apply();ghost=null;instruction();p.update();}catch(err){status(err);}}},true);
+    document.addEventListener('keydown',e=>{if(!selection.current&&!dialog)return;const target=e.target,s=selection.current;
+      if(e.isComposing||e.keyCode===229||s?.inComposition?.()){e.stopImmediatePropagation();return;}
+      if(s?.nameInput&&e.key!=='Escape'){
+        if(e.key==='Enter'&&target===s.nameInput){
+          e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)finishSelection(e.shiftKey);return;
+        }
+        if(hud.contains(target)||e.key==='Tab')return;
+      }
+      if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();cancelActive();return;}if(dialog){e.stopImmediatePropagation();if(e.key==='Tab'){const f=[...dialog.querySelectorAll('button,input,select,textarea')].filter(x=>!x.disabled&&!x.closest('[hidden]'));const i=f.indexOf(document.activeElement);if(f.length&&(e.shiftKey?i<=0:i===f.length-1)){e.preventDefault();f[e.shiftKey?f.length-1:0].focus();}}return;}if(['INPUT','TEXTAREA','SELECT'].includes(target.tagName))return;e.preventDefault();e.stopImmediatePropagation();if(e.key==='Enter'&&selection.current){try{selection.apply();ghost=null;instruction();p.update();}catch(err){status(err);}}},true);
     document.addEventListener('click',e=>{if(selection.current&&!hud.contains(e.target)&&e.target!==canvas){e.preventDefault();e.stopImmediatePropagation();}},true);
     backdrop.addEventListener('pointerdown',e=>{if(e.target===backdrop)closeDialog();});
     document.getElementById('floorOverlayAction')?.addEventListener('click',()=>{p.closeMenus();openOverlay();});

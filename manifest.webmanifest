@@ -4,8 +4,8 @@
   "description": "Small Web Floor Plan Editor",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#0D1117",
-  "theme_color": "#161B22",
+  "background_color": "#17181A",
+  "theme_color": "#17181A",
   "icons": [
     {
       "src": "assets/pieniplan-icon-192.png",

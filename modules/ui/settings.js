@@ -14,7 +14,7 @@
     for(const section of general.querySelectorAll(':scope > .settings-section')){
       const select=section.querySelector(':scope > select'),title=section.querySelector(':scope > .settings-section-title'),desc=section.querySelector(':scope > .settings-section-copy');
       if(select){const label=document.createElement('label');label.htmlFor=select.id;label.textContent=title.textContent;if(title.dataset.i18n)label.dataset.i18n=title.dataset.i18n;title.remove();section.append(row(label,desc,select));}
-      else if(section.querySelector('#settingsThemeChoices')){const label=section.querySelector('.settings-section-title');section.append(row(label,null,$('settingsThemeChoices')));}
+      else if(section.querySelector('#settingsThemeChoices')){const label=section.querySelector('.settings-section-title');section.append(row(label,null,$('settingsThemeChoices')),row($('uiAccentLabel'),null,$('uiAccentControls')));}
     }
     // State choices keep the original radio nodes, listeners and preference keys.
     for(const group of general.querySelectorAll('.workspace-choice-group')){

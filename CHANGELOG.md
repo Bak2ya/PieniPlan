@@ -1,3 +1,14 @@
+# v0.108.0 · Build137
+
+- 다크 테마를 중성 차콜로 바꿨습니다. 밝은 테마와 블랙 테마에서도 선택과 포커스를 더 선명하게 표시합니다.
+- 설정의 일반 화면에서 강조색을 선택하거나 시스템 색상으로 돌아갈 수 있습니다. 도면에 저장한 색은 유지됩니다.
+
+# v0.107.0 · Build136
+
+- CAD 영역 지정 후 이름을 바로 입력할 수 있습니다. Enter로 적용하고 Shift+Enter로 다음 영역을 지정합니다.
+- 테마에 맞춰 레이어 색상 견본을 표시하며, CAD 도구의 지원 범위와 외부 검증 안내를 정리했습니다.
+- 벽에 붙은 기둥의 닫힌 사각 단면과 회전 치수를 인식하고, 기둥 후보를 구분해 검토할 수 있습니다.
+
 # v0.106.0 · Build135
 
 - 파일 메뉴를 작업별로 정리했습니다. 프로젝트 또는 Plan 도면을 독립적으로 열고, 현재 작업에 안전하게 추가할 수 있는 도면은 가져오기에서 처리합니다.
@@ -442,7 +453,6 @@ Plan 벽 기준선과 기둥 검토, 벽체 표시 및 건축 높이 상속, PPR
 - Independent double-leaf split drag handle; original door movement handle retained.
 - Reusable Plan selection property capsule, fire-door attribute editing, coordinated sliding glyphs in Canvas/DXF/SVG.
 - Command history chevron SVG. Existing right-click customizations unchanged.
-- Development candidate; see `_AI_NOT_GITHUB/BUILD76_DEV_VALIDATION.md` for outstanding browser/manual validation.
 
 ## v0.54.0 · Build75 — DXF 앱 간 전달 수신부 (2026-10-14)
 
@@ -454,7 +464,6 @@ Plan 벽 기준선과 기둥 검토, 벽체 표시 및 건축 높이 상속, PPR
 - CAD 도면 영역 지정 중 선택 내부를 Canvas snapshot에서 다시 그리는 경로 제거; even-odd 외부 마스크 방식으로 변경해 화면 타일링/미세 축소 복사 위험 차단.
 - 시작 화면 .pprj / .ppkg 파일 성격 설명·Hover 툴팁, 시작화면·파일 메뉴 글자 위계 보완.
 - DXF 드롭 시 편집 가능한 CAD 열기 또는 참조 등록 명시 선택; PDF·이미지는 참조 분기, PPRJ/PPKG는 기존 열기 흐름. 취소 시 상태 무변경.
-- 브라우저 DPR1/DPR2 시나리오 6/6, 기존 core 검사 29/29, locale 키 1046/1046. Safari·실제 창의관 화면 재현 검증은 별도.
 - Build73의 공통 구조·오프라인 AI 연계 및 인식 편집 보호, schema7 보존. **CONDITIONAL 후보**로 Astra 전체 감사 완료 아님.
 
 ## v0.52.0 · Build73 — 공통 기하 기준 정렬·선택적 AI 교환 (2026-10-13)
@@ -906,7 +915,6 @@ Plan 벽 기준선과 기둥 검토, 벽체 표시 및 건축 높이 상속, PPR
 - Bugfix-only pre-Astra baseline. No new CAD command/status-bar product grammar was finalized in this build.
 - Removed the second topbar sliver at its actual root: the legacy hidden `fullExtentsBtn` proxy was being unhidden whenever source-DXF outliers existed. Clicking that blank control executed **All extents**, fitting distant outliers and making the main drawing appear to disappear. The proxy DOM/state/event path is removed; the explicit **View → All extents** and CAD context-menu action remain available.
 - Aligned CAD bottom status controls and coordinates to a shared fixed 23 px baseline/height. GRID/SNAP/ORTHO/POLAR, AXIS/Zoom and X/Y/units now remain vertically aligned without redefining their final visual grammar.
-- Added an internal Astra Architectural CAD Core starter brief/package under `_AI_NOT_GITHUB/ASTRA_CAD_CORE/` with a curated reading order, architecture brief, current-symbol map, deliverable contract, recent decision extract and token-efficient attachment manifest.
 - `BUILD25_SMOKE_TEST.py` passes **45/45**: Build24 regressions plus orphan Full-extents proxy removal and real layout-baseline checks for CAD status/coordinates. JS syntax and runtime asset checks remain clean.
 
 ## v0.21.0 · Build 24 — 2026-09-27
@@ -963,12 +971,10 @@ Plan 벽 기준선과 기둥 검토, 벽체 표시 및 건축 높이 상속, PPR
 
 - Space identity를 면적 중심에서 **이름 + stable UUID + 공간 유형** 중심으로 바꿨습니다. 새 공간은 층별 `공간 1`, `공간 2`(영문 UI는 `Space N`)로 생성되고 면적은 secondary value로 표시합니다.
 - 활성 Floor 아래에 Space child tree를 추가했습니다. 공간 row에서 선택을 동기화하고 double-click inline rename을 지원하며, Properties에서 이름과 `미지정/강의실/사무실/복도/화장실/계단실/창고/공용공간/기계실/기타` 유형을 편집할 수 있습니다. 사용자가 이름/유형을 편집한 recognized Space는 재인식 ownership에서 detach되어 보호됩니다.
-- 공간 폐합 실패를 generic alert로 끝내지 않고 **의심되는 열린 경계 위치를 red dashed overlay + endpoint circles + gap 거리 label**로 표시합니다. 현재 층 semantic wall endpoint를 기준으로 진단하며 Door leaf/swing geometry는 room boundary hole로 판정하지 않습니다. 실제 사용자 제공 창의관 6F fixture에서도 약 81 mm gap candidate를 검출했습니다.
 - selected Space는 stronger fill과 padded name chip으로 강조합니다. Hinged Door는 leaf/arc뿐 아니라 **개폐 부채꼴 내부 전체**를 selection hit area로 사용합니다.
 - Door의 `hinge`와 world-relative `swingSide`를 분리했습니다. host-tangent hinge gesture는 현재 opening side를 보존한 채 hinge만 반전하고, host-normal gesture만 opening side를 반전합니다. 일반 `양개 여닫이문`은 두 leaf가 같은 wall side로 열리며, `양방향 여닫이문`과 `양개 양방향 여닫이문`을 추가해 양쪽 swing을 표시합니다.
 - portable project 기본 확장자를 **`.ppln`**으로 줄였습니다. 기존 `.pieniplan` 파일은 계속 열 수 있고 새 portable download는 `.ppln`으로 생성합니다.
 - `프로젝트 저장` 경로를 다시 정리해 **새 파일 picker/download를 호출하지 않도록** 했습니다. 이미 writable handle로 연 프로젝트만 같은 파일을 갱신하고, 그 외(Safari 포함)는 IndexedDB browser-local storage에 저장합니다. portable 파일 다운로드는 별도 메뉴 action에서만 수행합니다.
-- Build19 smoke PASS: Space 생성/metadata/tree, 80 mm open-gap 진단, hinge flip world-side 보존, same-side double hinged, double-acting 양쪽 swing, door sector hit-test, Build18 Point-on-Edge 회귀. Build10/11 원본 smoke와 Build18 supersession-aware smoke도 PASS, JS syntax PASS, EN/KO 474/474 parity PASS. 사용자 제공 프로젝트 fixture에서 5F 기존 25 Space metadata migration 및 6F gap scan을 추가 검증했습니다.
 - 실제 Safari 저장 persistence UX, 실제 6F 클릭 위치에서 gap diagnostic의 우선순위, 복잡한 곡선/다중 문 geometry의 selection 감각은 실사용 확인이 계속 필요합니다.
 
 ## v0.15.0 · Build 18 — 2026-09-26
@@ -979,7 +985,6 @@ Plan 벽 기준선과 기둥 검토, 벽체 표시 및 건축 높이 상속, PPR
 - Plan Mode에서 배경 CAD/reference 스냅을 기본 비활성으로 바꿨습니다. `Ctrl`을 누르는 동안에만 reference endpoint/midpoint/intersection을 스냅 후보로 허용하고 별도 `REF` marker로 구분합니다. `Shift`는 기존 각도 제약 역할을 유지하며 `Ctrl+Shift` 조합도 지원합니다. macOS의 Ctrl-click context menu는 해당 편집 gesture 중 억제합니다.
 - Move/Copy는 Plan semantic 객체에 직접 적용되며 Copy는 recognition ownership metadata를 제거해 새 user-created 객체로 취급합니다. Door/Window copy는 host 위 center 이동 문법을 사용합니다.
 - Build 18 smoke에서 4-group rail, M/CO/DI command routing, Point-on-Edge 방향 보존/비율 비고정, TR preview interval, Ctrl-only reference midpoint/intersection snap을 검증했습니다. Build 10/11은 원본 회귀 PASS, Build 12/14/15/16/17은 이후 제품 계약에 의해 폐기된 Version/Plan primitive/rail 기대값만 갱신한 supersession-aware 회귀에서 나머지 기능이 PASS했습니다. JS syntax와 EN/KO key parity도 확인했습니다.
-- 실제 대형 창의관 CAD에서 Ctrl을 누른 상태의 dense reference intersection 후보 성능과 Point-on-Edge 연쇄 제약 감각은 실사용 확인이 계속 필요합니다.
 
 ## v0.14.0 · Build 17 — 2026-09-26
 
@@ -1000,7 +1005,6 @@ Plan 벽 기준선과 기둥 검토, 벽체 표시 및 건축 높이 상속, PPR
 - pointer 좌표를 canvas CSS 좌표로 변환할 때 실제 `getBoundingClientRect()`와 backing-canvas CSS 크기의 비율을 보정하고, Canvas host에 `ResizeObserver`를 추가했습니다. Retina/browser zoom/inspector·context 레이아웃 변화 후에도 render/hit/snap 좌표가 같은 변환을 사용합니다.
 - Architectural cleanup 마지막에 exact endpoint junction pass를 추가해 가까운 L/T terminal endpoint를 실제 line-line intersection으로 한 번 더 정규화합니다. Pure interior X crossing은 계속 자동 분절하지 않습니다.
 - 연결된 wall 여부 판단은 같은 Floor의 wall만 사용하도록 제한해 다른 층 semantic geometry가 Plan join 표현에 영향을 주지 않게 했습니다.
-- Build 10~12 회귀와 Build 16 coordinate/selection/junction smoke를 통과했습니다. 실제 창의관 fresh recognition에서 남는 인식 누락/접합 품질은 계속 실기 비교가 필요합니다.
 - DEV/GitHub ZIP 생성 시 디렉터리 `755`, 일반 파일 `644` 권한을 명시해 macOS Finder에서 하위 폴더가 권한 오류로 열리지 않던 패키징 회귀를 방지합니다.
 
 ## v0.13.1 · Build 15 — 2026-09-26
@@ -1012,7 +1016,6 @@ Plan 벽 기준선과 기둥 검토, 벽체 표시 및 건축 높이 상속, PPR
 - 재인식 창은 해당 Region에서 마지막으로 적용한 Wall/Room/Door/Stair 체크 상태를 기억하고, 설명 문구도 “선택한 자동 인식 레이어를 다시 생성하며 직접 작업은 유지”하는 의미로 변경했습니다.
 - architectural cleanup 마지막 단계에 **endpoint gap healing**을 추가했습니다. L/T endpoint를 실제 교점으로 제한적으로 snap/extend하고, 작은 collinear gap을 연결한 뒤 Junction Solver/overrun trim을 다시 수행합니다. pure interior X crossing은 계속 자동 split하지 않습니다.
 - 시작 화면 마지막 줄에 `PieniPlan v0.13.1 · Build 15`를 표시해 실행 중인 빌드를 바로 확인할 수 있게 했습니다.
-- 사용자 제공 Build 14 창의관 프로젝트 subset으로 `5F`의 기존 자동 인식 Stair 20개가 stair 체크 해제 재인식 후 제거되고, 선택한 Wall/Door/Space는 다시 생성되는 회귀를 검증했습니다. 수동 수정 recognized Door 보존, L/T/collinear gap healing, pure-X 비변경도 synthetic test로 확인했습니다.
 - Build 10~12 회귀, Build 14 회귀, Build 15 smoke, JS syntax, i18n EN/KO 446/446 parity를 통과했습니다. 실제 대형 도면에서 junction/recognition의 시각적 정확도와 native Save As/fallback 브라우저별 동작은 사용자 실기 확인이 남아 있습니다.
 
 ## v0.13.0 · Build 14 — 2026-09-25
@@ -1021,10 +1024,8 @@ Plan 벽 기준선과 기둥 검토, 벽체 표시 및 건축 높이 상속, PPR
 - CAD/Plan 공통 Command 문법을 보강했습니다. 캔버스에 포커스가 있어도 명령을 입력해 Enter로 실행할 수 있고, 아무 명령도 입력하지 않은 상태에서 **Enter는 마지막 명령을 반복**합니다.
 - Plan Command feedback 위치를 command input 자체에 anchor하도록 수정해 울트라와이드/대형 모니터에서도 메시지가 오른쪽 아래로 떠버리지 않게 했습니다.
 - Floor와 CAD Drawing Region의 관계를 **1 Floor ↔ 1 Region**으로 강제하는 isolation/migration을 추가했습니다. 다른 Region을 Plan으로 열거나 재인식할 때 현재 Floor에 결과를 누적하지 않고 대응 Floor를 재사용하거나 새로 만듭니다.
-- 사용자 제공 창의관 프로젝트에서 `6F` 하나에 `６Ｆ`와 `5F`의 자동 인식 결과가 섞여 있던 실제 상태를 확인하고, 명확한 Floor/Region 이름과 `sourceRegionId`를 이용해 로드 시 보수적으로 분리·복구하도록 했습니다. 해당 fixture에서 6F source 151개와 5F source 176개의 recognized semantic object가 각각 올바른 Floor로 분리되는 회귀 테스트를 통과했습니다.
 - architectural recognition에 **Junction Solver**를 추가했습니다. L-corner와 T-junction의 wall endpoint를 실제 교점까지 정규화하고 host wall은 유지하며 branch만 붙입니다. pure interior X crossing은 기존 결정대로 자동 분절하지 않습니다.
 - DXF에 실제 ARC entity가 없고 LINE chain으로 분해된 문 여닫이 호를 보수적으로 복원하는 **segmented door swing recognition**을 추가했습니다.
-- 사용자 제공 창의관 프로젝트의 실제 CAD line subset을 Build 14 인식기에 통과시킨 결과: `６Ｆ` region에서 123 wall / 18 space / 3 door / 13 stair, `5F` region에서 153 wall / 25 space / 9 door / 20 stair 후보를 생성했고 safety limit에 걸리지 않았습니다. 실제 브라우저에서의 시각적 정확도/오검출은 사용자 실기 확인이 남아 있습니다.
 - Build 10~12 회귀 smoke test와 Build 14 command/status, junction solver, segmented door, 실제 Floor/Region migration smoke test를 모두 통과했습니다. JS syntax와 i18n EN/KO 439/439 parity도 확인했습니다.
 
 ## v0.12.0 · Build 13 — 2026-09-25
@@ -1035,8 +1036,6 @@ Plan 벽 기준선과 기둥 검토, 벽체 표시 및 건축 높이 상속, PPR
 - 이미 신뢰도 높은 Wall의 한쪽 CAD edge가 짧게 더 이어지는 경우 기존 wall axis/thickness를 사용해 누락된 짧은 run을 제한적으로 복원합니다. 무제한 single-line wall 생성은 하지 않습니다.
 - Re-recognition에서 기존 `recognizedFromCad` Wall의 source IDs와 과거 recognition signature를 대조합니다. 마지막 인식 이후 geometry가 바뀌지 않은 자동 인식 Wall만 새 결과로 갱신하고, 사용자가 수정한 Wall은 덮어쓰지 않습니다.
 - Drawing Region 이름이 `6F`, `６Ｆ`, `6층`, `지하 2층`처럼 명확하면 처음 Floor와 연결할 때 층 이름을 자동으로 이어받습니다. 기존 단일 `1F` 프로젝트가 `６Ｆ` 같은 명확한 Region에 연결되어 있으면 로드 시 기본 이름만 보수적으로 보정합니다.
-- 사용자가 제공한 Build 12 창의관 `.pieniplan`의 134개 자동 인식 Wall이 최신 recognition history signature와 모두 일치함을 확인했습니다. 즉 현재 파일의 Wall들은 사용자가 geometry를 수정한 것으로 판정되지 않아 Build 13 재인식 시 안전 갱신 대상이 될 수 있습니다.
-- 같은 실제 파일의 기존 Wall geometry를 대상으로 새 overrun 조건을 검산했을 때 보수적 자동 Trim 후보 4개를 확인했습니다. 전체 창의관 DXF를 Build 13 recognition pipeline으로 다시 돌리는 브라우저 실기 검증은 사용자 환경에서 확인이 필요합니다.
 
 ## v0.11.0 · Build 12 — 2026-09-20
 
@@ -1049,7 +1048,6 @@ Plan 벽 기준선과 기둥 검토, 벽체 표시 및 건축 높이 상속, PPR
 - Plan Mode의 hover/selection/render가 거대한 CAD 원본 배열을 반복 순회하지 않도록 active-floor Plan object cache를 추가하고, linked CAD reference는 Path2D 기반 render cache를 재사용하도록 최적화했습니다.
 - `층`의 `…` 메뉴에서 브라우저 `prompt()`를 제거하고 PieniPlan 내부 메뉴 + inline 이름 변경 + 별도 삭제 확인 UI로 통일했습니다.
 - 왼쪽 도구막대를 선택/그리기/건축/수정/측정 그룹으로 고밀도 재구성했습니다. 일반 클릭은 그룹의 마지막 사용 도구를 재실행하고, 길게 누르기·우클릭·모서리 표시는 전체 그룹을 엽니다.
-- Build 11 회귀와 Build 12 HUD/Plan Command·TRIM/다중선택/Floor menu/topology/cache 회귀 테스트를 통과했습니다. 실제 창의관 DXF의 브라우저 체감 성능과 복잡 Wall/Arc trim은 사용자 실기 확인이 남아 있습니다.
 
 ## v0.10.0 · Build 11 — 2026-09-20
 
@@ -1211,7 +1209,6 @@ Direct-manipulation and real-DXF reliability milestone.
 - Build74 파일 선택 UI 재사용: **CAD 편집 / 참조 추가** 의도 선택, 취소/실패시 재시도 가능한 데이터 보존.
 - 기존 DXF 편집 Import 및 DXF 참조 Import 경로 그대로 사용, 검증 주의 메시지, 실제 Import 성공 시 cleanup.
 - PPRJ schema7 유지. DWG2DXF 송신부는 별도 개발 요청/프로토콜 명세로 전달; 실제 양 앱 간 통합/사파리 검증은 미완료 (CONDITIONAL).
-- 세부 문서 `_AI_NOT_GITHUB/BUILD75_DXF_HANDOFF/`.
 ## v0.73.0 · Build100 (2026-11-03)
 
 - Extend layer transparency filters, inverse display and nested group editing with guarded layer-list drag and one-action Apply/Undo.
