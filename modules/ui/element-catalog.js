@@ -6,7 +6,7 @@
     const screen=document.createElement('section');screen.className='element-catalog';screen.setAttribute('aria-label',p.t('catalog93.title'));
     const L=(ko,en)=>p.language()==='ko'?ko:en;
     let current='all',query='',open=false;
-    const groups=()=>[['all',L('전체 요소','All elements')],['doors',L('문','Doors')],['windows',L('창','Windows')],['bathroom',L('고정 위생 기구','Built-in sanitary fixtures')],['kitchen',L('고정 주방 기구','Built-in kitchen fixtures')]];
+    const groups=()=>[['all',L('전체 요소','All elements')],['doors',L('문','Doors')],['windows',L('창','Windows')],['architecture',L('고정 건축 요소','Fixed architecture')],['bathroom',L('고정 위생 기구','Built-in sanitary fixtures')],['kitchen',L('고정 주방 기구','Built-in kitchen fixtures')]];
     function button(label,run){const b=document.createElement('button');b.type='button';b.className='small-button';b.textContent=label;b.onclick=run;return b;}
     function close(){if(open)p.tabs().close('elements');}
     function cards(){const components=root.componentLibrary.list().filter(root.componentLibrary.authoringAsset).map(asset=>({id:asset.id,category:asset.category,name:root.componentLibrary.label(asset,p.language()),size:`${Math.round(asset.width)} × ${Math.round(asset.depth)} mm`,svg:p.componentThumbnail(asset),pick:()=>{p.state.activeComponentAssetId=asset.id;p.pick('component');}}));

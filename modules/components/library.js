@@ -42,6 +42,25 @@
     A('furniture.dining-table','식탁','Dining Table','furniture',110,78,'near-left','dining-table','Dining Table','https://caddillo.com/blocks/tables-and-desks/')
   ];
   assets.push(...(root.componentDefinitions93||[]));
+  // Editable, embedded v2 paths in mm. Symbols do not create holes, assets or area boundaries.
+  function fixed(id,nameKo,nameEn,width,depth,lines){
+    const paths=lines.map(row=>({closed:row[0]==='Z',points:row.slice(1).map(([x,y])=>({x:x-width/2,y:y-depth/2}))}));
+    assets.push({id:'fixture.arch.'+id,nameKo,nameEn,category:'architecture',width,depth,datum:'center',
+      definitionVersion:2,source:'PieniPlan',sourceUnit:'mm',paths});
+  }
+  fixed('lift','승강기 샤프트','Lift shaft',2200,2200,[
+    ['L',[600,0],[0,0],[0,2200],[2200,2200],[2200,0],[1600,0]],
+    ['Z',[200,200],[200,2000],[2000,2000],[2000,200]],
+    ['L',[200,200],[2000,2000]],['L',[2000,200],[200,2000]],
+    ['L',[600,0],[600,200]],['L',[1600,0],[1600,200]],['L',[600,100],[1600,100]]]);
+  fixed('ramp','경사로 · 오름','Ramp · up',1500,4500,[
+    ['Z',[0,0],[1500,0],[1500,4500],[0,4500]],['L',[85,0],[85,4500]],['L',[1415,0],[1415,4500]],
+    ['L',[750,420],[750,4040]],['L',[420,3610],[750,4040],[1080,3610]]]);
+  fixed('stage','고정 단상','Fixed teaching platform',3600,1500,[
+    ['Z',[0,0],[3600,0],[3600,1500],[0,1500]],['L',[0,120],[3600,120]],
+    ['L',[0,350],[850,350],[850,0]],['L',[2750,0],[2750,350],[3600,350]]]);
+  fixed('rail','고정 난간','Guardrail',3000,100,[
+    ['L',[0,25],[3000,25]],['L',[0,75],[3000,75]],...[0,975,1975,2900].map(x=>['Z',[x,0],[x+100,0],[x+100,100],[x,100]])]);
   const byId = new Map(assets.map(a=>[a.id,Object.freeze(a)]));
   const authoringAsset = asset => Boolean(asset?.id?.startsWith('fixture.'));
 
@@ -81,7 +100,7 @@
     const asset=resolve(instance);if(!asset||!instance.point)return[];const b=localBounds(asset),local=[{x:0,y:0},{x:(b.minx+b.maxx)/2,y:(b.miny+b.maxy)/2},{x:b.minx,y:b.miny},{x:b.maxx,y:b.miny},{x:b.maxx,y:b.maxy},{x:b.minx,y:b.maxy}];return local.map(p=>worldPoint(instance,p));
   }
   function label(asset,language='ko'){return language==='en'?asset.nameEn:asset.nameKo;}
-  function categoryLabel(category,language='ko'){const m={bathroom:['욕실·위생','Bathroom'],kitchen:['주방','Kitchen'],laundry:['세탁','Laundry'],furniture:['가구','Furniture'],equipment:['가전·기기','Appliances'],other:['기타','Other']};return (m[category]||[category,category])[language==='en'?1:0];}
+  function categoryLabel(category,language='ko'){const m={architecture:['고정 건축 요소','Fixed architecture'],bathroom:['욕실·위생','Bathroom'],kitchen:['주방','Kitchen'],laundry:['세탁','Laundry'],furniture:['가구','Furniture'],equipment:['가전·기기','Appliances'],other:['기타','Other']};return (m[category]||[category,category])[language==='en'?1:0];}
   function vectorPaths(asset){
     if(asset.paths)return asset.paths;
     const b=localBounds(asset),paths=[],poly=(points,{close=false}={})=>paths.push({points,closed:close});

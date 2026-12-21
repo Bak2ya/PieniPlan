@@ -6,7 +6,7 @@
   const fail = code => { throw Error('plan-version-package:' + code); };
   const schema = 2, format = 'PieniPlanPlanPackage';
   const subsetCapability = 'plan.versions.subset.v1';
-  const capabilities = ['plan.architecture.v1', 'plan.recognition.review.v1', 'plan.recognition.reference.v1', 'plan.stair.label-size.v1', 'plan.stair.direction.v1', 'plan.history.application.v1', 'plan.door.shutter.v1', 'plan.versions.v1', 'plan.nature-style.v1', 'plan.components.v2', 'plan.door.mechanism.v1', 'cad.annotation.v2'];
+  const capabilities = ['plan.spatial.v1','plan.architecture.v1', 'plan.recognition.review.v1', 'plan.recognition.reference.v1', 'plan.stair.label-size.v1', 'plan.stair.direction.v1', 'plan.history.application.v1', 'plan.door.face.v1','plan.door.shutter.v1', 'plan.versions.v1', 'plan.nature-style.v1', 'plan.components.v2', 'plan.door.mechanism.v1', 'cad.annotation.v2'];
   function revision(pkg) {
     return M.planDrawings.hash({
       packageId: pkg.packageId, buildings: pkg.buildings, drawingModel: pkg.drawingModel,
@@ -27,7 +27,7 @@
     }
     return included;
   }
-  function scopedModel(model, included) {
+  function scopedModel(model, included, buildings) {
     const picked = clone({
       ...model, backgrounds: undefined, legacy: undefined,
       versions: model.versions.filter(v => included.has(v.drawingId)),
@@ -42,6 +42,10 @@
       } : {})
     });
     const levels = new Set(picked.versions.map(v => v.levelId));
+    for(const b of buildings) for(const f of b.drawings) for(const o of f.objects) if(o.stairLink){
+      levels.add(o.stairLink.fromLevelId);levels.add(o.stairLink.toLevelId);
+    }
+    for(const b of buildings)for(const f of b.drawings)for(const hole of f.spatial?.openings||[])levels.add(hole.toLevelId);
     picked.levels = picked.levels.filter(level => levels.has(level.id));
     return picked;
   }
@@ -99,11 +103,15 @@
       if (!Array.isArray(b.drawings) || Object.keys(b).some(k => !['id', 'name', 'order', 'drawings', 'architecture'].includes(k))) fail('building');
       for (const f of b.drawings) {
         if (!Array.isArray(f.objects)) fail('objects');
-        for (const o of f.objects) { if (!M.planPackageExchange.isPlan(o)) fail('non-plan-owner'); if(Object.hasOwn(o,'recognitionReference110')){if(!M.rasterRecognition||!pkg.requiredCapabilities.includes(M.rasterRecognition.capability))fail('reference-recognition-capability');M.rasterRecognition.validateOwner(o);} if (Object.hasOwn(o, 'label106')) { if (!pkg.requiredCapabilities.includes('plan.stair.label-size.v1') || !M.planStair) fail('stair-label-capability'); M.planStair.validate(o); } if (Object.hasOwn(o, 'direction102')) { if (!pkg.requiredCapabilities.includes('plan.stair.direction.v1') || !M.planStair) fail('stair-direction-capability'); M.planStair.validate(o); } if (o.type === 'door' && o.doorType === 'shutter' && (!pkg.requiredCapabilities.includes('plan.door.shutter.v1') || o.fireProtection != null && o.fireProtection !== 'fireShutter')) fail('shutter-capability-required'); if (M.planDrawings.canonical(o) !== M.planDrawings.canonical(M.planDrawings.projectElement(o,{includeExactRecognition:pkg.requiredCapabilities.includes('plan.recognition.review.v1')}))) fail('non-authoring-object-field'); }
+        for (const o of f.objects) { if (!M.planPackageExchange.isPlan(o)) fail('non-plan-owner'); if(Object.hasOwn(o,'recognitionReference110')){if(!M.rasterRecognition||!pkg.requiredCapabilities.includes(M.rasterRecognition.capability))fail('reference-recognition-capability');M.rasterRecognition.validateOwner(o);} if (Object.hasOwn(o, 'label106')) { if (!pkg.requiredCapabilities.includes('plan.stair.label-size.v1') || !M.planStair) fail('stair-label-capability'); M.planStair.validate(o); } if (Object.hasOwn(o, 'direction102')) { if (!pkg.requiredCapabilities.includes('plan.stair.direction.v1') || !M.planStair) fail('stair-direction-capability'); M.planStair.validate(o); } if(Object.hasOwn(o,'slideFace')&&(!pkg.requiredCapabilities?.includes('plan.door.face.v1')||o.type!=='door'||!['slidingSingle','slidingDouble','bypass'].includes(o.doorType)||![1,-1].includes(o.slideFace)))fail('invalid-door-face');
+          if (o.type === 'door' && o.doorType === 'shutter' && (!pkg.requiredCapabilities.includes('plan.door.shutter.v1') || o.fireProtection != null && o.fireProtection !== 'fireShutter')) fail('shutter-capability-required'); if (M.planDrawings.canonical(o) !== M.planDrawings.canonical(M.planDrawings.projectElement(o,{includeExactRecognition:pkg.requiredCapabilities.includes('plan.recognition.review.v1')}))) fail('non-authoring-object-field'); }
       }
     }
     if (typeof pkg.createdAt !== 'string' || !Number.isFinite(Date.parse(pkg.createdAt))) fail('timestamp');
     const state = toState(pkg);
+    if(state.floors.some(f=>Object.hasOwn(f,'spatial'))||state.objects.some(o=>Object.hasOwn(o,'stairLink'))||pkg.requiredCapabilities.includes('plan.spatial.v1')){
+      if(!M.planSpatial)fail('spatial-module');M.planSpatial.validate(state,pkg.requiredCapabilities);
+    }
     if(M.planArchitecture?.required(state)||pkg.requiredCapabilities.includes('plan.architecture.v1')){
       if(!M.planArchitecture||!pkg.requiredCapabilities.includes(M.planArchitecture.capability))fail('architecture-capability');
       M.planArchitecture.validate(state);
@@ -119,10 +127,10 @@
     const { included, scope } = resolveScope(s, selection);
     const partial = scope.kind === 'partial';
     const buildings = s.buildings.filter(b => !partial || s.floors.some(f => f.buildingId === b.id && included.has(f.id))).map(b => ({ id: b.id, name: b.name, order: b.order || 0, ...(b.architecture?{architecture:clone(b.architecture)}:{}), drawings: s.floors.filter(f => f.buildingId === b.id && included.has(f.id)).map(f => ({
-      id: f.id, name: f.name, order: f.order || 0, ...(f.architecture?{architecture:clone(f.architecture)}:{}),...(f.architectureBase?{architectureBase:clone(f.architectureBase)}:{}), ...(f.viewAlignment ? { viewAlignment: clone(f.viewAlignment) } : {}),
+      id: f.id, name: f.name, order: f.order || 0, ...(f.architecture?{architecture:clone(f.architecture)}:{}),...(f.architectureBase?{architectureBase:clone(f.architectureBase)}:{}), ...(f.spatial?{spatial:clone(f.spatial)}:{}), ...(f.viewAlignment ? { viewAlignment: clone(f.viewAlignment) } : {}),
       objects: M.planVersions.objects(s, f.id).map(o => M.planDrawings.projectElement(o,{includeExactRecognition:true}))
     })) }));
-    const drawingModel = partial ? scopedModel(s.drawingModel, included) : clone({ ...s.drawingModel, backgrounds: undefined });
+    const drawingModel = partial ? scopedModel(s.drawingModel, included, buildings) : clone({ ...s.drawingModel, backgrounds: undefined });
     if (partial) drawingModel.exchangeSubset = true;
     // Original authoring reference/RAW archives remain in PPRJ. Public Plan
     // exchange contains the actual semantic geometry and version relationships.
@@ -134,13 +142,14 @@
       if (M.planVersions.content(state, v) !== s.drawingModel.records[v.drawingId].fingerprint) fail('opaque-plan-owner-requires-project');
     }
     const selectedObjects = partial ? s.objects.filter(o => included.has(o.floorId)) : s.objects;
-    const requiredCapabilities = ['plan.versions.v1', ...(partial ? [subsetCapability] : []),
+    const requiredCapabilities = ['plan.versions.v1', ...(buildings.some(b=>b.drawings.some(f=>f.spatial||f.objects.some(o=>o.stairLink)))?['plan.spatial.v1']:[]), ...(partial ? [subsetCapability] : []),
       ...(M.planArchitecture?.required({ buildings, floors: s.floors.filter(f => included.has(f.id)), objects: selectedObjects }) ? [M.planArchitecture.capability] : []),
       ...(selectedObjects.some(o=>Object.hasOwn(o,'recognitionExactBaseline'))?['plan.recognition.review.v1']:[]),
       ...(M.rasterRecognition?.required(selectedObjects)?[M.rasterRecognition.capability]:[]),
       ...(selectedObjects.some(o => Object.hasOwn(o, 'label106')) ? ['plan.stair.label-size.v1'] : []),
       ...(selectedObjects.some(o => Object.hasOwn(o, 'direction102')) ? ['plan.stair.direction.v1'] : []),
       ...(M.planVersions.historyRequired(s) ? [M.planVersions.historyCapability] : []),
+      ...(selectedObjects.some(o=>Object.hasOwn(o,'slideFace')) ? ['plan.door.face.v1'] : []),
       ...(selectedObjects.some(o => o.type === 'door' && o.doorType === 'shutter') ? ['plan.door.shutter.v1'] : []),
       ...(selectedObjects.some(o => o.planNature || o.planGeometry) || Object.keys(styles).length ? ['plan.nature-style.v1'] : []),
       ...(selectedObjects.some(o => o.componentDefinition) ? ['plan.components.v2'] : []),

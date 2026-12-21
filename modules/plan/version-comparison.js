@@ -6,8 +6,8 @@
   const fail = code => { throw Error('plan-comparison:' + code); };
   const geometryFields = {
     wall: 'a b geometry center radius startAngle sweep thickness', line: 'a b geometry center radius startAngle sweep',
-    space: 'polygon', door: 'wallId t width doorType hinge swing swingSide swingDirection slideDirection doubleLeafSplit doorModel93',
-    window: 'wallId t width', stair: 'polygon stairType treadCount upDirection',
+    space: 'polygon', door: 'wallId t width doorType hinge swing swingSide swingDirection slideDirection slideFace doubleLeafSplit doorModel93',
+    window: 'wallId t width', stair: 'polygon stairLink stairType treadCount upDirection',
     component: 'point width height rotation scaleX scaleY mirrorX mirrorY assetId assetVersion componentDefinition',
     cadLine: 'a b', cadCircle: 'center radius', cadArc: 'center radius startAngle sweep',
     cadPolyline: 'vertices closed curveFit', cadText: 'point height width rotation text mtext alignment verticalAlignment lineSpacing textStyle textOverrides'

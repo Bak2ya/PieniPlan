@@ -66,7 +66,7 @@
   }
   function content(s, v) {
     const floor=s.floors.find(f=>f.id===v.drawingId),building=s.buildings.find(b=>b.id===floor?.buildingId);
-    return M.planDrawings.hash({ ...(floor?.architecture?{floorArchitecture:floor.architecture}:{}),...((floor?.architectureBase?Object.keys(floor.architectureBase).length:building?.architecture)?{buildingArchitecture:floor?.architectureBase||building.architecture}:{}),objects: objects(s, v.drawingId).map(o => M.planDrawings.cleanTechnical(o)),
+    return M.planDrawings.hash({ ...(floor?.spatial?{spatial:floor.spatial,alignment:floor.viewAlignment||null}:{}),...(floor?.architecture?{floorArchitecture:floor.architecture}:{}),...((floor?.architectureBase?Object.keys(floor.architectureBase).length:building?.architecture)?{buildingArchitecture:floor?.architectureBase||building.architecture}:{}),objects: objects(s, v.drawingId).map(o => M.planDrawings.cleanTechnical(o)),
       assignments: v.assignments, origins: v.origins, layers: v.layers.map(({ id, group, name }) => ({ id, group, name })),
       retiredSpaces: Object.entries(s.drawingModel.spaceRegistry || {}).flatMap(([uuid, entry]) => Object.values(entry.instances).filter(i => i.drawingId === v.drawingId && i.excluded).map(i => ({ uuid, rootObjectId: entry.rootObjectId, ...i }))).sort((a, b) => a.snapshot.id < b.snapshot.id ? -1 : a.snapshot.id > b.snapshot.id ? 1 : 0),
       lineage: (s.drawingModel.lineage || []).filter(i => i.drawingId === v.drawingId) });
@@ -100,7 +100,12 @@
       if (next.drawingModel.versions.some(x => x.levelId === levelId && x.current)) v.current = false;
       next.drawingModel.versions.push(v);
     }
-    next.drawingModel = sync(next, { now }); validate(next); return next;
+    next.drawingModel = sync(next, { now });
+    if(old?.version===1)for(const [id,record] of Object.entries(next.drawingModel.records)){
+      const prior=old.records?.[id]?.revision;
+      if(Number.isSafeInteger(prior)&&prior>0&&prior<Number.MAX_SAFE_INTEGER)record.revision=prior+1;
+    }
+    validate(next); return next;
   }
   function sync(s, { now = new Date().toISOString() } = {}) {
     if (!enabled(s)) fail('not-enabled');
@@ -167,6 +172,7 @@
     for (const o of selected.objects) { ids.set(o.id, fresh(o.type)); for (const v of o.vertices || []) { ids.set(v.id, fresh('vertex')); if (v.outgoing) ids.set(v.outgoing.id, fresh('edge')); } }
     const clones = selected.objects.map(o => ({ ...remap(o, ids), floorId: drawingId }));
     const originalFloor = next.floors.find(f => f.id === source.drawingId), floor = { ...copy(originalFloor), id: drawingId, name, order: next.floors.length };
+    if(floor.spatial)delete floor.spatial.retiredSpaceUuids;
     for (const k of ['baseDrawingId', 'baseRevision', 'baseFingerprint', 'baseView']) delete floor[k];
     const layers = copy(selected.layers).map(l => ({ ...l, locked: false })), v = { drawingId, levelId: source.levelId, name, description: options.description, modifiedDate, appliedDate,
       planned: options.planned, current: false, sourceDrawingId: source.drawingId, sourceFingerprint: next.drawingModel.records[source.drawingId].fingerprint,
