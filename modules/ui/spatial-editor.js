@@ -65,10 +65,11 @@ function open(s,uid,existing,commit,lang){
  if(!floors.length)throw Error('건물과 도면을 먼저 선택하세요.');
  const levels=copy(s.drawingModel.levels.filter(l=>l.buildingId===bid)),versions=s.drawingModel.versions,row=f=>versions.find(v=>v.drawingId===f.id),level=f=>levels.find(l=>l.id===row(f).levelId);
  const objects=s.objects.filter(o=>o.floorId&&by(o.floorId)&&(['wall','door','window','stair'].includes(o.type)||o.planNature==='column')).map(o=>o.type==='stair'?copy(o):o);
+ const spaces=s.objects.filter(o=>o.type==='space'&&by(o.floorId)&&o.spaceUuid).map(copy);
  const stairs=objects.filter(o=>o.type==='stair'),geom=new Map(floors.map(f=>[f,geometry(objects.filter(o=>o.floorId===f.id))]));
  const editable=f=>!V.readonly(s,f.id),editStair=o=>!!o&&V.editable(s,o);
  let f=by(s.activeFloorId)||floors[0],base=by(f.viewAlignment?.referenceFloorId)||floors.find(x=>x.spatial?.frameId&&!x.viewAlignment?.referenceFloorId)||f;
- let tab=0,flight,source=[],target=[],origin=false,notice='',maps={},draftHole={};
+ let tab=0,flight=stairs.find(o=>o.id===s.selectedObjectId),source=[],target=[],origin=false,notice='',maps={},draftHole={};
  const dialog=document.createElement('dialog');dialog.id='sp139';dialog.setAttribute('aria-labelledby','sp139title');
  const $=sel=>dialog.querySelector(sel),ss=x=>x.spatial??={version:1},opt=(id,value,name)=>`<option value="${esc(id)}" ${id===value?'selected':''}>${esc(name)}</option>`;
  const field=(label,k,v,mode='number',extra='')=>`<label>${label}<input data-k="${k}" type="${mode}" ${mode==='number'?'step="any"':''} placeholder="미지정" value="${esc(v)}" ${extra}></label>`;
@@ -189,6 +190,16 @@ function open(s,uid,existing,commit,lang){
    ${pick('진행','travel',l.travel,[['up','상승'],['down','하강']])}${pick('구분','location',l.location,[['unknown','미지정'],['inside','내부'],['outside','외부']])}
    ${field('실제 단수','risers',l.risers)}${field('단너비','going',l.going)}${field('도착참 깊이','landing',l.landing)}${pick('다음 구간','nextId',l.nextId,[...new Set(stairs.map(x=>x.stairLink?.physicalId).filter(k=>k&&k!==l.physicalId))].map(k=>[k,k]),true)}</div>
    <div class="row">${btn('ends','층 기준고 가져오기',lockFlight)}${btn('unlink','연결 해제',lockFlight)}</div><p>평면 표시 ${esc(flight.treadCount??'—')}단 · 미입력 단수와 높이는 추정하지 않습니다.</p>`);
+  if(tab===2&&flight){
+   const rooms=spaces.filter(x=>x.floorId===f.id&&!x.invalid);
+   const choices=local.filter(x=>x!==flight);
+   const choose=(name,id,v,pairs)=>pick(name,id,v,pairs,true).replace('data-k=','id=');
+   fields+='<div class="row">'+btn('entrance','외부 지면 → 이 층',lockFlight)+'</div><p>높이를 추정하지 않습니다. 두 구간을 이을 때는 아래쪽 계단부터 선택하세요.</p>';
+   fields+='<div class="grid">'+choose('계단참 공간','landingRoom',l.landingSpaceUuid,rooms.map(x=>[x.spaceUuid,x.name+' · '+x.id]))+
+    choose('위쪽 계단','landingUpper',l.nextId&&choices.find(x=>x.stairLink?.physicalId===l.nextId)?.id,choices.map(x=>[x.id,x.id]))+'</div>'+
+    '<div class="row">'+btn('joinLanding','계단참 연결',lockFlight||!rooms.length||!choices.length)+btn('dropLanding','참 연결 해제',lockFlight||!l.landingSpaceUuid)+'</div>'+
+    (!rooms.length?'<p>공간을 먼저 그리면 계단참으로 지정할 수 있습니다.</p>':'');
+  }
   if(tab===3)fields=`<p>이 층 바닥의 개구부를 도면 로컬 좌표로 지정하세요. 기존 공간 면적은 바뀌지 않습니다.</p>
     <div class="grid">${pick('종류','kind',draftHole.kind||'stair',[['stair','계단실'],['lift','승강기'],['void','복층 · 보이드']])}${pick('연결층','toLevelId',draftHole.toLevelId,lo,true)}
     ${['x','y','width','depth','rotation'].map((k,i)=>field(['시작 X','시작 Y','폭','깊이','회전 °'][i],k,draftHole[k]??(k==='rotation'?0:''))).join('')}</div>
@@ -208,7 +219,7 @@ function open(s,uid,existing,commit,lang){
    if(!l.name||/[\x00-\x1f]/.test(l.name)||levels.some(x=>x!==l&&x.name.toLowerCase()===l.name.toLowerCase()))throw Error('층 이름을 중복 없이 입력하세요.');
    original.name=l.name;
   }
-  const map=new Map(stairs.map(x=>[x.id,x]));
+  const map=new Map([...stairs,...spaces].map(x=>[x.id,x]));
   next.floors=next.floors.map(x=>by(x.id)?copy(by(x.id)):x);
   next.objects=next.objects.map(o=>map.has(o.id)?copy(map.get(o.id)):o);
   const old=next.drawingModel.legacy?.drawingModel||next.drawingModel.legacy;
@@ -217,7 +228,7 @@ function open(s,uid,existing,commit,lang){
    if(!host||!editable(host)||host.spatial?.retiredSpaceUuids?.includes(uuid))continue;
    (ss(host).retiredSpaceUuids??=[]).push(uuid);
   }
-  S.validate(next,[S.capability]);
+  S.validate(next,[S.capability,'plan.landing.v1']);
  }
  function act(k){
   if(k==='cancel'){dialog.close();return;}
@@ -253,8 +264,28 @@ function open(s,uid,existing,commit,lang){
    }
    notice=n+'개 기준고 계산 · 적용 전에 확인하세요.';
   }
+  if(['joinLanding','entrance','dropLanding'].includes(k)){
+   lock(f);
+   const joins=k==='joinLanding',drop=k==='dropLanding';
+   const room=(joins||drop)?spaces.find(x=>x.floorId===f.id&&x.spaceUuid===(drop?flight.stairLink.landingSpaceUuid:$('#landingRoom').value)):null;
+   const upper=joins?stairs.find(x=>x.floorId===f.id&&x.id===$('#landingUpper').value):null;
+   if(!editStair(flight)||joins&&!editStair(upper)||(joins||drop)&&!editStair(room))throw Error('편집 가능한 계단과 실제 계단참 공간을 지정하세요.');
+   const [a,b,c]=[flight,upper,room].map(copy);
+   if(drop){
+    delete a.stairLink.landingSpaceUuid;delete a.stairLink.nextId;
+    if(!stairs.some(x=>x!==flight&&x.floorId===f.id&&x.stairLink?.landingSpaceUuid===c.spaceUuid))delete c.architecturalRole;
+   }else{
+    M.corrections.connect(a,b,c,level(f).id,uid);
+    const draft={...s,floors,objects:stairs.map(o=>o===flight?a:o===upper?b:o)};
+    M.corrections.linksSafe(draft,f,[a,b].filter(Boolean),[]);
+   }
+   flight.stairLink=a.stairLink;if(b)upper.stairLink=b.stairLink;
+   if(c){if(c.architecturalRole)room.architecturalRole=c.architecturalRole;else delete room.architecturalRole;}
+   notice='미리보기 · 적용을 눌러 확정하세요.';
+  }
   if(k==='link')flight.stairLink={version:1,physicalId:uid('flight'),location:'unknown',travel:'up'};
   if(k==='unlink'){
+   if(flight.stairLink.landingSpaceUuid)throw Error('참 연결을 먼저 해제하세요.');
    if(stairs.some(x=>x.stairLink?.nextId===flight.stairLink.physicalId))throw Error('앞 구간의 다음 구간 연결부터 해제하세요.');
    delete flight.stairLink;
   }
@@ -290,6 +321,7 @@ function open(s,uid,existing,commit,lang){
   }
   lock(f);
   const empty=e.target.value==='';if(e.target.validity.badInput)throw Error('숫자를 확인하세요.');
+  if(k==='nextId'&&flight?.stairLink?.landingSpaceUuid){e.target.value=flight.stairLink.nextId;throw Error('참 연결을 먼저 해제하세요.');}
   if(k==='physicalId'&&stairs.some(x=>x.stairLink?.nextId&&x.stairLink.nextId===flight.stairLink.physicalId)){
    e.target.value=flight.stairLink.physicalId;throw Error('앞 구간의 연결을 해제한 뒤 ID를 수정하세요.');
   }

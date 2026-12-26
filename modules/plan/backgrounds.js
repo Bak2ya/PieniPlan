@@ -13,7 +13,7 @@
   const frozen = (value, seen = new WeakSet()) => { if (value && typeof value === 'object' && !seen.has(value)) { seen.add(value); Object.freeze(value); for (const item of Object.values(value)) frozen(item, seen); } return value; };
   function serialize(ref) {
     const base = { id: ref.id, type: ref.type, name: ref.name, visible: ref.visible !== false, opacity: Number(ref.opacity ?? .5), scale: Number(ref.scale ?? 1), origin: ref.origin ? { ...ref.origin } : { x: 0, y: 0 }, floorId: ref.floorId || null, sourceUnit: ref.sourceUnit || null, sourceMeta: ref.sourceMeta ? clone(ref.sourceMeta) : null, sourceState: ref.sourceState || null, clip: ref.clip ? { ...ref.clip } : null };
-    if (['image', 'pdf'].includes(ref.type)) return { ...base, width: ref.width, height: ref.height, dataUrl: ref.dataUrl || null, ...(ref.type === 'pdf' ? { page: 1 } : {}) };
+    if (['image', 'pdf'].includes(ref.type)) return { ...base, width: ref.width, height: ref.height, dataUrl: ref.dataUrl || null, ...(ref.type === 'pdf' ? { page: ref.page ?? 1 } : {}) };
     if (ref.type === 'dxf') return { ...base, entities: clone(ref.entities || []), bounds: ref.bounds || null, mainBounds: ref.mainBounds || null, outlierCount: ref.outlierCount || 0, sourceUnitSpecified: Boolean(ref.sourceUnitSpecified), layers: [...(ref.layers || [])], visibleLayers: [...(ref.visibleLayers || [])] };
     if (ref.type === 'linkedCadRegion') return { ...base, regionId: ref.regionId, layers: [...(ref.layers || [])], visibleLayers: [...(ref.visibleLayers || [])] };
     fail('reference-type');

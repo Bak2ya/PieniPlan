@@ -6,7 +6,7 @@
   const fail = code => { throw Error('plan-version-package:' + code); };
   const schema = 2, format = 'PieniPlanPlanPackage';
   const subsetCapability = 'plan.versions.subset.v1';
-  const capabilities = ['plan.spatial.v1','plan.architecture.v1', 'plan.recognition.review.v1', 'plan.recognition.reference.v1', 'plan.stair.label-size.v1', 'plan.stair.direction.v1', 'plan.history.application.v1', 'plan.door.face.v1','plan.door.shutter.v1', 'plan.versions.v1', 'plan.nature-style.v1', 'plan.components.v2', 'plan.door.mechanism.v1', 'cad.annotation.v2'];
+  const capabilities = ['plan.landing.v1','plan.spatial.v1','plan.architecture.v1', 'plan.recognition.review.v1', 'plan.recognition.reference.v1', 'plan.stair.label-size.v1', 'plan.stair.direction.v1', 'plan.history.application.v1', 'plan.door.face.v1','plan.door.shutter.v1', 'plan.versions.v1', 'plan.nature-style.v1', 'plan.components.v2', 'plan.door.mechanism.v1', 'cad.annotation.v2'];
   function revision(pkg) {
     return M.planDrawings.hash({
       packageId: pkg.packageId, buildings: pkg.buildings, drawingModel: pkg.drawingModel,
@@ -109,7 +109,7 @@
     }
     if (typeof pkg.createdAt !== 'string' || !Number.isFinite(Date.parse(pkg.createdAt))) fail('timestamp');
     const state = toState(pkg);
-    if(state.floors.some(f=>Object.hasOwn(f,'spatial'))||state.objects.some(o=>Object.hasOwn(o,'stairLink'))||pkg.requiredCapabilities.includes('plan.spatial.v1')){
+    if(state.floors.some(f=>Object.hasOwn(f,'spatial'))||state.objects.some(o=>Object.hasOwn(o,'stairLink')||Object.hasOwn(o,'architecturalRole'))||pkg.requiredCapabilities.includes('plan.spatial.v1')){
       if(!M.planSpatial)fail('spatial-module');M.planSpatial.validate(state,pkg.requiredCapabilities);
     }
     if(M.planArchitecture?.required(state)||pkg.requiredCapabilities.includes('plan.architecture.v1')){
@@ -142,7 +142,7 @@
       if (M.planVersions.content(state, v) !== s.drawingModel.records[v.drawingId].fingerprint) fail('opaque-plan-owner-requires-project');
     }
     const selectedObjects = partial ? s.objects.filter(o => included.has(o.floorId)) : s.objects;
-    const requiredCapabilities = ['plan.versions.v1', ...(buildings.some(b=>b.drawings.some(f=>f.spatial||f.objects.some(o=>o.stairLink)))?['plan.spatial.v1']:[]), ...(partial ? [subsetCapability] : []),
+    const requiredCapabilities = [...(M.planSpatial?.hasLanding(selectedObjects)?['plan.landing.v1']:[]),'plan.versions.v1', ...(buildings.some(b=>b.drawings.some(f=>f.spatial||f.objects.some(o=>o.stairLink||o.architecturalRole)))?['plan.spatial.v1']:[]), ...(partial ? [subsetCapability] : []),
       ...(M.planArchitecture?.required({ buildings, floors: s.floors.filter(f => included.has(f.id)), objects: selectedObjects }) ? [M.planArchitecture.capability] : []),
       ...(selectedObjects.some(o=>Object.hasOwn(o,'recognitionExactBaseline'))?['plan.recognition.review.v1']:[]),
       ...(M.rasterRecognition?.required(selectedObjects)?[M.rasterRecognition.capability]:[]),

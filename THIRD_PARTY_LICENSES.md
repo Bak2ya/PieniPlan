@@ -1,5 +1,9 @@
 # Third-party notices
 
+## Welcome screen
+
+The welcome screen includes Tabler icons. The MIT notice and license are in `modules/ui/welcome.js`. The companion app links use the FacilityManager toolbar icon from Bak2ya/fm (icons/icon-32.png) and the DWG2DXF app icon from Bak2ya/DWGtoDXF (assets/icon-192.png). Google Drive attribution is in assets/GOOGLE_DRIVE_ATTRIBUTION.txt.
+
 ## CADdillo — Starter Components source reference
 
 PieniPlan Build35 uses the **CADdillo** CAD block catalogue as the source/provenance reference for Starter Component names, published plan footprints and insertion datums.

@@ -1,13 +1,14 @@
 (() => {
   'use strict';
 
-  const VERSION = '0.110.0';
-  const BUILD = 139;
+  const VERSION = '0.119.0';
+  const BUILD = 148;
+  const academyFrame = window.frameElement?.dataset?.academy==='1' ? window.frameElement : null;
   let activeImportJob=null;
   let stairOptions102={rotation:null,upDirection:null,direction:{version:1,arrowSense:'up',showLabel:true}};
   const INTERNAL_UNIT = 'mm';
   const PROJECT_SCHEMA = 7;
-  const PROJECT_CAPABILITIES = (objects=state.objects,definitions=state.blockDefinitions||[],styles=state.dimensionStyles||[],dxfArchive=state.dxfArchive)=>[...(modules.planSpatial?.required(state)?["plan.spatial.v1"]:[]),...(state.drawingModel?.exchangeSubset?[modules.planVersionPackage.subsetCapability]:[]),...(modules.planArchitecture?.required({objects,buildings:state.buildings,floors:state.floors})?[modules.planArchitecture.capability]:[]),...(modules.rasterRecognition&&(modules.rasterRecognition.required(objects)||(state.recognitionHistory||[]).some(h=>h.referenceScan110))?[modules.rasterRecognition.capability]:[]),...(objects.some(o=>Object.hasOwn(o,'label106'))?['plan.stair.label-size.v1']:[]),...(modules.cadDimensionStyles?.sheetScaleRequired([...objects,...definitions.flatMap(d=>d.objects||[])])?[modules.cadDimensionStyles.sheetScaleCapability]:[]),...(modules.cadPlotAnnotationScales?.required([...objects,...definitions.flatMap(d=>d.objects||[])])?[modules.cadPlotAnnotationScales.capability]:[]),...(modules.cadTextStyles?.paperTextRequired([...objects,...definitions.flatMap(d=>d.objects||[])])?[modules.cadTextStyles.paperTextCapability]:[]),...(modules.cadLeaderAnnotation?.arrowRequired([...objects,...definitions.flatMap(d=>d.objects||[])])?[modules.cadLeaderAnnotation.arrowCapability]:[]),...(modules.cadLeaderAnnotation?.blockRequired([...objects,...definitions.flatMap(d=>d.objects||[])])?[modules.cadLeaderAnnotation.blockCapability]:[]),...(modules.cadLeaderAnnotation?.required([...objects,...definitions.flatMap(d=>d.objects||[])])?[modules.cadLeaderAnnotation.capability]:[]),...(modules.cadRadialPlacement.directionRequired([...objects,...definitions.flatMap(d=>d.objects||[])])?[modules.cadRadialPlacement.directionCapability]:[]),...(modules.cadDimensionOblique.required([...objects,...definitions.flatMap(d=>d.objects)])?[modules.cadDimensionOblique.capability]:[]),...(modules.cadDimensionAssociation.nativeDxf.blockSourcesRequired(definitions,dxfArchive)?[modules.cadDimensionAssociation.nativeDxf.blockCapability]:[]),...(dxfArchive?.dimensionAssociations104?.nearestSources?[modules.cadDimensionAssociation.nativeDxf.nearestCapability]:[]),...(dxfArchive?.dimensionAssociations104?.radialSources?[modules.cadDimensionAssociation.nativeDxf.radialCapability]:[]),...(dxfArchive?.dimensionAssociations104?.arcSources?[modules.cadDimensionAssociation.nativeDxf.arcCapability]:[]),...(dxfArchive?.dimensionAssociations104?.angularSources?[modules.cadDimensionAssociation.nativeDxf.angularCapability]:[]),...(dxfArchive?.dimensionAssociations104?.subedgeSources?[modules.cadDimensionAssociation.nativeDxf.subedgeCapability]:[]),...(modules.cadDimensionAssociation.pointSourcesRequired([...objects,...definitions.flatMap(d=>d.objects)],dxfArchive)?[modules.cadDimensionAssociation.pointCapability]:[]),...(dxfArchive?.dimensionAssociations104?[modules.cadDimensionAssociation.nativeDxf.capability]:[]),...(objects.some(o=>o.array104?.replacement||o.array104?.recipe.sources)?[modules.cadTransformOperations.arrayReplacementCapability]:[]),...(objects.some(o=>Object.hasOwn(o,'array104'))?[modules.cadTransformOperations.arrayCapability]:[]),...(objects.some(o=>Object.hasOwn(o,'direction102'))?['plan.stair.direction.v1']:[]),...(modules.planVersions?.historyRequired(state)?[modules.planVersions.historyCapability]:[]),...(objects.some(o=>Object.hasOwn(o,'slideFace'))?['plan.door.face.v1']:[]),...(objects.some(o=>o.type==='door'&&o.doorType==='shutter')?['plan.door.shutter.v1']:[]),...(modules.planBackgrounds?.enabled(state)?[modules.planBackgrounds.capability]:[]),...(modules.cadDimensionCurrent.sizeRequired(state.toolSettings.cadDimensionOverrides100)?[modules.cadDimensionCurrent.sizeCapability]:[]),...(modules.cadDimensionCurrent.notationRequired(state.toolSettings.cadDimensionOverrides100)?[modules.cadDimensionCurrent.notationCapability]:[]),...(state.toolSettings.cadDimensionOverrides100!=null?[modules.cadDimensionCurrent.capability]:[]),...(modules.cadPrimaryUnits.required([...objects,...definitions.flatMap(d=>d.objects)],styles)?[modules.cadPrimaryUnits.capability]:[]),...(modules.cadNativeColor.required([...objects,...definitions.flatMap(d=>d.objects)])?[modules.cadNativeColor.capability]:[]),...(modules.cadPropertyWorkflows.requiresFilterAppearance(state.toolSettings.cadLayerFilters92)?[modules.cadPropertyWorkflows.filterAppearanceCapability]:[]),...(modules.cadRadialPlacement.required([...objects,...definitions.flatMap(d=>d.objects)])?[modules.cadRadialPlacement.capability]:[]),...(modules.cadLinearPlacement.required([...objects,...definitions.flatMap(d=>d.objects)])?[modules.cadLinearPlacement.capability]:[]),...(modules.cadArcLength.referenceRequired([...objects,...definitions.flatMap(d=>d.objects)])?[modules.cadArcLength.referenceCapability]:[]),...(modules.cadArcLength.ellipseReferenceRequired(objects,definitions)?[modules.cadArcLength.ellipseReferenceCapability]:[]),...(modules.cadAngularPlacement.required([...objects,...definitions.flatMap(d=>d.objects)])?[modules.cadAngularPlacement.capability]:[]),...(modules.cadDimensionAngular.required([...objects,...definitions.flatMap(d=>d.objects)],styles)?[modules.cadDimensionAngular.capability]:[]),...(modules.plotTransparency.required(state.sheets||[])?[modules.plotTransparency.capability]:[]),...(modules.cadCreationAppearance.required(state.toolSettings)?[modules.cadCreationAppearance.capability]:[]),...(modules.cadJoggedRadius.required([...objects,...definitions.flatMap(d=>d.objects)],styles)?[modules.cadJoggedRadius.capability]:[]),...(modules.cadTransparency.required([...objects,...definitions.flatMap(d=>d.objects)],state.cadLayerDefinitions)?[modules.cadTransparency.capability]:[]),...(state.toolSettings.cadLengthPrecision!=null?[modules.cadUnits.lengthPrecisionCapability]:[]),...(state.toolSettings.cadAnglePrecision!=null?[modules.cadUnits.anglePrecisionCapability]:[]),...(state.toolSettings.cadAngleUnits!=null?[modules.cadUnits.angleUnitsCapability]:[]),...(state.toolSettings.cadDrawingUnits!=null?[modules.cadUnits.drawingUnitsCapability]:[]),...(state.toolSettings.cadAngleBase!=null||state.toolSettings.cadAngleDirection!=null?[modules.cadUnits.angleFrameCapability]:[]),...(modules.cadDimensionChains.required([...objects,...definitions.flatMap(d=>d.objects)],styles,state.toolSettings)?[modules.cadDimensionChains.capability]:[]),...(modules.cadDimensionFit.required([...objects,...definitions.flatMap(d=>d.objects)],styles)?[modules.cadDimensionFit.capability]:[]),...(modules.cadDimensionNotation.required([...objects,...definitions.flatMap(d=>d.objects)],styles)?['cad.dimension.notation.v1']:[]),...([...objects,...definitions.flatMap(d=>d.objects)].some(o=>o.kind==='arcLength')?['cad.dimension.arclength.v1']:[]),...([...objects,...definitions.flatMap(d=>d.objects)].some(o=>o.kind==='ordinate')?['cad.dimension.ordinate.v1']:[]),...([...objects,...definitions.flatMap(d=>d.objects)].some(o=>o.association?.version===2)?['cad.dimension.partial.v1']:[]),...(state.toolSettings?.cadDimassoc96!=null?['cad.dimension.creation.v1']:[]),...(state.toolSettings?.cadUcs96?['cad.ucs.v1']:[]),...([...objects,...definitions.flatMap(d=>d.objects)].some(o=>Object.values({...o.association?.anchors,...o.association?.lost}).some(a=>a.kind==='geometry96'))?[modules.cadDimensionReferences.capability]:[]),...([...objects,...definitions.flatMap(d=>d.objects)].some(o=>o.dimText96)?['cad.dimension.text.v1']:[]),...([...objects,...definitions.flatMap(d=>d.objects)].some(o=>o.boundarySourceGroups95||o.boundaryCurves?.some(q=>q.type==='cadBoundaryLoop'))?['cad.hatch.groups.v1']:[]),...([...objects,...definitions.flatMap(d=>d.objects)].some(o=>o.boundaryFace120)?[modules.cadHatchBoundaries.partialCapability]:[]),...(definitions.some(d=>d.insertionUnits95)?['cad.block.units.v1']:[]),...([...objects,...definitions.flatMap(d=>d.objects)].some(o=>o.hatchDefinition94)?['cad.hatch.definition.v1']:[]),...(modules.cadPolylineFit.requiresKnots([...objects,...definitions.flatMap(d=>d.objects)])?['cad.polyline.knots.v1']:[]),...(objects.some(o=>o.componentDefinition)?['plan.components.v2']:[]),...(objects.some(o=>o.doorModel93)?['plan.door.mechanism.v1']:[]),...(modules.cadLayers.requiresFreeze(state.cadLayerDefinitions,state.toolSettings.cadLayerFilters92)?['cad.layer.freeze.v1']:[]),...([...objects,...definitions.flatMap(d=>d.objects)].some(o=>o.patternSource93==='dxf')?['cad.hatch.pattern.v1']:[]),...(state.toolSettings.cadLayerFilters92?.some(f=>f.parentId)?['cad.layerFilter.tree.v1']:[]),...(modules.cadStroke.currentRequired(state.toolSettings)?[modules.cadStroke.currentCapability]:[]),...(modules.cadStroke.required([...objects,...definitions.flatMap(d=>d.objects)],state.toolSettings)?['cad.stroke.v1']:[]),...(modules.cadPolyline.requiresClosed2(definitions.length?[...objects,...definitions.flatMap(d=>d.objects)]:objects)?['cad.polyline.closed2.v1']:[]),...((definitions.length?[...objects,...definitions.flatMap(d=>d.objects)]:objects).some(o=>o.association)?[modules.cadDimensionAssociation.capability]:[]),...((definitions.length?[...objects,...definitions.flatMap(d=>d.objects)]:objects).some(o=>modules.cadHatchCurves.multipleSplines(o))?[modules.cadHatchCurves.multiSplineCapability]:[]),...(modules.planDrawings?.enabled(state)?[modules.planVersions?.enabled(state)?modules.planVersions.capability:modules.planDrawings.capability]:[]),...((definitions.length?[...objects,...definitions.flatMap(d=>d.objects)]:objects).some(o=>modules.cadHatchCurves.is(o))?[modules.cadHatchCurves.capability]:[]),...((definitions.length?[...objects,...definitions.flatMap(d=>d.objects)]:objects).some(o=>o.textOverrides)?[modules.cadTextStyles.overrideCapability]:[]),...((definitions.length?[...objects,...definitions.flatMap(d=>d.objects)]:objects).some(o=>modules.cadPolylineFit.has(o))?[modules.cadPolylineFit.capability]:[]),...((definitions.length?[...objects,...definitions.flatMap(d=>d.objects)]:objects).some(o=>modules.cadPolylineWidth.requires(o))?[modules.cadPolylineWidth.capability]:[]),...(state.textStyles?.length?[modules.cadTextStyles.capability]:[]),...(modules.cadTextStyles.facesRequired?.(state.textStyles||[])?[modules.cadTextStyles.faceCapability]:[]),...((definitions.length?[...objects,...definitions.flatMap(d=>d.objects)]:objects).some(o=>o.type==='cadEllipse')?[modules.cadEllipse.capability]:[]),...((objects.some(o=>modules.planNature.isGeometry(o))||Object.keys(state.toolSettings?.planObjectStyles||{}).length)?[modules.planNature.capability]:[]),...(objects.some(o=>o.recognitionExactBaseline)?['plan.recognition.review.v1']:[]),...(state.buildings?.some(b=>b.structuralReferences?.length)?['building.structure.v1']:[]),modules.cadPolyline.capability,'cad.annotation.v2','reference.pdf.v1',...(state.sheets?.some(s=>s.titleBlock||s.drawingNumber!=null||s.revision!=null)?['sheet.architectural.v1']:[]),...(state.dimensionStyles?.length||objects.some(o=>o.type==='cadDimension'&&(o.styleName||o.kind==='linear'))?['cad.dimstyle.v1']:[]),...(dxfArchive||objects.some(o=>o.type==='cadDxfRecord'||o.type==='cadPoint')||definitions.some(d=>d.objects.some(o=>o.type==='cadDxfRecord'||o.type==='cadPoint'))?['cad.dxf.roundtrip.v1']:[]),...(definitions.length||objects.some(o=>o.type==='cadInsert')?['cad.block.v1']:[]),...((definitions.length?[...objects,...definitions.flatMap(d=>d.objects)]:objects).some(o=>['cadXline','cadRay'].includes(o.type))?['cad.construction.v1']:[])];
+  const PROJECT_CAPABILITIES = (objects=state.objects,definitions=state.blockDefinitions||[],styles=state.dimensionStyles||[],dxfArchive=state.dxfArchive)=>[...(modules.planSpatial?.hasLanding(objects)?["plan.landing.v1"]:[]),...(modules.planSpatial?.required(state)?["plan.spatial.v1"]:[]),...(state.drawingModel?.exchangeSubset?[modules.planVersionPackage.subsetCapability]:[]),...(modules.planArchitecture?.required({objects,buildings:state.buildings,floors:state.floors})?[modules.planArchitecture.capability]:[]),...(modules.rasterRecognition&&(modules.rasterRecognition.required(objects)||(state.recognitionHistory||[]).some(h=>h.referenceScan110))?[modules.rasterRecognition.capability]:[]),...(objects.some(o=>Object.hasOwn(o,'label106'))?['plan.stair.label-size.v1']:[]),...(modules.cadDimensionStyles?.sheetScaleRequired([...objects,...definitions.flatMap(d=>d.objects||[])])?[modules.cadDimensionStyles.sheetScaleCapability]:[]),...(modules.cadPlotAnnotationScales?.required([...objects,...definitions.flatMap(d=>d.objects||[])])?[modules.cadPlotAnnotationScales.capability]:[]),...(modules.cadTextStyles?.paperTextRequired([...objects,...definitions.flatMap(d=>d.objects||[])])?[modules.cadTextStyles.paperTextCapability]:[]),...(modules.cadLeaderAnnotation?.arrowRequired([...objects,...definitions.flatMap(d=>d.objects||[])])?[modules.cadLeaderAnnotation.arrowCapability]:[]),...(modules.cadLeaderAnnotation?.blockRequired([...objects,...definitions.flatMap(d=>d.objects||[])])?[modules.cadLeaderAnnotation.blockCapability]:[]),...(modules.cadLeaderAnnotation?.required([...objects,...definitions.flatMap(d=>d.objects||[])])?[modules.cadLeaderAnnotation.capability]:[]),...(modules.cadRadialPlacement.directionRequired([...objects,...definitions.flatMap(d=>d.objects||[])])?[modules.cadRadialPlacement.directionCapability]:[]),...(modules.cadDimensionOblique.required([...objects,...definitions.flatMap(d=>d.objects)])?[modules.cadDimensionOblique.capability]:[]),...(modules.cadDimensionAssociation.nativeDxf.blockSourcesRequired(definitions,dxfArchive)?[modules.cadDimensionAssociation.nativeDxf.blockCapability]:[]),...(dxfArchive?.dimensionAssociations104?.nearestSources?[modules.cadDimensionAssociation.nativeDxf.nearestCapability]:[]),...(dxfArchive?.dimensionAssociations104?.radialSources?[modules.cadDimensionAssociation.nativeDxf.radialCapability]:[]),...(dxfArchive?.dimensionAssociations104?.arcSources?[modules.cadDimensionAssociation.nativeDxf.arcCapability]:[]),...(dxfArchive?.dimensionAssociations104?.angularSources?[modules.cadDimensionAssociation.nativeDxf.angularCapability]:[]),...(dxfArchive?.dimensionAssociations104?.subedgeSources?[modules.cadDimensionAssociation.nativeDxf.subedgeCapability]:[]),...(modules.cadDimensionAssociation.pointSourcesRequired([...objects,...definitions.flatMap(d=>d.objects)],dxfArchive)?[modules.cadDimensionAssociation.pointCapability]:[]),...(dxfArchive?.dimensionAssociations104?[modules.cadDimensionAssociation.nativeDxf.capability]:[]),...(objects.some(o=>o.array104?.replacement||o.array104?.recipe.sources)?[modules.cadTransformOperations.arrayReplacementCapability]:[]),...(objects.some(o=>Object.hasOwn(o,'array104'))?[modules.cadTransformOperations.arrayCapability]:[]),...(objects.some(o=>Object.hasOwn(o,'direction102'))?['plan.stair.direction.v1']:[]),...(modules.planVersions?.historyRequired(state)?[modules.planVersions.historyCapability]:[]),...(objects.some(o=>Object.hasOwn(o,'slideFace'))?['plan.door.face.v1']:[]),...(objects.some(o=>o.type==='door'&&o.doorType==='shutter')?['plan.door.shutter.v1']:[]),...(modules.planBackgrounds?.enabled(state)?[modules.planBackgrounds.capability]:[]),...(modules.cadDimensionCurrent.sizeRequired(state.toolSettings.cadDimensionOverrides100)?[modules.cadDimensionCurrent.sizeCapability]:[]),...(modules.cadDimensionCurrent.notationRequired(state.toolSettings.cadDimensionOverrides100)?[modules.cadDimensionCurrent.notationCapability]:[]),...(state.toolSettings.cadDimensionOverrides100!=null?[modules.cadDimensionCurrent.capability]:[]),...(modules.cadPrimaryUnits.required([...objects,...definitions.flatMap(d=>d.objects)],styles)?[modules.cadPrimaryUnits.capability]:[]),...(modules.cadNativeColor.required([...objects,...definitions.flatMap(d=>d.objects)])?[modules.cadNativeColor.capability]:[]),...(modules.cadPropertyWorkflows.requiresFilterAppearance(state.toolSettings.cadLayerFilters92)?[modules.cadPropertyWorkflows.filterAppearanceCapability]:[]),...(modules.cadRadialPlacement.required([...objects,...definitions.flatMap(d=>d.objects)])?[modules.cadRadialPlacement.capability]:[]),...(modules.cadLinearPlacement.required([...objects,...definitions.flatMap(d=>d.objects)])?[modules.cadLinearPlacement.capability]:[]),...(modules.cadArcLength.referenceRequired([...objects,...definitions.flatMap(d=>d.objects)])?[modules.cadArcLength.referenceCapability]:[]),...(modules.cadArcLength.ellipseReferenceRequired(objects,definitions)?[modules.cadArcLength.ellipseReferenceCapability]:[]),...(modules.cadAngularPlacement.required([...objects,...definitions.flatMap(d=>d.objects)])?[modules.cadAngularPlacement.capability]:[]),...(modules.cadDimensionAngular.required([...objects,...definitions.flatMap(d=>d.objects)],styles)?[modules.cadDimensionAngular.capability]:[]),...(modules.plotTransparency.required(state.sheets||[])?[modules.plotTransparency.capability]:[]),...(modules.cadCreationAppearance.required(state.toolSettings)?[modules.cadCreationAppearance.capability]:[]),...(modules.cadJoggedRadius.required([...objects,...definitions.flatMap(d=>d.objects)],styles)?[modules.cadJoggedRadius.capability]:[]),...(modules.cadTransparency.required([...objects,...definitions.flatMap(d=>d.objects)],state.cadLayerDefinitions)?[modules.cadTransparency.capability]:[]),...(state.toolSettings.cadLengthPrecision!=null?[modules.cadUnits.lengthPrecisionCapability]:[]),...(state.toolSettings.cadAnglePrecision!=null?[modules.cadUnits.anglePrecisionCapability]:[]),...(state.toolSettings.cadAngleUnits!=null?[modules.cadUnits.angleUnitsCapability]:[]),...(state.toolSettings.cadDrawingUnits!=null?[modules.cadUnits.drawingUnitsCapability]:[]),...(state.toolSettings.cadAngleBase!=null||state.toolSettings.cadAngleDirection!=null?[modules.cadUnits.angleFrameCapability]:[]),...(modules.cadDimensionChains.required([...objects,...definitions.flatMap(d=>d.objects)],styles,state.toolSettings)?[modules.cadDimensionChains.capability]:[]),...(modules.cadDimensionFit.required([...objects,...definitions.flatMap(d=>d.objects)],styles)?[modules.cadDimensionFit.capability]:[]),...(modules.cadDimensionNotation.required([...objects,...definitions.flatMap(d=>d.objects)],styles)?['cad.dimension.notation.v1']:[]),...([...objects,...definitions.flatMap(d=>d.objects)].some(o=>o.kind==='arcLength')?['cad.dimension.arclength.v1']:[]),...([...objects,...definitions.flatMap(d=>d.objects)].some(o=>o.kind==='ordinate')?['cad.dimension.ordinate.v1']:[]),...([...objects,...definitions.flatMap(d=>d.objects)].some(o=>o.association?.version===2)?['cad.dimension.partial.v1']:[]),...(state.toolSettings?.cadDimassoc96!=null?['cad.dimension.creation.v1']:[]),...(state.toolSettings?.cadUcs96?['cad.ucs.v1']:[]),...([...objects,...definitions.flatMap(d=>d.objects)].some(o=>Object.values({...o.association?.anchors,...o.association?.lost}).some(a=>a.kind==='geometry96'))?[modules.cadDimensionReferences.capability]:[]),...([...objects,...definitions.flatMap(d=>d.objects)].some(o=>o.dimText96)?['cad.dimension.text.v1']:[]),...([...objects,...definitions.flatMap(d=>d.objects)].some(o=>o.boundarySourceGroups95||o.boundaryCurves?.some(q=>q.type==='cadBoundaryLoop'))?['cad.hatch.groups.v1']:[]),...([...objects,...definitions.flatMap(d=>d.objects)].some(o=>o.boundaryFace120)?[modules.cadHatchBoundaries.partialCapability]:[]),...(definitions.some(d=>d.insertionUnits95)?['cad.block.units.v1']:[]),...([...objects,...definitions.flatMap(d=>d.objects)].some(o=>o.hatchDefinition94)?['cad.hatch.definition.v1']:[]),...(modules.cadPolylineFit.requiresKnots([...objects,...definitions.flatMap(d=>d.objects)])?['cad.polyline.knots.v1']:[]),...(objects.some(o=>o.componentDefinition)?['plan.components.v2']:[]),...(objects.some(o=>o.doorModel93)?['plan.door.mechanism.v1']:[]),...(modules.cadLayers.requiresFreeze(state.cadLayerDefinitions,state.toolSettings.cadLayerFilters92)?['cad.layer.freeze.v1']:[]),...([...objects,...definitions.flatMap(d=>d.objects)].some(o=>o.patternSource93==='dxf')?['cad.hatch.pattern.v1']:[]),...(state.toolSettings.cadLayerFilters92?.some(f=>f.parentId)?['cad.layerFilter.tree.v1']:[]),...(modules.cadStroke.currentRequired(state.toolSettings)?[modules.cadStroke.currentCapability]:[]),...(modules.cadStroke.required([...objects,...definitions.flatMap(d=>d.objects)],state.toolSettings)?['cad.stroke.v1']:[]),...(modules.cadPolyline.requiresClosed2(definitions.length?[...objects,...definitions.flatMap(d=>d.objects)]:objects)?['cad.polyline.closed2.v1']:[]),...((definitions.length?[...objects,...definitions.flatMap(d=>d.objects)]:objects).some(o=>o.association)?[modules.cadDimensionAssociation.capability]:[]),...((definitions.length?[...objects,...definitions.flatMap(d=>d.objects)]:objects).some(o=>modules.cadHatchCurves.multipleSplines(o))?[modules.cadHatchCurves.multiSplineCapability]:[]),...(modules.planDrawings?.enabled(state)?[modules.planVersions?.enabled(state)?modules.planVersions.capability:modules.planDrawings.capability]:[]),...((definitions.length?[...objects,...definitions.flatMap(d=>d.objects)]:objects).some(o=>modules.cadHatchCurves.is(o))?[modules.cadHatchCurves.capability]:[]),...((definitions.length?[...objects,...definitions.flatMap(d=>d.objects)]:objects).some(o=>o.textOverrides)?[modules.cadTextStyles.overrideCapability]:[]),...((definitions.length?[...objects,...definitions.flatMap(d=>d.objects)]:objects).some(o=>modules.cadPolylineFit.has(o))?[modules.cadPolylineFit.capability]:[]),...((definitions.length?[...objects,...definitions.flatMap(d=>d.objects)]:objects).some(o=>modules.cadPolylineWidth.requires(o))?[modules.cadPolylineWidth.capability]:[]),...(state.textStyles?.length?[modules.cadTextStyles.capability]:[]),...(modules.cadTextStyles.facesRequired?.(state.textStyles||[])?[modules.cadTextStyles.faceCapability]:[]),...((definitions.length?[...objects,...definitions.flatMap(d=>d.objects)]:objects).some(o=>o.type==='cadEllipse')?[modules.cadEllipse.capability]:[]),...((objects.some(o=>modules.planNature.isGeometry(o))||Object.keys(state.toolSettings?.planObjectStyles||{}).length)?[modules.planNature.capability]:[]),...(objects.some(o=>o.recognitionExactBaseline)?['plan.recognition.review.v1']:[]),...(state.buildings?.some(b=>b.structuralReferences?.length)?['building.structure.v1']:[]),modules.cadPolyline.capability,'cad.annotation.v2','reference.pdf.v1',...(state.sheets?.some(s=>s.titleBlock||s.drawingNumber!=null||s.revision!=null)?['sheet.architectural.v1']:[]),...(state.dimensionStyles?.length||objects.some(o=>o.type==='cadDimension'&&(o.styleName||o.kind==='linear'))?['cad.dimstyle.v1']:[]),...(dxfArchive||objects.some(o=>o.type==='cadDxfRecord'||o.type==='cadPoint')||definitions.some(d=>d.objects.some(o=>o.type==='cadDxfRecord'||o.type==='cadPoint'))?['cad.dxf.roundtrip.v1']:[]),...(definitions.length||objects.some(o=>o.type==='cadInsert')?['cad.block.v1']:[]),...((definitions.length?[...objects,...definitions.flatMap(d=>d.objects)]:objects).some(o=>['cadXline','cadRay'].includes(o.type))?['cad.construction.v1']:[])];
   const i18n = window.PieniPlanI18n;
   const t = (key, vars) => i18n.t(key, vars);
   const modules = window.PieniPlanModules || {};
@@ -41,8 +42,8 @@
   let ctx = canvas.getContext('2d');
 
   const dom = {
-    appShell: $('appShell'), contextBar: $('contextBar'), startScreen: $('startScreen'), startPlanBtn: $('startPlanBtn'), startCadBtn: $('startCadBtn'), startSampleBtn: $('startSampleBtn'), startOpenProjectBtn: $('startOpenProjectBtn'), startOpenPackageBtn: $('startOpenPackageBtn'), startMergePlanBtn: $('startMergePlanBtn'), documentStatus: $('documentStatus'), mobileViewerBadge: $('mobileViewerBadge'),
-    continueWorkBtn: $('continueWorkBtn'), continueWorkDetail: $('continueWorkDetail'), continueWorkAction: $('continueWorkAction'), backBtn: $('backBtn'), homeBtn: $('homeBtn'), appearanceBtn: $('appearanceBtn'), startAppearanceBtn: $('startAppearanceBtn'), appearanceMenu: $('appearanceMenu'), documentTitle: $('documentTitle'), documentDirtyDot: $('documentDirtyDot'),
+    appShell: $('appShell'), contextBar: $('contextBar'), startScreen: $('startScreen'), documentStatus: $('documentStatus'), mobileViewerBadge: $('mobileViewerBadge'),
+    continueWorkBtn: $('startScreen').shadowRoot.getElementById('continueWorkBtn'), continueWorkDetail: $('startScreen').shadowRoot.getElementById('continueWorkDetail'), continueWorkAction: $('startScreen').shadowRoot.getElementById('continueWorkAction'), backBtn: $('backBtn'), homeBtn: $('homeBtn'), appearanceBtn: $('appearanceBtn'), appearanceMenu: $('appearanceMenu'), documentTitle: $('documentTitle'), documentDirtyDot: $('documentDirtyDot'),
     viewMenuBtn: $('viewMenuBtn'), fileMenuBtn: $('fileMenuBtn'), settingsMenuBtn: $('settingsMenuBtn'), viewMenu: $('viewMenu'), fileMenu: $('fileMenu'), settingsMenu: $('settingsMenu'), openSettingsAction: $('openSettingsAction'),
     viewFitAction: $('viewFitAction'), viewRegionAction: $('viewRegionAction'), viewAllAction: $('viewAllAction'), fileNewAction: $('fileNewAction'), fileOpenProjectAction: $('fileOpenProjectAction'), fileSaveProjectAction: $('fileSaveProjectAction'), fileDownloadProjectAction: $('fileDownloadProjectAction'), fileExportPlanPackageAction: $('fileExportPlanPackageAction'), fileImportPlanPackageAction: $('fileImportPlanPackageAction'), fileOpenDxfAction: $('fileOpenDxfAction'), fileExportDxfAction: $('fileExportDxfAction'), fileSheetPdfAction: $('fileSheetPdfAction'), helpBtn: $('helpBtn'), aboutBtn: $('aboutBtn'), helpBackdrop: $('helpBackdrop'), aboutBackdrop: $('aboutBackdrop'), helpCloseBtn: $('helpCloseBtn'), aboutCloseBtn: $('aboutCloseBtn'), helpContent: $('helpContent'), aboutVersion: $('aboutVersion'),
     planToolsBtn: $('planToolsBtn'), cadToolsBtn: $('cadToolsBtn'), toolRail: $('toolRail'), toolPopover: $('toolPopover'),
@@ -59,7 +60,7 @@
     canvasHud: $('canvasHud'), commandBar: $('commandBar'), commandLogExpand: $('commandLogExpand'), commandLogPin: $('commandLogPin'), commandInput: $('commandInput'), commandStatus: $('commandStatus'), commandHistory: $('commandHistory'), commandSuggestions: $('commandSuggestions'),
     dialogBackdrop: $('dialogBackdrop'), dialogTitle: $('dialogTitle'), dialogCopy: $('dialogCopy'), dialogInput: $('dialogInput'), dialogScaleFloorRow: $('dialogScaleFloorRow'), dialogScaleFloor: $('dialogScaleFloor'), dialogCancelBtn: $('dialogCancelBtn'), dialogApplyBtn: $('dialogApplyBtn'),
     confirmBackdrop: $('confirmBackdrop'), confirmTitle: $('confirmTitle'), confirmCopy: $('confirmCopy'), confirmCancelBtn: $('confirmCancelBtn'), confirmSaveBtn: $('confirmSaveBtn'), confirmApplyBtn: $('confirmApplyBtn'),
-    exportSaveBackdrop: $('exportSaveBackdrop'), exportSaveTitle: $('exportSaveTitle'), exportSaveCopy: $('exportSaveCopy'), exportSaveName: $('exportSaveName'), exportSaveCancelBtn: $('exportSaveCancelBtn'), exportSaveApplyBtn: $('exportSaveApplyBtn'), startVersion: $('startVersion'), planPackageBackdrop: $('planPackageBackdrop'), planPackageCancelBtn: $('planPackageCancelBtn'), planPackageExportBtn: $('planPackageExportBtn'), planMergeBackdrop: $('planMergeBackdrop'), planMergeList: $('planMergeList'), planMergeAddBtn: $('planMergeAddBtn'), planMergeCancelBtn: $('planMergeCancelBtn'), planMergeExportBtn: $('planMergeExportBtn'), planMergeSummary: $('planMergeSummary'),
+    exportSaveBackdrop: $('exportSaveBackdrop'), exportSaveTitle: $('exportSaveTitle'), exportSaveCopy: $('exportSaveCopy'), exportSaveName: $('exportSaveName'), exportSaveCancelBtn: $('exportSaveCancelBtn'), exportSaveApplyBtn: $('exportSaveApplyBtn'), startVersion: $('startScreen').shadowRoot.getElementById('startVersion'), planPackageBackdrop: $('planPackageBackdrop'), planPackageCancelBtn: $('planPackageCancelBtn'), planPackageExportBtn: $('planPackageExportBtn'), planMergeBackdrop: $('planMergeBackdrop'), planMergeList: $('planMergeList'), planMergeAddBtn: $('planMergeAddBtn'), planMergeCancelBtn: $('planMergeCancelBtn'), planMergeExportBtn: $('planMergeExportBtn'), planMergeSummary: $('planMergeSummary'),
     mappingBackdrop: $('mappingBackdrop'), recognitionBackdrop: $('recognitionBackdrop'), recognitionTitle: $('recognitionTitle'), recognitionCopy: $('recognitionCopy'), recognitionStats: $('recognitionStats'), recognitionBreakdown: $('recognitionBreakdown'), recognitionCountEls: {walls:$('recognitionWallsCount'),spaces:$('recognitionSpacesCount'),doors:$('recognitionDoorsCount'),windows:$('recognitionWindowsCount'),stairs:$('recognitionStairsCount')}, recognitionCreateWalls: $('recognitionCreateWalls'), recognitionCreateSpaces: $('recognitionCreateSpaces'), recognitionCreateDoors: $('recognitionCreateDoors'), recognitionCreateWindows: $('recognitionCreateWindows'), recognitionCreateStairs: $('recognitionCreateStairs'), recognitionCancelBtn: $('recognitionCancelBtn'), recognitionApplyBtn: $('recognitionApplyBtn'), wallRepresentation: $('wallRepresentation'), wallLayerInput: $('wallLayerInput'), doorLayerInput: $('doorLayerInput'), windowLayerInput: $('windowLayerInput'), dimensionLayerInput: $('dimensionLayerInput'), mappingCancelBtn: $('mappingCancelBtn'), mappingApplyBtn: $('mappingApplyBtn'),
     settingsBackdrop: $('settingsBackdrop'), settingsCloseBtn: $('settingsCloseBtn'), settingsCloseIcon: $('settingsCloseIcon'), settingsLanguage: $('settingsLanguage'), settingsDefaultUnit: $('settingsDefaultUnit'), settingsRecoveryEnabled: $('settingsRecoveryEnabled'), settingsTextSize: $('settingsTextSize'), settingsSnapSensitivity: $('settingsSnapSensitivity'), settingsOpenRecovery: $('settingsOpenRecovery'), settingsRecoveryMeta: $('settingsRecoveryMeta'), settingsContextMenuList: $('settingsContextMenuList'), settingsContextReset: $('settingsContextReset'),
     annotationTextBackdrop: $('annotationTextBackdrop'), annotationTextTitle: $('annotationTextTitle'), annotationTextCopy: $('annotationTextCopy'), annotationTextArea: $('annotationTextArea'), annotationTextHeight: $('annotationTextHeight'), annotationLeaderStyleField: $('annotationLeaderStyleField'), annotationLeaderStyle: $('annotationLeaderStyle'), annotationLeaderArrowField: $('annotationLeaderArrowField'), annotationLeaderArrow: $('annotationLeaderArrow'), annotationTextWidth: $('annotationTextWidth'), annotationTextCancelBtn: $('annotationTextCancelBtn'), annotationTextApplyBtn: $('annotationTextApplyBtn'),
@@ -1625,12 +1626,14 @@ if(except!==dom.viewMenu)dom.viewMenuBtn?.setAttribute('aria-expanded','false');
   }
 
   function writeRoute(view, toolset, mode = 'push') {
+    if(academyFrame)mode='replace';
     const payload = { [ROUTE_MARKER]: true, view, toolset: toolset || state.toolset };
     const method = mode === 'replace' ? 'replaceState' : 'pushState';
     history[method](payload, '', location.href);
   }
 
   function showStartScreen({ historyMode = 'push' } = {}) {
+    if(academyFrame && state.view==='workspace'){academyFrame.returnToHome();return;}
     state.view = 'start';
     updateContinueCard();
     dom.startScreen.hidden = false;
@@ -2201,7 +2204,17 @@ if(except!==dom.viewMenu)dom.viewMenuBtn?.setAttribute('aria-expanded','false');
     for(const f of featureFill?.overlayFrames()||[])for(const ref of floorReferencePlacements(f.floor))if(ref.type==='pdf'&&ref.visible!==false)entries.push({ref,id:`ghost-${f.floor.id}-${ref.id}-${f.opacity}`,transform:f.transform||modules.floorAlignment.identity,opacity:(ref.opacity??.62)*f.opacity});
     for(const entry of drawingReferenceEntries()){if(entry.settings.layers&&!entry.settings.layers.includes('drawing'))continue;for(const ref of floorReferencePlacements(entry.floor))if(ref.type==='pdf'&&ref.visible!==false)entries.push({ref,id:'base-'+entry.floor.id+'-'+ref.id,transform:entry.floor.viewAlignment||modules.floorAlignment.identity,opacity:(ref.opacity??.62)*entry.opacity});}
     const ids=new Set(entries.map(e=>e.id));for(const child of [...dom.pdfReferenceLayer.children])if(!ids.has(child.dataset.referenceId))child.remove();
-    for(const entry of entries){const {ref}=entry;let item=[...dom.pdfReferenceLayer.children].find(el=>el.dataset.referenceId===entry.id);if(!item){item=document.createElement('div');item.className='pdf-reference-item';item.dataset.referenceId=entry.id;item.setAttribute('aria-hidden','true');const embed=document.createElement('embed');embed.type='application/pdf';embed.setAttribute('aria-hidden','true');item.append(embed);dom.pdfReferenceLayer.append(item);}const embed=item.firstElementChild,src=`${ref.dataUrl||''}#page=1&toolbar=0&navpanes=0&scrollbar=0`;if(embed.dataset.srcKey!==String(ref.sourceMeta?.hash||ref.dataUrl?.length||'')){embed.src=src;embed.dataset.srcKey=String(ref.sourceMeta?.hash||ref.dataUrl?.length||'');}
+    for(const entry of entries){const {ref}=entry;let item=[...dom.pdfReferenceLayer.children].find(el=>el.dataset.referenceId===entry.id);if(!item){item=document.createElement('div');item.className='pdf-reference-item';item.dataset.referenceId=entry.id;item.setAttribute('aria-hidden','true');const image=document.createElement('img');image.alt='';item.append(image);dom.pdfReferenceLayer.append(item);}
+      // The native PDF plug-in adds viewer margins and may ignore #page.
+      // Use the same entire, rotated viewport for calibration, display and output.
+      const image=item.firstElementChild,key=[ref.page??1,ref.width,ref.height,ref.sourceMeta?.hash].join('/');
+      if(image.dataset.srcKey!==key||image.referenceSource!==ref.dataUrl){
+        const token={};image.loadToken=token;image.dataset.srcKey=key;image.referenceSource=ref.dataUrl;image.removeAttribute('src');
+        const dpi=Math.min(240,3200*25.4/Math.max(ref.width,ref.height));
+        modules.outputDocument.pdfRaster(ref,ref.scale,{dpi}).then(r=>{
+          if(image.loadToken===token&&image.isConnected)image.src=r.dataUrl;
+        }).catch(()=>{if(image.loadToken===token&&image.isConnected)setCommandStatus(i18n.language==='ko'?'PDF 페이지를 표시할 수 없습니다. 참조를 다시 연결하세요.':'Cannot display this PDF page. Reconnect its source.','error');});
+      }
       const F=modules.floorAlignment,q=F.point(referenceLocalToWorld(ref,{x:0,y:ref.height}),entry.transform),camera=buildingCamera(),{w,h}=cssCanvasSize(),x=w/2+(q.x-camera.x)*state.camera.zoom,y=h/2-(q.y-camera.y)*state.camera.zoom;
       item.style.left=`${x}px`;item.style.top=`${y}px`;item.style.width=`${Math.max(1,ref.width*ref.scale*state.camera.zoom)}px`;item.style.height=`${Math.max(1,ref.height*ref.scale*state.camera.zoom)}px`;item.style.transform=`rotate(${-F.normalize(entry.transform).rotation}deg)`;item.style.opacity=String(entry.opacity);
       if(ref.clip){const l=clamp(ref.clip.minx/ref.width*100,0,100),r=clamp((ref.width-ref.clip.maxx)/ref.width*100,0,100),t=clamp((ref.height-ref.clip.maxy)/ref.height*100,0,100),b=clamp(ref.clip.miny/ref.height*100,0,100);item.style.clipPath=`inset(${t}% ${r}% ${b}% ${l}%)`;}else item.style.clipPath='none';
@@ -3905,7 +3918,7 @@ if(except!==dom.viewMenu)dom.viewMenuBtn?.setAttribute('aria-expanded','false');
     if(toolbarExpanded)renderExpandedToolRail();
     dom.toolRail.hidden=toolbarExpanded;dom.toolRail.inert=toolbarExpanded;
   }
-  function setToolbarExpanded(expanded){toolbarExpanded=Boolean(expanded);try{localStorage.setItem('pieniplan-toolbar-expanded',String(toolbarExpanded));}catch(_){}dom.toolPopover.hidden=true;renderToolRail();workspaceChrome?.applyToolbar(toolbarExpanded,{animate:true});}
+  function setToolbarExpanded(expanded){toolbarExpanded=Boolean(expanded);try{if(!academyFrame)localStorage.setItem('pieniplan-toolbar-expanded',String(toolbarExpanded));}catch(_){}dom.toolPopover.hidden=true;renderToolRail();workspaceChrome?.applyToolbar(toolbarExpanded,{animate:true});}
   function renderExpandedToolRail(){
     const rail=$('expandedToolRail');if(!rail)return;
     rail.replaceChildren();const categories=state.toolset==='plan'?planCategories:cadCategories,catalog=state.toolset==='plan'?planToolCatalog:cadToolCatalog;
@@ -5203,8 +5216,8 @@ if(except!==dom.viewMenu)dom.viewMenuBtn?.setAttribute('aria-expanded','false');
   }
   function enforceWallAttachments(wall){if(!wall?.attachments)return;for(const endpoint of['a','b']){const att=wall.attachments[endpoint],target=att&&state.objects.find(o=>o.id===att.wallId&&o.type==='wall');if(!target)continue;if(att.kind==='coincident'&&att.targetEndpoint&&target[att.targetEndpoint]){wall[endpoint]={...target[att.targetEndpoint]};att.t=att.targetEndpoint==='a'?0:1;}else solvePointOnEdgeAttachment(wall,endpoint,target);}}
   function attachTouchingWallEndpoints(wall){if(!wall||wall.type!=='wall')return false;let changed=false;for(const endpoint of['a','b'])changed=attachWallEndpoint(wall,endpoint)||changed;return changed;}
-  function repairPersistentPlanJunctions(floorId=null,{mutableIds=null}={}){
-    const walls=state.objects.filter(o=>o.type==='wall'&&!isArcWall(o)&&(!floorId||o.floorId===floorId));
+  function repairPersistentPlanJunctions(floorId=null,{mutableIds=null,objects=state.objects,trace=false}={}){
+    const walls=objects.filter(o=>o.type==='wall'&&!isArcWall(o)&&(!floorId||o.floorId===floorId));
     let changed=false;
     const validIds=new Set(walls.map(w=>w.id));
     // Drop stale cross-floor/removed references, but preserve valid explicit constraints.
@@ -5212,7 +5225,7 @@ if(except!==dom.viewMenu)dom.viewMenuBtn?.setAttribute('aria-expanded','false');
       if(mutableIds&&!mutableIds.has(wall.id))continue;
       wall.attachments=wall.attachments||{};
       for(const ep of ['a','b']){
-        const att=wall.attachments[ep],target=att&&state.objects.find(o=>o.id===att.wallId&&o.type==='wall');
+        const att=wall.attachments[ep],target=att&&objects.find(o=>o.id===att.wallId&&o.type==='wall');
         if(att&&(!target||!validIds.has(target.id)||(wall.floorId&&target.floorId&&wall.floorId!==target.floorId))){delete wall.attachments[ep];changed=true;}
       }
     }
@@ -5226,13 +5239,45 @@ if(except!==dom.viewMenu)dom.viewMenuBtn?.setAttribute('aria-expanded','false');
         child[cep]={...parent[pep]};child.attachments[cep]={wallId:parent.id,t:pep==='a'?0:1,kind:'coincident',targetEndpoint:pep,autoJunction:true};changed=true;
       }
     }
+    const fresh=trace&&walls.length<280?new Map():null;
     // T joins: terminal endpoint belongs to the continuous host wall and follows it persistently.
     for(const branch of walls)for(const ep of ['a','b']){
       if(mutableIds&&!mutableIds.has(branch.id))continue;
       if(branch.attachments?.[ep])continue;
       const p=branch[ep];let best=null,bestD=Infinity;
       for(const hostWall of walls){if(hostWall===branch)continue;const pr=wallProjectPoint(p,hostWall),tol=Math.max(6,Math.min(30,Math.max(branch.thickness||150,hostWall.thickness||150)*.10));if(pr.t<=.002||pr.t>=.998||pr.distance>tol||pr.distance>=bestD)continue;bestD=pr.distance;best={wall:hostWall,pr};}
-      if(best){branch[ep]={...best.pr.point};branch.attachments[ep]={wallId:best.wall.id,t:best.pr.t,kind:'pointOnLine',targetEndpoint:null,autoJunction:true};changed=true;}
+      if(best){
+        branch[ep]={...best.pr.point};
+        fresh?.set(branch[ep],{branch,ep,base:p,host:best.wall});
+        branch.attachments[ep]={wallId:best.wall.id,t:best.pr.t,kind:'pointOnLine',targetEndpoint:null,autoJunction:true};changed=true;
+      }
+    }
+    // A host can acquire its own tee later in the loop. A child then
+    // points to a parameter on the old span, even if the perpendicular
+    // miss is zero. Settle generated references in host order. Never
+    // follow a cycle or rewrite a retained or manually placed junction.
+    if(fresh?.size){
+      const settle=joint=>{
+        if(joint.state)return joint.state==='ready';
+        joint.state='busy';
+        const {branch,ep,base,host}=joint;
+        for(const k of ['a','b']){
+          const dependency=fresh.get(host[k]);
+          if(dependency&&!settle(dependency))return false;
+        }
+        const att=branch.attachments[ep];
+        const current={x:host.a.x+att.t*(host.b.x-host.a.x),y:host.a.y+att.t*(host.b.y-host.a.y)};
+        if(distance(current,branch[ep])>1e-7){
+          const pr=wallProjectPoint(base,host);
+          const tol=Math.max(6,Math.min(30,Math.max(branch.thickness||150,host.thickness||150)*.10));
+          if(pr.t<=.002||pr.t>=.998||pr.distance>tol||distance(branch[ep],pr.point)>tol)return false;
+          if(distance(branch[ep],pr.point)>1e-7)Object.assign(branch[ep],pr.point);
+          att.t=pr.t;
+        }
+        joint.state='ready';
+        return true;
+      };
+      for(const joint of fresh.values())settle(joint);
     }
     return changed;
   }
@@ -5279,7 +5324,7 @@ if(except!==dom.viewMenu)dom.viewMenuBtn?.setAttribute('aria-expanded','false');
     const segments=[];for(const w of walls)for(const seg of sampleWallSegments(w,{maxAngle:8,maxLength:280}))segments.push({id:`${w.id}:${seg.t0}`,wallId:w.id,a:seg.a,b:seg.b});
     const faces=detectFacesFromSegments(segments,{minArea:10000,ignoreInteriorCrossings:false,connectNearJunctions:true});state.spaceFaceCache={revision,floorId,faces};return faces;
   }
-  function detectFacesFromSegments(segments,{minArea=10000,maxArea=Infinity,snapTol=3,ignoreInteriorCrossings=false,connectNearJunctions=false}={}){
+  function detectFacesFromSegments(segments,{minArea=10000,maxArea=Infinity,snapTol=3,ignoreInteriorCrossings=false,connectNearJunctions=false,evidence=null}={}){
     if(!segments?.length)return[];const splits=new Map(segments.map(seg=>[seg.id,new Set([0,1])]));
     for(let i=0;i<segments.length;i++)for(let j=i+1;j<segments.length;j++){const x=segmentIntersection(segments[i].a,segments[i].b,segments[j].a,segments[j].b);if(!x)continue;if(ignoreInteriorCrossings){const e=.012,meaningful=x.t<=e||x.t>=1-e||x.u<=e||x.u>=1-e;if(!meaningful)continue;}splits.get(segments[i].id).add(x.t);splits.get(segments[j].id).add(x.u);}
     const tol=Math.max(.5,snapTol),nodes=new Map(),adj=new Map(),edgeWall=new Map(),cells=new Map();
@@ -5302,7 +5347,39 @@ if(except!==dom.viewMenu)dom.viewMenuBtn?.setAttribute('aria-expanded','false');
     for(const seg of segments){const ts=[...splits.get(seg.id)].sort((a,b)=>a-b);for(let i=1;i<ts.length;i++){if(ts[i]-ts[i-1]<1e-8)continue;const p1={x:seg.a.x+(seg.b.x-seg.a.x)*ts[i-1],y:seg.a.y+(seg.b.y-seg.a.y)*ts[i-1]},p2={x:seg.a.x+(seg.b.x-seg.a.x)*ts[i],y:seg.a.y+(seg.b.y-seg.a.y)*ts[i]},a=nodeFor(p1),b=nodeFor(p2);if(a===b)continue;adj.get(a).add(b);adj.get(b).add(a);const edgeKey=[a,b].sort().join('|');if(!edgeWall.has(edgeKey))edgeWall.set(edgeKey,new Set());edgeWall.get(edgeKey).add(seg.wallId||seg.id);}}
     for(const[k,set]of adj){const p0=nodes.get(k);adj.set(k,[...set].sort((ka,kb)=>{const a=nodes.get(ka),b=nodes.get(kb);return Math.atan2(a.y-p0.y,a.x-p0.x)-Math.atan2(b.y-p0.y,b.x-p0.x);}));}
     const visited=new Set(),faces=[];for(const[u,neighbors]of adj)for(const v0 of neighbors){const start=`${u}>${v0}`;if(visited.has(start))continue;let a=u,b=v0,poly=[],wallIds=new Set(),guard=0,closed=false;while(guard++<4000){const dir=`${a}>${b}`;if(visited.has(dir)&&dir!==start)break;visited.add(dir);poly.push(nodes.get(a));for(const id of edgeWall.get([a,b].sort().join('|'))||[])wallIds.add(id);const list=adj.get(b)||[],idx=list.indexOf(a);if(idx<0||!list.length)break;const c=list[(idx-1+list.length)%list.length];a=b;b=c;if(`${a}>${b}`===start){closed=true;break;}}if(!closed||poly.length<3)continue;const area=polygonArea(poly);if(area>minArea&&area<maxArea)faces.push({polygon:poly,area,wallIds:[...wallIds].filter(Boolean)});}
-    const unique=[];for(const f of faces.sort((a,b)=>a.area-b.area)){const c=polygonCentroid(f.polygon);if(unique.some(u=>Math.abs(u.area-f.area)/Math.max(f.area,1)<.015&&distance(c,polygonCentroid(u.polygon))<20))continue;unique.push(f);}return unique;
+    const unique=[];for(const f of faces.sort((a,b)=>a.area-b.area)){const c=polygonCentroid(f.polygon);if(unique.some(u=>Math.abs(u.area-f.area)/Math.max(f.area,1)<.015&&distance(c,polygonCentroid(u.polygon))<20))continue;unique.push(f);}
+    // Clean the boundary only *after* the original walk has supplied its
+    // evidence to the contour classifier. Incoming edges of blind interior
+    // partitions are real walls, but are not part of the room perimeter.
+    if(connectNearJunctions){
+      const keys=new Map([...nodes].map(([id,p])=>[p,id]));
+      for(const f of unique){
+        const ring=[];
+        for(const p of f.polygon){
+          if(ring.length>1&&ring[ring.length-2]===p)ring.pop();
+          else ring.push(p);
+        }
+        let l=0,r=ring.length;
+        // The traversal can also start on the tip of the same spur.
+        while(r-l>3){
+          if(ring[l+1]===ring[r-1]){l++;r--;}
+          else if(ring[l]===ring[r-2])r-=2;
+          else break;
+        }
+        if(r-l<3||r-l===f.polygon.length)continue;
+        const poly=ring.slice(l,r),area=polygonArea(poly);
+        if(Math.abs(area-f.area)>Math.max(.01,f.area*1e-9))continue;
+        const ids=new Set();
+        for(let i=0;i<poly.length;i++){
+          const pair=[keys.get(poly[i]),keys.get(poly[(i+1)%poly.length])].sort().join('|');
+          for(const id of edgeWall.get(pair)||[])if(id)ids.add(id);
+        }
+        if(!ids.size)continue;
+        evidence?.set(poly,f.wallIds);
+        f.polygon=poly;f.area=area;f.wallIds=[...ids];
+      }
+    }
+    return unique;
   }
   function faceAtPoint(p){return detectClosedWallFaces().find(f=>pointInPolygon(p,f.polygon))||null;}
   function updateSpaceHoverPreview(p){if(state.toolset!=='plan'||state.activeTool!=='space'){state.spaceHoverPreview=null;return;}const face=faceAtPoint(p);if(!face){state.spaceHoverPreview=null;return;}const existing=state.objects.find(o=>o.type==='space'&&objectOnActiveFloor(o)&&o.polygon?.length&&pointInPolygon(p,o.polygon));state.spaceHoverPreview={face,existingId:existing?.id||null};}
@@ -5313,7 +5390,52 @@ if(except!==dom.viewMenu)dom.viewMenuBtn?.setAttribute('aria-expanded','false');
     const walls=getPlanObjects().filter(o=>o.type==='wall'),raw=[];for(const wall of walls)for(const endpoint of['a','b']){if(wall.attachments?.[endpoint])continue;if(endpointTouchesOtherBoundary(wall,endpoint,walls,touchTol))continue;const a=wall[endpoint];let best=null;for(const other of walls){if(other.id===wall.id)continue;const pr=wallProjectPoint(a,other),d=pr.distance;if(d<=touchTol||d>maxGap)continue;if(!best||d<best.distance)best={a:{...a},b:{...pr.point},distance:d,wallId:wall.id,otherWallId:other.id,endpoint,targetT:pr.t};}if(best){best.score=pointToSegmentDistance(p,best.a,best.b)*.08+best.distance;raw.push(best);}}
     const unique=[];for(const g of raw.sort((a,b)=>a.score-b.score)){if(unique.some(u=>(u.wallId===g.otherWallId&&u.otherWallId===g.wallId)||(distance(u.a,g.a)<touchTol&&distance(u.b,g.b)<touchTol)))continue;unique.push(g);if(unique.length>=limit)break;}return unique;
   }
-  function refreshSpaces({missingOnly=false}={}){if(modules.planVersions?.enabled(state)&&modules.planVersions.readonly(state))return;const spaces=state.objects.filter(o=>o.type==='space'&&objectOnActiveFloor(o)&&(!missingOnly||!Array.isArray(o.polygon)||o.polygon.length<3)&&(!modules.planVersions?.enabled(state)||modules.planVersions.editable(state,o)));if(!spaces.length)return;const faces=detectClosedWallFaces();for(const space of spaces){const face=faces.find(f=>pointInPolygon(space.seed||polygonCentroid(space.polygon||[]),f.polygon));if(face){space.polygon=face.polygon.map(p=>({...p}));space.wallIds=[...face.wallIds];space.areaM2=face.area/1e6;space.invalid=false;}else space.invalid=true;}}
+  // Older image traces stored a reviewed polygon before joining the
+  // wall ends. A distant edit can otherwise give two UUIDs the same
+  // new face. Keep a reviewed outline only when BOTH sets of supports
+  // still have their exact, unedited geometry on this floor and scan.
+  function keepTraceBoundary148(space,face,byId,checked){
+    const ref=space.recognitionReference110;
+    if(!ref||!space.recognizedFromCad||!space.sourceRegionId||!space.spaceUuid||space.invalid||
+       !space.recognitionExactBaseline||!ref.sourceHash||!ref.referenceId||!space.seed||!space.polygon?.length||!space.wallIds?.length||
+       !face.wallIds?.length||!pointInPolygon(space.seed,space.polygon)||
+       !Number.isFinite(space.areaM2)||Math.abs(space.areaM2-Math.abs(polygonArea(space.polygon))/1e6)>1e-7||
+       recognitionObjectSignature(space)!==space.recognitionBaselineSignature)return false;
+    const same=id=>{
+      const w=byId.get(id),source=w?.recognitionReference110;
+      if(!source||!w.recognizedFromCad||w.recognitionDetached||w.floorId!==space.floorId||
+         w.sourceRegionId!==space.sourceRegionId||source.referenceId!==ref.referenceId||
+         source.sourceHash!==ref.sourceHash||source.page!==ref.page||!w.recognitionExactBaseline)return false;
+      if(!checked.has(w))checked.set(w,modules.structuralAlignment.exactRecognitionSignature(w)===w.recognitionExactBaseline);
+      return checked.get(w);
+    };
+    if(!space.wallIds.every(same)||!face.wallIds.every(same))return false;
+    // A newly recognized divider may itself have a pristine signature.
+    // A cut through the saved room must still take effect.
+    return !face.wallIds.some(k=>!space.wallIds.includes(k)&&partitionMeetsSpace148(byId.get(k),space.polygon));
+  }
+  function refreshSpaces({missingOnly=false}={}){
+    if(modules.planVersions?.enabled(state)&&modules.planVersions.readonly(state))return;
+    const spaces=state.objects.filter(o=>o.type==='space'&&objectOnActiveFloor(o)&&
+      (!missingOnly||!Array.isArray(o.polygon)||o.polygon.length<3)&&
+      (!modules.planVersions?.enabled(state)||modules.planVersions.editable(state,o)));
+    if(!spaces.length)return;
+    const faces=detectClosedWallFaces(),checked=new Map();
+    let byId;
+    for(const space of spaces){
+      const seed=space.seed||polygonCentroid(space.polygon||[]);
+      const face=faces.find(f=>pointInPolygon(seed,f.polygon));
+      if(!face){space.invalid=true;continue;}
+      if(!missingOnly&&space.recognitionReference110){
+        byId??=new Map(getPlanObjects().filter(w=>w.type==='wall').map(w=>[w.id,w]));
+        if(keepTraceBoundary148(space,face,byId,checked))continue;
+      }
+      space.polygon=face.polygon.map(p=>({...p}));
+      space.wallIds=[...face.wallIds];
+      space.areaM2=face.area/1e6;
+      space.invalid=false;
+    }
+  }
   function commitSpace(p){const face=faceAtPoint(p);if(!face){const candidates=findSpaceBoundaryGapCandidates(p);state.spaceGapDiagnostic={origin:{...p},candidates};setCommandStatus(candidates.length?t('space.openBoundaryDiagnostic',{count:candidates.length}):t('space.openBoundaryUnknown'),'error');render();return;}clearSpaceGapDiagnostic({silent:true});const existing=state.objects.find(o=>o.type==='space'&&objectOnActiveFloor(o)&&o.polygon?.length&&pointInPolygon(p,o.polygon));if(existing){state.spaceHoverPreview=null;selectOnly(existing.id);renderPrimaryPanel();renderProperties();render();return;}pushHistory();const floor=activeFloor(),obj={id:uid('space'),type:'space',layerId:'spaces',spaceUuid:makeStableUuid(),name:nextSpaceName(floor?.id),spaceType:'unspecified',floorId:floor?.id||state.activeFloorId,seed:{...p},polygon:face.polygon.map(q=>({...q})),wallIds:[...face.wallIds],areaM2:face.area/1e6,managedAreaM2:null,managedAreaSource:null,areaMode:'calculated',manualAreaM2:null,invalid:false};state.objects.push(obj);state.spaceHoverPreview=null;selectOnly(obj.id);markDirty(true);updateAll();}
   // Per-tool session choices. No write to the host, project or history while previewing.
   const openingDrafts=new Map();
@@ -6177,16 +6299,67 @@ if(except!==dom.viewMenu)dom.viewMenuBtn?.setAttribute('aria-expanded','false');
 
   async function sha256Hex(buffer){if(!globalThis.crypto?.subtle)return null;try{return[...new Uint8Array(await crypto.subtle.digest('SHA-256',buffer))].map(b=>b.toString(16).padStart(2,'0')).join('');}catch(_){return null;}}
   async function sourceMetaForFile(file,buffer=null){const bytes=buffer||await file.arrayBuffer();return{name:file.name,size:file.size,lastModified:Number(file.lastModified)||0,hash:await sha256Hex(bytes)};}
-  async function pdfFirstPageSize109(buffer,{signal=null}={}){
+  function selectPdfPage142(pdf,signal){
+    return new Promise((resolve,reject)=>{
+      const ko=i18n.language==='ko',dialog=document.createElement('dialog');
+      dialog.className='pdf-page-picker';dialog.setAttribute('aria-labelledby','pdfPickerTitle142');
+      const el=(tag,text,parent=dialog)=>{const item=document.createElement(tag);item.textContent=text;parent.append(item);return item;};
+      el('h2',ko?'도면 페이지 선택':'Choose a drawing page').id='pdfPickerTitle142';
+      const form=el('form',''),label=el('label',ko?'페이지 ':'Page ',form);
+      const input=el('input','',label);input.type='number';input.min='1';input.max=String(pdf.numPages);input.required=true;input.value='1';
+      el('span',' / '+pdf.numPages,label);
+      const canvas=el('canvas','',form);canvas.setAttribute('aria-hidden','true');
+      const status=el('small','',form);status.setAttribute('role','status');
+      const actions=el('div','',form);
+      const cancel=el('button',ko?'취소':'Cancel',actions);cancel.type='button';cancel.className='toolbar-button';
+      const ok=el('button',ko?'페이지 추가':'Add page',actions);ok.type='submit';ok.className='toolbar-button primary';
+      let seq=0,task=null,timer=0,done=false;
+      const stop=()=>{seq++;clearTimeout(timer);task?.cancel();task=null;};
+      function finish(value){
+        if(done)return;done=true;stop();signal?.removeEventListener('abort',abort);dialog.close();dialog.remove();
+        if(value)resolve(value);else reject(new DOMException('Page selection cancelled','AbortError'));
+      }
+      const abort=()=>finish(0);
+      function preview(){
+        stop();const n=input.valueAsNumber,key=seq;
+        canvas.hidden=true;ok.disabled=true;
+        if(!input.validity.valid){status.textContent=ko?'범위 안의 페이지 번호를 입력하세요.':'Enter a page in range.';return;}
+        status.textContent=ko?'미리보기 준비 중…':'Loading preview…';
+        timer=setTimeout(async()=>{
+          try{
+            const page=await pdf.getPage(n);if(key!==seq)return;
+            const size=page.getViewport({scale:1}),viewport=page.getViewport({scale:Math.min(880/size.width,500/size.height)});
+            const frame=document.createElement('canvas');frame.width=Math.ceil(viewport.width);frame.height=Math.ceil(viewport.height);
+            task=page.render({canvasContext:frame.getContext('2d'),viewport,background:'#fff'});await task.promise;
+            if(key!==seq)return;
+            canvas.width=frame.width;canvas.height=frame.height;canvas.getContext('2d').drawImage(frame,0,0);
+            canvas.hidden=false;task=null;ok.disabled=false;
+            status.textContent=ko?n+'페이지를 현재 도면에 참조로 추가합니다.':'Add page '+n+' as a reference to the current drawing.';
+          }catch(e){if(seq===key)status.textContent=ko?'이 페이지를 읽을 수 없습니다. 다른 페이지를 선택하세요.':'Cannot read this page. Choose another page.';}
+        },95);
+      }
+      form.onsubmit=e=>{e.preventDefault();if(!ok.disabled&&input.validity.valid)finish(input.valueAsNumber);};
+      input.oninput=preview;cancel.onclick=abort;dialog.oncancel=e=>{e.preventDefault();abort();};
+      dialog.onkeydown=e=>e.stopPropagation();dialog.onkeyup=e=>e.stopPropagation();
+      document.body.append(dialog);dialog.showModal();input.focus();input.select();
+      signal?.addEventListener('abort',abort,{once:true});
+      if(signal?.aborted)abort();else preview();
+    });
+  }
+
+  async function pdfPageSize142(buffer,{signal=null,pageNumber=null}={}){
     const cancelled=()=>{if(signal?.aborted)throw new DOMException('Import cancelled.','AbortError');};
     cancelled();const library=await modules.outputDocument.renderer();cancelled();
     const task=library.getDocument({data:new Uint8Array(buffer.slice(0)),isEvalSupported:false,stopAtErrors:true,useSystemFonts:false});
     let disposal=null;const dispose=()=>disposal||(disposal=Promise.resolve().then(()=>task.destroy())),abort=()=>{void dispose().catch(()=>{});};
     signal?.addEventListener('abort',abort,{once:true});
     try{
-      const pdf=await task.promise;cancelled();const page=await pdf.getPage(1);cancelled();const viewport=page.getViewport({scale:1}),width=viewport.width*25.4/72,height=viewport.height*25.4/72;
+      const pdf=await task.promise;cancelled();if(pageNumber==null&&pdf.numPages>1){hideProgress();pageNumber=await selectPdfPage142(pdf,signal);}
+      cancelled();pageNumber??=1;
+      if(!Number.isSafeInteger(pageNumber)||pageNumber<1||pageNumber>pdf.numPages)throw Error(i18n.language==='ko'?'저장된 페이지가 이 PDF에 없습니다. 원본을 확인하세요.':'Saved page missing. Check the original PDF.');
+      const page=await pdf.getPage(pageNumber);cancelled();const viewport=page.getViewport({scale:1}),width=viewport.width*25.4/72,height=viewport.height*25.4/72;
       if(!Number.isFinite(width)||!Number.isFinite(height)||width<=0||height<=0||width>1_000_000||height>1_000_000)throw Error('pdf-page-size');
-      return{width,height};
+      return{width,height,page:pageNumber};
     }catch(error){cancelled();throw error;}
     finally{signal?.removeEventListener('abort',abort);await dispose();}
   }
@@ -6213,8 +6386,8 @@ if(except!==dom.viewMenu)dom.viewMenuBtn?.setAttribute('aria-expanded','false');
   async function openReferenceFile(file){if(!file)return false;const lower=file.name.toLowerCase();try{if(lower.endsWith('.dxf'))return await addDxfReference(file);else if(lower.endsWith('.pdf')||file.type==='application/pdf')return await addPdfReference(file);else if(file.type.startsWith('image/'))return await addImageReference(file);else{alert(t('alert.unsupportedReference'));return false;}}finally{dom.referenceFileInput.value='';}}
   async function addDxfReferenceImpl(file,job){job.progress(t('progress.readingDxf'),0,file.name);const buffer=await file.arrayBuffer(),text=new TextDecoder().decode(buffer);job.check();const parsed=await window.PieniPlanDXF.parseAndAnalyze(text,p=>job.progress(p.stage||t('progress.readingDxf'),p.ratio||0,p.detail||''),{signal:job.controller.signal});const factor=unitFactorToMm(parsed.unit),entities=parsed.entities.map(e=>normalizeEntityToMm(e,factor)),b=boundsEntities(entities),main=scaleBounds(parsed.analysis?.mainBounds,factor);const meta=await sourceMetaForFile(file,buffer);job.check();const ref={id:uid('ref'),type:'dxf',name:file.name,visible:true,opacity:.48,scale:1,origin:{x:0,y:0},floorId:state.toolset==='plan'?(activeFloor()?.id||null):null,entities,bounds:b,mainBounds:main||b,outlierCount:parsed.analysis?.outlierCount||0,sourceUnit:parsed.unit?.label||'unspecified',sourceUnitSpecified:parsed.unit?.metersPerUnit!=null,layers:parsed.layers||[],visibleLayers:new Set(parsed.layers||[]),pathsByLayer:buildDxfPaths(entities),textEntities:entities.filter(e=>e.type==='text'),snapIndex:buildSnapIndex(entities,b),sourceMeta:meta,sourceState:'embedded'};job.check();state.references.push(ref);state.selectedReferenceId=ref.id;if(state.toolset==='plan')initializeBuildingNameFromReference();touchCadReference();markDirty(true);updateAll();openInspector(state.toolset==='plan'?'primary':'reference');fitReference(ref);reportDxfDiagnostics(parsed,job);return true;}
   async function addImageReferenceImpl(file,job){const buffer=await file.arrayBuffer(),dataUrl=await readDataUrl(new Blob([buffer],{type:file.type||'application/octet-stream'})),image=await loadImage(dataUrl);const meta=await sourceMetaForFile(file,buffer);job.check();const ref={id:uid('ref'),type:'image',name:file.name,visible:true,opacity:.55,scale:1,origin:{x:0,y:0},floorId:state.toolset==='plan'?(activeFloor()?.id||null):null,image,width:image.naturalWidth,height:image.naturalHeight,sourceUnit:'px',dataUrl,sourceMeta:meta,sourceState:'embedded'};job.check();state.references.push(ref);state.selectedReferenceId=ref.id;if(state.toolset==='plan')initializeBuildingNameFromReference();touchCadReference();markDirty(true);updateAll();openInspector(state.toolset==='plan'?'primary':'reference');fitReference(ref);}
-  async function addPdfReferenceImpl(file,job){job.progress(t('reference.pdfReading'),0,file.name);const buffer=await file.arrayBuffer(),dataUrl=await readDataUrl(new Blob([buffer],{type:'application/pdf'})),size=await pdfFirstPageSize109(buffer,{signal:job.controller.signal});const meta=await sourceMetaForFile(file,buffer);job.check();const ref={id:uid('ref'),type:'pdf',name:file.name,visible:true,opacity:.62,scale:1,origin:{x:0,y:0},floorId:state.toolset==='plan'?(activeFloor()?.id||null):null,width:size.width,height:size.height,sourceUnit:'mm',dataUrl,sourceMeta:meta,sourceState:'embedded'};job.check();state.references.push(ref);state.selectedReferenceId=ref.id;if(state.toolset==='plan')initializeBuildingNameFromReference();touchCadReference();markDirty(true);updateAll();openInspector(state.toolset==='plan'?'primary':'reference');fitReference(ref);setCommandStatus(t('reference.pdfAdded'),'strong');}
-  async function reconnectReferenceFileImpl(ref,file,job){if(!ref||!file)return false;const lower=file.name.toLowerCase(),expected=ref.type==='dxf'?lower.endsWith('.dxf'):ref.type==='pdf'?(lower.endsWith('.pdf')||file.type==='application/pdf'):file.type.startsWith('image/');if(!expected){setCommandStatus(t('reference.reconnectWrongType'),'error');return false;}const buffer=await file.arrayBuffer(),meta=await sourceMetaForFile(file,buffer),same=Boolean(ref.sourceMeta?.hash&&meta.hash&&ref.sourceMeta.hash===meta.hash);if(!same&&!confirm(t('reference.changedConfirm',{name:file.name})))return false;const keep={id:ref.id,visible:ref.visible,opacity:ref.opacity,scale:ref.scale,origin:{...ref.origin},floorId:ref.floorId||null,clip:ref.clip?{...ref.clip}:null};if(ref.type==='dxf'){job.progress(t('progress.readingDxf'),0,file.name);const text=new TextDecoder().decode(buffer),parsed=await window.PieniPlanDXF.parseAndAnalyze(text,p=>job.progress(p.stage||t('progress.readingDxf'),p.ratio||0,p.detail||''),{signal:job.controller.signal}),factor=unitFactorToMm(parsed.unit),entities=parsed.entities.map(e=>normalizeEntityToMm(e,factor)),b=boundsEntities(entities),main=scaleBounds(parsed.analysis?.mainBounds,factor);job.check();Object.assign(ref,keep,{name:file.name,entities,bounds:b,mainBounds:main||b,outlierCount:parsed.analysis?.outlierCount||0,sourceUnit:parsed.unit?.label||'unspecified',sourceUnitSpecified:parsed.unit?.metersPerUnit!=null,layers:parsed.layers||[],visibleLayers:new Set(parsed.layers||[]),pathsByLayer:buildDxfPaths(entities),textEntities:entities.filter(e=>e.type==='text'),snapIndex:buildSnapIndex(entities,b)});reportDxfDiagnostics(parsed,job);}else if(ref.type==='image'){const dataUrl=await readDataUrl(new Blob([buffer],{type:file.type||'application/octet-stream'})),image=await loadImage(dataUrl);job.check();Object.assign(ref,keep,{name:file.name,dataUrl,image,width:image.naturalWidth,height:image.naturalHeight,sourceUnit:'px'});}else{const dataUrl=await readDataUrl(new Blob([buffer],{type:'application/pdf'})),size=await pdfFirstPageSize109(buffer,{signal:job.controller.signal});job.check();Object.assign(ref,keep,{name:file.name,dataUrl,width:size.width,height:size.height,sourceUnit:'mm'});}job.check();ref.sourceMeta=meta;ref.sourceState=same?'matched':'updated';markDirty(true);touchCadReference();renderReferences();render();setCommandStatus(t(same?'reference.sourceMatched':'reference.sourceUpdated'),'strong');return true;}
+  async function addPdfReferenceImpl(file,job){job.progress(t('reference.pdfReading'),0,file.name);const buffer=await file.arrayBuffer(),dataUrl=await readDataUrl(new Blob([buffer],{type:'application/pdf'})),size=await pdfPageSize142(buffer,{signal:job.controller.signal});const meta=await sourceMetaForFile(file,buffer);job.check();const ref={id:uid('ref'),type:'pdf',page:size.page,name:file.name,visible:true,opacity:.62,scale:1,origin:{x:0,y:0},floorId:state.toolset==='plan'?(activeFloor()?.id||null):null,width:size.width,height:size.height,sourceUnit:'mm',dataUrl,sourceMeta:meta,sourceState:'embedded'};job.check();state.references.push(ref);state.selectedReferenceId=ref.id;if(state.toolset==='plan')initializeBuildingNameFromReference();touchCadReference();markDirty(true);updateAll();openInspector(state.toolset==='plan'?'primary':'reference');fitReference(ref);setCommandStatus(t('reference.pdfAdded',{page:ref.page}),'strong');}
+  async function reconnectReferenceFileImpl(ref,file,job){if(!ref||!file)return false;const lower=file.name.toLowerCase(),expected=ref.type==='dxf'?lower.endsWith('.dxf'):ref.type==='pdf'?(lower.endsWith('.pdf')||file.type==='application/pdf'):file.type.startsWith('image/');if(!expected){setCommandStatus(t('reference.reconnectWrongType'),'error');return false;}const buffer=await file.arrayBuffer(),meta=await sourceMetaForFile(file,buffer),same=Boolean(ref.sourceMeta?.hash&&meta.hash&&ref.sourceMeta.hash===meta.hash);if(!same&&!confirm(t('reference.changedConfirm',{name:file.name})))return false;const keep={id:ref.id,visible:ref.visible,opacity:ref.opacity,scale:ref.scale,origin:{...ref.origin},floorId:ref.floorId||null,clip:ref.clip?{...ref.clip}:null};if(ref.type==='dxf'){job.progress(t('progress.readingDxf'),0,file.name);const text=new TextDecoder().decode(buffer),parsed=await window.PieniPlanDXF.parseAndAnalyze(text,p=>job.progress(p.stage||t('progress.readingDxf'),p.ratio||0,p.detail||''),{signal:job.controller.signal}),factor=unitFactorToMm(parsed.unit),entities=parsed.entities.map(e=>normalizeEntityToMm(e,factor)),b=boundsEntities(entities),main=scaleBounds(parsed.analysis?.mainBounds,factor);job.check();Object.assign(ref,keep,{name:file.name,entities,bounds:b,mainBounds:main||b,outlierCount:parsed.analysis?.outlierCount||0,sourceUnit:parsed.unit?.label||'unspecified',sourceUnitSpecified:parsed.unit?.metersPerUnit!=null,layers:parsed.layers||[],visibleLayers:new Set(parsed.layers||[]),pathsByLayer:buildDxfPaths(entities),textEntities:entities.filter(e=>e.type==='text'),snapIndex:buildSnapIndex(entities,b)});reportDxfDiagnostics(parsed,job);}else if(ref.type==='image'){const dataUrl=await readDataUrl(new Blob([buffer],{type:file.type||'application/octet-stream'})),image=await loadImage(dataUrl);job.check();Object.assign(ref,keep,{name:file.name,dataUrl,image,width:image.naturalWidth,height:image.naturalHeight,sourceUnit:'px'});}else{const dataUrl=await readDataUrl(new Blob([buffer],{type:'application/pdf'})),size=await pdfPageSize142(buffer,{signal:job.controller.signal,pageNumber:ref.page??1});job.check();Object.assign(ref,keep,{name:file.name,page:size.page,dataUrl,width:size.width,height:size.height,sourceUnit:'mm'});}job.check();ref.sourceMeta=meta;ref.sourceState=same?'matched':'updated';markDirty(true);touchCadReference();renderReferences();render();setCommandStatus(t(same?'reference.sourceMatched':'reference.sourceUpdated'),'strong');return true;}
   function beginReferenceReconnect(ref){if(!ref||ref.type==='linkedCadRegion'||modules.planBackgrounds?.enabled(state)&&protectedPlanReference(ref))return;state.referenceReconnectId=ref.id;dom.referenceReconnectFileInput.accept=ref.type==='dxf'?'.dxf':ref.type==='pdf'?'.pdf,application/pdf':'image/*';dom.referenceReconnectFileInput.click();}
   function beginReferenceClip(ref){if(!ref||ref.type==='linkedCadRegion'||modules.planBackgrounds?.enabled(state)&&protectedPlanReference(ref))return;state.referenceClipDraft={refId:ref.id,p1:null,current:null};setCommandStatus(t('reference.clipFirst'),'strong');host.focus();render();}
   function handleReferenceClipPoint(world){const d=state.referenceClipDraft;if(!d)return false;const ref=state.references.find(r=>r.id===d.refId);if(!ref){state.referenceClipDraft=null;return false;}const local=referenceWorldToLocal(ref,world);if(!d.p1){d.p1=local;d.current=local;setCommandStatus(t('reference.clipSecond'),'strong');render();return true;}const clip={minx:Math.min(d.p1.x,local.x),miny:Math.min(d.p1.y,local.y),maxx:Math.max(d.p1.x,local.x),maxy:Math.max(d.p1.y,local.y)};if(clip.maxx-clip.minx<1e-6||clip.maxy-clip.miny<1e-6)return false;pushHistory();ref.clip=clip;state.referenceClipDraft=null;markDirty(true);renderReferences();render();setCommandStatus(t('reference.clipApplied'),'strong');return true;}
@@ -6397,7 +6570,7 @@ if(except!==dom.viewMenu)dom.viewMenuBtn?.setAttribute('aria-expanded','false');
   function serializeReference(ref){
     const base={id:ref.id,type:ref.type,name:ref.name,visible:ref.visible!==false,opacity:Number(ref.opacity??.5),scale:Number(ref.scale??1),origin:ref.origin?{...ref.origin}:{x:0,y:0},floorId:ref.floorId||null,sourceUnit:ref.sourceUnit||null,sourceMeta:ref.sourceMeta?{...ref.sourceMeta}:null,sourceState:ref.sourceState||null,clip:ref.clip?{...ref.clip}:null};
     if(ref.type==='image')return{...base,width:ref.width,height:ref.height,dataUrl:ref.dataUrl||null};
-    if(ref.type==='pdf')return{...base,width:ref.width,height:ref.height,dataUrl:ref.dataUrl||null,page:1};
+    if(ref.type==='pdf')return{...base,width:ref.width,height:ref.height,dataUrl:ref.dataUrl||null,page:ref.page??1};
     if(ref.type==='dxf')return{...base,entities:ref.entities||[],bounds:ref.bounds||null,mainBounds:ref.mainBounds||null,outlierCount:ref.outlierCount||0,sourceUnitSpecified:Boolean(ref.sourceUnitSpecified),layers:ref.layers||[],visibleLayers:[...(ref.visibleLayers||[]) ]};
     if(ref.type==='linkedCadRegion')return{...base,regionId:ref.regionId,layers:ref.layers||[],visibleLayers:[...(ref.visibleLayers||[]) ]};
     return base;
@@ -6409,6 +6582,8 @@ if(except!==dom.viewMenu)dom.viewMenuBtn?.setAttribute('aria-expanded','false');
       try{ref.image=await loadImage(ref.dataUrl);ref.width=ref.width||ref.image.naturalWidth;ref.height=ref.height||ref.image.naturalHeight;}catch(_){return null;}
     }else if(ref.type==='pdf'){
       if(!ref.dataUrl||!Number.isFinite(ref.width)||!Number.isFinite(ref.height))return null;
+      if(ref.page!=null&&(!Number.isSafeInteger(Number(ref.page))||Number(ref.page)<1))throw Error('invalid-reference-page');
+      ref.page=Number(ref.page??1);
     }else if(ref.type==='dxf'){
       ref.entities=Array.isArray(ref.entities)?ref.entities:[];ref.layers=Array.isArray(ref.layers)?ref.layers:[];ref.visibleLayers=new Set(Array.isArray(raw.visibleLayers)?raw.visibleLayers:ref.layers);ref.pathsByLayer=buildDxfPaths(ref.entities);ref.textEntities=ref.entities.filter(e=>e.type==='text');ref.bounds=ref.bounds||boundsEntities(ref.entities);ref.mainBounds=ref.mainBounds||ref.bounds;ref.snapIndex=buildSnapIndex(ref.entities,ref.bounds);
     }else if(ref.type==='linkedCadRegion'){
@@ -6462,6 +6637,7 @@ if(except!==dom.viewMenu)dom.viewMenuBtn?.setAttribute('aria-expanded','false');
   }
   async function saveProjectFile(options={}){return modules.documentSave.create({identity:()=>state.projectId,localSave:saveProjectFileLocal106,cloud:()=>googleDriveUI}).save(options);}
   async function saveProjectFileLocal106({saveAs=false}={}){
+    if(academyFrame && state.sessionKind==='sample'){openProjectSaveAs();return false;}
     const revision=captureDocumentRevision(),handle=saveAs?null:state.projectFileHandle;
     let json,name;
     try{
@@ -6493,6 +6669,12 @@ if(except!==dom.viewMenu)dom.viewMenuBtn?.setAttribute('aria-expanded','false');
   function openProjectSaveAs(){
     const back=document.getElementById('projectSaveAsBackdrop'),input=document.getElementById('projectSaveAsName');
     if(!back||!input)return;
+    if(academyFrame){
+      const note=back.querySelector('[data-i18n="project.saveAsNote"]');
+      if(note)note.textContent=state.sessionKind==='sample'
+        ?htxt('샘플의 편집본을 별도 파일로 저장합니다. 기존 브라우저 작업본은 유지됩니다.','Save a copy of the edited sample. Your browser project stays unchanged.')
+        :t('project.saveAsNote');
+    }
     closeTopMenus();input.value=(downloadNamePolicy108?.suggest(projectBaseName())||projectBaseName()+'.pprj').replace(/\.pprj$/i,'');back.hidden=false;requestAnimationFrame(()=>{input.focus();input.select();});
   }
   function closeProjectSaveAs(){const back=document.getElementById('projectSaveAsBackdrop');if(back)back.hidden=true;}
@@ -6523,7 +6705,7 @@ if(except!==dom.viewMenu)dom.viewMenuBtn?.setAttribute('aria-expanded','false');
       let json;
       try{const payload=makeProjectPayload();payload.projectName=displayName;json=JSON.stringify(payload,null,2);}
       catch(error){const ticket=saveFeedback108?.start(handle?'file':'download',revision);if(ticket)saveFeedback108.update(ticket,'error',{name,detail:modules.saveFeedback.failureDetail(error,t)});throw error;}
-      if(linkedDrive){
+      if(linkedDrive || (academyFrame && state.sessionKind==='sample')){
         if(handle)await writeProjectCopy(handle,json,name,revision);
         else downloadBlob(new Blob([json],{type:'application/json;charset=utf-8'}),name,{revision});
         closeProjectSaveAs();
@@ -6627,7 +6809,7 @@ if(except!==dom.viewMenu)dom.viewMenuBtn?.setAttribute('aria-expanded','false');
         drawingIds:[...$('planPackageDrawings').querySelectorAll('input:checked')].map(input=>input.value)
       });
       const packageName=projectBaseName()+'_Plan';
-      downloadPlanPackage(pkg,packageName);
+      downloadPlanPackage(pkg,packageName);modules.corrections.remember(pkg);
       closePlanPackageExportDialog();
       setCommandStatus(t('ppkg.exported',{name:packageName+'.ppkg'}),'strong');
     } catch(err) {
@@ -6654,7 +6836,7 @@ if(except!==dom.viewMenu)dom.viewMenuBtn?.setAttribute('aria-expanded','false');
   function replaceWorkspaceWithPlanPackage(pkg,file){
     const imported=modules.planPackageExchange.toState(pkg,{receipt:true}),{buildings,floors,objects}=imported;
     if(!buildings.length||!floors.length)return false;
-    state.drawingModel=imported.drawingModel;state.toolSettings.planObjectStyles=structuredClone(pkg.planObjectStyles||{});state.references=[];state.objects=objects;state.drawingRegions=[];state.cadLayerVisibility=new Map([['0',true]]);state.cadRegionLayerVisibility=new Map();state.cadLayerDefinitions=new Map([['0',cadLayersModule.defaults('0')]]);state.activeCadLayer='0';state.cadMapping=null;state.baseAxisAngle=0;state.baseAxisWallId=null;state.sheets=[];state.blockDefinitions=[];state.dimensionStyles=[];state.textStyles=[];state.toolSettings.textStyleName='Standard';state.dxfArchive=null;state.sourceDxfName=null;state.sourceDxfFingerprint=null;state.sourceDxfSize=0;state.sourceDxfLastModified=0;state.sourceDxfMainBounds=null;state.sourceDxfFullBounds=null;state.sourceDxfOutlierCount=0;state.buildings=buildings;state.floors=floors;state.activeFloorId=imported.activeFloorId||floors[0].id;state.activeBuildingId=floors.find(f=>f.id===state.activeFloorId)?.buildingId||buildings[0].id;state.projectId=pkg.packageId||stableId('project');state.projectFileName=file?.name||`${buildings[0].name||'PieniPlan'}.ppkg`;state.projectFileHandle=null;state.projectLocalKey=null;state.sessionKind='normal';sampleReturnWorkspace=null;state.cadWorkRegionId=null;state.cadPlanOverlay=false;state.expandedBuildingIds=new Set([buildings[0].id]);state.expandedFloorIds=new Set();state.buildingOrderEditing=false;state.floorOrderEditing=false;state.floorOrderEditingBuildingId=null;state.history=[];state.future=[];state.editLog=[];clearMultiSelection();state.selectedReferenceId=null;state.selectedRegionId=null;state.dirty=false;normalizeHierarchyOrder();planVersionSession?.adopt();initializeCadServices({newDocument:true});rebuildObjectSnapIndex({touch:false});if(!modules.planVersions?.enabled(state))refreshSpaces({missingOnly:true});switchToolset('plan',{skipMapping:true});synchronizeLoadedDrawingModel();updateAll();fitAll();resetViewportNavigation('package-load');return true;
+    state.drawingModel=imported.drawingModel;modules.corrections.remember(pkg);state.toolSettings.planObjectStyles=structuredClone(pkg.planObjectStyles||{});state.references=[];state.objects=objects;state.drawingRegions=[];state.cadLayerVisibility=new Map([['0',true]]);state.cadRegionLayerVisibility=new Map();state.cadLayerDefinitions=new Map([['0',cadLayersModule.defaults('0')]]);state.activeCadLayer='0';state.cadMapping=null;state.baseAxisAngle=0;state.baseAxisWallId=null;state.sheets=[];state.blockDefinitions=[];state.dimensionStyles=[];state.textStyles=[];state.toolSettings.textStyleName='Standard';state.dxfArchive=null;state.sourceDxfName=null;state.sourceDxfFingerprint=null;state.sourceDxfSize=0;state.sourceDxfLastModified=0;state.sourceDxfMainBounds=null;state.sourceDxfFullBounds=null;state.sourceDxfOutlierCount=0;state.buildings=buildings;state.floors=floors;state.activeFloorId=imported.activeFloorId||floors[0].id;state.activeBuildingId=floors.find(f=>f.id===state.activeFloorId)?.buildingId||buildings[0].id;state.projectId=pkg.packageId||stableId('project');state.projectFileName=file?.name||`${buildings[0].name||'PieniPlan'}.ppkg`;state.projectFileHandle=null;state.projectLocalKey=null;state.sessionKind='normal';sampleReturnWorkspace=null;state.cadWorkRegionId=null;state.cadPlanOverlay=false;state.expandedBuildingIds=new Set([buildings[0].id]);state.expandedFloorIds=new Set();state.buildingOrderEditing=false;state.floorOrderEditing=false;state.floorOrderEditingBuildingId=null;state.history=[];state.future=[];state.editLog=[];clearMultiSelection();state.selectedReferenceId=null;state.selectedRegionId=null;state.dirty=false;normalizeHierarchyOrder();planVersionSession?.adopt();initializeCadServices({newDocument:true});rebuildObjectSnapIndex({touch:false});if(!modules.planVersions?.enabled(state))refreshSpaces({missingOnly:true});switchToolset('plan',{skipMapping:true});synchronizeLoadedDrawingModel();updateAll();fitAll();resetViewportNavigation('package-load');return true;
   }
   async function importPlanPackageFile(file,{mode='import'}={}){if(!file)return;try{const pkg=await readPlanPackageFile(file);if (mode === 'open') {
       if (!(await requestWorkspaceReplacement())) return;
@@ -7423,18 +7605,18 @@ if(except!==dom.viewMenu)dom.viewMenuBtn?.setAttribute('aria-expanded','false');
     return result;
   }
 
-  function recognitionSpaceFaces110(walls,region){
+  function recognitionSpaceFaces110(walls,region,evidence){
     // Use the existing Plan junction topology, without rounding every vertex
     // onto a global 14 mm grid. Actual source walls stay untouched.
     const regionArea=Math.max(1,(region.maxx-region.minx)*(region.maxy-region.miny));
-    return detectFacesFromSegments(walls.flatMap(sampleCandidateWallSegments),{minArea:1_000_000,maxArea:regionArea*.82,snapTol:3,connectNearJunctions:true}).filter(face=>face.area<600_000_000);
+    return detectFacesFromSegments(walls.flatMap(sampleCandidateWallSegments),{minArea:1_000_000,maxArea:regionArea*.82,snapTol:3,connectNearJunctions:true,evidence}).filter(face=>face.area<600_000_000);
   }
 
   function refineArchitecturalWallEvidence(walls, rawLines, doors, windows) {
     const byId = new Map(rawLines.map(line => [line.id, line]));
     const hosts = new Map(walls.map(wall => [wall.id, wall]));
     const openings = [...doors, ...windows];
-    const leaves = doors.filter(door => hosts.has(door.wallCandidateId)).map(door => ({
+    const leaves = doors.filter(door => door.doorType!=='doubleActingDouble'&&hosts.has(door.wallCandidateId)).map(door => ({
       host: door.wallCandidateId, ...recognitionDoorLeaf109(door, hosts.get(door.wallCandidateId))
     }));
     const segments = new Map();
@@ -7511,31 +7693,295 @@ if(except!==dom.viewMenu)dom.viewMenuBtn?.setAttribute('aria-expanded','false');
     return {walls:result,doors:doors.map(rehost),windows:windows.map(rehost),cappedGaps,doorLeaves};
   }
 
+  // A swing drawing can contain two rails for the open leaf and four for
+  // the frame. The leaf and an adjacent pier are not opposite wall faces.
+  // This filter only affects wall pairing. Keep all CAD lines for openings.
+  function swingLeafRails(lines,arcs){
+    const index=new Map(),ignore=new Set(),swings=[],cell=n=>Math.floor(n/256);
+    for(const l of lines){
+      if(l.length<360||l.length>2150)continue;
+      for(const a of [l.a,l.b]){
+        const key=cell(a.x)+','+cell(a.y);
+        if(!index.has(key))index.set(key,[]);
+        index.get(key).push(l);
+      }
+    }
+    for(const arc of arcs){
+      const h=arc.center,r=arc.radius;
+      if(r<420||r>2000||Math.abs(Math.abs(arc.sweep)-90)>3)continue;
+      const nearby=[];
+      for(let x=cell(h.x-340);x<=cell(h.x+340);x++)
+        for(let y=cell(h.y-340);y<=cell(h.y+340);y++){
+          const group=index.get(x+','+y);
+          if(group&&nearby.length<256)nearby.push(...group.slice(0,256));
+        }
+      if(nearby.length>=256)continue;
+      function radial(angle){
+        const u=Math.cos(rad(angle)),v=Math.sin(rad(angle)),rails=[];
+        for(const l of nearby){
+          const a=distance(h,l.a)<distance(h,l.b)?l.a:l.b,b=a===l.a?l.b:l.a;
+          const x=(a.x-h.x)*u+(a.y-h.y)*v,y=(a.y-h.y)*u-(a.x-h.x)*v;
+          if(Math.abs(x)>22||Math.abs(y)>320||Math.abs((b.x-h.x)*u+(b.y-h.y)*v-r)>22)continue;
+          if(Math.abs((b.y-a.y)*u-(b.x-a.x)*v)>4)continue;
+          rails.push({id:l.id,y});
+        }
+        const near=rails.filter(q=>Math.abs(q.y)<=65);
+        const origin=near.some(q=>Math.abs(q.y)<=4),frame=rails.some(q=>Math.abs(q.y)>=80);
+        return {leaf:origin&&!frame&&near.some(q=>Math.abs(q.y)>=12),frame:origin&&frame,near};
+      }
+      const a=radial(arc.startAngle),b=radial(arc.startAngle+arc.sweep);
+      if(a.leaf!==b.leaf&&Math.abs(Math.abs(arc.sweep)-90)<=.5){
+        const angle=rad(arc.startAngle+(a.leaf?arc.sweep:0));
+        const tip={x:h.x+r*Math.cos(angle),y:h.y+r*Math.sin(angle)};
+        swings.push({arc,h,tip,near:a.leaf?a.near:b.near,side:Math.sign(a.leaf?-arc.sweep:arc.sweep)});
+      }
+      for(const rail of a.leaf&&b.frame?a.near:b.leaf&&a.frame?b.near:[])ignore.add(rail.id);
+    }
+    // Four quarter turns, two opposite hinges and a common meeting
+    // point distinguish a double-acting pair from four independent doors.
+    const paired=[],used=new Set(),tips=new Map();
+    for(const s of swings){
+      const key=cell(s.tip.x)+','+cell(s.tip.y);
+      if(!tips.has(key))tips.set(key,[]);
+      tips.get(key).push(s);
+    }
+    for(const s of swings){
+      if(used.has(s.arc.id))continue;
+      const cluster=[];let dense=false;
+      for(let x=cell(s.tip.x-4);x<=cell(s.tip.x+4);x++)
+        for(let y=cell(s.tip.y-4);y<=cell(s.tip.y+4);y++){
+          const group=tips.get(x+','+y)||[];
+          if(group.length>64){dense=true;continue;}
+          for(const t of group)if(distance(t.tip,s.tip)<=4)cluster.push(t);
+        }
+      if(dense||cluster.length!==4||cluster.some(t=>used.has(t.arc.id)))continue;
+      const same=cluster.filter(t=>distance(t.h,s.h)<=4);
+      const far=cluster.filter(t=>distance(t.h,s.h)>4);
+      if(same.length!==2||far.length!==2||distance(far[0].h,far[1].h)>4||
+        same[0].side===same[1].side||far[0].side===far[1].side)continue;
+      const other=far[0].h,center={x:(s.h.x+other.x)/2,y:(s.h.y+other.y)/2};
+      if(cluster.some(t=>distance(center,t.tip)>4))continue;
+      for(const t of cluster){used.add(t.arc.id);for(const rail of t.near)ignore.add(rail.id);}
+      paired.push({a:s.h,b:other,center,width:distance(s.h,other),sourceIds:cluster.map(t=>t.arc.id)});
+    }
+    return {ignore,paired,used};
+  }
+
+  function pairedSwingDoors(paired,walls){
+    const doors=[];
+    for(const o of paired){
+      const axis=lineAxis(o),aligned=walls.filter(w=>w.geometry!=='arc'&&
+        Math.max(Math.abs(axis.offset(w.a)-axis.offset(o.center)),Math.abs(axis.offset(w.b)-axis.offset(o.center)))<=6&&
+        angleDiff180(axis.angle,lineAxis(w).angle)<.25);
+      // A hinge may sit on the reveal instead of the centreline. Both
+      // hinges must lie inside one existing wall, with matching direction
+      // and the full opening inside its finite length. Never move the wall.
+      const match=walls.filter(w=>{
+        if(w.geometry==='arc'||angleDiff180(axis.angle,lineAxis(w).angle)>=.25)return false;
+        const len=candidateWallLength(w),limit=Math.min(120,w.thickness/2);
+        return len>=o.width&&[o.a,o.b].every(p=>{
+          const hit=candidateWallProjectPoint(p,w);
+          return hit.distance<=limit&&hit.t>0&&hit.t<1;
+        });
+      });
+      let host=match[0],bridge=false;
+      if(!match.length){
+        // Only span a measured gap between unique, matching straight
+        // returns. Never stretch a wall, guess a thickness or close a step.
+        const ends=p=>aligned.flatMap(w=>[w.a,w.b].filter(pt=>distance(pt,p)<=Math.min(w.thickness,180)&&
+          distance(pt,o.center)>=o.width/2&&distance(wallMidPoint(w),o.center)>distance(pt,o.center)).map(pt=>({pt,w})));
+        const left=ends(o.a),right=ends(o.b);
+        if(left.length!==1||right.length!==1)continue;
+        const [l,r]=[left[0],right[0]];
+        if(l.w===r.w||Math.abs(l.w.thickness-r.w.thickness)>2||distance(l.pt,r.pt)<o.width)continue;
+        const gap={a:l.pt,b:r.pt,geometry:'straight'};
+        function crosses(t){
+          const u=axis.offset(t.a)-axis.offset(o.center),v=axis.offset(t.b)-axis.offset(o.center);
+          if(u*v>=0)return false;
+          const x=axis.project(t.a),y=axis.project(t.b);
+          return Math.abs((x+(y-x)*u/(u-v))-axis.project(o.center))<o.width/2;
+        }
+        if(walls.some(w=>w!==l.w&&w!==r.w&&(
+            sampleCandidateWallSegments(w).some(crosses)||
+            candidateWallProjectPoint(o.center,w).distance<o.width/2||
+            [w.a,w.b].some(pt=>candidateWallProjectPoint(pt,gap).distance<10&&distance(pt,o.center)<o.width/2))))continue;
+        host={...gap,id:'doubleSwingWall_'+doors.length,a:{...l.pt},b:{...r.pt},thickness:l.w.thickness,sourceIds:[...o.sourceIds],sourceLayers:[],confidence:.84};
+        bridge=true;
+      }else if(match.length!==1)continue;
+      const at=candidateWallProjectPoint(o.center,host),half=o.width/(2*candidateWallLength(host));
+      if(half>.45||at.t-half<-.001||at.t+half>1.001)continue;
+      if(bridge)walls.push(host);
+      doors.push({id:'doubleSwingDoor_'+doors.length,wallCandidateId:host.id,t:at.t,width:o.width,
+        doorType:'doubleActingDouble',hinge:'start',swing:1,sourceIds:[...o.sourceIds],confidence:.94});
+    }
+    return doors;
+  }
+
+  // Keep the face budget local. A band can contain many remote door and
+  // jamb segments. Skip entire disjoint subranges before testing thickness.
+  function collectWallFacePairs(bucket,pairs){
+    if(bucket.length<2)return;
+    const axis=lineAxis(bucket[0]),rows=bucket.map(line=>{
+      const a=axis.project(line.a),b=axis.project(line.b);
+      return {line,lo:Math.min(a,b),hi:Math.max(a,b),offset:(axis.offset(line.a)+axis.offset(line.b))/2};
+    }).sort((a,b)=>a.offset-b.offset);
+    const n=rows.length;
+    let base=1;while(base<n)base*=2;
+    const lo=new Float64Array(base*2).fill(Infinity),hi=new Float64Array(base*2).fill(-Infinity);
+    rows.forEach((r,i)=>{lo[base+i]=r.lo;hi[base+i]=r.hi;});
+    for(let i=base-1;i;i--){lo[i]=Math.min(lo[i*2],lo[i*2+1]);hi[i]=Math.max(hi[i*2],hi[i*2+1]);}
+    let first=0,last=0,limited=false;
+    for(const a of rows){
+      while(first<n&&rows[first].offset-a.offset<50)first++;
+      last=Math.max(first,last);
+      while(last<n&&rows[last].offset-a.offset<=600)last++;
+      let accepted=0,visits=0;
+      function collect(node,l,r){
+        if(l>=last||r<=first||accepted>=22||pairs.length>18000||++visits>1024)return;
+        if(hi[node]<a.lo+240||lo[node]>a.hi-240)return;
+        if(r-l===1){
+          const cand=pairWallCandidate(a.line,rows[l].line);
+          if(cand){pairs.push(cand);accepted++;}
+          return;
+        }
+        const mid=(l+r)/2;
+        collect(node*2,l,mid);collect(node*2+1,mid,r);
+      }
+      if(first<last)collect(1,0,base);
+      if(visits>1024)limited=true;
+      if(pairs.length>18000)break;
+    }
+    return limited;
+  }
+
+  function recognitionRooms(walls,region,evidence){
+    return recognitionSpaceFaces110(walls,region,evidence).map((face,i)=>({
+      id:'spaceCandidate_'+(i+1),...face,confidence:clamp(.68+Math.min(.24,(face.wallIds?.length||0)*.03),.68,.92)
+    }));
+  }
+
+  // A segmented single stroke has no paired-face thickness evidence.
+  // Keep orphan swing symbols and open contour runs available for review
+  // without automatically building walls from them. A layer name alone
+  // cannot disqualify a wall. Rooms, openings and measured axes take priority.
+  function reviewOpenContours(walls,spaces,openings){
+    const protectedIds=new Set([...spaces.flatMap(s=>s.wallIds||[]),...openings.map(o=>o.wallCandidateId)]);
+    const site=/(?:^|[-_ ])(?:LND|LAND(?:SCAPE)?|SITE|PAV(?:E|ING)?|ELE(?:C|CTRICAL)?|조경|포장|외부포장|전기)(?:$|[-_ 0-9])/iu;
+    const swing=/(?:^|[-_ ])(?:DOR|DOOR|창호|문)(?:$|[-_ 0-9])/iu;
+    const groups=new Map(),review=[],details=[];
+    const furniture=/(?:^|[-_ ])(?:FUR(?:N(?:ITURE)?)?|SYM(?:BOL)?|가구|기호)(?:$|[-_ 0-9])/iu;
+    const attached=w=>walls.some(t=>protectedIds.has(t.id)&&[w.a,w.b].some(p=>
+      candidateWallProjectPoint(p,t).distance<=Math.max(150,(w.thickness+t.thickness)/2)));
+    for(const w of walls){
+      if(w.geometry!=='arc'||protectedIds.has(w.id))continue;
+      const layers=w.sourceLayers||[];
+      if(w.segmentedSource&&swing.test(layers[0])&&w.radius>=420&&w.radius<=1900&&Math.abs(Math.abs(w.sweep)-90)<=15){
+        review.push(w);continue;
+      }
+      if(candidateWallLength(w)<90&&layers.length&&layers.every(l=>furniture.test(l)))details.push(w);
+      if(w.radius<=2000||!protectedIds.size||!layers.every(l=>site.test(l)||furniture.test(l)||/^(?:0|HAT(?:CH)?(?:[-_ ].*)?)$/i.test(l)))continue;
+      for(const layer of new Set(layers.filter(l=>site.test(l)))){
+        if(!groups.has(layer))groups.set(layer,[]);
+        groups.get(layer).push(w);
+      }
+    }
+    for(const w of details)if(details.some(t=>t!==w&&t.sourceLayers[0]===w.sourceLayers[0]&&
+      Math.abs(w.radius-t.radius)<3&&Math.abs(w.thickness-t.thickness)<3&&distance(w.center,t.center)>100))review.push(w);
+    const runs=new Set();
+    for(const [layer,group] of groups){
+      if(group.length<2||!group.some(w=>group.some(t=>distance(w.center,t.center)>500)))continue;
+      runs.add(layer);
+      for(const w of group)if(!review.includes(w)&&!attached(w))review.push(w);
+    }
+    if(runs.size)for(const w of walls){
+      if(w.geometry==='arc'||protectedIds.has(w.id)||w.axisEvidence?.origin==='source-supported'||!w.sourceLayers?.some(l=>runs.has(l)))continue;
+      // Detached open linework only. Do not suppress intersections with
+      // the enclosing network, even if the contour layer is also present.
+      if(w.sourceLayers.every(l=>runs.has(l)||site.test(l)||furniture.test(l)||/^(?:A[-_ ])?(?:WALL|벽체)$/iu.test(l))&&!attached(w))review.push(w);
+    }
+    return review;
+  }
+
+  // Review detached traces (dimensions, site lines and symbols are common).
+  // A face or hosted opening is stronger evidence than a detached short run.
+  function detachedReferenceRuns142(walls,spaces,openings,review,pixel){
+    if(walls.length<6)return;
+    const protectedIds=new Set([...spaces.flatMap(r=>r.wallIds||[]),...openings.map(o=>o.wallCandidateId)]);
+    const adjacent=walls.map(()=>[]);
+    for(let i=0;i<walls.length;i++)for(let j=0;j<i;j++){
+      const a=walls[i],b=walls[j];
+      const tol=Math.max(Math.min(2*pixel,140),Math.min((a.thickness+b.thickness)/2,260));
+      if([a.a,a.b].some(p=>candidateWallProjectPoint(p,b).distance<=tol)||[b.a,b.b].some(p=>candidateWallProjectPoint(p,a).distance<=tol)){
+        adjacent[i].push(j);adjacent[j].push(i);
+      }
+    }
+    const visited=new Set();
+    for(let i=0;i<walls.length;i++){
+      if(visited.has(i))continue;
+      const ids=new Set([i]);for(const j of ids){visited.add(j);for(const k of adjacent[j])ids.add(k);}
+      if(ids.size>2||[...ids].some(j=>protectedIds.has(walls[j].id)))continue;
+      for(const j of ids)if(!review.includes(walls[j]))review.push(walls[j]);
+    }
+  }
+
+  // Multiple traces from one inked edge must not inflate a physical width.
+  // Select a witnessed pair within the same source bundle, retaining its original
+  // centerline and the complete provenance that topology checks depend on.
+  function referenceWidths142(walls,pairs,pixel){
+    const bySource=new Map();
+    for(const p of pairs)for(const id of p.sourceIds){
+      const group=bySource.get(id)||[];group.push(p);bySource.set(id,group);
+    }
+    for(const wall of walls){
+      if(wall.geometry==='arc'||wall.sourceIds.length<=2)continue;
+      const ids=new Set(wall.sourceIds),axis=lineAxis(wall),mid=axis.offset(wallMidPoint(wall));let best,score=0;
+      for(const id of ids)for(const p of bySource.get(id)||[]){
+        if(!p.sourceIds.every(k=>ids.has(k))||angleDiff180(axis.angle,p.angle)>2)continue;
+        const dev=Math.abs(mid-axis.offset(wallMidPoint(p)));
+        if(p.thickness<2.5*pixel||dev>Math.min(.85*pixel,.20*p.thickness))continue;
+        const weight=p.overlap*Math.sqrt(p.overlapRatio)/(1+dev/Math.max(1,pixel));
+        if(weight>score){score=weight;best=p;}
+      }
+      if(best&&best.thickness<wall.thickness&&best.overlap>.60*distance(wall.a,wall.b))wall.thickness=Math.max(60,best.thickness);
+    }
+  }
+
+
   function detectWallCandidates(region,input={}){
     const primitives=input.primitives||cadRecognitionPrimitives(region);
     // Only a proven, compact closed section on a structural column layer
     // can disqualify its own edges as evidence of parallel wall faces.
     const sections=modules.planColumnRecognition?.findColumns?.(primitives,region);
     const columnEdges=new Set((sections||[]).filter(c=>c.hint&&!c.concentric&&c.rectangular&&c.size[1]<=3*c.size[0]).flatMap(c=>c.sourceIds));
-    const rawLines=wallRecognitionSourceLines(region,{minLength:12,primitives,respectLayers:input.respectCadLayers!==false}),prepared=normalizeRecognitionLines109(rawLines),lines=rawLines.filter(line=>line.length>=120),arcs=wallRecognitionSourceArcs(region,primitives),stairs=detectStairCandidates(lines,region),stairIds=new Set(stairs.flatMap(s=>s.sourceIds)),segmentedAll=detectSegmentedWallArcs109(lines.filter(line=>!stairIds.has(line.id))),doorCurves=detectSegmentedArcCandidates(prepared.lines.filter(line=>!stairIds.has(line.id))),segAllIds=new Set(segmentedAll.flatMap(a=>a.sourceIds||[])),structural=lines.filter(l=>l.length>=280&&!columnEdges.has(l.id)&&!wallReferenceHint(l)&&!stairIds.has(l.id)&&!segAllIds.has(l.id)),bins=new Map();for(const line of structural){const key=(Math.round(line.angle/2)*2)%180;if(!bins.has(key))bins.set(key,[]);bins.get(key).push(line);}const pairs=[];
+    const rawLines=wallRecognitionSourceLines(region,{minLength:12,primitives,respectLayers:input.respectCadLayers!==false}),prepared=normalizeRecognitionLines109(rawLines),lines=rawLines.filter(line=>line.length>=120),arcs=wallRecognitionSourceArcs(region,primitives),stairs=detectStairCandidates(lines,region),stairIds=new Set(stairs.flatMap(s=>s.sourceIds)),segmentedAll=detectSegmentedWallArcs109(lines.filter(line=>!stairIds.has(line.id))),doorCurves=detectSegmentedArcCandidates(prepared.lines.filter(line=>!stairIds.has(line.id))),segAllIds=new Set(segmentedAll.flatMap(a=>a.sourceIds||[])),swingEvidence=swingLeafRails(lines,arcs),openRails=swingEvidence.ignore,structural=lines.filter(l=>l.length>=280&&!openRails.has(l.id)&&!columnEdges.has(l.id)&&!wallReferenceHint(l)&&!stairIds.has(l.id)&&!segAllIds.has(l.id)),bins=new Map();for(const line of structural){const key=(Math.round(line.angle/2)*2)%180;if(!bins.has(key))bins.set(key,[]);bins.get(key).push(line);}const pairs=[];
+    let denseBand=false;
     for(const bucket of bins.values()){
-      if(bucket.length<2)continue;const axis=lineAxis(bucket[0]),prepared=bucket.map(line=>({...line,offset:(axis.offset(line.a)+axis.offset(line.b))/2})).sort((a,b)=>a.offset-b.offset);for(let i=0;i<prepared.length;i++){let checked=0;for(let j=i+1;j<prepared.length&&checked<22;j++){const delta=prepared[j].offset-prepared[i].offset;if(delta>600)break;if(delta<50)continue;checked++;const cand=pairWallCandidate(prepared[i],prepared[j]);if(cand)pairs.push(cand);if(pairs.length>18000)break;}if(pairs.length>18000)break;}if(pairs.length>18000)break;}
+      if(collectWallFacePairs(bucket,pairs))denseBand=true;
+      if(pairs.length>18000)break;
+    }
     const thicknessClusters=clusterCommonWallThicknesses(pairs),straightWalls=mergeArchitecturalWallBands(pairs.sort((a,b)=>b.score-a.score),thicknessClusters,structural),arcWalls=detectArcWallCandidates(arcs),provisionalWalls=[...straightWalls,...arcWalls],segmentedDoors=detectSegmentedDoorCandidates([...segmentedAll,...doorCurves],provisionalWalls),doorSegIds=new Set(segmentedDoors.flatMap(d=>d.sourceIds||[])),segmentedArcs=segmentedAll.filter(a=>!(a.sourceIds||[]).some(id=>doorSegIds.has(id)));
     const candidates = [...straightWalls,...arcWalls,...segmentedArcs];
     const arcWallSources = new Set(arcWalls.flatMap(wall => wall.sourceIds || []));
-    const arcDoors = detectDoorCandidates(region,candidates,arcWallSources,arcs);
-    const provisionalDoors = distinctRecognitionDoors109([...arcDoors,...segmentedDoors]);
+    const pairedDoors=pairedSwingDoors(swingEvidence.paired,candidates);
+    const arcDoors=detectDoorCandidates(region,candidates,arcWallSources,arcs.filter(a=>!swingEvidence.used.has(a.id)));
+    const provisionalDoors = distinctRecognitionDoors109([...pairedDoors,...arcDoors,...segmentedDoors]);
     const provisionalWindows = detectWindowCandidates109(rawLines,candidates,provisionalDoors);
     const refined = refineArchitecturalWallEvidence(candidates,rawLines,provisionalDoors,provisionalWindows);
     const {doors,windows} = refined;
+    if(input.scanPixel)referenceWidths142(refined.walls,pairs,input.scanPixel);
     const axisEvidence=verifiedPlanWallAxes(refined.walls,rawLines,[...doors,...windows]);
     const reviewAxes=refined.walls.filter(wall=>wall.axisEvidence?.origin==='ambiguous');
-    const walls=refined.walls.filter(wall=>wall.axisEvidence?.origin!=='ambiguous');
+    const allWalls=refined.walls.filter(wall=>wall.axisEvidence?.origin!=='ambiguous');
+    const evidence=new Map(),allSpaces=recognitionRooms(allWalls,region,evidence);
+    const incident=allSpaces.map(s=>({wallIds:evidence.get(s.polygon)||s.wallIds}));
+    const review141=reviewOpenContours(allWalls,incident,[...doors,...windows]);
+    if(input.scanPixel)detachedReferenceRuns142(allWalls,incident,[...doors,...windows],review141,input.scanPixel);
+    const held=new Set(review141);
+    const walls=held.size?allWalls.filter(w=>!held.has(w)):allWalls;
+    const spaces=held.size?recognitionRooms(walls,region):allSpaces;
     const columns=sections?modules.planColumnRecognition.review(sections,walls,candidateWallProjectPoint):modules.planColumnRecognition?.recognize(primitives,region,walls,candidateWallProjectPoint)||[];
-    const spaces = recognitionSpaceFaces110(walls,region).map((face,i) => ({
-      id:'spaceCandidate_'+(i+1),...face,confidence:clamp(.68+Math.min(.24,(face.wallIds?.length||0)*.03),.68,.92)
-    }));
-    return{lines,arcs,segmentedArcs,segmentedDoors,structural,pairs,walls,reviewAxes,columns,candidates:walls,spaces,doors,windows,stairs,thicknessClusters,diagnostics109:{axisEvidence,cappedGaps:refined.cappedGaps,doorLeaves:refined.doorLeaves,duplicateLines:prepared.duplicates,joinedFragments:prepared.joins,curveInputLines:prepared.lines.length},truncated:pairs.length>=18000,safetyExceeded:walls.length>=280};
+    const contourOptions=held.size?{allWalls,allSpaces,sections}:null;
+    return{lines,arcs,segmentedArcs,segmentedDoors,structural,pairs,walls,reviewAxes,review141,contourOptions,columns,candidates:walls,spaces,doors,windows,stairs,thicknessClusters,diagnostics109:{axisEvidence,openLeafRails:openRails.size,pairedSwings:pairedDoors.length,unhostedSwings:swingEvidence.paired.length-pairedDoors.length,cappedGaps:refined.cappedGaps,doorLeaves:refined.doorLeaves,duplicateLines:prepared.duplicates,joinedFragments:prepared.joins,curveInputLines:prepared.lines.length},truncated:denseBand||pairs.length>=18000,safetyExceeded:walls.length>=280};
   }
 
   function candidateWallTangentAt(w,t){
@@ -7552,14 +7998,947 @@ if(except!==dom.viewMenu)dom.viewMenuBtn?.setAttribute('aria-expanded','false');
     const obj={...candidate,swingSide:candidate.hinge==='end'?-(candidate.swing===-1?-1:1):(candidate.swing===-1?-1:1)};
     return hingedLeafGeometry(obj,openingGeometryOnWall109(obj,wall));
   }
+  function previewDoorLeaves(candidate,wall){
+    if(candidate.doorType==='hingedDouble'){
+      const g=openingGeometryOnWall109(candidate,wall),split=doubleLeafSplit(candidate);
+      const mid=candidateWallPointAt(wall,split===.5?candidate.t:g.t1+(g.t2-g.t1)*split);
+      const swingSide=(candidate.hinge==='end'?-1:1)*(candidate.swing===-1?-1:1);
+      return [hingedLeafGeometry(candidate,{...g,p2:mid},0,1,{hinge:'start',swingSide}),
+        hingedLeafGeometry(candidate,{...g,p1:mid},0,1,{hinge:'end',swingSide})];
+    }
+    if(candidate.doorType!=='doubleActingDouble')return [recognitionDoorLeaf109(candidate,wall)];
+    const g=openingGeometryOnWall109(candidate,wall),mid=candidateWallPointAt(wall,candidate.t),out=[];
+    for(const swingSide of [-1,1]){
+      out.push(hingedLeafGeometry(candidate,{...g,p2:mid},0,1,{hinge:'start',swingSide}));
+      out.push(hingedLeafGeometry(candidate,{...g,p1:mid},0,1,{hinge:'end',swingSide}));
+    }
+    return out;
+  }
   function drawWallRecognitionPreview(){
     const p=state.wallRecognitionPreview;if(!p)return;const styles=getComputedStyle(document.documentElement),accent=styles.getPropertyValue('--accent').trim()||'#3478F6',success=styles.getPropertyValue('--success').trim()||'#22c55e',door=styles.getPropertyValue('--door').trim()||'#f59e0b';ctx.save();
     ctx.fillStyle=success;ctx.strokeStyle=success;for(const space of p.spaces||[]){ctx.globalAlpha=.07;ctx.beginPath();space.polygon.forEach((q,i)=>{const s=toScreenCss(q);if(!i)ctx.moveTo(s.x,s.y);else ctx.lineTo(s.x,s.y);});ctx.closePath();ctx.fill();ctx.globalAlpha=.32;ctx.lineWidth=1;ctx.stroke();}
+    if(p.review141?.length&&!p.includeContours){
+      ctx.save();ctx.setLineDash([5,5]);ctx.strokeStyle=door;ctx.globalAlpha=.68;ctx.lineWidth=1.5;
+      for(const w of p.review141){
+        ctx.beginPath();
+        for(const seg of sampleCandidateWallSegments(w)){
+          const a=toScreenCss(seg.a),b=toScreenCss(seg.b);ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);
+        }
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
     ctx.strokeStyle=accent;ctx.globalAlpha=.48;ctx.lineCap='square';for(const wall of p.walls||p.candidates||[]){ctx.lineWidth=Math.max(2,(wall.thickness||150)*state.camera.zoom);const segs=sampleCandidateWallSegments(wall);ctx.beginPath();for(const seg of segs){const a=toScreenCss(seg.a),b=toScreenCss(seg.b);ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);}ctx.stroke();}
-    ctx.strokeStyle=door;ctx.globalAlpha=.72;ctx.lineWidth=1.8;for(const d of p.doors||[]){const w=(p.walls||[]).find(x=>x.id===d.wallCandidateId);if(!w)continue;const leaf=recognitionDoorLeaf109(d,w);drawWorldLine(leaf.hinge,leaf.leafEnd,1.8);ctx.beginPath();for(let i=0;i<=24;i++){const angle=leaf.a0+leaf.delta*i/24,q=toScreenCss({x:leaf.hinge.x+Math.cos(angle)*leaf.width,y:leaf.hinge.y+Math.sin(angle)*leaf.width});if(i)ctx.lineTo(q.x,q.y);else ctx.moveTo(q.x,q.y);}ctx.stroke();}
+    ctx.strokeStyle=door;ctx.globalAlpha=.72;ctx.lineWidth=1.8;for(const d of p.doors||[]){const w=(p.walls||[]).find(x=>x.id===d.wallCandidateId);if(!w)continue;for(const leaf of previewDoorLeaves(d,w)){drawWorldLine(leaf.hinge,leaf.leafEnd,1.8);ctx.beginPath();for(let i=0;i<=24;i++){const angle=leaf.a0+leaf.delta*i/24,q=toScreenCss({x:leaf.hinge.x+Math.cos(angle)*leaf.width,y:leaf.hinge.y+Math.sin(angle)*leaf.width});if(i)ctx.lineTo(q.x,q.y);else ctx.moveTo(q.x,q.y);}ctx.stroke();}}
     ctx.strokeStyle=styles.getPropertyValue('--window').trim()||accent;ctx.globalAlpha=.72;
     for(const candidate of p.windows||[]){const wall=p.walls.find(item=>item.id===candidate.wallCandidateId);if(!wall)continue;const g=openingGeometryOnWall109(candidate,wall),half=(wall.thickness||150)/2;for(const off of windowRails(half))drawWorldLine({x:g.p1.x+g.nx*off,y:g.p1.y+g.ny*off},{x:g.p2.x+g.nx*off,y:g.p2.y+g.ny*off},1.4);}
     ctx.strokeStyle=success;ctx.globalAlpha=.65;ctx.setLineDash([6,4]);for(const st of p.stairs||[]){ctx.beginPath();st.polygon.forEach((q,i)=>{const s=toScreenCss(q);if(!i)ctx.moveTo(s.x,s.y);else ctx.lineTo(s.x,s.y);});ctx.closePath();ctx.stroke();}ctx.setLineDash([]);ctx.restore();
+  }
+
+  // A sparse single-stroke schematic carries no measured wall thickness.
+  // Offer its connected layout separately, never as automatically measured faces.
+  function referenceSkeleton142(result,pixel,scan){
+    if(result.lines.length>260||result.truncated||result.safetyExceeded)return [];
+    if(!scan&&(result.walls.length||result.contourOptions||result.pairs.length))return [];
+    if(scan&&(result.walls.length>5||result.spaces.length||result.doors.length||result.windows.length||result.stairs.length||result.columns?.length))return [];
+    const longest=Math.max(0,...result.lines.map(l=>l.length));
+    const minimum=scan?Math.max(1400,38*pixel,.12*longest):Math.max(800,12*pixel);
+    const stairIds=new Set(result.stairs.flatMap(s=>s.sourceIds||[]));
+    // Repeating rungs between the same short rails may be a stair or symbol.
+    // Do not turn each tread into a partition on simplified plans.
+    const rows=result.lines.filter(l=>l.length>=minimum&&!stairIds.has(l.id)),rungs=new Set();
+    for(const l of rows){
+      if(rungs.has(l.id))continue;
+      const ax=lineAxis(l),mid=wallMidPoint(l),tol=Math.max(3,pixel);
+      const group=rows.filter(q=>angleDiff180(q.angle,l.angle)<.1&&Math.abs(l.length-q.length)<tol&&Math.abs(ax.project(wallMidPoint(q))-ax.project(mid))<tol)
+        .sort((a,b)=>ax.offset(a.a)-ax.offset(b.a));
+      for(let i=3;i<group.length;i++){
+        const run=group.slice(i-3,i+1),gaps=run.slice(1).map((q,j)=>ax.offset(q.a)-ax.offset(run[j].a));
+        if(Math.min(...gaps)>0&&Math.max(...gaps)<.22*l.length&&Math.max(...gaps)-Math.min(...gaps)<tol){
+          for(const q of run)rungs.add(q.id);
+          const pitch=median(gaps),center=ax.project(mid);
+          for(const q of rows){
+            if(angleDiff180(q.angle,l.angle)>.1||q.length>=l.length*.55)continue;
+            const y=ax.offset(q.a);
+            if(Math.min(Math.abs(y-ax.offset(run[0].a)+pitch),Math.abs(y-ax.offset(run[3].a)-pitch))>tol)continue;
+            if([q.a,q.b].every(p=>Math.abs(ax.project(p)-center)<=l.length*.5+tol))rungs.add(q.id);
+          }
+        }
+      }
+    }
+    const graph=[];
+    for(const l of rows.sort((a,b)=>b.length-a.length)){
+      if(rungs.has(l.id))continue;
+      const ax=lineAxis(l),lo=Math.min(ax.project(l.a),ax.project(l.b)),hi=lo+l.length;
+      const orig=graph.find(q=>angleDiff180(q.angle,l.angle)<.001&&Math.abs(ax.offset(q.a)-ax.offset(l.a))<(scan?2.2*pixel:.1)&&Math.min(hi,Math.max(ax.project(q.a),ax.project(q.b)))>Math.max(lo,Math.min(ax.project(q.a),ax.project(q.b))));
+      if(orig){
+        const pts=[orig.a,orig.b,l.a,l.b].sort((a,b)=>ax.project(a)-ax.project(b));
+        const align=p=>{const d=ax.project(p)-ax.project(orig.a);return {x:orig.a.x+d*ax.ux,y:orig.a.y+d*ax.uy};};
+        const end=align(pts[3]);orig.a=align(pts[0]);orig.b=end;orig.length=distance(orig.a,orig.b);orig.sources.push(l.id);
+      }else graph.push({...l,sources:[l.id]});
+    }
+    const links=graph.map(()=>new Set()),eps=Math.max(2,pixel*(scan?3:.75));
+    for(let i=0;i<graph.length;i++)for(let j=0;j<i;j++){
+      const a=graph[i],b=graph[j];if(angleDiff180(a.angle,b.angle)<18)continue;
+      const hit=infiniteLineIntersection(a.a,a.b,b.a,b.b);if(!hit)continue;
+      if([a,b].every(l=>distance(hit.point,l.a)+distance(hit.point,l.b)<=l.length+2*eps)){
+        links[i].add(j);links[j].add(i);
+      }
+    }
+    const seen=new Set(),out=[];
+    for(let i=0;i<graph.length;i++){
+      if(seen.has(i))continue;
+      const group=new Set([i]);for(const id of group){seen.add(id);for(const j of links[id])group.add(j);}
+      if(group.size<4)continue;
+      for(const id of group){
+        const line=graph[id];
+        out.push({id:'skeleton-'+line.id,sourceIds:line.sources,a:line.a,b:line.b,geometry:'straight',confidence:.35});
+      }
+    }
+    if(scan&&(out.length<8||out.reduce((sum,l)=>sum+distance(l.a,l.b),0)<5*longest))return [];
+    return out;
+  }
+
+  // The photo and viewport belong only to this review. Neither goes to the
+  // history payload, the document or the exchange package.
+  const tracePhotos143=new WeakMap();
+  function closeTraceView143(){
+    const pane=document.getElementById('tracePane143');
+    if(pane)pane.dispatchEvent(new Event('dispose'));
+  }
+  function traceView143(detail,preview,ko){
+    const photo=tracePhotos143.get(detail);if(!photo)return ()=>{};
+    tracePhotos143.delete(detail);
+    const {pixels,clip,W,H}=photo,{origin}=preview.referenceScan110;
+    const pane=document.createElement('section'),tools=document.createElement('div'),view=document.createElement('canvas');
+    const src=document.createElement('canvas'),note=document.createElement('div');
+    const iw=pixels.width,ih=pixels.height,X=Math.ceil(clip[0]*iw),Y=Math.ceil(clip[1]*ih);
+    src.width=Math.floor(clip[2]*iw)-X;src.height=Math.floor(clip[3]*ih)-Y;
+    const img=pixels instanceof ImageData?pixels:new ImageData(new Uint8ClampedArray(pixels.data),iw,ih);
+    src.getContext('2d').putImageData(img,-X,-Y);
+    const label=ko?'인식 결과 비교':'Recognition preview';
+    pane.id='tracePane143';pane.setAttribute('aria-label',label);
+    view.tabIndex=0;view.setAttribute('aria-label',label+(ko?' · 방향키로 이동, +와 −로 확대·축소':' · Arrows to pan, plus or minus to zoom'));
+    tools.className='trace-controls';
+    const bg=document.createElement('input'),objects=document.createElement('input');
+    for(const [el,title]of [[bg,ko?'원본':'Source'],[objects,ko?'인식 결과':'Candidates']]){
+      const l=document.createElement('label');el.type='checkbox';el.checked=true;
+      l.append(el,document.createTextNode(title));tools.append(l);
+      el.onchange=()=>{if(!bg.checked&&!objects.checked)(el===bg?objects:bg).checked=true;draw();};
+    }
+    const button=(name,text,fn)=>{
+      const b=document.createElement('button');
+      b.type='button';b.className='toolbar-button';b.textContent=text;b.setAttribute('aria-label',name);b.title=name;
+      b.onclick=fn;tools.append(b);
+    };
+    let zoom=1,cx=.5,cy=.5,drag,target;
+    button(ko?'축소':'Zoom out','−',()=>magnify(.72));
+    button(ko?'확대':'Zoom in','+',()=>magnify(1.4));
+    const fit=ko?'전체 보기':'Fit';
+    button(fit,fit,reset);
+    note.textContent=ko?'휠로 확대 · 끌어서 이동 · 주황 점선은 보류한 선':'Wheel to zoom · drag to pan · dashed outlines are held for review';
+    pane.append(tools,view,note);
+    dom.recognitionCopy.after(pane);
+    function reset(){target=null;zoom=1;cx=cy=.5;draw();}
+    function shape(){
+      const width=view.clientWidth,height=view.clientHeight;
+      const scale=Math.min(width/src.width,height/src.height)*zoom;
+      return {width,height,scale};
+    }
+    function draw(){
+      if(!pane.isConnected||state.wallRecognitionPreview!==preview)return;
+      const {width,height,scale}=shape();if(!scale)return;
+      const ratio=Math.min(2,window.devicePixelRatio||1);
+      view.width=Math.round(width*ratio);view.height=Math.round(height*ratio);
+      const ctx=view.getContext('2d'),style=getComputedStyle(view);
+      const clr=k=>style.getPropertyValue(k).trim();
+      const dx=width*.5-cx*src.width*scale,dy=height*.5-cy*src.height*scale;
+      ctx.scale(ratio,ratio);
+      if(bg.checked){
+        ctx.globalAlpha=objects.checked?.47:1;
+        ctx.drawImage(src,dx,dy,src.width*scale,src.height*scale);
+      }
+      if(target){
+        const x=dx+((target.x-origin.x)*iw/W-X)*scale,y=dy+((1-(target.y-origin.y)/H)*ih-Y)*scale;
+        ctx.save();ctx.beginPath();ctx.arc(x,y,Math.max(16,iw*scale*780/W),0,Math.PI*2);
+        ctx.lineWidth=4;ctx.strokeStyle=clr('--canvas');ctx.stroke();
+        ctx.setLineDash([7,4]);ctx.lineWidth=2;ctx.strokeStyle=clr('--accent');ctx.stroke();ctx.restore();
+      }
+      if(!objects.checked)return;
+      const screen=q=>[dx+((q.x-origin.x)*iw/W-X)*scale,dy+((1-(q.y-origin.y)/H)*ih-Y)*scale];
+      function path(list,color,line=1.55,close=false){
+        ctx.strokeStyle=color;ctx.lineWidth=line;ctx.beginPath();
+        for(let i=0;i<list.length;i++)ctx[i?'lineTo':'moveTo'](...screen(list[i]));
+        if(close)ctx.closePath();ctx.stroke();
+      }
+      ctx.lineJoin='round';ctx.globalAlpha=.8;
+      if(!preview.includeContours){
+        ctx.setLineDash([4,4]);for(const w of detail.held)path([w.a,w.b],clr('--door'),1.15);ctx.setLineDash([]);
+      }
+      const walls=new Map(preview.walls.map(w=>[w.id,w]));
+      const focus=reviewViews145.get(preview)?.focus;
+      if(focus){
+        ctx.save();ctx.globalAlpha=.13;
+        path(focus.polygon,clr('--accent'),1,true);ctx.fillStyle=clr('--accent');ctx.fill('evenodd');ctx.restore();
+      }
+      if(dom.recognitionCreateWalls.checked)for(const w of walls.values())path([w.a,w.b],clr(w.bridge145?'--success':'--accent'),Math.max(1.7,Math.min(9,w.thickness*iw*scale/W)));
+      ctx.globalAlpha=1;
+      ctx.save();
+      const axis=reviewViews145.get(preview)?.axis;
+      if(axis?.kind==='drift'){
+        const list=axis.model.runs;
+        for(const run of list){
+          ctx.setLineDash([]);
+          path(run.own,clr('--success'),2.4);
+          ctx.setLineDash([5,4]);
+          path(axis.fit?run.fitted:run.raw,clr('--door'),1.9);
+        }
+        ctx.setLineDash([]);
+      }else if(axis){
+        path([axis.a.a,axis.a.b],clr('--success'),3.2);
+        ctx.setLineDash([6,4]);path([axis.b.a,axis.b.b],clr('--door'),3);ctx.setLineDash([]);
+      }
+      if(focus)for(const w of focus.walls){
+        ctx.setLineDash(walls.has(w.id)?[]:[5,3]);path([w.a,w.b],clr(walls.has(w.id)?'--success':'--door'),3);
+      }
+      for(const c of preview.columns||[])if(c.projected){
+        ctx.setLineDash(c.accepted?[]:[3,2]);path(c.points,clr(c.accepted?'--success':'--text'),c.accepted?2.6:1.25,true);
+        if(c.accepted){ctx.fillStyle=clr('--success');ctx.globalAlpha=.26;ctx.fill();ctx.globalAlpha=1;}
+      }
+      ctx.restore();
+      for(const d of preview.doors){
+        const host=walls.get(d.wallCandidateId);if(!host)continue;
+        for(const leaf of previewDoorLeaves(d,host)){
+          const arc=Array.from({length:17},(_,i)=>{
+            const a=leaf.a0+leaf.delta*i/16;
+            return {x:leaf.hinge.x+leaf.width*Math.cos(a),y:leaf.hinge.y+leaf.width*Math.sin(a)};
+          });
+          path([leaf.hinge,...arc.reverse()],clr('--door'),1.75);
+        }
+      }
+      for(const w of preview.windows){
+        const host=walls.get(w.wallCandidateId);if(!host)continue;
+        const g=openingGeometryOnWall109(w,host);path([g.p1,g.p2],clr('--window')||clr('--text'),3);
+      }
+      if(dom.recognitionCreateStairs.checked)for(const t of preview.stairs){
+        const [a,b,c,d]=t.polygon,mid=(a,b,f)=>({x:a.x+(b.x-a.x)*f,y:a.y+(b.y-a.y)*f});
+        path(t.polygon,clr('--success'),1.8,true);
+        if(t.polygon.length===4)for(let j=1;j<t.treadCount-1;j++){
+          const f=j/(t.treadCount-1);path([mid(a,d,f),mid(b,c,f)],clr('--success'),1);
+        }
+      }
+    }
+    function pan(x,y){cx=clamp(x,0,1);cy=clamp(y,0,1);draw();}
+    draw.locate=(p,polygon,fromAxis=false)=>{
+      const inspector=reviewViews145.get(preview);
+      if(inspector?.axis&&!fromAxis){
+        if(inspector.axis.kind==='drift')inspector.clearDrift?.();
+        inspector.axis=null;
+        const sel=document.querySelector('#traceAxes146 select');if(sel){sel.value='';const action=document.getElementById('traceRepair147');if(action)action.hidden=true;}
+      }
+      if(!p){reset();return;}
+      target=polygon?null:p;zoom=clamp(W*src.width/(iw*7900),2,16);
+      if(polygon){
+        const {width,height,scale}=shape();
+        const dw=Math.max(1,...polygon.map(q=>Math.abs(p.x-q.x)))*iw/W;
+        const dh=Math.max(1,...polygon.map(q=>Math.abs(p.y-q.y)))*ih/H;
+        zoom=clamp(.43*Math.min(width/dw,height/dh)*zoom/scale,1,16);
+      }
+      pan(((p.x-origin.x)*iw/W-X)/src.width,((1-(p.y-origin.y)/H)*ih-Y)/src.height);
+    };
+    function magnify(k,x=0,y=0){
+      const {scale}=shape(),z=clamp(zoom*k,1,16),r=(1-zoom/z)/scale;
+      zoom=z;if(z===1)return reset();
+      pan(cx+x*r/src.width,cy+y*r/src.height);
+    }
+    view.onwheel=e=>{e.preventDefault();e.stopPropagation();magnify(e.deltaY<0?1.25:.8,e.offsetX-view.clientWidth/2,e.offsetY-view.clientHeight/2);};
+    view.ondblclick=reset;
+    view.onpointerdown=e=>{view.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,cx,cy};};
+    view.onlostpointercapture=()=>{drag=null;};
+    view.onpointermove=e=>{if(drag){const {scale}=shape();pan(drag.cx+(drag.x-e.clientX)/(scale*src.width),drag.cy+(drag.y-e.clientY)/(scale*src.height));}};
+    view.onkeydown=e=>{
+      const dir={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];
+      if(dir)pan(cx+dir[0]*.16/zoom,cy+dir[1]*.16/zoom);
+      else if(e.key==='0')reset();
+      else if(['+','=','-'].includes(e.key))magnify(e.key==='-'?.8:1.25);
+      else return;
+      e.preventDefault();e.stopPropagation();
+    };
+    const ro=new ResizeObserver(draw);ro.observe(view);
+    const hidden=new MutationObserver(()=>{if(dom.recognitionBackdrop.hidden)closeTraceView143();});
+    hidden.observe(dom.recognitionBackdrop,{attributes:true,attributeFilter:['hidden']});
+    pane.addEventListener('dispose',()=>{hidden.disconnect();ro.disconnect();src.width=src.height=view.width=view.height=0;pane.remove();},{once:true});
+    return draw;
+  }
+
+  // Work from the selected, calibrated reference. Preserve the previous
+  // detector for simple sketches, vector pages and ambiguous orientations.
+  // A door return and a room partition may have been collected into the
+  // same band. A shared source ID alone is not evidence they are one wall.
+  // Only recover an independent, fully paired run between two real joins.
+  function isolatePartition148(walls,lines,openings,columns,pixel){
+    if(!walls.length||walls.length>=280||!(pixel>0))return walls;
+    const used=new Set([...openings.map(o=>o.wallCandidateId),...columns.flatMap(c=>c.nearWallIds||[])]);
+    const byId=new Map(lines.map(line=>[line.id,line]));
+    const result=walls.slice();
+    for(let i=1;i<walls.length;i++){
+      const c=walls[i],ev=c.axisEvidence;
+      if(ev?.origin!=='partial-support'||ev.referenceIds?.length||ev.gridIds?.length||used.has(c.id)||c.geometry==='arc')continue;
+      const span=distance(c.a,c.b),width=c.thickness;
+      if(!(span>0&&width>0&&c.sourceIds?.length))continue;
+      if(!(ev.supportLength>=Math.max(1400,6*width,span*.51)&&span-ev.supportLength>Math.max(600,3*width)))continue;
+      const ids=new Set(c.sourceIds);
+      const intersects=v=>v.sourceIds?.length&&v.sourceIds.filter(id=>ids.has(id)).length>=.45*Math.min(ids.size,v.sourceIds.length);
+      const shadow=walls.slice(0,i).filter(intersects);
+      if(!shadow.length||shadow.some(v=>v.geometry==='arc'||used.has(v.id)||v.axisEvidence?.origin!=='paired-faces'||!v.sourceIds.every(id=>ids.has(id))||distance(v.a,v.b)>ev.supportLength*.4||
+          angleDiff180(angleDeg(v.a,v.b),angleDeg(c.a,c.b))>2))continue;
+      const ux=(c.b.x-c.a.x)/span,uy=(c.b.y-c.a.y)/span;
+      const along=p=>(p.x-c.a.x)*ux+(p.y-c.a.y)*uy;
+      const side=p=>(p.y-c.a.y)*ux-(p.x-c.a.x)*uy;
+      const tol=Math.min(15,width*.06),raw=[];
+      for(const id of ids){
+        const line=byId.get(id);
+        if(!line||wallReferenceHint(line))continue;
+        const a=side(line.a),b=side(line.b);
+        if(a*b<=0||Math.max(Math.abs(Math.abs(a)-width*.5),Math.abs(Math.abs(b)-width*.5))>tol)continue;
+        const lo=Math.min(along(line.a),along(line.b)),hi=Math.max(along(line.a),along(line.b));
+        if(hi>0&&lo<span)raw.push({id,lo,hi,sign:Math.sign(a)});
+      }
+      if(raw.length!==2||raw[0].sign===raw[1].sign)continue;
+      const lo=Math.max(...raw.map(t=>t.lo)),hi=Math.min(...raw.map(t=>t.hi));
+      if(hi-lo<ev.supportLength-2*tol||raw.some(r=>walls.some((other,j)=>j!==i&&other.sourceIds?.includes(r.id))))continue;
+      const ends=[[],[]];
+      for(const other of walls){
+        if(c===other||other.geometry==='arc')continue;
+        const a=side(other.a),b=side(other.b);
+        if(a*b>=0||Math.min(Math.abs(a),Math.abs(b))<width||Math.abs(along(other.a)-along(other.b))>.18*Math.abs(a-b))continue;
+        const t=a/(a-b),pos=along(other.a)*(1-t)+along(other.b)*t;
+        const slack=Math.min(320,other.thickness*.5+2.1*pixel);
+        if(Math.abs(pos-lo)<=slack)ends[0].push(pos);
+        if(Math.abs(pos-hi)<=slack)ends[1].push(pos);
+      }
+      if(ends.some(r=>r.length!==1))continue;
+      const a=ends[0][0],b=ends[1][0];
+      if(a<-.01||b>span+.01||b-a<.8*ev.supportLength||lo>a+tol||hi<b-tol)continue;
+      // A closed return at one end is not permission to erase a second
+      // independently supported piece or reinterpret a hosted opening.
+      if(shadow.some(v=>[v.a,v.b].some(p=>Math.abs(side(p))<width*.5+v.thickness*.5)))continue;
+      const at=x=>({x:c.a.x+ux*x,y:c.a.y+uy*x});
+      result[i]={...c,a:at(a),b:at(b),sourceIds:raw.map(r=>r.id),
+        axisEvidence:{...ev,origin:'paired-faces',supportLength:b-a}};
+    }
+    return result;
+  }
+
+  async function readObliqueReference143(ref,profile,result,raster,detected,check){
+    const engine=modules.planTraces,d=result.diagnostics;
+    if(!engine||!['paper','dark'].includes(d.route)||detected.skeleton142?.length||detected.truncated||detected.safetyExceeded||
+       detected.arcs.length||detected.columns?.length||detected.walls.some(w=>!w.a||!w.b||w.geometry==='arc')||detected.doors.length||detected.windows.length||result.foregroundRatio<.004||
+       Math.max(raster.width,raster.height)<485)return;
+    const W=ref.width*ref.scale,H=ref.height*ref.scale;
+    const clip=ref.clip?[ref.clip.minx/ref.width,1-ref.clip.maxy/ref.height,ref.clip.maxx/ref.width,1-ref.clip.miny/ref.height]:[0,0,1,1];
+    const largePage=async dpi=>{
+      const page=await modules.outputDocument.pdfRaster(ref,ref.scale,{dpi});check();
+      const image=await loadImage(page.dataUrl);check();
+      const c=document.createElement('canvas');
+      c.width=image.naturalWidth;c.height=image.naturalHeight;
+      try{
+        const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(image,0,0);return g.getImageData(0,0,c.width,c.height);
+      }finally{c.width=c.height=0;}
+    };
+    let pixels=raster;
+    if(ref.type==='pdf'&&W/raster.width>32){
+      const dpi=Math.min(300,3800*25.4/Math.max(ref.width,ref.height),25.4*Math.sqrt(11500000/(ref.width*ref.height)));
+      try{pixels=await largePage(dpi);}
+      catch(error){check();if(error.name==='AbortError')throw error;d.detailFallback143=true;}
+    }
+    const scan=await engine.analyse(pixels,{mm:W/pixels.width,hMm:H/pixels.height,clip,dark:d.route==='dark',check,includeAxial:true,denseReview:d.denseReview===true});
+    check();
+    if(!scan.stat.bearings?.length||scan.walls.length>520)return;
+    // A secondary peak from a border, skewed caption or noisy scan does not
+    // establish a rotated wing. Require long, independent axes in the same frame.
+    const families=scan.stat.bearings.filter(a=>Math.abs(Math.sin(rad(a*2)))>.375);
+    const reliable=families.some(a=>{
+      const strong=scan.walls.filter(w=>Math.abs(Math.sin(rad(2*(w.angle-a))))<.04&&
+        w.proof>=.64&&distance(w.a,w.b)>4100);
+      return strong.length>=3&&strong.reduce((sum,w)=>sum+distance(w.a,w.b),0)>13800;
+    });
+    // On unrotated sheets the legacy wall network remains authoritative.
+    // Search its measured spans only. Never replace it with furniture/grid traces.
+    scan.axial=!reliable;
+    // On a page recovered from the segment ceiling, an axial-only result
+    // cannot separate service grids and tables from architecture.
+    if(d.denseReview&&scan.axial)return;
+    if(scan.axial&&(!scan.readLeaves||!detected.walls.length||detected.walls.length>240))return;
+    const traced=engine.toCandidates(scan,profile,detected,modules.planDrawings.hash,
+      (items,assembly)=>acceptsPartition148(items,state.objects,state.activeFloorId,assembly),
+      shadow=>wallCandidateDuplicatesExisting(shadow,null,state.activeFloorId)||state.objects.some(w=>
+        w.type==='wall'&&w.floorId===state.activeFloorId&&w.recognitionSourceIds?.some(k=>shadow.sourceIds.includes(k))));
+    if(!traced.walls.length||traced.walls.length>=280||traced.stairs.length>50)return;
+    // Furniture rows can vote very strongly before the architectural
+    // network test. The surviving wall set must corroborate the bearing.
+    if(!scan.axial&&!families.some(a=>traced.walls.filter(w=>{
+      const angle=Math.atan2(w.a.y-w.b.y,w.b.x-w.a.x);
+      return distance(w.a,w.b)>4100&&Math.abs(Math.sin(2*(angle-rad(a))))<.04;
+    }).length>=3))return;
+    if(scan.axial){
+      traced.walls=isolatePartition148(traced.walls,detected.lines,[...traced.doors,...traced.windows],traced.columns||[],W/raster.width);
+      if(!traced.doors.length&&!traced.windows.length&&!traced.columns?.length&&(!traced.stairs.length||detected.stairs.length))return;
+      traced.held=detected.review141||[];
+      if(detected.stairs.length)traced.stairs=detected.stairs;
+    }
+    Object.assign(d,{angles143:scan.stat.bearings,analysisSize143:[pixels.width,pixels.height],posts143:traced.posts.length});
+    tracePhotos143.set(traced,{pixels,clip,W,H,dark:d.route==='dark'});
+    detected.detail143=traced;
+  }
+
+  // A proposed opening must not leave a solid bridge when the user elects
+  // to skip it. Preview and commit use the same measured fragments.
+  function referenceParts143(detail,doors,windows,retainedHosts){
+    if(!doors&&retainedHosts?.size&&detail.setbacks?.length){
+      for(const group of detail.setbacks){
+        if(!group.prior.some(w=>w.sourceIds.some(id=>retainedHosts.has(id))))continue;
+        const before=new Map(group.prior.map(w=>[w.id,w]));
+        const raw=new Map([[group.prior[0].id,group.before[0]],[group.prior[2].id,group.before[1]]]);
+        detail={...detail,walls:detail.walls.filter(w=>!group.additions.includes(w)).map(w=>before.get(w.id)||w),
+         doors:detail.doors.map(o=>raw.has(o.wallCandidateId)?{...o,t:raw.get(o.wallCandidateId)}:o)};
+      }
+    }
+    const byWall=new Map();
+    for(const item of [...(doors?[]:detail.doors),...(windows?[]:detail.windows)]){
+      if(!byWall.has(item.wallCandidateId))byWall.set(item.wallCandidateId,[]);
+      byWall.get(item.wallCandidateId).push(item);
+    }
+    const walls=[],include=[...(doors?detail.doors:[]),...(windows?detail.windows:[])],open=[];
+    for(const wall of detail.walls){
+      // A return measured only from the door frame has no independent
+      // wall beyond its jambs. Do not leave a stub if the door is off.
+      if(wall.frameOnly&&!include.some(o=>o.wallCandidateId===wall.id))continue;
+      // On a repeated scan disabled types keep their existing openings.
+      // A second set of short walls on that same host would overlap it.
+      const pinned=wall.sourceIds?.some(id=>retainedHosts?.has(id));
+      const cuts=!pinned&&byWall.get(wall.id),len=distance(wall.a,wall.b);
+      if(!cuts){walls.push(wall);open.push(...include.filter(o=>o.wallCandidateId===wall.id));continue;}
+      let t=0;
+      const piece=hi=>{
+        if((hi-t)*len<60)return;
+        const a=candidateWallPointAt(wall,t),b=candidateWallPointAt(wall,hi);
+        const tag=modules.planDrawings.hash([wall.id,t,hi]).slice(0,18);
+        const part={...wall,id:wall.id+'-'+tag,a,b,sourceIds:wall.sourceIds.map(s=>s+'-'+tag)};
+        walls.push(part);
+        for(const o of include)if(o.wallCandidateId===wall.id&&o.t>=t&&o.t<=hi)open.push({...o,t:(o.t-t)/(hi-t),wallCandidateId:part.id});
+      };
+      for(const c of cuts.sort((x,y)=>x.t-y.t)){
+        piece(Math.max(t,c.t-c.width*.5/len));t=Math.min(1,c.t+c.width*.5/len);
+      }
+      piece(1);
+    }
+    return {walls,doors:open.filter(o=>o.hinge),windows:open.filter(o=>!o.hinge)};
+  }
+  // Review one closed face at a time. Suggestions never participate in a
+  // drawing until selected. A change of host/cut/width invalidates consent.
+  const reviewViews145=new WeakMap();
+  // A face walk visits a dangling branch twice in opposite directions.
+  // Do not charge that spur to a room or draw it on acceptance. Keep
+  // every actual boundary segment, including partly split junctions.
+  function boundsFace146(w,polygon){
+    const length=distance(w.a,w.b);
+    if(!length)return false;
+    const dx=(w.b.x-w.a.x)/length,dy=(w.b.y-w.a.y)/length;
+    const on=p=>Math.abs((p.x-w.a.x)*dy-(p.y-w.a.y)*dx)<=3.1;
+    const along=p=>clamp((p.x-w.a.x)*dx+(p.y-w.a.y)*dy,0,length);
+    let net=0,total=0;
+    for(let i=0;i<polygon.length;i++){
+      const u=polygon[i],v=polygon[(i+1)%polygon.length];
+      if(on(u)&&on(v)){
+        const amount=along(v)-along(u);
+        net+=amount;total+=Math.abs(amount);
+      }
+    }
+    return total<.01||Math.abs(net)>.01;
+  }
+  // A proposed return may run past an already closed T-junction. Only
+  // the short diagonal through the intersection appears in the face.
+  // Never change the base walls or remove a measured chamfer.
+  function shortTraceWedge148(w,f,ids){
+    const L=distance(w.a,w.b),limit=Math.min(w.thickness*.55,L*.26,90);
+    if(!w.bridge145||limit<10||!Number.isFinite(limit))return;
+    const poly=f.polygon;
+    const cut=[];
+    for(let i=0;i<poly.length;i++){
+      const a=poly[i],b=poly[(i+1)%poly.length];
+      if(pointToSegmentDistance(a,w.a,w.b)>3.1||pointToSegmentDistance(b,w.a,w.b)>3.1)continue;
+      if(distance(a,b)>limit)return;
+      cut.push({a,b});
+    }
+    if(cut.length!==1)return;
+    const {a,b}=cut[0],near=(p,q)=>distance(p,q)<limit;
+    const sides=f.wallIds.map(k=>ids.get(k)).filter(o=>o&&o.geometry==='straight'&&!o.bridge145&&!o.frameOnly&&
+      distance(o.a,o.b)>4*limit&&Math.min(pointToSegmentDistance(a,o.a,o.b),pointToSegmentDistance(b,o.a,o.b))<3.1);
+    for(const x of sides)for(const y of sides){
+      if(x===y||pointToSegmentDistance(a,x.a,x.b)>3.1||pointToSegmentDistance(b,y.a,y.b)>3.1)continue;
+      const hit=segmentIntersection(x.a,x.b,y.a,y.b);
+      if(hit&&near(a,hit.point)&&near(b,hit.point))return {w,at:hit.point,limit};
+    }
+  }
+  function directTraceCorner148(face,walls,base,ids,region){
+    const cuts=walls.map(w=>shortTraceWedge148(w,face,ids)).filter(Boolean);
+    if(!cuts.length)return;
+    const rest=walls.filter(w=>!cuts.some(t=>t.w===w));
+    const maxArea=cuts.reduce((n,p)=>n+p.limit*p.limit*.5,0);
+    const covers=(points,shape)=>points.every(z=>shape.some((a,i)=>pointToSegmentDistance(z,a,shape[(i+1)%shape.length])<=3.1)||
+      cuts.some(c=>distance(z,c.at)<=c.limit+3.1));
+    const matches=recognitionRooms(base.concat(rest),region).filter(f=>
+      f.area>=4000000&&Math.abs(f.area-face.area)<=maxArea&&f.wallIds.every(k=>face.wallIds.includes(k))&&
+      rest.every(w=>f.wallIds.includes(w.id))&&covers(face.polygon,f.polygon)&&covers(f.polygon,face.polygon)&&
+      cuts.every(c=>f.polygon.some(p=>distance(p,c.at)<3.1)));
+    if(matches.length===1)return {walls:rest,face:matches[0]};
+  }
+  function roomReview145(detail,preview,region,box,draw,ko,refresh){
+    const state={draw,focus:null};reviewViews145.set(preview,state);
+    if(!detail.links?.length)return ()=>{};
+    const group=document.createElement('div'),pick=document.createElement('select'),toggle=document.createElement('button'),help=document.createElement('small');
+    group.id='traceRooms145';toggle.type='button';toggle.className='toolbar-button';
+    pick.setAttribute('aria-label',ko?'공간별 벽 연결 검토':'Review wall links by space');
+    group.append(pick,toggle,help);group.hidden=true;box.append(group);
+    const chosen=new Set(),measured=new Map();
+    let stamp='',rows=[];
+    state.measure=spaces=>{
+      measured.clear();
+      for(const row of chosen){
+        const faces=spaces.filter(f=>row.walls.some(w=>f.wallIds.includes(w.id))&&pointInPolygon(row.center,f.polygon));
+        if(faces.length===1)measured.set(row,faces[0]);
+      }
+      show(false);
+    };
+    const current=()=>rows[pick.value];
+    function show(move){
+      const row=current();
+      toggle.disabled=!row||!dom.recognitionCreateWalls.checked;
+      toggle.textContent=chosen.has(row)?(ko?'연결 취소':'Remove'):(ko?'벽 잇기':'Connect');
+      pick.options[0].text=(ko?'공간 연결 검토 ':'Review closures ')+chosen.size+' / '+rows.length;
+      for(const [i,r] of rows.entries()){
+        const face=measured.get(r);
+        const title=face?(face.area/1e6).toFixed(1)+' m² · '+r.walls.length+(ko?'구간':' links'):r.title;
+        pick.options[i+1].text=(chosen.has(r)?'✓ ':'')+title;
+      }
+      help.textContent=ko?'점선은 추정한 벽입니다. 개구부와 벽 두께를 확인하세요. 벽 후보가 바뀌면 연결 선택이 해제됩니다.':'Check dashed links against openings and boundaries. Changing wall candidates resets these choices.';
+      const face=measured.get(row);
+      state.focus=face?{...row,polygon:face.polygon}:row||null;
+      if(move)draw.locate?.(row?.center,state.focus?.polygon);
+    }
+    pick.onchange=()=>show(true);
+    toggle.onclick=()=>{
+      const row=current();if(!row||toggle.disabled)return;
+      if(!chosen.delete(row))chosen.add(row);
+      refresh();
+    };
+    return (parts,contours)=>{
+      const base=parts.walls;
+      const key=JSON.stringify([contours,dom.recognitionCreateWalls.checked,base.map(w=>[w.id,w.thickness])]);
+      if(key!==stamp){
+        stamp=key;chosen.clear();measured.clear();rows=[];state.focus=null;
+        pick.replaceChildren(new Option('',''));
+        if(!contours&&dom.recognitionCreateWalls.checked){
+          const ids=new Map(base.map(w=>[w.id,w]));
+          const candidates=detail.links.filter(g=>g.requires.every(id=>ids.has(id)));
+          const links=candidates.flatMap(g=>g.walls.map(w=>({...w,thickness:g.walls.length===3?w.thickness:Math.min(...g.requires.map(id=>ids.get(id).thickness))})));
+          if(links.length&&base.length+links.length<280){
+            const graph=base.concat(links);
+            const faces=recognitionRooms(graph,region).filter(f=>f.area>=4000000).sort((a,b)=>b.area-a.area);
+            for(let f of faces){
+              let walls=links.filter(w=>f.wallIds.includes(w.id)&&boundsFace146(w,f.polygon));
+              if(!walls.length||walls.length>18||!f.wallIds.some(k=>ids.has(k)))continue;
+              const direct=directTraceCorner148(f,walls,base,ids,region);
+              if(direct){
+                if(!direct.walls.length)continue;
+                walls=direct.walls;
+                f=direct.face;
+              }
+              const polygon=f.polygon,center=polygonCentroid(polygon);
+              if(!Number.isFinite(center.x+center.y))continue;
+              const title=(f.area/1e6).toFixed(1)+' m² · '+walls.length+(ko?'구간':' links');
+              pick.add(new Option(title,String(rows.length)));rows.push({title,center,polygon,walls});
+            }
+          }
+        }
+        group.hidden=!rows.length;
+      }
+      const include=new Set([...chosen].flatMap(row=>row.walls));
+      base.push(...include);show(false);
+    };
+  }
+
+  // Only already registered, current plans in the same building can supply
+  // evidence. Never infer a floor, a registration or wall ownership from a name.
+  function registeredWalls146(s,active){
+    const V=modules.planVersions,r=V.row(s,active?.id),frame=active?.spatial?.frameId;
+    if(!frame||!active.viewAlignment||r?.planned||!r?.current||!r.levelId)return [];
+    const peers=new Map();
+    for(const f of s.floors){
+      if(f===active||f.buildingId!==active.buildingId||f.spatial?.frameId!==frame||!f.viewAlignment)continue;
+      const t=V.row(s,f.id);
+      if(t?.current&&!t.planned&&t.levelId&&t.levelId!==r.levelId)peers.set(f.id,f);
+    }
+    if(!peers.size)return [];
+    const walls=[];
+    for(const o of s.objects){
+      if(o.type!=='wall'||!peers.has(o.floorId)||!o.a||!o.b||isArcWall(o)||!V.visible(s,o))continue;
+      const f=peers.get(o.floorId);
+      walls.push({a:mapDrawingPoint(o.a,f,active),b:mapDrawingPoint(o.b,f,active),floorName:f.name,peerId:f.id,thickness:o.thickness});
+      if(walls.length>2400)return null;
+    }
+    return walls;
+  }
+  function safeTraceShift147(row,walls,ports){
+    // A change of support is not permission to pull a joint apart, move a
+    // second opening, or cross another wall endpoint.
+    const a=row.old,b=row.a;
+    if(!a)return true;
+    if(a.geometry!=='straight'||a.bridge145)return false;
+    const limit=row.kind==='pivot'?1:0;
+    if(ports.filter(p=>p.wallCandidateId===a.id).length!==limit)return false;
+    const cross=(u,v,p)=>(p.x-u.x)*(v.y-u.y)-(p.y-u.y)*(v.x-u.x);
+    const side=(g,p)=>cross(g.a,g.b,p)/distance(g.a,g.b);
+    const at=(g,p)=>pointToSegmentDistance(p,g.a,g.b);
+    const cuts=(g,h)=>side(g,h.a)*side(g,h.b)<0&&side(h,g.a)*side(h,g.b)<0;
+    for(const h of walls){
+      if(h.id===a.id)continue;
+      if(!h.a||!h.b||h.geometry==='arc'||cuts(a,h)!==cuts(b,h))return false;
+      for(const k of ['a','b']){
+        if(at(a,h[k])<5||at(b,h[k])<5||at(h,a[k])<5||at(h,b[k])<5)return false;
+        if(at(a,h[k])<=row.off+5&&side(a,h[k])*side(b,h[k])<=0)return false;
+        if(at(h,a[k])<=row.off+5&&side(h,a[k])*side(h,b[k])<=0)return false;
+      }
+    }
+    return true;
+  }
+  function axisReview146(preview,box,draw,ko,detail,photo,refresh){
+    const pane=document.createElement('details'),heading=document.createElement('summary'),pick=document.createElement('select'),tip=document.createElement('small');
+    const apply=document.createElement('button');
+    apply.type='button';apply.id='traceRepair147';apply.hidden=true;apply.className='toolbar-button';
+    pane.id='traceAxes146';pane.append(heading,pick,tip,apply);pane.hidden=true;box.append(pane);
+    pick.setAttribute('aria-label',ko?'벽 축과 층간 겹침 확인':'Check alignment and shared wall runs');
+    tip.setAttribute('role','status');
+    const view=reviewViews145.get(preview),peers=registeredWalls146(state,activeFloor());
+    const source=photo&&{...photo,origin:preview.referenceScan110.origin,hosts:detail.walls};
+    const ports=detail.doors.concat(detail.windows);
+    const chosen=new Set();
+    let rows=[],stamp='',repairs=[];
+    const compare=document.createElement('button'),measure=document.createElement('button');
+    compare.type=measure.type='button';compare.className=measure.className='toolbar-button';
+    compare.id='traceDrift148';measure.id='traceMeasure148';
+    compare.hidden=measure.hidden=true;
+    pane.append(compare,measure);
+    let discard=false;
+    const titleMeasure=()=>ko?'기준 거리 다시 지정':'Calibrate distance again';
+    const describe=row=>{
+      const m=row.model;
+      compare.setAttribute('aria-pressed',String(row.fit));
+      compare.textContent=row.fit?(ko?'기존 정렬과 비교':'Show stored alignment'):(ko?'예상 정렬과 비교':'Show estimated alignment');
+      measure.textContent=discard?(ko?'검토를 닫고 다시 지정':'Discard preview and recalibrate'):titleMeasure();
+      const offset=Math.round(m.before)+' → '+Math.round(m.validation)+' mm';
+      const rate=(m.ratio>=1?'+':'')+((m.ratio-1)*100).toFixed(2)+'%';
+      const current=row.fit?(ko?'예상 정렬':'Estimated'):(ko?'기존 정렬':'Stored');
+      tip.textContent=discard?(ko?'현재 미리보기의 선택을 버립니다. 원본에서 멀리 떨어진 두 점을 찍고 확인한 실제 길이를 입력하세요.':'This discards the current preview. Pick two distant points on the source and enter the verified length.'):
+        (ko?current+' · 점선 '+row.label+' / 실선 현재 층 · '+m.n+'곳 비교, 거리 차이 중앙값 '+offset+'. 축척 차이 추정 '+rate+'. 기준 거리와 층별 기준점을 확인하세요. 비교 결과는 적용되지 않습니다.':
+         current+' · Dashed '+row.label+' / solid current floor. Median gap across '+m.n+' matches '+offset+'. Estimated scale difference '+rate+'. Check distance and floor anchors. Comparison only.');
+    };
+    compare.onclick=()=>{
+      const row=rows[pick.value];
+      if(row?.kind!=='drift'||view.axis!==row||state.wallRecognitionPreview!==preview)return;
+      row.fit=!row.fit;discard=false;describe(row);draw();
+    };
+    measure.onclick=()=>{
+      const row=rows[pick.value],scan=preview.referenceScan110;
+      if(row?.kind!=='drift'||view.axis!==row||state.wallRecognitionPreview!==preview)return;
+      if(!discard){discard=true;describe(row);return;}
+      if(preview.projectId!==state.projectId||preview.referenceFloorId110!==state.activeFloorId||
+          preview.sourceEpoch!==documentWriteEpoch||!referenceRecognitionCurrent110(scan,preview.referenceToken110)){
+        tip.textContent=t('recognition.referenceStale');return;
+      }
+      if(beginReferenceRecognition110(scan.referenceId))cancelWallRecognition();
+    };
+    view.clearDrift=()=>{discard=false;measure.hidden=compare.hidden=true;};
+    const captions={restore:ko?'누락 벽':'Missing wall',refit:ko?'축 보정':'Refit axis',pivot:ko?'양개문 중심':'Double door centre'};
+    const show=()=>{
+      const row=rows[pick.value],canEdit=repairs.includes(row);
+      view.axis=pane.open?row:null;
+      apply.hidden=!canEdit;
+      view.clearDrift();
+      if(row?.kind==='drift'){
+        row.fit=false;compare.hidden=measure.hidden=false;describe(row);
+      }else if(canEdit){
+        const added=chosen.has(row);
+        apply.textContent=added?(ko?'보완 취소':'Undo proposal'):(ko?'미리보기에 반영':'Apply to preview');
+        const title=row.kind==='pivot'?(ko?'양쪽 회전 호가 만나는 축으로 문과 연결 벽 전체를 함께 옮깁니다. 벽 전체의 접합을 확인하세요. 점선은 이전 축입니다.':'Shift the door and its entire host to the common arc axis. Dashed line shows the previous axis.'):
+          (ko?'현재 층에서 양쪽 선이 보인 표본 '+row.agreement+'% · 점선은 '+row.b.floorName+'입니다. 두께와 개구부를 확인하세요.':'Both faces present on '+row.agreement+'% of this run. Dashed line from '+row.b.floorName+'. Check width and openings.');
+        tip.textContent=(added?(ko?'반영됨 · ':'Included · '):'')+title+(ko?' 후보 변경 시 선택이 초기화됩니다.':' Changing candidates resets selections.');
+      }else{
+        const note=ko?'실제 단차나 개구부일 수 있습니다. 원본과 비교하세요.':'Check the source for steps and openings.';
+        tip.textContent=row?.kind==='common'?(ko?'점선은 정렬된 다른 층의 벽입니다. 구조벽 여부는 도면에서 확인하세요.':'Dashed line from a registered floor. Check the structure in the source.'):
+          row?.supported?(ko?'다른 층에도 두 구간에 걸친 벽이 있습니다. '+note:'A wall on another floor spans both runs. '+note):peers===null?(ko?'비교할 벽이 너무 많아 현재 층만 확인합니다.':'Too many reference walls. Checking this floor only.'):note;
+      }
+      if(!pane.open){draw();return}
+      if(!row||row.kind==='drift'){draw.locate?.(null,null,true);return}
+      const marks=row.marks,center=marks.reduce((m,p)=>({x:m.x+p.x/marks.length,y:m.y+p.y/marks.length}),{x:0,y:0});
+      draw.locate?.(center,marks,true);
+    };
+    pick.onchange=show;
+    apply.onclick=()=>{
+      const row=rows[pick.value];if(!repairs.includes(row)||state.wallRecognitionPreview!==preview)return;
+      if(!chosen.delete(row))chosen.add(row);
+      refresh();show();
+    };
+    pane.ontoggle=()=>{if(state.wallRecognitionPreview!==preview)return;if(!pane.open)pick.value='';show()};
+    function rebuild(walls,doors,contours){
+      chosen.clear();view.clearDrift();view.axis=null;rows=[];repairs=[];pane.hidden=true;apply.hidden=true;pick.replaceChildren();
+      if(!walls.length||walls.length>=280)return;
+      const R=modules.planTraces,{flags,common}=R.reviewAxes(walls,peers||[]);
+      if(source&&!contours){
+        for(const o of doors)if(o.doorType==='hingedDouble'){
+          const item=R.pairedAxis(walls.find(w=>w.id===o.wallCandidateId),o,source);
+          if(item&&safeTraceShift147(item,walls,ports))repairs.push(item);
+        }
+        const extra=R.recoverAxes(walls,peers,source,ports,detail.columns.map(c=>c.center));
+        for(const r of extra){
+          if(r.old){
+            if(!safeTraceShift147(r,walls,ports))continue;
+            r.a={...r.old,a:r.a.a,b:r.a.b};
+          }else{
+            const key=modules.planDrawings.hash([preview.referenceScan110.sourceHash,preview.referenceScan110.page,r.a.a,r.a.b]);
+            r.a={...r.a,id:'refit147-'+key,sourceIds:['scan-pair147-'+key]};
+          }
+          repairs.push(r);
+        }
+      }
+      const frames=[];
+      if(source&&!contours&&peers?.length){
+        const byFloor=new Map();
+        for(const h of peers){
+          if(!byFloor.has(h.peerId))byFloor.set(h.peerId,[]);
+          byFloor.get(h.peerId).push(h);
+        }
+        for(const list of byFloor.values()){
+          const model=R.fitStorey(walls,list);
+          if(!model)continue;
+          const marks=model.runs.flatMap(r=>r.own);
+          frames.push({kind:'drift',label:list[0].floorName,model,marks,fit:false});
+        }
+        frames.sort((a,b)=>b.model.hits-a.model.hits);
+      }
+      rows=repairs.concat(frames,flags,common);
+      if(!rows.length)return;
+      pane.hidden=false;
+      heading.textContent=(repairs.length?(ko?'보완 '+repairs.length+'개 · ':'Proposals '+repairs.length+' · '):'')+(ko?'벽 축 검토 '+flags.length+'개'+(common.length?' · 층간 겹침 '+common.length+'개':''):'Check axes ('+flags.length+')'+(common.length?' · Other floors ('+common.length+')':''));
+      pick.add(new Option(ko?'원본 위에서 비교':'Compare on source',''));
+      if(frames.length)heading.textContent=(ko?'층별 정렬 확인 · ':'Check alignment · ')+heading.textContent;
+      rows.forEach((r,i)=>{
+        if(r.kind==='drift'){
+          pick.add(new Option((ko?'층별 정렬 비교 · ':'Compare alignment · ')+r.label,String(i)));return;
+        }
+        if(i<repairs.length){
+          const amount=r.kind==='restore'?(r.span/1000).toFixed(2)+' m × '+r.a.thickness+' mm':Math.round(r.off)+' mm';
+          r.title=captions[r.kind]+' · '+amount;
+          pick.add(new Option(r.title,String(i)));return;
+        }
+        const title=r.kind==='gap'?(ko?'축 차이 ':'Offset '):r.b.floorName+' · '+(r.span/1000).toFixed(1)+' m · ';
+        const tag=r.supported?(ko?' · 층간 일치':' · shared'):'';
+        pick.add(new Option(title+Math.round(r.off)+' mm · '+r.tilt.toFixed(2)+'°'+tag,String(i)));
+      });
+      tip.textContent=repairs.length?(ko?'보완 후보를 선택해 원본 위에서 확인하세요.':'Inspect each proposal on the source.'):(ko?'비교용입니다. 벽 위치나 개구부를 바꾸지 않습니다.':'Inspection only. Walls and openings stay unchanged.');
+    }
+    return (parts,contours)=>{
+      const walls=dom.recognitionCreateWalls.checked?parts.walls:[];
+      const key=JSON.stringify([contours,parts.doors.map(o=>o.id),walls.map(w=>[w.id,w.a,w.b,w.thickness])]);
+      if(stamp!==key){stamp=key;rebuild(walls,parts.doors,contours);}
+      for(const [i,r] of repairs.entries()){
+        pick.options[i+1].text=(chosen.has(r)?'✓ ':'')+r.title;
+        if(!chosen.has(r))continue;
+        if(!r.old)walls.push(r.a);
+        else walls[walls.findIndex(w=>w.id===r.old.id)]=r.a;
+      }
+    };
+  }
+  function setupTraceReview143(result,region,sync,box){
+    const detail=result.detail143,preview=state.wallRecognitionPreview,ko=i18n.language==='ko';
+    const photo=tracePhotos143.get(detail),seen=preview.referenceDiagnostics110,draw=traceView143(detail,preview,ko);
+    dom.recognitionCopy.textContent=ko?'벽·문·창·계단 위치를 원본에 겹쳐 확인하세요. 원본 도면은 바뀌지 않습니다.':'Compare wall directions and openings against the reference. The source stays intact.';
+    dom.recognitionCreateDoors.nextElementSibling.textContent=ko?'여닫이문 후보 만들기':'Create swing door candidates';
+    dom.recognitionCreateStairs.nextElementSibling.textContent=ko?'계단 구간 만들기 · 단수 확인':'Create stair flights · check treads';
+    const hint=document.createElement('small');
+    hint.textContent=ko?'문·창을 끄면 새 개구부는 비워 두고 기존 문·창은 유지합니다.':'Unchecked types leave new openings empty and keep existing doors and windows.';
+    box.append(hint);
+    // Rejecting a false opening restores the measured host. Disabling a
+    // whole type retains the intentional gaps of its remaining candidates.
+    const skip=new Set(),steps=[...result.stairs],hosts=new Map(detail.walls.map(w=>[w.id,w]));
+    const duplicates=modules.planTraces.repeatedSwings(detail.walls,detail.doors);
+    const savedHosts=new Map(),byType={door:new Set(),window:new Set()};
+    for(const o of state.objects)if(o.type==='wall'&&o.floorId===preview.referenceFloorId110&&o.sourceRegionId===preview.regionId&&o.recognitionSourceIds?.length)
+      savedHosts.set(o.id,o.recognitionSourceIds);
+    const retained=new Set();
+    if(duplicates.size||savedHosts.size)for(const o of state.objects){
+      if((o.type==='door'||o.type==='window')&&o.floorId===preview.referenceFloorId110)
+        for(const id of savedHosts.get(o.wallId)||[])byType[o.type].add(id);
+      if(o.type==='door'&&o.floorId===preview.referenceFloorId110&&o.sourceRegionId===preview.regionId){
+        for(const id of o.recognitionSourceIds||[])retained.add(id);
+      }
+    }
+    // Keep a previous user decision to use the single door. Only start
+    // with the alternative off when this source has no matching instance.
+    for(const [single]of duplicates){
+      if(!single.sourceIds?.some(id=>retained.has(id)))skip.add(single);
+    }
+    const suppressed=skip.size;
+    const entries=[];
+    for(const [name,list] of [[ko?'문':'Door',detail.doors],[ko?'창':'Window',detail.windows],[ko?'계단':'Stair',steps]]){
+      for(const [i,c] of list.entries()){
+        const host=hosts.get(c.wallCandidateId),poly=c.polygon;
+        if(!host&&!poly?.length)continue;
+        const center=host?candidateWallPointAt(host,c.t):poly.reduce((m,p)=>({x:m.x+p.x/poly.length,y:m.y+p.y/poly.length}),{x:0,y:0});
+        const dim=host?Math.round(c.width)+' mm':c.treadCount+(ko?'단':' steps');
+        const overlap=duplicates.has(c)?(ko?' · 양개문 호 겹침':' · overlaps double door'):
+          host?.frameOnly?(ko?' · 문틀 포함':' · includes frame'):'';
+        entries.push({c,center,title:(c.doorType==='hingedDouble'?(ko?'양개문':'Double door'):name)+' '+(i+1)+' · '+dim+overlap});
+      }
+    }
+    if(entries.length){
+      const tools=document.createElement('div'),pick=document.createElement('select'),toggle=document.createElement('button');
+      tools.id='traceItems144';pick.setAttribute('aria-label',ko?'개별 후보 확대':'Inspect a candidate');
+      const home=ko?'개별 후보 확인':'Inspect candidates';
+      pick.add(new Option(home,''));
+      const label=e=>(skip.has(e.c)?(ko?'[제외] ':'[Off] '):'')+e.title;
+      for(const [i,e] of entries.entries())pick.add(new Option(label(e),String(i)));
+      toggle.type='button';toggle.className='toolbar-button';
+      const show=()=>{
+        const entry=entries[pick.value],off=skip.has(entry?.c);
+        toggle.textContent=off?(ko?'복원':'Restore'):(ko?'제외':'Exclude');
+        toggle.disabled=!entry;
+        pick.options[0].text=home+(skip.size?' · '+skip.size+(ko?'개 제외':' excluded'):'');
+        draw.locate?.(entry?.center);
+      };
+      pick.onchange=show;
+      toggle.onclick=()=>{
+        const entry=entries[pick.value];if(!entry)return;
+        const c=entry.c;
+        if(skip.has(c))skip.delete(c);else skip.add(c);
+        pick.options[pick.selectedIndex].text=label(entry);
+        update();show();
+      };
+      tools.append(pick,toggle);box.append(tools);show();
+      if(suppressed){
+        const info=document.createElement('small');
+        info.textContent=ko?'양개문과 회전 호가 겹치는 문 '+suppressed+'개는 처음에 제외합니다. 개별 후보에서 복원할 수 있습니다.':
+          suppressed+' single-door candidates initially off because their arcs overlap double doors. Restore them in Inspect candidates.';
+        tools.after(info);
+      }
+      hint.textContent=ko?'문·창 종류를 끄면 개구부가 남습니다. 잘못 찾은 문·창은 개별 제외하면 벽이 이어집니다.':'Turning a type off leaves gaps. Excluding a false opening restores the wall.';
+    }
+    const opt=document.createElement('input'),width=document.createElement('input');
+    opt.type='checkbox';opt.id='recognitionPosts143';width.type='number';width.min='60';width.max='520';width.step='5';width.value='150';width.required=true;width.disabled=true;
+    if(detail.posts.length){
+      const label=document.createElement('label'),field=document.createElement('label');
+      label.append(opt,document.createTextNode(ko?'외벽 단선 후보 '+detail.posts.length+'개도 포함':'Include '+detail.posts.length+' single-line exterior candidates'));
+      field.append(document.createTextNode(ko?'가정한 두께':'Assumed width'),width,document.createTextNode('mm'));
+      box.append(label,field);
+    }
+    const linkRooms=roomReview145(detail,preview,region,box,draw,ko,()=>update());
+    const checkAxes=axisReview146(preview,box,draw,ko,detail,photo,()=>update());
+    const note=document.createElement('small');note.setAttribute('role','status');box.append(note);
+    const update=()=>{
+      if(state.wallRecognitionPreview!==preview)return;
+      const doors=dom.recognitionCreateDoors.checked,windows=dom.recognitionCreateWindows.checked;
+      const keep=c=>!skip.has(c);
+      const active={...detail,doors:detail.doors.filter(keep),windows:detail.windows.filter(keep)};
+      const pinned=doors&&windows?null:doors?byType.window:windows?byType.door:new Set([...byType.door,...byType.window]);
+      const parts=referenceParts143(active,doors,windows,pinned);
+      parts.stairs=steps.filter(keep);
+      for(const [key,n] of [['doors',active.doors.length],['windows',active.windows.length],['stairs',parts.stairs.length]]){
+        const chip=dom.recognitionCountEls?.[key];
+        if(chip)chip.textContent=t('recognition.'+key+'Count',{count:n.toLocaleString()});
+      }
+      const contours=!!document.getElementById('recognitionIncludeContours')?.checked;
+      if(contours)parts.walls.push(...detail.held);
+      width.disabled=!opt.checked;
+      const valid=!opt.checked||width.validity.valid;
+      if(opt.checked&&valid){
+        seen.assumedWidthMm=width.valueAsNumber;
+        parts.walls.push(...detail.posts.filter(p=>!contours||!detail.held.some(w=>modules.planTraces.overlaps(w,p))).map(w=>({...w,thickness:width.valueAsNumber})));
+      }else delete seen.assumedWidthMm;
+      linkRooms(parts,contours);
+      checkAxes(parts,contours);
+      const capped=parts.walls.length>=280;
+      const loops=capped?[]:dom.recognitionCreateWalls.checked?projectedRoomWalls148(parts.walls,preview,region):parts.walls;
+      const projected=!capped&&dom.recognitionCreateWalls.checked?existingTraceRooms148(parts,preview,region,contours):null;
+      const spaces=capped?[]:projected||recognitionRooms(loops,region);
+      reviewViews145.get(preview)?.measure?.(spaces);
+      const payload={...parts,candidates:parts.walls,spaces,safetyExceeded:capped,invalidWidth142:!valid,includeContours:contours};
+      Object.assign(preview,payload);Object.assign(result,payload);
+      for(const [key,el] of [['walls',dom.recognitionCreateWalls],['spaces',dom.recognitionCreateSpaces]]){
+        const count=result[key].length;
+        if(el.disabled&&count)el.checked=key==='walls';
+        el.disabled=!count;if(!count)el.checked=false;
+        const chip=dom.recognitionCountEls?.[key];if(chip)chip.textContent=t('recognition.'+key+'Count',{count:count.toLocaleString()});
+      }
+      dom.recognitionStats.textContent=t('recognition.stats',{walls:parts.walls.length.toLocaleString(),lines:result.lines.length.toLocaleString()});
+      note.textContent=!valid?(ko?'60~520 mm 사이에서 5 mm 단위로 입력하세요.':'Enter 60–520 mm in steps of 5.'):capped?(ko?'영역을 줄여 주세요.':'Choose a smaller area.'):opt.checked?(ko?'단선은 가정한 두께로 표시됩니다.':'Single edges use your assumed width.'):'';
+      sync();draw();render();
+    };
+    const view=reviewViews145.get(preview);
+    if(view)view.columnsChanged=update;
+    dom.recognitionCreateStairs.onchange=()=>{sync();draw();render();};
+    dom.recognitionCreateWalls.onchange=update;
+    const contour=document.getElementById('recognitionIncludeContours');
+    if(contour)contour.addEventListener('change',update);
+    dom.recognitionCreateDoors.onchange=dom.recognitionCreateWindows.onchange=opt.onchange=width.oninput=update;
+    update();
+  }
+
+
+  function referenceOptions142(result,region,sync){
+    document.getElementById('referenceGuide142')?.remove();
+    const preview=state.wallRecognitionPreview,d=preview.referenceDiagnostics110;
+    if(!preview.referenceScan110||!d)return;
+    const ko=i18n.language==='ko',page=preview.referenceScan110.inputKind==='pdf'?('PDF '+preview.referenceScan110.page+(ko?'쪽':'')+' · '):'';
+    const box=document.createElement('div');box.id='referenceGuide142';
+    const mode=({dark:ko?'어두운 배경':'Dark background',paper:ko?'스캔·이미지':'Scan / image',mixed:ko?'벡터와 이미지':'Vector and image',vector:ko?'벡터 선':'Vector strokes'})[d.route];
+    box.textContent=page+mode+(d.skew?(ko?' · 기울기 ':' · Skew ')+d.skew+'°':'')+(ko?' · 벽 두께와 개구부를 확인하세요.':' · Check wall widths and openings.');
+    dom.recognitionStats.after(box);
+    if(result.detail143)return setupTraceReview143(result,region,sync,box);
+    if(!result.skeleton142?.length)return;
+    const core={walls:result.walls,spaces:result.spaces},contour=document.getElementById('recognitionContourReview');
+    const label=document.createElement('label'),toggle=document.createElement('input'),width=document.createElement('input');
+    toggle.type='checkbox';toggle.id='recognitionCenterline142';
+    const text=ko?'연결된 단선을 벽 중심선으로 사용':'Use connected strokes as wall axes';
+    label.append(toggle,document.createTextNode(text));box.append(label);
+    const field=document.createElement('label');width.type='number';width.min='60';width.max='520';width.step='5';width.required=true;width.value='150';width.disabled=true;
+    field.append(document.createTextNode(ko?'직접 지정할 두께':'Assumed width'),width,document.createTextNode('mm'));box.append(field);
+    const help=document.createElement('small');box.append(help);help.setAttribute('role','status');
+    const update=()=>{
+      if(state.wallRecognitionPreview!==preview)return;
+      if(contour){
+        const other=contour.querySelector('input');
+        if(toggle.checked&&other.checked)other.click();
+        other.disabled=toggle.checked;contour.style.display=toggle.checked?'none':'';
+      }
+      width.disabled=!toggle.checked;
+      const valid=!toggle.checked||width.validity.valid;
+      const walls=!toggle.checked?core.walls:valid?result.skeleton142.map(c=>({...c,thickness:width.valueAsNumber})):[];
+      const spaces=!toggle.checked?core.spaces:walls.length?recognitionRooms(walls,region).map(c=>({...c,confidence:.35})):[];
+      help.textContent=!valid?(ko?'60~520 mm 사이에서 5 mm 단위로 입력하세요.':'Enter 60–520 mm in steps of 5.'):(ko?'간이도면 전용입니다. 기존 벽 후보 대신 단선을 사용하며 두께는 실측값이 아닙니다.':'Replaces wall proposals with schematic strokes. Width is not measured.');
+      const change={walls,spaces,candidates:walls,invalidWidth142:!valid};
+      Object.assign(preview,change);Object.assign(result,change);
+      if(toggle.checked&&valid)d.assumedWidthMm=width.valueAsNumber;else delete d.assumedWidthMm;
+      for(const [key,el] of [['walls',dom.recognitionCreateWalls],['spaces',dom.recognitionCreateSpaces]]){
+        const count=result[key].length;
+        if(el.disabled&&count)el.checked=key==='walls';
+        el.disabled=!count;if(!count)el.checked=false;
+        const chip=dom.recognitionCountEls?.[key];if(chip)chip.textContent=t('recognition.'+key+'Count',{count:count.toLocaleString()});
+      }
+      dom.recognitionStats.textContent=t('recognition.stats',{walls:walls.length.toLocaleString(),lines:result.lines.length.toLocaleString()});
+      sync();render();
+    };
+    toggle.onchange=update;width.oninput=update;update();
   }
 
   function beginReferenceRecognition110(refId){
@@ -7568,7 +8947,7 @@ if(except!==dom.viewMenu)dom.viewMenuBtn?.setAttribute('aria-expanded','false');
     beginCalibration(refId,{preferSelection:false});if(!state.calibration)return false;
     state.calibration.referenceRecognition110=true;state.calibration.referenceData110=ref.dataUrl;state.calibration.referenceToken110=referenceRecognitionToken110(ref);return true;
   }
-  function referenceRecognitionToken110(ref){return{dataUrl:ref.dataUrl,type:ref.type,width:ref.width,height:ref.height,scale:ref.scale,origin:JSON.stringify(ref.origin),clip:JSON.stringify(ref.clip||null)};}
+  function referenceRecognitionToken110(ref){return{page:ref.page??1,dataUrl:ref.dataUrl,type:ref.type,width:ref.width,height:ref.height,scale:ref.scale,origin:JSON.stringify(ref.origin),clip:JSON.stringify(ref.clip||null)};}
   function referenceRecognitionCurrent110(profile,token){const ref=state.references.find(item=>item.id===profile.referenceId);if(!ref||!token)return false;const current=referenceRecognitionToken110(ref);return ref.visible!==false&&Object.keys(token).every(key=>current[key]===token[key])&&(!ref.floorId||ref.floorId===state.activeFloorId);}
   function referenceRecognitionError110(error){if(error?.name==='AbortError')return error;const message=String(error?.message||error),key=message.includes('dense-image')?'recognition.referenceDense':/segment-limit|raster-size/.test(message)?'recognition.referenceLimit':/calibration|profile|world-range/.test(message)?'recognition.referenceDistance':'recognition.referenceFailed';return new Error(t(key),{cause:error});}
   async function recognizeReference110(ref,evidence){
@@ -7577,36 +8956,140 @@ if(except!==dom.viewMenu)dom.viewMenuBtn?.setAttribute('aria-expanded','false');
       try{
       if(state.toolset!=='plan'||modules.planVersions?.enabled(state)&&modules.planVersions.readonly(state)||modules.planBackgrounds?.enabled(state)&&protectedPlanReference(ref))throw Error(t('recognition.referenceUnavailable'));
       const token=referenceRecognitionToken110(ref),epoch=documentWriteEpoch,check=()=>{job.check();if(documentWriteEpoch!==epoch||state.references.find(item=>item.id===ref.id)!==ref||!referenceRecognitionCurrent110({referenceId:ref.id},token))throw new DOMException('Reference changed.','AbortError');};
-      check();job.progress(t('recognition.referenceProgress'),0,ref.name);let image=ref.image;
-      if(ref.type==='pdf'){const dpi=Math.min(120,2000*25.4/Math.max(ref.width,ref.height)),raster=await modules.outputDocument.pdfRaster(ref,ref.scale,{dpi});check();image=await loadImage(raster.dataUrl);}
+      check();job.progress(t('recognition.referenceProgress'),0,ref.name);let image=ref.image,guide=null;
+      if(ref.type==='pdf'){const dpi=Math.min(120,2000*25.4/Math.max(ref.width,ref.height)),raster=await modules.outputDocument.pdfRaster(ref,ref.scale,{dpi,guide:true});check();guide=raster.strokeGuide;image=await loadImage(raster.dataUrl);}
       else if(!image?.naturalWidth)image=await loadImage(ref.dataUrl);
       check();const naturalWidth=image.naturalWidth,naturalHeight=image.naturalHeight,ratio=Math.min(1,2000/Math.max(naturalWidth,naturalHeight));
       if(!Number.isFinite(ratio)||ratio<=0)throw Error('reference-recognition:raster-size');
       const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.floor(naturalWidth*ratio));canvas.height=Math.max(1,Math.floor(naturalHeight*ratio));let raster;
       try{const context=canvas.getContext('2d',{willReadFrequently:true});context.fillStyle='#fff';context.fillRect(0,0,canvas.width,canvas.height);context.drawImage(image,0,0,canvas.width,canvas.height);raster=context.getImageData(0,0,canvas.width,canvas.height);}finally{canvas.width=canvas.height=0;}
-      if(ref.clip){const clip=ref.clip;for(let y=0;y<raster.height;y++)for(let x=0;x<raster.width;x++){const localX=(x+.5)/raster.width*ref.width,localY=(1-(y+.5)/raster.height)*ref.height;if(localX<clip.minx||localX>clip.maxx||localY<clip.miny||localY>clip.maxy){const i=(y*raster.width+x)*4;raster.data[i]=raster.data[i+1]=raster.data[i+2]=raster.data[i+3]=255;}}}
+      const crop=ref.clip?{
+       left:Math.max(0,Math.ceil(ref.clip.minx/ref.width*raster.width-.5)),right:Math.min(raster.width,Math.ceil(ref.clip.maxx/ref.width*raster.width-.5)),
+       top:Math.max(0,Math.ceil((1-ref.clip.maxy/ref.height)*raster.height-.5)),bottom:Math.min(raster.height,Math.ceil((1-ref.clip.miny/ref.height)*raster.height-.5))
+      }:null;
       const profile={version:1,method:'orthogonal-raster-v1',referenceId:ref.id,inputKind:ref.type,sourceHash:/^[a-f0-9]{64}$/.test(ref.sourceMeta?.hash||'')?ref.sourceMeta.hash:modules.planDrawings.hash(ref.dataUrl),page:Number(ref.page)||1,sourceSize:{width:ref.width,height:ref.height},rasterSize:{width:raster.width,height:raster.height},knownLengthMm:evidence.actualMm,localCalibration:evidence.localPoints.map(point=>({...point})),scale:ref.scale,origin:{...ref.origin},clip:ref.clip?{...ref.clip}:null};
       modules.rasterRecognition.validateProfile(profile);
-      const minLengthPixels=Math.max(8,Math.min(2000,Math.ceil(250/(ref.width*ref.scale/raster.width)))),result=await modules.rasterRecognition.extract(raster,{signal:job.controller.signal,minLengthPixels,onProgress:value=>{check();job.progress(t('recognition.referenceProgress'),.2+value*.7,ref.name);}});check();
-      const primitives=modules.rasterRecognition.project(result,profile);if(!primitives.length){setCommandStatus(t('recognition.referenceNoLines'),'error');return false;}
+      const minLengthPixels=Math.max(8,Math.min(2000,Math.ceil(250/(ref.width*ref.scale/raster.width)))),result=await modules.rasterRecognition.extract(raster,{guide,crop,mmPerPixel:ref.width*ref.scale/raster.width,signal:job.controller.signal,minLengthPixels,onProgress:value=>{check();job.progress(t('recognition.referenceProgress'),.2+value*.7,ref.name);}});check();
+      const primitives=modules.rasterRecognition.project(result,profile);
       const clip=profile.clip||{minx:0,miny:0,maxx:ref.width,maxy:ref.height},width=(clip.maxx-clip.minx)*ref.scale,height=(clip.maxy-clip.miny)*ref.scale,pad=Math.max(100,Math.max(width,height)*.1),regionId='scan-region-'+modules.planDrawings.hash([ref.id,state.activeFloorId]).slice(0,24),region={id:regionId,name:ref.name+' · '+t('recognition.referenceRegion'),minx:ref.origin.x+clip.minx*ref.scale-pad,miny:ref.origin.y+clip.miny*ref.scale-pad,maxx:ref.origin.x+clip.maxx*ref.scale+pad,maxy:ref.origin.y+clip.maxy*ref.scale+pad};
-      const detected=detectWallCandidates(region,{primitives,respectCadLayers:false});check();if(!detected.walls.length&&!detected.spaces.length&&!detected.stairs.length){setCommandStatus(t('recognition.referenceNoStructure'),'error');return false;}for(const kind of ['walls','doors','windows','stairs','spaces'])for(const candidate of detected[kind]||[])candidate.confidence=Math.min(.65,candidate.confidence||.65);
-      hideProgress();beginWallRecognition(region,{result:detected,referenceScan110:profile,referenceToken110:token,referenceFloorId110:state.activeFloorId,referenceDiagnostics110:{lines:primitives.length,threshold:result.threshold,foregroundRatio:result.foregroundRatio}});return Boolean(state.wallRecognitionPreview);
+      const detected=detectWallCandidates(region,{primitives,respectCadLayers:false,scanPixel:ref.width*ref.scale/raster.width});check();
+      const vector=result.diagnostics.route==='vector';
+      if(vector||result.foregroundRatio<.055)detected.skeleton142=referenceSkeleton142(detected,ref.width*ref.scale/raster.width,!vector);
+      await readObliqueReference143(ref,profile,result,raster,detected,check);check();
+      if(result.diagnostics.denseReview&&!detected.detail143)throw Error('reference-recognition:segment-limit');
+      if(detected.detail143){
+        const t=detected.detail143,allWalls=t.walls.concat(t.held);
+        const spaces=recognitionRooms(t.walls,region);
+        Object.assign(detected,{walls:t.walls,candidates:t.walls,spaces,doors:t.doors,windows:t.windows,columns:t.columns||[],
+          stairs:t.stairs.length?t.stairs:detected.stairs,review141:t.held,reviewAxes:[],
+          contourOptions:t.held.length?{allWalls,allSpaces:[],sections:null}:null,
+          diagnostics109:{...detected.diagnostics109,axisEvidence:null}});
+      }
+      if(!primitives.length&&!detected.detail143){setCommandStatus(t('recognition.referenceNoLines'),'error');return false;}
+      if(!detected.skeleton142?.length&&!detected.review141?.length&&!detected.walls.length&&!detected.spaces.length&&!detected.stairs.length){setCommandStatus(t('recognition.referenceNoStructure'),'error');return false;}for(const kind of ['walls','doors','windows','stairs','spaces'])for(const candidate of detected[kind]||[])candidate.confidence=Math.min(.65,candidate.confidence||.65);
+      hideProgress();beginWallRecognition(region,{result:detected,referenceScan110:profile,referenceToken110:token,referenceFloorId110:state.activeFloorId,referenceDiagnostics110:{...result.diagnostics,lines:primitives.length,threshold:result.threshold,foregroundRatio:result.foregroundRatio}});return Boolean(state.wallRecognitionPreview);
       }catch(error){throw referenceRecognitionError110(error);}
     });
   }
 
   function recognitionReviewContext110(reference){
+    closeTraceView143();
+    for(const el of [dom.recognitionCreateDoors,dom.recognitionCreateStairs]){
+      const span=el?.nextElementSibling;if(span?.dataset.i18n)span.textContent=t(span.dataset.i18n);
+    }
     const labels=[[dom.recognitionCreateSpaces?.parentElement?.querySelector('[data-i18n]'),'recognition.createSpaces','recognition.referenceSpaces'],[dom.recognitionBackdrop?.querySelector?.('.recognition-note'),'recognition.note','recognition.referenceNote'],[dom.recognitionApplyBtn,'recognition.apply','recognition.referenceApply']];
     for(const [element,normal,scan]of labels){if(!element)continue;const key=reference?scan:normal;if(element.dataset)element.dataset.i18n=key;element.textContent=t(key);}
   }
   function beginWallRecognition(region,options={}){
-    if(!region)return;if(modules.planVersions?.enabled(state)&&modules.planVersions.readonly(state)){setCommandStatus(i18n.language==='ko'?'과거 도면은 변경 도면으로 복제한 뒤 인식해 주세요.':'Create a change drawing before recognizing a historical drawing.','error');return;}const result=options.result||detectWallCandidates(region);if(!result.walls.length&&!result.spaces.length&&!result.stairs.length&&!result.reviewAxes?.length&&!result.columns?.length){setCommandStatus(t('recognition.none'),'error');return;}state.selectedRegionId=region.id;state.wallRecognitionPreview={regionId:region.id,projectId:state.projectId,sourceFloorId:state.activeFloorId,sourceEpoch:documentWriteEpoch,...result,...(options.referenceScan110?{referenceScan110:structuredClone(options.referenceScan110),referenceToken110:options.referenceToken110,referenceFloorId110:options.referenceFloorId110,referenceRegion110:{...region},referenceDiagnostics110:options.referenceDiagnostics110}:{} )};recognitionReviewContext110(Boolean(options.referenceScan110));dom.recognitionTitle.textContent=t('recognition.title');dom.recognitionCopy.textContent=options.referenceScan110?t('recognition.referenceCopy',{name:region.name}):t('recognition.copy',{name:region.name});dom.recognitionStats.textContent=t('recognition.stats',{walls:result.walls.length.toLocaleString(),lines:result.lines.length.toLocaleString()})+(result.truncated?` · ${t('recognition.truncated')}`:'');
+    if(!region)return;if(modules.planVersions?.enabled(state)&&modules.planVersions.readonly(state)){setCommandStatus(i18n.language==='ko'?'과거 도면은 변경 도면으로 복제한 뒤 인식해 주세요.':'Create a change drawing before recognizing a historical drawing.','error');return;}const result=options.result?{...options.result}:detectWallCandidates(region);if(!result.skeleton142?.length&&!result.walls.length&&!result.spaces.length&&!result.stairs.length&&!result.reviewAxes?.length&&!result.review141?.length&&!result.columns?.length){setCommandStatus(t('recognition.none'),'error');return;}state.selectedRegionId=region.id;state.wallRecognitionPreview={regionId:region.id,projectId:state.projectId,sourceFloorId:state.activeFloorId,sourceEpoch:documentWriteEpoch,...result,...(options.referenceScan110?{referenceScan110:structuredClone(options.referenceScan110),referenceToken110:options.referenceToken110,referenceFloorId110:options.referenceFloorId110,referenceRegion110:{...region},referenceDiagnostics110:options.referenceDiagnostics110}:{} )};recognitionReviewContext110(Boolean(options.referenceScan110));dom.recognitionTitle.textContent=t('recognition.title');dom.recognitionCopy.textContent=options.referenceScan110?t('recognition.referenceCopy',{name:region.name}):t('recognition.copy',{name:region.name});dom.recognitionStats.textContent=t('recognition.stats',{walls:result.walls.length.toLocaleString(),lines:result.lines.length.toLocaleString()})+(result.truncated?` · ${t('recognition.truncated')}`:'');
     for(const [kind,key] of [['walls','recognition.wallsCount'],['spaces','recognition.spacesCount'],['doors','recognition.doorsCount'],['windows','recognition.windowsCount'],['stairs','recognition.stairsCount']]){const count=result[kind].length,el=dom.recognitionCountEls?.[kind];if(el)el.textContent=t(key,{count:count.toLocaleString()});}const previous=[...(state.recognitionHistory||[])].reverse().find(h=>h.regionId===region.id&&(options.referenceScan110?h.referenceScan110?.referenceId===options.referenceScan110.referenceId:!h.referenceScan110))?.applied||null;dom.recognitionCreateWalls.checked=result.walls.length>0&&(previous?.walls??true);dom.recognitionCreateSpaces.checked=result.spaces.length>0&&(previous?.spaces??false);dom.recognitionCreateDoors.checked=result.doors.length>0&&(previous?.doors??false);dom.recognitionCreateWindows.checked=result.windows.length>0&&(previous?.windows??false);dom.recognitionCreateStairs.checked=result.stairs.length>0&&(previous?.stairs??false);for(const [kind,box]of [['walls',dom.recognitionCreateWalls],['spaces',dom.recognitionCreateSpaces],['doors',dom.recognitionCreateDoors],['windows',dom.recognitionCreateWindows],['stairs',dom.recognitionCreateStairs]])box.disabled=!result[kind].length;const actions=[dom.recognitionCreateWalls,dom.recognitionCreateDoors,dom.recognitionCreateWindows,dom.recognitionCreateStairs,dom.recognitionCreateSpaces];
-    const sync=()=>{dom.recognitionApplyBtn.disabled=result.safetyExceeded||!(actions.some(el=>el?.checked&&!el.disabled)||result.columns?.some(c=>c.accepted&&!c.concentric));};
+    const preview=state.wallRecognitionPreview;
+    // On vector/simple references the active set can switch between paired
+    // walls, outlines, and single strokes. Cache only within this dialog.
+    let measuredWalls=null,measuredRooms=null,columnKey='';
+    const syncRooms=()=>{
+      if(preview!==state.wallRecognitionPreview||!preview.referenceScan110||preview.detail143)return;
+      const walls=result.walls;
+      const create=dom.recognitionCreateWalls.checked;
+      const key=create?'walls:'+(result.columns||[]).filter(c=>c.accepted&&!c.concentric).map(c=>c.id).join(','):'rooms';
+      if(measuredWalls===walls&&columnKey===key&&measuredRooms===result.spaces)return;
+      const loops=create?projectedRoomWalls148(walls,preview,region):walls;
+      const restoring=!create&&measuredWalls===walls&&columnKey!=='rooms';
+      if(loops!==walls||restoring){
+        const spaces=recognitionRooms(loops,region);
+        if(preview.referenceDiagnostics110?.assumedWidthMm)for(const c of spaces)c.confidence=.35;
+        result.spaces=preview.spaces=spaces;
+        const box=dom.recognitionCreateSpaces,chip=dom.recognitionCountEls?.spaces;
+        box.disabled=!spaces.length;if(!spaces.length)box.checked=false;
+        if(chip)chip.textContent=t('recognition.spacesCount',{count:spaces.length.toLocaleString()});
+      }
+      measuredWalls=walls;measuredRooms=result.spaces;columnKey=key;
+    };
+    const sync=()=>{syncRooms();dom.recognitionApplyBtn.disabled=!!result.invalidWidth142||result.safetyExceeded||!(actions.some(el=>el?.checked&&!el.disabled)||result.columns?.some(c=>c.accepted&&!c.concentric));};
     for(const action of actions)if(action)action.onchange=sync;
-    sync();dom.recognitionBackdrop.hidden=false;installRecognitionDiagnostics(result,region,sync);render();
+    sync();dom.recognitionBackdrop.hidden=false;
+    installContourReview(result,region,sync);installRecognitionDiagnostics(result,region,sync);referenceOptions142(result,region,sync);render();
   }
+  function installContourReview(result,region,sync){
+    document.getElementById('recognitionContourReview')?.remove();
+    if(!result.contourOptions)return;
+    const preview=state.wallRecognitionPreview,ko=i18n.language==='ko';
+    const {allWalls,allSpaces,sections}=result.contourOptions;
+    const core={walls:result.walls,spaces:result.spaces};
+    const label=document.createElement('label'),toggle=document.createElement('input');
+    const title=document.createElement('span'),note=document.createElement('small');
+    label.id='recognitionContourReview';toggle.type='checkbox';toggle.id='recognitionIncludeContours';
+    note.setAttribute('role','status');
+    const n=result.review141.length;
+    title.textContent=ko?'확인이 필요한 선 '+n+'개도 벽으로 포함':'Include '+n+' uncertain outlines as walls';
+    const map=document.createElement('canvas');
+    map.width=900;map.height=288;map.setAttribute('aria-hidden','true');
+    title.append(note,map);label.append(toggle,title);dom.recognitionStats.after(label);
+    function drawOverview(){
+      const g=map.getContext('2d'),palette=getComputedStyle(document.documentElement);
+      const scale=Math.min((map.width-24)/Math.max(1,region.maxx-region.minx),(map.height-24)/Math.max(1,region.maxy-region.miny));
+      const x=p=>map.width/2+(p.x-(region.maxx+region.minx)/2)*scale;
+      const y=p=>map.height/2-(p.y-(region.maxy+region.miny)/2)*scale;
+      g.clearRect(0,0,map.width,map.height);
+      function paint(walls,color,width,dash){
+        g.strokeStyle=palette.getPropertyValue(color).trim()||palette.getPropertyValue('--text');
+        g.lineWidth=width;g.setLineDash(dash);g.beginPath();
+        for(const w of walls)for(const part of sampleCandidateWallSegments(w)){
+          g.moveTo(x(part.a),y(part.a));g.lineTo(x(part.b),y(part.b));
+        }
+        g.stroke();
+      }
+      paint(core.walls,'--text',2.6,[]);
+      paint(result.review141,toggle.checked?'--accent':'--door',3.6,toggle.checked?[]:[6,4]);
+    }
+    const explain=()=>{
+      drawOverview();
+      note.textContent=result.safetyExceeded?(ko?'벽 후보가 너무 많습니다. 포함을 해제하거나 영역을 줄여 주세요.':'Too many walls. Clear this option or narrow the region.'):
+        toggle.checked?(ko?'외곽선이나 기호일 수 있습니다. 적용 전에 확인하세요.':'Check for site contours or symbols before applying.'):
+        ko?'외곽선·기호 가능성이 있는 점선은 생성에서 제외합니다.':'Dashed lines may be site contours or symbols. They are excluded.';
+    };
+    explain();
+    const choices=new Map();
+    toggle.onchange=()=>{
+      if(state.wallRecognitionPreview!==preview)return;
+      if(result.detail143){explain();return;}
+      const includeContours=toggle.checked;
+      const {walls,spaces}=includeContours?{walls:allWalls,spaces:allSpaces}:core;
+      const columns=sections?modules.planColumnRecognition.review(sections,walls,candidateWallProjectPoint):result.columns;
+      const update={walls,candidates:walls,spaces,columns,includeContours,safetyExceeded:walls.length>=280};
+      Object.assign(result,update);Object.assign(preview,update);
+      for(const [key,el] of [['walls',dom.recognitionCreateWalls],['spaces',dom.recognitionCreateSpaces]]){
+        const count=result[key].length;
+        if(!el.disabled)choices.set(key,el.checked);
+        el.disabled=!count;el.checked=!!count&&(choices.get(key)??(key==='walls'));
+        const chip=dom.recognitionCountEls?.[key];if(chip)chip.textContent=t('recognition.'+key+'Count',{count:count.toLocaleString()});
+      }
+      dom.recognitionStats.textContent=t('recognition.stats',{walls:walls.length.toLocaleString(),lines:result.lines.length.toLocaleString()})+(result.truncated?' · '+t('recognition.truncated'):'');
+      installRecognitionDiagnostics(result,region,sync);
+      explain();sync();render();
+    };
+  }
+
   function installRecognitionDiagnostics(result,region,sync){
     document.getElementById('recognitionColumnReview')?.remove();document.getElementById('recognitionGeometryReview')?.remove();const box=document.createElement('details');box.id='recognitionGeometryReview';const title=document.createElement('summary');title.textContent=i18n.language==='ko'?'원본·경계 진단 · 보기 전용':'Source/boundary diagnostics · read-only';box.append(title);
     if(result.columns?.length){
@@ -7633,12 +9116,26 @@ if(except!==dom.viewMenu)dom.viewMenuBtn?.setAttribute('aria-expanded','false');
         check.type='checkbox';check.disabled=c.concentric;check.checked=!!c.accepted;
         const dims=c.circle?'Ø'+Math.round(2*c.radius):c.size.map(v=>Math.round(v)).join(' × ');
         body.textContent=dims+' mm · '+c.layer;
-        const reason=c.concentric?(ko?'윤곽 중첩 · 선택 불가':'Overlapping outlines · unavailable'):c.weak?(ko?'타 용도 가능':'Other use possible'):c.hint?(ko?'기둥 레이어':'Column layer'):(ko?'반복 단면':'Repeated section');
+        const reason=c.inkRow148?(ko?'반복된 네 면 윤곽 · 단면 확인':'Repeated four-sided outline · verify section'):c.wallStep?(ko?'벽 단차의 윤곽 · 단면 확인':'Wall offset · verify section'):c.projected?(ko?'돌출부만 추정 · 단면 확인':'Projection only · verify section'):c.concentric?(ko?'윤곽 중첩 · 선택 불가':'Overlapping outlines · unavailable'):c.weak?(ko?'타 용도 가능':'Other use possible'):c.hint?(ko?'기둥 레이어':'Column layer'):(ko?'반복 단면':'Repeated section');
         meta.textContent=reason+(c.nearWallIds.length?(ko?' · 벽 인접':' · near wall'):'')+' · ('+Math.round(c.center.x)+', '+Math.round(c.center.y)+')';
-        check.onchange=()=>{c.accepted=check.checked;refresh();};body.append(meta);label.append(check,body);items.append(label);
+        const view=()=>reviewViews145.get(state.wallRecognitionPreview)?.draw;
+        check.onchange=()=>{c.accepted=check.checked;refresh();(reviewViews145.get(state.wallRecognitionPreview)?.columnsChanged||view())?.();};body.append(meta);label.append(check,body);items.append(label);
+        if(c.projected){
+          const locate=document.createElement('button');locate.type='button';locate.className='toolbar-button';
+          locate.textContent=ko?'위치':'Locate';locate.setAttribute('aria-label',(ko?'기둥 위치 ':'Locate column ')+dims+' mm');
+          locate.onclick=e=>{e.preventDefault();view()?.locate?.(c.center);};label.append(locate);
+        }
       }
       filter.onchange=refresh;bar.append(filter,count);list.append(heading,bar,items);
-      dom.recognitionStats.after(list);refresh();
+      (document.getElementById('recognitionContourReview')||dom.recognitionStats).after(list);refresh();
+    }
+    const diag=result.diagnostics109;
+    if(diag?.openLeafRails||diag?.pairedSwings||diag?.unhostedSwings){
+      const info=document.createElement('p');
+      info.textContent=i18n.language==='ko'
+        ?'벽면에서 제외한 문짝 선 '+diag.openLeafRails+'개 · 양방향 양개문 '+diag.pairedSwings+'개 · 벽 연결 미확정 '+diag.unhostedSwings+'개'
+        :'Excluded leaf rails '+diag.openLeafRails+' · Double-acting pairs '+diag.pairedSwings+' · Without a confirmed host '+diag.unhostedSwings;
+      box.append(info);
     }
     const evidence=result.diagnostics109?.axisEvidence;
     if(evidence){
@@ -7648,19 +9145,50 @@ if(except!==dom.viewMenu)dom.viewMenuBtn?.setAttribute('aria-expanded','false');
         :`Paired faces: ${evidence.pairedFaces} · Matching source axes: ${evidence.sourceSupported} · Partial support: ${evidence.partialSupport} · Withheld for review: ${evidence.ambiguous}`;
       box.append(note);
     }
-    const data=modules.structuralAlignment.diagnostics(result.walls,result.lines),summary=document.createElement('p');summary.textContent=(i18n.language==='ko'?`동일 원본 선 ${data.sourceDuplicateLines} · 중복 벽 후보 ${data.duplicateWallCandidates} · 1~30mm 끝점 간격 ${data.nearEndpointGaps.length} · T 접합 근접 ${data.nearTJunctions.length}. 오인식 확정값이 아니라 검토 단서이며 원본은 바뀌지 않습니다.`:`Duplicate source lines ${data.sourceDuplicateLines} · duplicate walls ${data.duplicateWallCandidates} · 1–30mm endpoint gaps ${data.nearEndpointGaps.length} · near T junctions ${data.nearTJunctions.length}. Review clues, not certified detection errors; no mutation.`);box.append(summary);if(state.objects.some(o=>o.type==='space'&&o.sourceRegionId===region.id)){const note=document.createElement('p');note.textContent=i18n.language==='ko'?'기존 공간의 형상이나 경계가 달라지면 기존 공간과 UUID를 유지합니다. 겹치는 새 공간 후보는 자동 적용하지 않으므로 분할·병합은 직접 검토해 주세요.':'Existing spaces and UUIDs are retained when boundaries change. Overlapping new space proposals are not applied automatically; review splits and merges manually.';box.append(note);}if(result.diagnostics109){const note=document.createElement('p'),diagnostics=result.diagnostics109;note.textContent=i18n.language==='ko'?`문 호 전처리 · 중복 ${diagnostics.duplicateLines}개 · 2mm 이내 연속 조각 ${diagnostics.joinedFragments}개. 신뢰도는 기하 규칙의 검토 점수이며 실측 정확도가 아닙니다.`:`Door-arc preprocessing · ${diagnostics.duplicateLines} duplicates · ${diagnostics.joinedFragments} fragment joins within 2 mm. Confidence is a geometric review score, not measured accuracy.`;box.append(note);}if(!Number.isInteger(state.dxfArchive?.unitCode)||state.dxfArchive.unitCode===0){const note=document.createElement('p');note.textContent=i18n.language==='ko'?'원본의 길이 단위 선언을 확인할 수 없습니다. 현재 mm 좌표를 유지하므로 알려진 실제 치수와 배율을 비교해 주세요.':'The source length unit declaration is unavailable. Current millimetre coordinates are retained; verify the scale against a known dimension.';box.append(note);}const legacy=state.objects.filter(o=>o.recognizedFromCad&&o.sourceRegionId===region.id&&!o.recognitionExactBaseline).length;if(legacy){const note=document.createElement('p');note.textContent=i18n.language==='ko'?`이전 버전 인식 결과 ${legacy}개는 미세한 수동 수정 여부를 확인할 수 없어 유지합니다. 갱신이 필요하면 기존 Plan 결과와 후보를 비교해 필요한 대상을 직접 수정하세요.`:`${legacy} legacy recognition objects have no exact edit baseline and are retained. Compare existing Plan results with the proposals and edit the intended objects manually.`;box.append(note);}const button=document.createElement('button');button.type='button';button.textContent=i18n.language==='ko'?'공유 기하 분석으로 폐곡선 단서 보기':'Review enclosure clues with shared geometry analysis';button.onclick=async()=>{const preview=state.wallRecognitionPreview,project=state.projectId;button.disabled=true;try{const objects=result.lines.slice(0,30000).map(o=>({id:o.id,type:'cadLine',a:o.a,b:o.b,cadLayer:o.layer})),floors=await modules.structuralExchange.worker('extract',[{id:region.id,name:region.name,objects}]);if(preview!==state.wallRecognitionPreview||project!==state.projectId)return;summary.textContent+=(i18n.language==='ko'?` · 폐곡선/기둥 모양 후보 ${floors[0].candidates.length}개(최대30,000선 분석). 반복해도 구조 의미를 확정하지 않습니다.`:` · ${floors[0].candidates.length} enclosure/column-like clues (up to30,000lines). Repetition does not certify structural meaning.`);}catch(e){summary.textContent=String(e.message||e);}finally{button.disabled=false;}};box.append(button);(document.getElementById('recognitionColumnReview')||dom.recognitionStats).after(box);
+    const data=modules.structuralAlignment.diagnostics(result.walls,result.lines),summary=document.createElement('p');summary.textContent=(i18n.language==='ko'?`동일 원본 선 ${data.sourceDuplicateLines} · 중복 벽 후보 ${data.duplicateWallCandidates} · 1~30mm 끝점 간격 ${data.nearEndpointGaps.length} · T 접합 근접 ${data.nearTJunctions.length}. 오인식 확정값이 아니라 검토 단서이며 원본은 바뀌지 않습니다.`:`Duplicate source lines ${data.sourceDuplicateLines} · duplicate walls ${data.duplicateWallCandidates} · 1–30mm endpoint gaps ${data.nearEndpointGaps.length} · near T junctions ${data.nearTJunctions.length}. Review clues, not certified detection errors; no mutation.`);box.append(summary);if(state.objects.some(o=>o.type==='space'&&o.sourceRegionId===region.id)){const note=document.createElement('p');note.textContent=i18n.language==='ko'?'기존 공간의 형상이나 경계가 달라지면 기존 공간과 UUID를 유지합니다. 겹치는 새 공간 후보는 자동 적용하지 않으므로 분할·병합은 직접 검토해 주세요.':'Existing spaces and UUIDs are retained when boundaries change. Overlapping new space proposals are not applied automatically; review splits and merges manually.';box.append(note);}if(result.diagnostics109){const note=document.createElement('p'),diagnostics=result.diagnostics109;note.textContent=i18n.language==='ko'?`문 호 전처리 · 중복 ${diagnostics.duplicateLines}개 · 2mm 이내 연속 조각 ${diagnostics.joinedFragments}개. 신뢰도는 기하 규칙의 검토 점수이며 실측 정확도가 아닙니다.`:`Door-arc preprocessing · ${diagnostics.duplicateLines} duplicates · ${diagnostics.joinedFragments} fragment joins within 2 mm. Confidence is a geometric review score, not measured accuracy.`;box.append(note);}if(!state.wallRecognitionPreview?.referenceScan110&&(!Number.isInteger(state.dxfArchive?.unitCode)||state.dxfArchive.unitCode===0)){const note=document.createElement('p');note.textContent=i18n.language==='ko'?'원본의 길이 단위 선언을 확인할 수 없습니다. 현재 mm 좌표를 유지하므로 알려진 실제 치수와 배율을 비교해 주세요.':'The source length unit declaration is unavailable. Current millimetre coordinates are retained; verify the scale against a known dimension.';box.append(note);}const legacy=state.objects.filter(o=>o.recognizedFromCad&&o.sourceRegionId===region.id&&!o.recognitionExactBaseline).length;if(legacy){const note=document.createElement('p');note.textContent=i18n.language==='ko'?`이전 버전 인식 결과 ${legacy}개는 미세한 수동 수정 여부를 확인할 수 없어 유지합니다. 갱신이 필요하면 기존 Plan 결과와 후보를 비교해 필요한 대상을 직접 수정하세요.`:`${legacy} legacy recognition objects have no exact edit baseline and are retained. Compare existing Plan results with the proposals and edit the intended objects manually.`;box.append(note);}const button=document.createElement('button');button.type='button';button.textContent=i18n.language==='ko'?'공유 기하 분석으로 폐곡선 단서 보기':'Review enclosure clues with shared geometry analysis';button.onclick=async()=>{const preview=state.wallRecognitionPreview,project=state.projectId;button.disabled=true;try{const objects=result.lines.slice(0,30000).map(o=>({id:o.id,type:'cadLine',a:o.a,b:o.b,cadLayer:o.layer})),floors=await modules.structuralExchange.worker('extract',[{id:region.id,name:region.name,objects}]);if(preview!==state.wallRecognitionPreview||project!==state.projectId)return;summary.textContent+=(i18n.language==='ko'?` · 폐곡선/기둥 모양 후보 ${floors[0].candidates.length}개(최대30,000선 분석). 반복해도 구조 의미를 확정하지 않습니다.`:` · ${floors[0].candidates.length} enclosure/column-like clues (up to30,000lines). Repetition does not certify structural meaning.`);}catch(e){summary.textContent=String(e.message||e);}finally{button.disabled=false;}};box.append(button);(document.getElementById('recognitionColumnReview')||document.getElementById('recognitionContourReview')||dom.recognitionStats).after(box);
   }
-  function cancelWallRecognition(){state.wallRecognitionPreview=null;dom.recognitionBackdrop.hidden=true;dom.recognitionApplyBtn.disabled=false;render();}
-  function findWallCandidateDuplicateExisting(c,regionId=null,floorId=null){
+  function cancelWallRecognition(){closeTraceView143();state.wallRecognitionPreview=null;dom.recognitionBackdrop.hidden=true;dom.recognitionApplyBtn.disabled=false;render();}
+  function findWallCandidateDuplicateExisting(c,regionId=null,floorId=null,objects=state.objects){
     const eligible=w=>(!regionId||w.sourceRegionId===regionId||(!w.sourceRegionId&&(!floorId||w.floorId===floorId)))&&(!floorId||!w.floorId||w.floorId===floorId);
-    if(c.geometry==='arc'){for(const w of state.objects){if(!isArcWall(w)||!eligible(w))continue;if(distance(w.center,c.center)>100)continue;if(Math.abs(w.radius-c.radius)>Math.max(100,(w.thickness+c.thickness)/2))continue;if(Math.abs(angleDelta(w.startAngle,c.startAngle))<8&&Math.abs(Math.abs(w.sweep)-Math.abs(c.sweep))<12)return w;}return null;}
-    const ang=angleDeg(c.a,c.b)%180,mid=wallMidPoint(c),len=distance(c.a,c.b);for(const w of state.objects){if(w.type!=='wall'||isArcWall(w)||!eligible(w))continue;const wa=angleDeg(w.a,w.b)%180;if(angleDiff180(ang,wa)>1.5)continue;const wmid=wallMidPoint(w);if(distance(mid,wmid)>Math.max(100,(c.thickness+w.thickness)/2))continue;const ratio=Math.min(len,distance(w.a,w.b))/Math.max(len,distance(w.a,w.b),1);if(ratio>.78)return w;}return null;
+    if(c.geometry==='arc'){for(const w of objects){if(!isArcWall(w)||!eligible(w))continue;if(distance(w.center,c.center)>100)continue;if(Math.abs(w.radius-c.radius)>Math.max(100,(w.thickness+c.thickness)/2))continue;if(Math.abs(angleDelta(w.startAngle,c.startAngle))<8&&Math.abs(Math.abs(w.sweep)-Math.abs(c.sweep))<12)return w;}return null;}
+    const ang=angleDeg(c.a,c.b)%180,mid=wallMidPoint(c),len=distance(c.a,c.b);for(const w of objects){if(w.type!=='wall'||isArcWall(w)||!eligible(w))continue;const wa=angleDeg(w.a,w.b)%180;if(angleDiff180(ang,wa)>1.5)continue;const wmid=wallMidPoint(w);if(distance(mid,wmid)>Math.max(100,(c.thickness+w.thickness)/2))continue;const ratio=Math.min(len,distance(w.a,w.b))/Math.max(len,distance(w.a,w.b),1);if(ratio>.78)return w;}return null;
   }
   function wallCandidateDuplicatesExisting(c,regionId=null,floorId=null){return Boolean(findWallCandidateDuplicateExisting(c,regionId,floorId));}
 
 
   function recognitionBaselineWallSignatures(regionId){const set=new Set();for(const h of state.recognitionHistory||[]){if(h.regionId!==regionId)continue;for(const sig of h.accepted?.walls||[])set.add(sig);}return set;}
-  function recognizedWallSourceMatch(candidate,regionId,floorId=state.activeFloorId){const ids=new Set(candidate.sourceIds||[]);if(!ids.size)return null;let best=null,bestScore=0,bestGeom=Infinity;for(const w of state.objects){if(w.type!=='wall'||!w.recognizedFromCad||w.sourceRegionId!==regionId||floorId&&w.floorId&&w.floorId!==floorId)continue;if((candidate.geometry==='arc')!==isArcWall(w))continue;const wids=w.recognitionSourceIds||[];if(!wids.length)continue;let hit=0;for(const id of wids)if(ids.has(id))hit++;if(!hit)continue;const score=hit/Math.max(1,Math.min(ids.size,wids.length)),geom=candidate.geometry==='arc'?distance(candidate.center,w.center)+Math.abs((candidate.radius||0)-(w.radius||0)):(distance(wallMidPoint(candidate),wallMidPoint(w))+angleDiff180(angleDeg(candidate.a,candidate.b),angleDeg(w.a,w.b))*120+Math.abs(distance(candidate.a,candidate.b)-distance(w.a,w.b))*.08);if(score>bestScore+1e-6||(Math.abs(score-bestScore)<=1e-6&&geom<bestGeom)){best=w;bestScore=score;bestGeom=geom;}}return bestScore>=.45?best:null;}
+  function recognizedWallSourceMatch(candidate,regionId,floorId=state.activeFloorId,objects=state.objects){const ids=new Set(candidate.sourceIds||[]);if(!ids.size)return null;let best=null,bestScore=0,bestGeom=Infinity;for(const w of objects){if(w.type!=='wall'||!w.recognizedFromCad||w.sourceRegionId!==regionId||floorId&&w.floorId&&w.floorId!==floorId)continue;if((candidate.geometry==='arc')!==isArcWall(w))continue;const wids=w.recognitionSourceIds||[];if(!wids.length)continue;let hit=0;for(const id of wids)if(ids.has(id))hit++;if(!hit)continue;const score=hit/Math.max(1,Math.min(ids.size,wids.length)),geom=candidate.geometry==='arc'?distance(candidate.center,w.center)+Math.abs((candidate.radius||0)-(w.radius||0)):(distance(wallMidPoint(candidate),wallMidPoint(w))+angleDiff180(angleDeg(candidate.a,candidate.b),angleDeg(w.a,w.b))*120+Math.abs(distance(candidate.a,candidate.b)-distance(w.a,w.b))*.08);if(score>bestScore+1e-6||(Math.abs(score-bestScore)<=1e-6&&geom<bestGeom)){best=w;bestScore=score;bestGeom=geom;}}return bestScore>=.45?best:null;}
+  function newRecognizedWall148(c,id,regionId,floorId){
+    const w={id,type:'wall',layerId:'walls',a:{...c.a},b:{...c.b},thickness:recognizedPlanThickness(c),...(c.axisEvidence?{axisProvenance:structuredClone(c.axisEvidence)}:{}),geometry:c.geometry==='arc'?'arc':'straight',attachments:{},recognizedFromCad:true,sourceRegionId:regionId,recognitionSourceIds:[...(c.sourceIds||[])],recognitionConfidence:c.confidence||null,floorId};
+    if(c.geometry==='arc'){w.center={...c.center};w.radius=c.radius;w.startAngle=c.startAngle;w.sweep=c.sweep;}
+    return w;
+  }
+  function addRecognizedColumns148(columns,floorId,regionId,objects,allocate){
+    for(const c of columns){
+      const previous=objects.some(o=>o.floorId===floorId&&modules.planNature.isColumn(o)&&(o.recognitionSourceIds?.some(id=>c.sourceIds.includes(id))||modules.planColumnRecognition.sameSection(c,o)));
+      if(!previous)objects.push(modules.planColumnRecognition.owner(c,floorId,regionId,allocate));
+    }
+  }
+  // On an empty floor, preview the same duplicate removal, thickness and
+  // endpoint joins as Apply. Keep raw candidates for optional contours and
+  // room-only extraction. Never touch the project or consume its IDs.
+  function projectedRoomWalls148(walls,preview,region){
+    const floorId=preview.referenceFloorId110;
+    if(!(preview.referenceScan110||walls.some(w=>w.bridge145))||!floorId||floorId!==state.activeFloorId||!walls.length||walls.length>=280||
+       walls.some(w=>w.geometry==='arc')||state.objects.some(o=>o.floorId===floorId&&o.type==='wall'||o.type==='wall'&&!o.floorId))return walls;
+    const objects=state.objects.filter(o=>o.floorId===floorId&&modules.planNature.isColumn(o));
+    let next=state.nextId;
+    const allocate=prefix=>prefix+'-'+next++;
+    addRecognizedColumns148((preview.columns||[]).filter(c=>c.accepted&&!c.concentric),floorId,region.id,objects,allocate);
+    const built=[],sources=new Map();
+    for(const c of walls){
+      if(recognizedWallSourceMatch(c,region.id,floorId,built)||findWallCandidateDuplicateExisting(c,null,floorId,built))continue;
+      const w=newRecognizedWall148(c,allocate('wall'),region.id,floorId);
+      built.push(w);sources.set(w.id,c.id);
+    }
+    repairPersistentPlanJunctions(floorId,{objects:built,trace:Boolean(preview.referenceScan110&&preview.detail143)});
+    return built.map(w=>({...w,id:sources.get(w.id)}));
+  }
   function recognizedPlanThickness(candidate){
     const proven=candidate.axisEvidence?.origin;
     if(proven==='paired-faces'||proven==='source-supported')return candidate.thickness;
@@ -7715,16 +9243,90 @@ if(except!==dom.viewMenu)dom.viewMenuBtn?.setAttribute('aria-expanded','false');
     const forward=rotation(points),reverse=rotation([...points].reverse());return forward<reverse?forward:reverse;
   }
   function recognitionSpacesOverlap109(first,second){
+    // Touching outlines (including shared wall runs) do not have a
+    // common interior. Avoid walking two distant perimeters in full.
+    const bounds=ring=>{
+      let x0=Infinity,x1=-Infinity,y0=Infinity,y1=-Infinity;
+      for(const {x,y} of ring){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y);}
+      return {x0,x1,y0,y1};
+    };
+    const u=bounds(first),v=bounds(second);
+    if(u.x1<=v.x0||v.x1<=u.x0||u.y1<=v.y0||v.y1<=u.y0)return false;
     const interior=(point,polygon)=>pointInPolygon(point,polygon)&&polygon.every((a,index)=>projectPointToSegment(point,a,polygon[(index+1)%polygon.length]).distance>.01);
     if(first.some(point=>interior(point,second))||second.some(point=>interior(point,first)))return true;
-    if(interior(polygonCentroid(first),second)||interior(polygonCentroid(second),first))return true;
+    // A concave room's centroid may sit in the next room. Require an
+    // interior witness in both polygons. Otherwise check the open
+    // portions of the edges too, including subdivided matching outlines.
+    const p=recognitionSeed148(first),q=recognitionSeed148(second);
+    if(p&&interior(p,first)&&interior(p,second)||q&&interior(q,second)&&interior(q,first))return true;
+    const shared=(a,b)=>a.x===b.x&&a.y===b.y;
     for(let i=0;i<first.length;i++)for(let j=0;j<second.length;j++){
-      const hit=segmentIntersection(first[i],first[(i+1)%first.length],second[j],second[(j+1)%second.length]);
+      const a=first[i],b=first[(i+1)%first.length],c=second[j],d=second[(j+1)%second.length];
+      // Two straight edges sharing an exact endpoint cannot also cross
+      // strictly inside. Near-parallel divisions can spuriously report it.
+      if(shared(a,c)||shared(a,d)||shared(b,c)||shared(b,d))continue;
+      const hit=segmentIntersection(a,b,c,d);
       if(hit&&hit.t>1e-8&&hit.t<1-1e-8&&hit.u>1e-8&&hit.u<1-1e-8)return true;
+    }
+    {
+      // Partial collinear overlap may contain neither room seed and
+      // have all vertices on the boundary. Partition edges at contacts.
+      const intrudes=(ring,other)=>ring.some((a,i)=>{
+        const b=ring[(i+1)%ring.length],dx=b.x-a.x,dy=b.y-a.y,L=Math.hypot(dx,dy);
+        if(!L)return false;
+        const cuts=[0,1];
+        for(const v of other){
+          const pt=projectPointToSegment(v,a,b);
+          if(pt.distance<=.01&&pt.t>0&&pt.t<1)cuts.push(pt.t);
+        }
+        cuts.sort((a,b)=>a-b);
+        for(let j=1;j<cuts.length;j++){
+          if((cuts[j]-cuts[j-1])*L<.01)continue;
+          const t=(cuts[j]+cuts[j-1])*.5,x=a.x+dx*t,y=a.y+dy*t;
+          if(interior({x,y},other))return true;
+          for(const d of [-.03,.03]){
+            const pt={x:x-d*dy/L,y:y+d*dx/L};
+            if(interior(pt,ring)&&interior(pt,other))return true;
+          }
+        }
+        return false;
+      });
+      if(intrudes(first,second)||intrudes(second,first))return true;
     }
     return recognitionPolygonKey109(first)===recognitionPolygonKey109(second);
   }
 
+  // The seed is used again on later wall edits. For a concave face its
+  // area centroid can lie in a neighbouring room or exactly on an edge.
+  function recognitionSeed148(ring){
+    const center=polygonCentroid(ring);
+    const clearance=p=>{
+      let best=Infinity;
+      for(let i=0;i<ring.length;i++)best=Math.min(best,projectPointToSegment(p,ring[i],ring[(i+1)%ring.length]).distance);
+      return best;
+    };
+    if(pointInPolygon(center,ring)&&clearance(center)>.01)return center;
+    // Between consecutive vertex levels the order of intersections of a
+    // simple ring is fixed. Prefer wide spans with clearance on all sides.
+    const ys=[...new Set(ring.map(p=>p.y))].sort((a,b)=>a-b);
+    const slabs=ys.slice(1).map((v,i)=>({height:v-ys[i],y:(v+ys[i])*.5})).sort((a,b)=>b.height-a.height);
+    let result=null,best=0;
+    for(const {y} of slabs.slice(0,16)){
+      const hits=[];
+      for(let i=0;i<ring.length;i++){
+        const a=ring[i],b=ring[(i+1)%ring.length];
+        if((a.y>y)!==(b.y>y))hits.push(a.x+(y-a.y)*(b.x-a.x)/(b.y-a.y));
+      }
+      hits.sort((a,b)=>a-b);
+      const pairs=[];
+      for(let i=1;i<hits.length;i+=2)pairs.push({x:(hits[i-1]+hits[i])*.5,span:hits[i]-hits[i-1]});
+      for(const {x} of pairs.sort((a,b)=>b.span-a.span).slice(0,3)){
+        const p={x,y},d=clearance(p);
+        if(d>best&&pointInPolygon(p,ring)){best=d;result=p;}
+      }
+    }
+    return result;
+  }
   function matchingRecognitionInstance109(previous,used,candidate){
     const polygonKey=recognitionPolygonKey109;
     const referenceKey=ids=>[...(ids||[])].sort().join('|');
@@ -7744,10 +9346,218 @@ if(except!==dom.viewMenu)dom.viewMenuBtn?.setAttribute('aria-expanded','false');
     const point=candidateWallPointAt(source,candidate.t),projection=candidateWallProjectPoint(point,host),from=candidateWallTangentAt(source,candidate.t),to=candidateWallTangentAt(host,projection.t),dot=from.ux*to.ux+from.uy*to.uy,total=candidateWallLength(host),half=candidate.width/Math.max(1,total)/2;
     if(Math.abs(dot)<Math.cos(rad(2))||projection.distance>Math.max(20,Math.min(60,(host.thickness||150)*.25))||projection.t-half<-.001||projection.t+half>1.001)return null;
     const sameAxis=source.a.x===host.a.x&&source.a.y===host.a.y&&source.b.x===host.b.x&&source.b.y===host.b.y&&(source.geometry!=='arc'||source.radius===host.radius&&source.startAngle===host.startAngle&&source.sweep===host.sweep&&source.center.x===host.center.x&&source.center.y===host.center.y);
-    return{...candidate,t:sameAxis?candidate.t:projection.t,...(candidate.hinge&&dot<0?{hinge:candidate.hinge==='end'?'start':'end'}:{})};
+    return{...candidate,t:sameAxis?candidate.t:projection.t,
+      ...(candidate.hinge&&dot<0?{hinge:candidate.hinge==='end'?'start':'end'}:{}),
+      ...(dot<0&&Number.isFinite(candidate.firstLeafRatio)?{firstLeafRatio:1-candidate.firstLeafRatio}:{})};
+  }
+
+  // A reference may propose a corrected axis on a wall pinned by an
+  // existing room or a user edit. Test before removing its old opening.
+  // Only the same source on the retained host can veto the replacement.
+  function preserveRetainedOpenings148(p,owned,recognized,protectedIds,createWalls,enabled){
+    if(!p.referenceScan110||!recognized.length)return 0;
+    const sources=new Map(p.walls.map(c=>[c.id,c])),hosts=new Map(),held=new Set();
+    for(const o of recognized)if(o.type==='wall'&&(!createWalls||protectedIds.has(o.id)||!owned.has(o.id)))hosts.set(o.id,o);
+    if(!hosts.size)return 0;
+    for(const o of recognized){
+      if(!enabled.has(o.type)||!owned.has(o.id)||!hosts.has(o.wallId)||!o.recognitionSourceIds?.length)continue;
+      const candidates=o.type==='door'?p.doors:o.type==='window'?p.windows:null;
+      for(const c of candidates||[]){
+        if(sourceIdOverlapRatio(o.recognitionSourceIds,c.sourceIds)<.65)continue;
+        const source=sources.get(c.wallCandidateId),host=hosts.get(o.wallId);
+        if(!source||sourceIdOverlapRatio(host.recognitionSourceIds,source.sourceIds)<.45)continue;
+        if(!recognitionOpeningOnHost109(c,source,host)){
+          owned.delete(o.id);held.add(c);break;
+        }
+      }
+    }
+    return held.size;
+  }
+
+  // A repeated scan may be limited by an existing space or a manual edit.
+  // Simulate only the active floor. The simulated list and allocator never
+  // share writable walls or counters with the open project.
+  function existingTraceRooms148(parts,preview,region,contours){
+    const id=preview.referenceFloorId110;
+    if(!preview.referenceScan110||!id||id!==state.activeFloorId||!parts.walls.length)return null;
+    const live=state.objects.filter(o=>o.floorId===id);
+    const walls=live.filter(o=>o.type==='wall');
+    if(!walls.length||walls.length>=280||walls.some(isArcWall)||parts.walls.some(w=>w.geometry==='arc')||
+       !walls.some(o=>o.sourceRegionId===region.id&&o.recognitionReference110?.referenceId===preview.referenceScan110.referenceId))return null;
+    const objects=live.map(o=>o.type==='wall'?structuredClone(o):o);
+    let next=state.nextId;
+    const allocate=prefix=>prefix+'-'+next++;
+    addRecognizedColumns148((preview.columns||[]).filter(c=>c.accepted&&!c.concentric),id,region.id,objects,allocate);
+    const input={...preview,...parts,includeContours:contours,spaces:[]};
+    const scene=prepareRecognitionWalls148(input,region,{id},objects,allocate,true);
+    const mapped=new Map();
+    for(const [candidate,wall] of scene.wallMap)if(!mapped.has(wall))mapped.set(wall,candidate);
+    const work=scene.objects.filter(o=>o.type==='wall');
+    if(work.length>=280)return [];
+    if(scene.mutableWallIds.size)repairPersistentPlanJunctions(id,{objects:work,mutableIds:scene.mutableWallIds,trace:true});
+    // Adjacent retained walls can divide or obstruct a candidate face,
+    // but a room made from unrelated existing walls is not a new finding.
+    return recognitionRooms(work,region).filter(f=>f.wallIds.every(k=>mapped.has(k)))
+      .map(f=>({...f,wallIds:f.wallIds.map(k=>mapped.get(k))}));
+  }
+
+  // For newly measured groups, consult only the active drawing. A
+  // repeated trace can keep the same sources, but must not introduce
+  // a new partition inside a saved room or close a manually edited gap.
+  function acceptsPartition148(items,objects,floorId,assembly=false){
+    const old=new Map(),rings=[];
+    for(const o of objects)if(o.floorId===floorId){
+      if(o.type==='space'&&o.polygon?.length>=3)rings.push(o.polygon);
+      if(o.type==='wall')for(const id of o.recognitionSourceIds||[]){
+        old.set(id,old.has(id)?null:o);
+      }
+    }
+    for(const item of items){
+      const id=item.sourceIds?.[0],w=old.get(id);
+      if(old.has(id)){
+        if(!w||w.recognitionDetached||isArcWall(w))return false;
+        if(assembly&&(!w.recognitionExactBaseline||w.recognitionExactBaseline!==modules.structuralAlignment.exactRecognitionSignature(w)))return false;
+        const same=distance(w.a,item.a)<=3&&distance(w.b,item.b)<=3;
+        if(same)continue;
+        // Protect a complete measured setback if moving one existing
+        // host would leave a manually retained opening or room behind.
+        if(assembly==='setback'&&objects.some(o=>o.floorId===floorId&&(
+          o.wallIds?.includes(w.id)||o.wallId===w.id&&(!o.recognizedFromCad||o.sourceRegionId!==w.sourceRegionId||
+           o.recognitionDetached||!o.recognitionExactBaseline||o.recognitionExactBaseline!==modules.structuralAlignment.exactRecognitionSignature(o))
+        )))return false;
+      }
+      if(rings.some(p=>partitionMeetsSpace148(item,p)))return false;
+    }
+    return true;
+  }
+
+  function partitionMeetsSpace148(w,ring){
+    if(!ring?.length||isArcWall(w))return false;
+    const ts=[0,1];
+    for(let i=0;i<ring.length;i++){
+      const x=segmentIntersection(w.a,w.b,ring[i],ring[(i+1)%ring.length]);
+      if(x)ts.push(x.t);
+    }
+    ts.sort((a,b)=>a-b);
+    for(let i=1;i<ts.length;i++){
+      if(ts[i]-ts[i-1]<1e-8)continue;
+      const t=(ts[i]+ts[i-1])/2,p={x:w.a.x+(w.b.x-w.a.x)*t,y:w.a.y+(w.b.y-w.a.y)*t};
+      if(pointInPolygon(p,ring)&&ring.every((v,k)=>pointToSegmentDistance(p,v,ring[(k+1)%ring.length])>3))return true;
+    }
+    return false;
+  }
+
+  // Keep the walls defining saved rooms on a repeated trace. A partial
+  // divider that used to end inside such a room must not silently stretch
+  // across it and change the room on the next explicit recalculation.
+  function protectSavedTraceRooms148(p,objects,floorId,protectedWallIds,recognized){
+    if(!p.referenceScan110||!p.detail143||!recognized.length)return;
+    const saved=objects.filter(o=>o.type==='space'&&o.floorId===floorId&&!o.invalid&&o.polygon?.length>=3);
+    if(!saved.length)return;
+    for(const space of saved)for(const k of space.wallIds||[])protectedWallIds.add(k);
+    const spans=saved.map(o=>({ring:o.polygon,minx:Math.min(...o.polygon.map(t=>t.x)),maxx:Math.max(...o.polygon.map(t=>t.x)),
+      miny:Math.min(...o.polygon.map(t=>t.y)),maxy:Math.max(...o.polygon.map(t=>t.y))}));
+    for(const w of recognized){
+      if(w.type!=='wall'||protectedWallIds.has(w.id)||isArcWall(w))continue;
+      if(spans.some(s=>Math.min(w.a.x,w.b.x)<s.maxx&&Math.max(w.a.x,w.b.x)>s.minx&&
+        Math.min(w.a.y,w.b.y)<s.maxy&&Math.max(w.a.y,w.b.y)>s.miny&&partitionMeetsSpace148(w,s.ring)))protectedWallIds.add(w.id);
+    }
+  }
+
+  function prepareRecognitionWalls148(p,region,floor,objects,allocate,simulate=false){
+    const createWalls=dom.recognitionCreateWalls?.checked!==false,createDoors=dom.recognitionCreateDoors?.checked!==false,createStairs=dom.recognitionCreateStairs?.checked!==false,createSpaces=dom.recognitionCreateSpaces?.checked!==false,createWindows=dom.recognitionCreateWindows?.checked===true;
+    const wallBaselines=recognitionBaselineWallSignatures(region.id),regionRecognized=objects.filter(o=>isSemanticObject(o)&&o.recognizedFromCad&&o.sourceRegionId===region.id&&(!o.floorId||o.floorId===floor.id));
+    const autoOwnedIds=new Set(regionRecognized.filter(o=>recognizedObjectIsAutoOwned(o,region.id,p,wallBaselines)).map(o=>o.id));
+    if(p.referenceScan110&&p.detail143?.retainedJambSources?.length){
+      const ids=new Set(p.detail143.retainedJambSources);
+      const pinned=new Set(regionRecognized.filter(w=>w.type==='wall'&&w.recognitionSourceIds?.some(id=>ids.has(id))).map(w=>w.id));
+      for(const o of regionRecognized)if(pinned.has(o.id)||pinned.has(o.wallId)||o.wallIds?.some(k=>pinned.has(k)))autoOwnedIds.delete(o.id);
+    }
+    // A withheld outline is not a deletion instruction on re-recognition.
+    if(!p.includeContours&&p.review141?.length){
+      const sources=new Set(p.review141.flatMap(c=>c.sourceIds));
+      const retained=new Set(regionRecognized.filter(o=>o.type==='wall'&&o.recognitionSourceIds?.some(id=>sources.has(id))).map(o=>o.id));
+      for(const o of regionRecognized)if(retained.has(o.id)||retained.has(o.wallId)||o.wallIds?.some(id=>retained.has(id)))autoOwnedIds.delete(o.id);
+    }
+    // A paired-face proposal may no longer be offered without its
+    // registered peer. Withholding it must not remove a confirmed wall.
+    if(p.referenceScan110){
+      const ids=new Set(p.walls.flatMap(w=>w.sourceIds||[]));
+      const prior=new Set(regionRecognized.filter(o=>o.type==='wall'&&o.recognitionSourceIds?.some(id=>String(id).startsWith('scan-pair147-')&&!ids.has(id))).map(o=>o.id));
+      for(const o of regionRecognized)if(prior.has(o.id)||prior.has(o.wallId)||o.wallIds?.some(id=>prior.has(id)))autoOwnedIds.delete(o.id);
+    }
+    // An unconfirmed proposal must not remove an earlier confirmed link.
+    if(p.detail143?.links?.length){
+      const withheld=new Set(p.detail143.links.flatMap(g=>g.walls.flatMap(w=>w.sourceIds)));
+      if(createWalls)for(const w of p.walls)if(w.bridge145)for(const id of w.sourceIds)withheld.delete(id);
+      const anchors=new Set(regionRecognized.filter(o=>o.type==='wall'&&o.recognitionSourceIds?.some(id=>withheld.has(id))).map(o=>o.id));
+      for(const o of regionRecognized)if(anchors.has(o.id)||anchors.has(o.wallId)||o.wallIds?.some(id=>anchors.has(id)))autoOwnedIds.delete(o.id);
+    }
+    if(p.detail143?.posts.length&&!p.referenceDiagnostics110?.assumedWidthMm){
+      const held=new Set(p.detail143.posts.flatMap(w=>w.sourceIds));
+      for(const o of regionRecognized)if(o.type==='wall'&&o.recognitionSourceIds?.some(id=>held.has(id)))autoOwnedIds.delete(o.id);
+    }
+    const enabledTypes=new Set([...(createDoors?['door']:[]),...(createWindows?['window']:[]),...(createStairs?['stair']:[]),...(createSpaces?['space']:[])]);
+    const protectedWallIds=new Set();
+    for(const o of objects){if(!autoOwnedIds.has(o.id)||!enabledTypes.has(o.type))for(const id of [o.wallId,...(o.wallIds||[])].filter(Boolean))protectedWallIds.add(id);}
+
+    protectSavedTraceRooms148(p,objects,floor.id,protectedWallIds,regionRecognized);
+    const retainedOpenings=preserveRetainedOpenings148(p,autoOwnedIds,regionRecognized,protectedWallIds,createWalls,enabledTypes);
+    // Re-recognition is a rebuild of this CAD region's automatic layer: stale automatic
+    // doors/stairs/spaces are removed first. User-created or manually changed objects stay.
+    objects=objects.filter(o=>!(autoOwnedIds.has(o.id)&&enabledTypes.has(o.type)));
+
+    const previousAutomatic=regionRecognized.filter(o=>autoOwnedIds.has(o.id));
+    const wallMap=new Map(),usedWallIds=new Set(),newWallIds=new Set(),oldAutoWallIds=new Set(regionRecognized.filter(o=>o.type==='wall'&&autoOwnedIds.has(o.id)).map(o=>o.id));
+    const mapExistingWall=(c)=>{const matched=recognizedWallSourceMatch(c,region.id,floor.id,objects)||findWallCandidateDuplicateExisting(c,p.referenceScan110?null:region.id,floor.id,objects);if(matched){matched.floorId=floor.id;wallMap.set(c.id,matched.id);}return matched;};
+
+    if(createWalls){
+      for(const c of p.walls){
+        const matched=mapExistingWall(c);
+        if(matched){
+          // A fresh scan keeps the first axis when two candidates share a
+          // stroke. Reapplying it must not replace it with the runner-up.
+          const first=!usedWallIds.has(matched.id);
+          usedWallIds.add(matched.id);
+          if((first||!p.referenceScan110)&&autoOwnedIds.has(matched.id)&&!protectedWallIds.has(matched.id)){
+            // The original traced endpoints precede automatic corner repair.
+            // Recompute only generated constraints on untouched, owned walls.
+            if(p.detail143)for(const end of ['a','b'])if(matched.attachments?.[end]?.autoJunction===true)delete matched.attachments[end];
+            refreshRecognizedWallFromCandidate(matched,c);matched.recognizedFromCad=true;matched.sourceRegionId=region.id;matched.floorId=floor.id;if(!simulate)stampRecognitionBaseline(matched);
+          }
+          continue;
+        }
+        const w=newRecognizedWall148(c,allocate('wall'),region.id,floor.id);
+        if(!simulate)stampRecognitionBaseline(w);
+        objects.push(w);newWallIds.add(w.id);wallMap.set(c.id,w.id);usedWallIds.add(w.id);
+      }
+    }else{
+      // Even with automatic walls disabled, preserve mapping to every retained wall
+      // so a user can keep those walls without creating duplicate geometry.
+      for(const c of p.walls){const matched=recognizedWallSourceMatch(c,region.id,floor.id,objects)||findWallCandidateDuplicateExisting(c,p.referenceScan110?null:region.id,floor.id,objects);if(matched){wallMap.set(c.id,matched.id);usedWallIds.add(matched.id);}}
+    }
+
+    const removeWallIds=new Set();for(const id of oldAutoWallIds)if(createWalls&&!usedWallIds.has(id)&&!protectedWallIds.has(id))removeWallIds.add(id);
+    // A surviving manual return can depend on a former automatic wall
+    // via an endpoint or alignment constraint, including multi-hop joins.
+    if(p.referenceScan110&&removeWallIds.size){
+      const links=new Map(objects.filter(w=>w.type==='wall'&&removeWallIds.has(w.id)).map(w=>[w.id,w]));
+      const queue=objects.filter(o=>o.floorId===floor.id&&!removeWallIds.has(o.id));
+      for(const o of queue){
+        for(const id of [o.constraints?.reference?.wallId,...Object.values(o.attachments||{}).map(z=>z?.wallId)]){
+          if(!id||!removeWallIds.delete(id))continue;
+          protectedWallIds.add(id);queue.push(links.get(id));
+        }
+      }
+    }
+    if(removeWallIds.size)objects=objects.filter(o=>!removeWallIds.has(o.id));
+
+    const mutableWallIds=new Set(createWalls?[...newWallIds,...oldAutoWallIds].filter(id=>!protectedWallIds.has(id)&&!removeWallIds.has(id)):[]);
+    return {objects,autoOwnedIds,previousAutomatic,wallMap,mutableWallIds,retainedOpenings};
   }
 
   function applyWallRecognition(){
+    if(state.wallRecognitionPreview?.invalidWidth142)return;
     const p=state.wallRecognitionPreview;let region=state.drawingRegions.find(r=>r.id===p?.regionId);if(p?.referenceScan110){modules.rasterRecognition.validateProfile(p.referenceScan110);if(!referenceRecognitionCurrent110(p.referenceScan110,p.referenceToken110)||p.referenceFloorId110!==state.activeFloorId){setCommandStatus(t('recognition.referenceStale'),'error');return;}region=p.referenceRegion110;}if(!p||!region)return cancelWallRecognition();if(p.safetyExceeded){alert(t('recognition.safetyExceeded'));return;}
     if(p.projectId&&p.projectId!==state.projectId||p.sourceFloorId&&p.sourceFloorId!==state.activeFloorId||p.sourceEpoch!=null&&p.sourceEpoch!==documentWriteEpoch||modules.planVersions?.enabled(state)&&modules.planVersions.readonly(state)){setCommandStatus(i18n.language==='ko'?'도면이 바뀌었습니다. 자동 인식을 다시 실행하세요.':'Drawing changed. Run recognition again.','error');return;}
     const createWalls=dom.recognitionCreateWalls?.checked!==false,createDoors=dom.recognitionCreateDoors?.checked!==false,createStairs=dom.recognitionCreateStairs?.checked!==false,createSpaces=dom.recognitionCreateSpaces?.checked!==false,createWindows=dom.recognitionCreateWindows?.checked===true;
@@ -7758,43 +9568,16 @@ if(except!==dom.viewMenu)dom.viewMenuBtn?.setAttribute('aria-expanded','false');
     pushHistory();
     if(p.referenceScan110){const old=state.drawingRegions.find(item=>item.id===region.id);if(old)Object.assign(old,region);else state.drawingRegions.push({...region});}
     const floor=referenceFloor||ensureFloorForRegion(region);state.activeFloorId=floor.id;
-    for(const c of columns){
-      const previous=state.objects.some(o=>o.floorId===floor.id&&modules.planNature.isColumn(o)&&(o.recognitionSourceIds?.some(id=>c.sourceIds.includes(id))||modules.planColumnRecognition.sameSection(c,o)));
-      if(!previous)state.objects.push(modules.planColumnRecognition.owner(c,floor.id,region.id,uid));
-    }
-    const wallBaselines=recognitionBaselineWallSignatures(region.id),regionRecognized=state.objects.filter(o=>isSemanticObject(o)&&o.recognizedFromCad&&o.sourceRegionId===region.id&&(!o.floorId||o.floorId===floor.id));
-    const autoOwnedIds=new Set(regionRecognized.filter(o=>recognizedObjectIsAutoOwned(o,region.id,p,wallBaselines)).map(o=>o.id));
-    const enabledTypes=new Set([...(createDoors?['door']:[]),...(createWindows?['window']:[]),...(createStairs?['stair']:[]),...(createSpaces?['space']:[])]);
-    const protectedWallIds=new Set();
-    for(const o of state.objects){if(!autoOwnedIds.has(o.id)||!enabledTypes.has(o.type))for(const id of [o.wallId,...(o.wallIds||[])].filter(Boolean))protectedWallIds.add(id);}
-
-    // Re-recognition is a rebuild of this CAD region's automatic layer: stale automatic
-    // doors/stairs/spaces are removed first. User-created or manually changed objects stay.
-    state.objects=state.objects.filter(o=>!(autoOwnedIds.has(o.id)&&enabledTypes.has(o.type)));
-
-    let skippedOpenings109=0;
-    const reusedRecognitionIds=new Set(),previousAutomatic=regionRecognized.filter(o=>autoOwnedIds.has(o.id));
-    const wallMap=new Map(),usedWallIds=new Set(),newWallIds=new Set(),oldAutoWallIds=new Set(regionRecognized.filter(o=>o.type==='wall'&&autoOwnedIds.has(o.id)).map(o=>o.id));
-    const mapExistingWall=(c)=>{const matched=recognizedWallSourceMatch(c,region.id)||findWallCandidateDuplicateExisting(c,p.referenceScan110?null:region.id,floor.id);if(matched){matched.floorId=floor.id;wallMap.set(c.id,matched.id);usedWallIds.add(matched.id);}return matched;};
-
-    if(createWalls){
-      for(const c of p.walls){
-        const matched=mapExistingWall(c);
-        if(matched){if(autoOwnedIds.has(matched.id)&&!protectedWallIds.has(matched.id)){refreshRecognizedWallFromCandidate(matched,c);matched.recognizedFromCad=true;matched.sourceRegionId=region.id;matched.floorId=floor.id;stampRecognitionBaseline(matched);}continue;}
-        const w={id:uid('wall'),type:'wall',layerId:'walls',a:{...c.a},b:{...c.b},thickness:recognizedPlanThickness(c),...(c.axisEvidence?{axisProvenance:structuredClone(c.axisEvidence)}:{}),geometry:c.geometry==='arc'?'arc':'straight',attachments:{},recognizedFromCad:true,sourceRegionId:region.id,recognitionSourceIds:[...(c.sourceIds||[])],recognitionConfidence:c.confidence||null,floorId:floor.id};
-        if(c.geometry==='arc'){w.center={...c.center};w.radius=c.radius;w.startAngle=c.startAngle;w.sweep=c.sweep;}
-        stampRecognitionBaseline(w);state.objects.push(w);newWallIds.add(w.id);wallMap.set(c.id,w.id);usedWallIds.add(w.id);
-      }
-    }else{
-      // Even with automatic walls disabled, preserve mapping to every retained wall
-      // so a user can keep those walls without creating duplicate geometry.
-      for(const c of p.walls){const matched=recognizedWallSourceMatch(c,region.id)||findWallCandidateDuplicateExisting(c,p.referenceScan110?null:region.id,floor.id);if(matched){wallMap.set(c.id,matched.id);usedWallIds.add(matched.id);}}
-    }
-
-    const removeWallIds=new Set();for(const id of oldAutoWallIds)if(createWalls&&!usedWallIds.has(id)&&!protectedWallIds.has(id))removeWallIds.add(id);
-    if(removeWallIds.size)state.objects=state.objects.filter(o=>!removeWallIds.has(o.id));
-
-    if(createDoors){for(let c of p.doors||[]){const wallId=wallMap.get(c.wallCandidateId);if(!wallId)continue;if(findExistingDoorForCandidate(c,wallId,floor.id,p.referenceScan110?null:region.id))continue;const opening=recognitionOpeningOnHost109(c,p.walls.find(w=>w.id===c.wallCandidateId),state.objects.find(w=>w.id===wallId));if(!opening){skippedOpenings109++;continue;}c=opening;const prior=matchingRecognitionInstance109(previousAutomatic,reusedRecognitionIds,{type:'door',wallId,...c});const o={...(prior||{}),id:prior?.id||uid('door'),type:'door',layerId:'doors',wallId,t:c.t,width:c.width,doorType:c.doorType||'hingedSingle',hinge:c.hinge||'start',swing:c.swing||1,swingSide:(c.hinge==='end'?-(c.swing===-1?-1:1):(c.swing===-1?-1:1)),slideDirection:1,recognizedFromCad:true,sourceRegionId:region.id,recognitionSourceIds:[...(c.sourceIds||[])],recognitionConfidence:c.confidence||null,floorId:floor.id};stampRecognitionBaseline(o);state.objects.push(o);}}
+    addRecognizedColumns148(columns,floor.id,region.id,state.objects,uid);
+    const ready=prepareRecognitionWalls148(p,region,floor,state.objects,uid);
+    state.objects=ready.objects;
+    const {autoOwnedIds,previousAutomatic,wallMap,mutableWallIds}=ready,reusedRecognitionIds=new Set();
+    let skippedOpenings109=ready.retainedOpenings;
+    // Reproject against the joined host, not the pre-snap length. A change
+    // at the far end must not push a door or window past the near end.
+    const joinBeforeOpenings=Boolean(p.referenceScan110&&p.detail143&&mutableWallIds.size);
+    if(joinBeforeOpenings)repairPersistentPlanJunctions(floor.id,{mutableIds:mutableWallIds,trace:true});
+    if(createDoors){for(let c of p.doors||[]){const wallId=wallMap.get(c.wallCandidateId);if(!wallId)continue;if(findExistingDoorForCandidate(c,wallId,floor.id,p.referenceScan110?null:region.id))continue;const opening=recognitionOpeningOnHost109(c,p.walls.find(w=>w.id===c.wallCandidateId),state.objects.find(w=>w.id===wallId));if(!opening){skippedOpenings109++;continue;}c=opening;const prior=matchingRecognitionInstance109(previousAutomatic,reusedRecognitionIds,{type:'door',wallId,...c});const o={...(prior||{}),id:prior?.id||uid('door'),type:'door',layerId:'doors',wallId,t:c.t,width:c.width,doorType:c.doorType||'hingedSingle',...(Number.isFinite(c.firstLeafRatio)?{firstLeafRatio:c.firstLeafRatio}:{}),hinge:c.hinge||'start',swing:c.swing||1,swingSide:(c.hinge==='end'?-(c.swing===-1?-1:1):(c.swing===-1?-1:1)),slideDirection:1,recognizedFromCad:true,sourceRegionId:region.id,recognitionSourceIds:[...(c.sourceIds||[])],recognitionConfidence:c.confidence||null,floorId:floor.id};stampRecognitionBaseline(o);state.objects.push(o);}}
     if(createWindows){for(let candidate of p.windows||[]){
       const wallId=wallMap.get(candidate.wallCandidateId);if(!wallId)continue;
       const existing=state.objects.some(object=>object.type==='window'&&object.floorId===floor.id&&(p.referenceScan110||!object.sourceRegionId||object.sourceRegionId===region.id)&&(sourceIdOverlapRatio(object.recognitionSourceIds,candidate.sourceIds)>=.65||object.wallId===wallId&&Math.abs((object.t??.5)-candidate.t)<.02&&Math.abs((object.width||0)-candidate.width)<60));
@@ -7804,11 +9587,12 @@ if(except!==dom.viewMenu)dom.viewMenuBtn?.setAttribute('aria-expanded','false');
       stampRecognitionBaseline(object);state.objects.push(object);
     }}
     if(createStairs){for(const c of p.stairs||[]){if(state.objects.some(o=>o.type==='stair'&&o.floorId===floor.id&&!autoOwnedIds.has(o.id)&&(sourceIdOverlapRatio(o.recognitionSourceIds,c.sourceIds)>=.65||o.polygon?.length&&distance(polygonCentroid(o.polygon),polygonCentroid(c.polygon))<30&&Math.abs(Math.abs(polygonArea(o.polygon))-Math.abs(polygonArea(c.polygon)))/Math.max(1,Math.abs(polygonArea(c.polygon)))<.02)))continue;const prior=matchingRecognitionInstance109(previousAutomatic,reusedRecognitionIds,{type:'stair',...c});const o={...(prior||{}),id:prior?.id||uid('stair'),type:'stair',layerId:'stairs',stairType:'straight',polygon:c.polygon.map(q=>({...q})),axis:{...c.axis},axisBounds:{...c.axisBounds},treadCount:c.treadCount,recognizedFromCad:true,sourceRegionId:region.id,recognitionSourceIds:[...(c.sourceIds||[])],recognitionConfidence:c.confidence||null,floorId:floor.id};stampRecognitionBaseline(o);state.objects.push(o);}}
-    if(createSpaces){for(const c of p.spaces||[]){const center=polygonCentroid(c.polygon),sameProtected=state.objects.some(o=>o.type==='space'&&o.floorId===floor.id&&!autoOwnedIds.has(o.id)&&o.polygon?.length&&recognitionSpacesOverlap109(o.polygon,c.polygon));if(sameProtected)continue;const wallIds=(c.wallIds||[]).map(id=>wallMap.get(id)).filter(Boolean);const prior=matchingRecognitionInstance109(previousAutomatic,reusedRecognitionIds,{...c,type:'space',wallIds});const o={...(prior||{}),id:prior?.id||uid('space'),type:'space',layerId:'spaces',spaceUuid:prior?.spaceUuid||makeStableUuid(),name:prior?.name||nextSpaceName(floor.id),spaceType:'unspecified',seed:polygonCentroid(c.polygon),polygon:c.polygon.map(q=>({...q})),wallIds,areaM2:c.area/1e6,managedAreaM2:null,managedAreaSource:null,areaMode:'calculated',manualAreaM2:null,invalid:false,recognizedFromCad:true,sourceRegionId:region.id,recognitionConfidence:c.confidence||null,floorId:floor.id};stampRecognitionBaseline(o);state.objects.push(o);}}
+    if(createSpaces){for(const c of p.spaces||[]){const center=recognitionSeed148(c.polygon);if(!center)continue;const sameProtected=state.objects.some(o=>o.type==='space'&&o.floorId===floor.id&&!autoOwnedIds.has(o.id)&&o.polygon?.length&&recognitionSpacesOverlap109(o.polygon,c.polygon));if(sameProtected)continue;const wallIds=(c.wallIds||[]).map(id=>wallMap.get(id)).filter(Boolean);const prior=matchingRecognitionInstance109(previousAutomatic,reusedRecognitionIds,{...c,type:'space',wallIds});const o={...(prior||{}),id:prior?.id||uid('space'),type:'space',layerId:'spaces',spaceUuid:prior?.spaceUuid||makeStableUuid(),name:prior?.name||nextSpaceName(floor.id),spaceType:'unspecified',seed:center,polygon:c.polygon.map(q=>({...q})),wallIds,areaM2:c.area/1e6,managedAreaM2:null,managedAreaSource:null,areaMode:'calculated',manualAreaM2:null,invalid:false,recognizedFromCad:true,sourceRegionId:region.id,recognitionConfidence:c.confidence||null,floorId:floor.id};stampRecognitionBaseline(o);state.objects.push(o);}}
 
-    const mutableWallIds=new Set(createWalls?[...newWallIds,...oldAutoWallIds].filter(id=>!protectedWallIds.has(id)):[]);repairPersistentPlanJunctions(floor.id,{mutableIds:mutableWallIds});for(const o of state.objects)if(o.type==='wall'&&mutableWallIds.has(o.id))stampRecognitionBaseline(o);
+    if(!joinBeforeOpenings)repairPersistentPlanJunctions(floor.id,{mutableIds:mutableWallIds});
+    for(const o of state.objects)if(o.type==='wall'&&mutableWallIds.has(o.id))stampRecognitionBaseline(o);
     state.recognitionHistory.push({at:new Date().toISOString(),regionId:region.id,...(p.referenceScan110?{referenceScan110:structuredClone(p.referenceScan110),referenceFloorId110:floor.id,referenceDiagnostics110:p.referenceDiagnostics110}:{}),sourceLines:p.lines.length,sourceArcs:p.arcs?.length||0,walls:p.walls.length,spaces:p.spaces.length,doors:p.doors.length,windows:(p.windows||[]).length,stairs:p.stairs.length,thicknesses:p.thicknessClusters.map(x=>x.value),applied:{walls:createWalls,spaces:createSpaces,doors:createDoors,windows:createWindows,stairs:createStairs},accepted:{walls:createWalls?p.walls.map(candidateSignature):[],spaces:createSpaces?p.spaces.map(candidateSignature):[],doors:createDoors?p.doors.map(candidateSignature):[],windows:createWindows?(p.windows||[]).map(candidateSignature):[],stairs:createStairs?p.stairs.map(candidateSignature):[]}});
-    state.wallRecognitionPreview=null;dom.recognitionBackdrop.hidden=true;dom.recognitionApplyBtn.disabled=false;markDirty(true);rebuildObjectSnapIndex();if(p.referenceScan110){switchToolset('plan',{skipMapping:true});updateAll();}else openRegionInPlan(region);renderPrimaryPanel();renderProperties();render();if(skippedOpenings109)setCommandStatus(t('recognition.openingsRetainedHost',{count:skippedOpenings109}),'error');
+    closeTraceView143();state.wallRecognitionPreview=null;dom.recognitionBackdrop.hidden=true;dom.recognitionApplyBtn.disabled=false;markDirty(true);rebuildObjectSnapIndex();if(p.referenceScan110){switchToolset('plan',{skipMapping:true});updateAll();}else openRegionInPlan(region);renderPrimaryPanel();renderProperties();render();if(skippedOpenings109)setCommandStatus(t('recognition.openingsRetainedHost',{count:skippedOpenings109}),'error');
   }
 
 
@@ -7876,7 +9660,28 @@ if(except!==dom.viewMenu)dom.viewMenuBtn?.setAttribute('aria-expanded','false');
         },i18n.language);
       }catch(error){setCommandStatus(String(error.message),'error');}
     };
-    dom.primaryControls.append(spatialButton);
+    const reviewButton=document.createElement('button');
+    reviewButton.type='button';reviewButton.className='small-button';reviewButton.id='reviewPatchBtn';
+    reviewButton.textContent=i18n.language==='ko'?'수정 요청':'Requests';
+    reviewButton.onclick=()=>modules.correctionReview.open({
+      state,uid:stableId,uuid:makeStableUuid,drive:googleDriveUI,
+      token:()=>planVersionSession.token(),current:t=>planVersionSession.current(t),
+      show:(id,object)=>{
+        if(!setActiveFloor(id))return;
+        cancelTransient();setTool('select','select');
+        if(object){selectOnly(object.id);const r=objectBoundsWorld(object);
+          if(r){const a=Math.max(1200,r.maxx-r.minx,r.maxy-r.miny);fitBounds({minx:r.minx-a,miny:r.miny-a,maxx:r.maxx+a,maxy:r.maxy+a});}}
+        updateAll();
+      },
+      publish:(next,expected,selected)=>{
+        planVersionSession.publish(()=>next,{expected,label:'도면 수정 요청 반영'});
+        cancelTransient();setTool('select','select');selectOnly(selected||null);updateAll();
+      },
+      package:makePlanPackage,download:downloadPlanPackage,
+      save:()=>saveProjectFile(),enable:activateDatedPlanVersions
+    });
+    const actions=document.createElement('div');actions.style.cssText='display:flex;gap:6px;flex-wrap:wrap;align-items:center';actions.append(spatialButton,reviewButton);
+    dom.primaryControls.append(actions);
     if(dated)return;
     const toolbar=document.createElement('div');toolbar.className='floor-toolbar';
     const addBuildingBtn=document.createElement('button');addBuildingBtn.className='small-button';addBuildingBtn.textContent=t('building.add');addBuildingBtn.addEventListener('click',addBuilding);
@@ -8168,7 +9973,7 @@ if(except!==dom.viewMenu)dom.viewMenuBtn?.setAttribute('aria-expanded','false');
     const eye=document.createElement('button');eye.className='eye-button';configureVisibilityButton(eye,r.visible,'reference');eye.addEventListener('click',e=>{e.stopPropagation();r.visible=!r.visible;markDirty(true);renderReferences();render();});
     const main=document.createElement('div');main.className='row-main';let meta='';
     if(r.type==='dxf')meta=`${t('panel.entities',{count:r.entities.length.toLocaleString()})} · ${r.sourceUnitSpecified?r.sourceUnit:t('panel.unitUnspecified')}${r.outlierCount?` · ${t('document.outliers',{count:r.outlierCount.toLocaleString()})}`:''}`;
-    else if(r.type==='pdf')meta=t('reference.pdfMeta',{w:formatNumber(r.width,1),h:formatNumber(r.height,1)});
+    else if(r.type==='pdf')meta=t('reference.pdfMeta',{page:r.page??1,w:formatNumber(r.width,1),h:formatNumber(r.height,1)});
     else if(r.type==='linkedCadRegion'){const region=state.drawingRegions.find(x=>x.id===r.regionId);meta=region?t('region.linkedReference',{name:region.name,layers:r.visibleLayers?.size||0}):t('region.missing');}
     else meta=`${r.width}×${r.height}px`;
     const sourceBadge=r.type!=='linkedCadRegion'?`<span class="reference-status-badge ${escapeHtml(referenceSourceState(r))}">${escapeHtml(t(`reference.status.${referenceSourceState(r)}`))}</span>`:'';
@@ -9107,12 +10912,12 @@ if(except!==dom.viewMenu)dom.viewMenuBtn?.setAttribute('aria-expanded','false');
     if(state.browserSavedMeta){if(!(await requestWorkspaceReplacement()))return;await resetProject({skipGuard:true});}
     switchToolset(toolset,{skipMapping:true});
   }
-  dom.startPlanBtn.addEventListener('click',()=>startToolsetFromHome('plan'));
-  dom.startOpenProjectBtn?.addEventListener('click',chooseAndOpenProjectFile);
-  dom.startOpenPackageBtn?.addEventListener('click',()=>{state.planPackageOpenMode='open';dom.planPackageFileInput.click();});
-  dom.startMergePlanBtn?.addEventListener('click',openPlanMergeDialog);
-  dom.startCadBtn.addEventListener('click',()=>startToolsetFromHome('cad'));
-  dom.startSampleBtn.addEventListener('click',createSample);
+
+
+
+
+
+
   dom.continueWorkBtn.addEventListener('click',async()=>{if(state.sessionKind==='sample'&&sampleReturnWorkspace){restoreSampleReturnWorkspace({openWorkspace:true});return;}if(hasCurrentWork())switchToolset(state.toolset,{skipMapping:true});else if(state.browserSavedMeta)await openBrowserSavedProject();});
   dom.backBtn.addEventListener('click',()=>history.back());
   workspaceChrome = modules.workspaceChrome.create({t,manualPanelChange:()=>selectionInspector106?.manual(),mode:()=>state.toolset,navigate:target=>target==='home'?showStartScreen():switchToolset(target),closeOtherMenus:()=>{closeTopMenus();dom.toolPopover.hidden=true;},interactionBusy:()=>Boolean(state.dragEdit||state.directDrag||state.referenceDrag)});
@@ -9139,7 +10944,7 @@ if(except!==dom.viewMenu)dom.viewMenuBtn?.setAttribute('aria-expanded','false');
   $('toolbarExpandBtn')?.addEventListener('click',()=>setToolbarExpanded(!toolbarExpanded));
   dom.cadToolsBtn.addEventListener('click',()=>switchToolset('cad'));
   dom.appearanceBtn.addEventListener('click',e=>{e.stopPropagation();toggleAppearanceMenu(dom.appearanceBtn);});
-  dom.startAppearanceBtn.addEventListener('click',e=>{e.stopPropagation();toggleAppearanceMenu(dom.startAppearanceBtn);});
+
   dom.viewMenuBtn?.addEventListener('click',e=>{e.stopPropagation();executeViewportFit(viewportFitStatus().choice);});
   function openViewOptions93(){closeTopMenus(dom.viewMenu);updateViewMenuActions();toggleTopMenu(dom.viewMenu,dom.viewMenuBtn);dom.viewMenuBtn.setAttribute('aria-expanded',String(!dom.viewMenu.hidden));if(!dom.viewMenu.hidden)dom.viewMenu.querySelector('button:not([disabled])')?.focus();}
 
@@ -9458,5 +11263,32 @@ if(except!==dom.viewMenu)dom.viewMenuBtn?.setAttribute('aria-expanded','false');
   if(window.__PIENIPLAN_TEST_HOOK__){Object.assign(window.__PIENIPLAN_TEST_HOOK__,{workspaceChrome,googleDriveUI,cadToolbarPreferences,commandPreferences,setSelectionNature,transformPlanGeometry,setPlanObjectStyle,planObjectAppearance,renderControlSettings,renderNatureSettings,commitGeometryCreation,isPlanGeometry,structuralAnalysisInput,structuralPackageCurrent,commitStructuralMetadata,applyStructureHistory,state,cadBlockUI,dimensionStyleUI,sheetUI,commitSheetChange,commitDimensionStyle,commitCadLibrary,commitArchitecturalCommand,commitCadChanges,featureFill,textEditor,exportSheetPdfJob,prepareOutputReferences,currentOutputView,outputContentDefaults,outputReferenceList,openInlineTextAt,commitInlineText,setPlanStroke,recognizedSpaceBoundaries,planOutputPages,drawFloorGhost,featureFloorGeometry,viewFloor,buildingCamera,printSheetOutputJob,cadCommands,markDirty,cancelTransient,undo,redo,onPointerDown,onPointerMove,commitSegment,applyObjectDrag,syncDependentsOfWall,isPlanDisplayArc,planLineAppearance,activatePlanDrawing,doubleLeafSplit,drawLineObject,openPlanTypePalette,planDrawReferenceAt,detectWallCandidates,beginWallRecognition,applyWallRecognition,cancelWallRecognition,render,updateAll,fitAll,fitBounds,drawingRegionForFit,fitDrawingRegion,updateViewMenuActions,showWorkspace,showStartScreen,switchToolset,setTool,rebuildObjectSnapIndex,renderCadLayersPanel,revealCadLayerRow,applyTextSize,safeReadTextSize,showCanvasContextMenu,contextCommandDefinitions,renderSettingsContextMenu,showSettingsPage,resetContextMenuMode,setContextMenuOverride,normalizedProjectName,beginProjectRename,commitProjectRename,cancelProjectRename,openProjectSaveAs,confirmProjectSaveAs,safeReadContextMenuOverrides,cadLayerForObject,openLayerColorPopover,closeLayerColorPopover,setCadLayerProperties,clearCadLayerVisibilityOverride,cadRegionLayerOverride,cadLayerHasOverride,placeComponent,editComponent,rotateComponent90,mirrorComponent,componentObjectsForCad,deleteObjectById,duplicateObject,renderProperties,openProjectFile,saveProjectFile,saveRecoverySnapshot,clearRecoverySnapshot,requestWorkspaceReplacement,startToolsetFromHome,createSample,restoreSampleReturnWorkspace,cancelDirectDrag,onPointerCancel,historySnapshot,restoreHistorySnapshot,downloadProjectFile,makeProjectPayload,makePlanPackage,validatePlanPackage,importPlanPackageFile,importedPlanPackageData,replaceWorkspaceWithPlanPackage,mergedDrawingClone,pristinePlaceholderDrawing,syncCoincidentNodeOnly,detachWallBodyTopology,dxfDoorEntities,constrainTracking,constrainEndpointWithShift,constrainBodyMoveDelta,connectedWallAngles,applyTrimExtendAtPoint,extendPlanLinearAtClick,ensureBuildingModel,activeBuilding,floorsForBuilding,ensureFloorModel,ensureFloorForRegion,repairFloorRegionIsolation,setActiveFloor,addBuilding,addFloor,renderPlanFloorPanel,reorderBuilding,reorderFloor,getPlanObjects,detectClosedWallFaces,updateSpaceHoverPreview,findSpaceBoundaryGapCandidates,endpointTouchesOtherBoundary,commitSpace,ensureSpaceMetadata,nextSpaceName,calculatedSpaceAreaM2,displaySpaceAreaM2,usesManualSpaceArea,setSpaceManualArea,setSpaceCalculatedArea,clearSpaceGapDiagnostic,doorSwingSide,doorSwingSectors,doorDirectManipulationMode,hingedLeafGeometry,flipDoorHingePreserveSide,flipDoorSwingSide,getLinkedCadRenderCache,recordEdit,runCommand,commandMatches,renderCommandConsole,trimArchitecturalWallOverruns,solveArchitecturalWallJunctions,healArchitecturalEndpointGaps,normalizeArchitecturalJunctionEndpoints,cleanupArchitecturalWallTopology,repairPersistentPlanJunctions,migrateLegacyPlanLinesToEdges,solvePointOnEdgeAttachment,computePlanTrimSegment,computeCadTrimSegment,updateTrimPreview,activeCadWorkRegion,cadObjectsForRegion,cadWorkObjects,cadObjectInWorkScope,cadSelectableObjects,setCadWorkRegion,renderCadScopeControl,cadGlobalLayerVisible,cadRegionLayerVisible,cadLayerVisible,cadLayerInheritedOff,cadKnownLayers,cadLayerDefinition,cadLayerLocked,createCadLayer,renameCadLayer,deleteCadLayer,setCadLayerLocked,reassignCadObjects,setActiveCadLayer,cadMappingUsesLayer,setCadUnitSystem,cadPolicy,cadContextToken,cadContextTokenCurrent,initializeCadServices,applySelectionSet,deleteSelectedObjects,beginObjectDrag,captureDragCancelState,deleteRegion,setCadLayerVisibilityUndoable,showAllCadLayers,serializeCadRegionLayerVisibility,restoreCadRegionLayerVisibility,renderReferences,referencesForRender,referenceBelongsToFloor,floorReferencePlacements,renderFloorReferencePlacement,beginCalibration,applyCalibration,scaleCurrentFloorGeometry,cadPlanOverlayObjects,beginCadRegionRotation,cadRotatePreviewDelta,rotatePointAround,commitCadRegionRotation,setCadRotateAbsoluteAngle,buildSegmentSnapIndex,queryReferenceSnapIndex,queryObjectSnapIndex,nearestSnap,parseCadPointText,resolveCadPoint,commitNativeCadLine,startNativeCadLineSession,commitNativeCadPolyline,startNativeCadPolylineSession,cloneCadPolylineWithFreshIds,transformCadPolylineOwner,setCadPolylineClosed,insertCadPolylineVertexAt,deleteCadPolylineVertex,commitNativeCadRectangle,commitNativeCadCircle,commitNativeCadArc,beginCurveReconstruction,recomputeCurveReconstruction,toggleCurveReconstructionObject,findMoreCurveReconstruction,clearCurveReconstruction,commitCurveReconstruction,curveReconstructionPiece,curveReconstructionEligibleObject,drawCurveReconstructionPreview,dispatchActiveCadCommandAction,commitCadOperation,getCadModifySourceId:()=>cadModifySourceId,cadJoinSourceEndpointPoints,snapDirectionToStep,constrainEndpointToOriginalAngle,detectSegmentedDoorCandidates,toScreenCss,screenCssToWorld,clientToCanvasCss,hitObject,hitObjectsAt,cycleHitObject,planCadMatrix,planCadArray,planCadPolarArray,planCadStretch,commitCadTransformPlan,selectCadPrevious,selectCadLast,selectCadSimilar,cadStretchCandidates,objectBodyDistance,wallVisibleSegments,suggestedFloorNameFromRegion,repairDefaultFloorNamesFromRegions,recognitionBaselineWallSignatures,recognizedWallSourceMatch,recognitionObjectSignature,recognizedObjectIsAutoOwned,saveDxfBlob,exportDxfNow,exportRegionDxf,buildRegionDxf,dxfCadAnnotationEntities,openQuickSheetPrint,sheetSvg,sheetPrintHtml,historyRetentionStats,trimHistoryRetention,appendHistoryEntry,cadDimensionGeometry,cadAlignedDimensionGeometry,createCadDimension,beginCadAnnotation,openAnnotationTextDialog,applyAnnotationTextDialog,updateHatchFromBoundary,polylineBoundaryPoints,handleCadAnnotationPoint,commitCadHatchAt,openReferenceFile,showFileDropChoice,acceptExternalDxfHandoff,addPdfReference,reconnectReferenceFile,beginReferenceClip,handleReferenceClipPoint,clearReferenceClip,serializeReference,hydrateReference,syncPdfReferenceLayer});}
 
   state.unitSystem=safeReadDefaultUnit();contextMenuOverrides=safeReadContextMenuOverrides();dom.dialogBackdrop.hidden=true;if(dom.settingsBackdrop)dom.settingsBackdrop.hidden=true;if(dom.planPackageBackdrop)dom.planPackageBackdrop.hidden=true;if(dom.planMergeBackdrop)dom.planMergeBackdrop.hidden=true;dom.mappingBackdrop.hidden=true;dom.recognitionBackdrop.hidden=true;dom.confirmBackdrop.hidden=true;if(dom.exportSaveBackdrop)dom.exportSaveBackdrop.hidden=true;dom.commandBar.hidden=false;i18n.apply(document);state.browserSavedMeta=readBrowserSavedMeta();state.recoveryEnabled=safeReadRecoveryEnabled();state.recoveryMeta=readRecoveryMeta();state.inspectorSplit=safeReadInspectorSplit();state.theme=safeReadTheme();applyTheme(state.theme,{persist:false});state.textSize=safeReadTextSize();applyTextSize(state.textSize,{persist:false});installTooltips();updateEmptyState();switchInspector(workspaceChrome.restoreTab());renderToolRail();updateAll();if(dom.aboutVersion)dom.aboutVersion.textContent=`Version ${VERSION} · Build ${BUILD}`;if(dom.startVersion)dom.startVersion.textContent=`PieniPlan v${VERSION} · Build ${BUILD}`;renderCommandConsole();updateContinueCard();history.replaceState({[ROUTE_MARKER]:true,view:'start',toolset:state.toolset},'',location.href);showStartScreen({historyMode:'none'});setTimeout(resizeCanvas,0);console.info(`PieniPlan v${VERSION} · Build ${BUILD}`);
-  void acceptExternalDxfHandoff();
+  // The sample uses the same application in a separate, disposable editor.
+  // Only the parent that created that frame receives its small adapter.
+  if(academyFrame){
+    academyFrame.academy=Object.freeze({
+      state,workspaceChrome,render,setActiveFloor,switchToolset,showWorkspace,
+      async openProjectFile(file){
+        const ok=await loadAcademyProject(file);
+        if(ok)state.sessionKind='sample';
+        return ok;
+      }
+    });
+  }else{
+    dom.startScreen.connectHome({
+      async create(mode){
+        if(!await resetProject())return;
+        googleDriveUI?.documentOpened();
+        switchToolset(mode,{skipMapping:true});
+      },
+      open:showFileDropChoice,
+      merge:openPlanMergeDialog,
+      drive:()=>googleDriveUI.openFromHome(),
+      settings:openSettingsDialog,
+      theme:applyTheme
+    });
+    void acceptExternalDxfHandoff();
+  }
+  function loadAcademyProject(file){return openProjectFile(file,{skipConfirm:true});}
+
 })();

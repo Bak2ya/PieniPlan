@@ -18,12 +18,21 @@
    async function status(){const r=await request(url,{method:'PUT',headers:{'Content-Range':'bytes */'+blob.size}},false);if(r.status===200||r.status===201)return{done:await confirmed(r)};const range=r.headers.get('Range');if(range&&!/^bytes=0-\d+$/.test(range))throw Error('upload-range');return{offset:range?Number(range.split('-')[1])+1:0};}
    if(url){trusted(url);try{const q=await status();if(q.done)return q.done;offset=q.offset;}catch(e){if(e.message!=='remote-missing')throw e;url=null;}}
    if(!url){try{const existing=await meta(record.id);if(existing.appProperties?.operation!==record.appProperties.operation)throw Error('upload-id');return existing;}catch(e){if(e.message!=='remote-missing')throw e;}
-    const r=await request(upload+'?uploadType=resumable&fields='+encodeURIComponent(fields),{method:'POST',headers:{'Content-Type':'application/json; charset=UTF-8','X-Upload-Content-Type':blob.type||'application/json','X-Upload-Content-Length':String(blob.size)},body:JSON.stringify(record)},false);url=r.headers.get('Location');if(!url)throw Error('upload-session');trusted(url);await saveSession({url});}
+    const r=await request(upload+'?uploadType=resumable&supportsAllDrives=true&fields='+encodeURIComponent(fields),{method:'POST',headers:{'Content-Type':'application/json; charset=UTF-8','X-Upload-Content-Type':blob.type||'application/json','X-Upload-Content-Length':String(blob.size)},body:JSON.stringify(record)},false);url=r.headers.get('Location');if(!url)throw Error('upload-session');trusted(url);await saveSession({url});}
    const chunk=1024*1024;
    while(offset<blob.size){const end=Math.min(blob.size,offset+chunk);let r;try{r=await request(url,{method:'PUT',headers:{'Content-Type':blob.type||'application/json','Content-Range':`bytes ${offset}-${end-1}/${blob.size}`},body:blob.slice(offset,end)},false);}catch(e){if(['network','drive-error','rate-limit'].includes(e.message)&&attempt++<3){await wait(500*2**attempt);const q=await status();if(q.done)return q.done;offset=q.offset;continue;}throw e;}if(r.status===200||r.status===201)return confirmed(r);const range=r.headers.get('Range');if(range&&!/^bytes=0-\d+$/.test(range))throw Error('upload-range');const next=range?Number(range.split('-')[1])+1:0;if(next<offset||next>end||next===offset)throw Error('upload-range');offset=next;progress({sent:offset,total:blob.size});}
    throw Error('upload-incomplete');
   }
-  return Object.freeze({account,list,meta,text,reserve,folder,createFile,cancelAll});
+  async function deliveryFolders(){
+   const files=[];let pageToken;
+   do{
+    const params=new URLSearchParams({q:"trashed=false and mimeType='application/vnd.google-apps.folder'",fields:'nextPageToken,files(id,name,capabilities(canAddChildren),driveId)',pageSize:200,supportsAllDrives:true,includeItemsFromAllDrives:true,...(pageToken?{pageToken}:{})});
+    const result=await json(base+'files?'+params);files.push(...result.files);pageToken=result.nextPageToken;
+   }while(pageToken);return files;
+  }
+  const deliveryMeta=id=>json(base+'files/'+encodeURIComponent(id)+'?supportsAllDrives=true&fields='+encodeURIComponent(fields+',capabilities(canAddChildren)'));
+  const deliveryText=async id=>(await request(base+'files/'+encodeURIComponent(id)+'?supportsAllDrives=true&alt=media')).text();
+  return Object.freeze({deliveryFolders,deliveryMeta,deliveryText,account,list,meta,text,reserve,folder,createFile,cancelAll});
  }
  M.driveClient=Object.freeze({create,fields});
 })();

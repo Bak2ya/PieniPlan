@@ -231,7 +231,7 @@ button:disabled { opacity:.42; cursor:default; }
 #drawingCanvas { touch-action:none; position:absolute; inset:0; width:100%; height:100%; display:block; cursor:crosshair; z-index:1; }
 .pdf-reference-layer { position:absolute; inset:0; overflow:hidden; pointer-events:none; z-index:0; }
 .pdf-reference-item { position:absolute; border:0; overflow:hidden; pointer-events:none; transform-origin:0 0; background:#fff; }
-.pdf-reference-item embed, .pdf-reference-item object { width:100%; height:100%; border:0; display:block; pointer-events:none; }
+.pdf-reference-item img, .pdf-reference-item embed, .pdf-reference-item object { width:100%; height:100%; border:0; display:block; pointer-events:none; }
 .canvas-host[data-tool="select"] #drawingCanvas { cursor:default; }
 .canvas-host[data-tool="door"] #drawingCanvas, .canvas-host[data-tool="window"] #drawingCanvas { cursor:cell; }
 .canvas-host[data-pan="true"] #drawingCanvas { cursor:grabbing; }
@@ -2506,3 +2506,64 @@ html, body { font-size:var(--font-body); }
   .accent-controls :focus-visible{outline-color:Highlight}
   .appearance-option.active,.toolset-button.active{outline:2px solid Highlight}
 }
+
+#recognitionContourReview {display:flex;align-items:flex-start;gap:8px;padding:8px 10px;margin:8px 0;background:var(--surface-2);border:1px solid var(--border);border-radius:7px;font-size:var(--font-body);line-height:1.45;cursor:pointer}
+#recognitionContourReview input {flex:none;accent-color:var(--accent);margin-top:3px}
+#recognitionContourReview small {display:block;color:var(--text-2);font-size:inherit}
+#recognitionContourReview span {flex:1;min-width:0;overflow-wrap:anywhere}
+#recognitionContourReview canvas {display:block;width:100%;height:auto;max-height:min(144px,20vh);object-fit:contain;background:var(--canvas);margin-top:6px;border-radius:5px}
+#recognitionContourReview:focus-within {outline:2px solid var(--accent);outline-offset:2px}
+
+.pdf-page-picker { width:min(460px,92vw);max-height:90vh;overflow:auto;color:var(--text);border:1px solid var(--border-strong);border-radius:12px;background:var(--surface);padding:18px }
+.pdf-page-picker::backdrop {background:rgb(0 0 0 / .58)}
+.pdf-page-picker h2 {font-size:1.08rem;margin:0 0 14px}
+.pdf-page-picker form {display:grid;gap:12px}
+.pdf-page-picker canvas:not([hidden]) {display:block;max-width:100%;max-height:40vh;width:auto;height:auto;margin:auto;border-radius:5px}
+.pdf-page-picker label,.pdf-page-picker form>div {display:flex;gap:9px;align-items:center}
+.pdf-page-picker input {width:7em;padding:7px}
+.pdf-page-picker form>div {justify-content:flex-end}
+.pdf-page-picker small,#referenceGuide142 {color:var(--text-2);font-size:.84rem;line-height:1.45}
+#referenceGuide142 {margin:6px 0;overflow-wrap:anywhere}
+#referenceGuide142 label {display:flex;align-items:center;gap:6px;color:var(--text);flex-wrap:wrap;margin-block:5px}
+#referenceGuide142 input[type=number] {width:6em;padding:4px 6px}
+#referenceGuide142 input[type=checkbox] {accent-color:var(--accent)}
+
+/* Only the multi-angle photo review gets a side-by-side viewport. */
+.recognition-dialog:has(#tracePane143) {font-size:12px;line-height:1.45;}
+.recognition-dialog:has(#tracePane143) #recognitionContourReview canvas {display:none}
+.recognition-dialog:has(#tracePane143) :is(.recognition-stats,.recognition-action-row,.recognition-note,#recognitionContourReview,#referenceGuide142,#referenceGuide142 small) {font-size:12px}
+.recognition-dialog:has(#tracePane143) #referenceGuide142 small {display:block;margin-top:3px}
+.recognition-dialog:has(#tracePane143) .recognition-note {font-size:11px}
+.recognition-dialog:has(#tracePane143) .dialog-actions {position:sticky;bottom:-16px;padding:10px 0;background:var(--surface-2);margin-top:3px}
+#tracePane143 {display:grid;gap:7px;margin:10px 0;min-width:0;color:var(--text-2);font-size:12px}
+#tracePane143 canvas {width:100%;height:clamp(175px,32vh,290px);background:var(--canvas);border-radius:8px;cursor:grab;touch-action:none}
+#tracePane143 canvas:active {cursor:grabbing}
+#tracePane143 canvas:focus-visible {outline:2px solid var(--accent);outline-offset:2px}
+#tracePane143 .trace-controls {display:flex;align-items:center;gap:6px;flex-wrap:wrap;color:var(--text)}
+#tracePane143 label {display:inline-flex;align-items:center;gap:4px;cursor:pointer}
+#tracePane143 input {accent-color:var(--accent)}
+#tracePane143 .toolbar-button {min-width:30px;height:30px;padding:3px 9px;white-space:nowrap}
+#tracePane143 .toolbar-button:first-of-type {margin-left:auto}
+@media(min-width:940px) and (min-height:535px){
+ .recognition-dialog:has(#tracePane143) {display:grid;width:min(1310px,calc(100vw - 42px));grid-template-columns:minmax(0,1fr) min(40vw,438px);column-gap:20px;grid-auto-rows:max-content;align-content:start}
+ .recognition-dialog:has(#tracePane143)>:not(#tracePane143) {grid-column:2;min-width:0}
+ #tracePane143 {position:sticky;top:0;align-self:start;grid-column:1;grid-row:1 / span 16;margin:0}
+ #tracePane143 canvas {height:min(67dvh,640px)}
+}
+
+#traceItems144 {display:flex;align-items:center;gap:6px;margin-block:6px;min-width:0}
+#traceItems144 select {flex:1 1 0;min-width:0;height:32px;padding:4px 8px;color:var(--text);background:var(--surface-2);border:1px solid var(--line);border-radius:6px}
+#traceItems144 button {min-width:64px;height:32px;padding-inline:9px;white-space:nowrap}
+
+#traceRooms145:not([hidden]) {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 6px;margin-block:8px}
+#traceAxes146:not([hidden]) {margin-block:6px;min-width:0;max-width:100%}
+#traceAxes146 summary {cursor:pointer;padding-block:5px;line-height:1.45}
+#traceAxes146 small {display:block;margin-top:4px;overflow-wrap:anywhere}
+#traceAxes146 select,#traceRooms145 select {width:100%;min-width:0;height:32px;padding-inline:7px;border:1px solid var(--line);border-radius:6px;background:var(--surface-2);color:var(--text)}
+#traceRepair147[hidden] {display:none}
+#traceRepair147 {margin-block-start:6px;max-width:100%;height:auto;min-height:32px;padding:5px 10px;white-space:normal}
+#traceRooms145 button,#recognitionColumnReview label button {min-height:32px;padding:4px 10px;white-space:nowrap;font-size:inherit}
+#recognitionColumnReview label button {margin-inline-start:auto}
+#traceRooms145 small {grid-column:1/-1}
+
+#traceAxes146 :is(#traceDrift148,#traceMeasure148):not([hidden]) {display:flex;justify-content:center;width:100%;height:auto;min-height:32px;white-space:normal;line-height:1.35;margin-top:5px;padding:5px 8px}

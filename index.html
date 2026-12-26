@@ -174,100 +174,53 @@
 
   </div>
 
-  <section id="startScreen" class="start-screen" aria-labelledby="startTitle">
-    <button id="startAppearanceBtn" class="toolbar-button start-appearance-button" data-i18n="action.appearance">Appearance</button>
-    <div class="start-panel">
-      <div class="start-brand"><img class="start-brand-logo" src="assets/pieniplan-icon-192.png" alt="" aria-hidden="true" /><span>PieniPlan</span></div>
-      <div class="start-subtitle">Small Web Floor Plan Editor</div>
-      <h1 id="startTitle" data-i18n="start.title">One drawing. Choose the tools you need.</h1>
-      <p class="start-intro" data-i18n="start.intro">This choice only selects the first toolbox. Plan Mode and CAD Mode use the same drawing and real-world coordinates, and you can switch at any time.</p>
-
-      <div class="start-cards start-primary-cards">
-        <button id="startPlanBtn" class="start-card plan-card">
-          <span class="start-card-heading">
-            <strong class="start-card-mode">Plan Mode</strong>
-            <span class="start-card-title" data-i18n="start.planTitle">Quick floor plan</span>
-          </span>
-          <span class="start-card-copy" data-i18n="start.planCopy">Draw walls, place doors and windows, and enter real dimensions directly. Use CAD detail only when you need it.</span>
-          <span class="start-card-action" data-i18n="start.planAction">Start with Plan Mode →</span>
-        </button>
-
-        <button id="startCadBtn" class="start-card cad-card">
-          <span class="start-card-heading">
-            <strong class="start-card-mode">CAD Mode</strong>
-            <span class="start-card-title" data-i18n="start.cadTitle">DXF drawing</span>
-          </span>
-          <span class="start-card-copy" data-i18n="start.cadCopy">Open or draw DXF geometry and refine it with layers, snaps and precise editing tools. Command input is available too.</span>
-          <span class="start-card-action" data-i18n="start.cadAction">Start with CAD Mode →</span>
-        </button>
-      </div>
-
-      <div class="start-support-sections">
-        <section class="start-support-section start-continue-card" aria-labelledby="startContinueHeading">
-          <div class="start-support-heading">
-            <strong id="startContinueHeading" data-i18n="start.continueHeading">Continue</strong>
-          </div>
-
-          <button id="startOpenProjectBtn" data-tooltip-key="start.openProjectTooltip" data-tooltip-follow="true" class="start-continue-row">
-            <span class="start-continue-main">
-              <strong data-i18n="start.openProjectPprj">Open Project (.pprj)</strong>
-              <span data-i18n="start.openProjectCopy">Open a saved PieniPlan project file.</span>
-            </span>
-            <span class="start-row-action" data-i18n="start.loadAction">Open →</span>
-          </button>
-
-          <button id="startOpenPackageBtn" data-tooltip-key="start.openPackageTooltip" data-tooltip-follow="true" class="start-continue-row">
-            <span class="start-continue-main">
-              <strong data-i18n="start.openPackagePpkg">Open Plan Package (.ppkg)</strong>
-              <span data-i18n="start.openPackageCopy">Open a Plan Mode package containing one or more buildings.</span>
-            </span>
-            <span class="start-row-action" data-i18n="start.loadAction">Open →</span>
-          </button>
-
-          <button id="continueWorkBtn" class="start-continue-row continue-work-card">
-            <span class="continue-work-top">
-              <span class="start-continue-main">
-                <strong data-i18n="start.continueTitle">Continue current drawing</strong>
-                <span id="continueWorkDetail" class="continue-work-detail"></span>
-              </span>
-              <span id="continueWorkAction" class="start-row-action continue-work-action"></span>
-            </span>
-            <span class="start-storage-note" data-i18n="start.continueDataNote">Deleting this site's browser data can remove browser-saved drawings and recovery data. Keep important work as a .pprj file.</span>
-          </button>
-        </section>
-
-        <section class="start-support-section start-tools-card" aria-labelledby="startToolsHeading">
-          <div class="start-support-heading">
-            <strong id="startToolsHeading" data-i18n="start.toolsHeading">Additional tools</strong>
-          </div>
-          <button id="startMergePlanBtn" data-tooltip-key="start.mergePlansTooltip" data-tooltip-follow="true" class="start-tool-row">
-            <span class="start-tool-icon ui-icon icon-import" aria-hidden="true"></span>
-            <span class="start-tool-copy"><strong data-i18n="start.mergePlans">Merge Plans</strong><span data-i18n="start.mergePlansCopy">Combine multiple Plan packages into one organized project.</span></span>
-            <span class="start-tool-arrow" aria-hidden="true">→</span>
-          </button>
-          <a id="startDwgTool" data-tooltip-key="start.dwgToolTooltip" data-tooltip-follow="true" class="start-tool-row start-dwg-tool" href="https://bak2ya.github.io/DWGtoDXF/" target="_blank" rel="noopener noreferrer">
-            <span class="start-dwg-icon-wrap" aria-hidden="true">
-              <span class="start-dwg-badge"><span>DWG</span><span>DXF</span></span>
-              <img class="start-dwg-icon" src="https://bak2ya.github.io/DWGtoDXF/assets/icon-192.png" alt="" onerror="this.hidden=true" />
-            </span>
-            <span class="start-tool-copy"><strong>DWG2DXF</strong><span data-i18n="start.dwgToolCopy">Convert a DWG to DXF before bringing it into PieniPlan.</span></span>
-            <span class="start-tool-arrow" aria-hidden="true">↗</span>
-          </a>
-          <button id="startDriveBtn" class="start-tool-row start-drive106" data-tooltip-key="drive106.home" data-tooltip-follow="true">
-            <img class="start-tool-icon" src="assets/google-drive-official-128.png" alt="" aria-hidden="true" />
-            <span class="start-tool-copy"><strong data-i18n="drive106.home">Continue from Google Drive</strong><span data-i18n="drive106.homeCopy">Choose a saved drawing from your connected account.</span></span>
-            <span class="start-tool-arrow" aria-hidden="true">→</span>
-          </button>
-        </section>
-      </div>
-
-      <div class="start-sample-row">
-        <span data-i18n="start.samplePrompt">New to PieniPlan?</span>
-        <button id="startSampleBtn" class="toolbar-button" data-i18n="start.sample">Open sample and look around</button>
-      </div>
-      <div id="startVersion" class="start-version" aria-label="PieniPlan version"></div>
+  <section id="startScreen" aria-label="PieniPlan" style="position:fixed;inset:0;z-index:300"><template>
+<link rel="stylesheet" href="modules/ui/welcome.css">
+<div id="landing">
+<header class="row between"><button class="brand" data-page="0"><img src="assets/pieniplan-icon-192.png" alt="">PieniPlan</button>
+<nav class="row"><button id="tools" data-do="tools">추가 도구</button><button class="tool" aria-label="테마 선택" title="테마 선택" data-do="theme" data-icon="monitor"></button><button class="tool" aria-label="시작 화면 설정" title="시작 화면 설정" data-do="prefs" data-icon="gear"></button></nav></header>
+<section id="intro"><div id="lead"><h1>도면을 그리고,<br>공간을 완성하다.</h1><p>간편한 평면도 작성부터<br>정밀한 CAD 편집까지.</p>
+<div id="actions">
+<button class="start" data-do="make"><i data-icon="plus"></i><span><strong>새 도면 만들기</strong><small>Plan 또는 CAD로 시작하세요</small></span><i data-icon="arrow"></i></button>
+<button class="start" data-do="open"><i data-icon="folder"></i><span><strong>파일 열기</strong><small>프로젝트 · Plan 도면 · DXF</small></span><i data-icon="arrow"></i></button>
+<button id="drive" data-do="drive"><img src="assets/google-drive-official-128.png" alt="">Google Drive에서 열기</button><button id="continueWorkBtn" hidden><span id="continueWorkAction"></span><strong id="continueWorkDetail"></strong></button></div></div>
+<div class="holder"><button id="replay" data-do="replay"><i data-icon="replay"></i>다시 보기</button></div></section>
+<section id="flow" hidden><div><h2>하나의 도면, 두 가지 작업 방식.</h2><p class="sub">같은 좌표에서 CAD와 Plan을 자유롭게 오가세요.</p></div>
+<div class="flowrow"><div id="left" class="stack"></div><div class="holder"></div><div id="right" class="stack"></div></div>
+<svg id="wires" class="map" aria-hidden="true"></svg>
+<div id="caption"><div id="note"></div><small>자동 인식은 베타 기능이에요. DXF·PDF·스캔본 모두 누락과 오인식이 있을 수 있어 직접 확인하고 보정해야 해요.</small></div></section>
+<section id="out" hidden><div><h2>완성한 도면을, 필요한 곳으로.</h2><p class="sub">다른 CAD에서 이어서 편집하고, 문서로 공유하고, 공간 관리로 연결하세요.</p></div>
+<div class="outrow"><div id="uses" class="stack"></div><div class="holder"></div><div id="detail"></div></div></section>
+<section id="privacy" hidden>
+<div><h2>내 도면은, 내 손에.</h2><p class="sub">작업에 맞는 저장 위치를 직접 선택하세요.</p></div>
+<div id="storage"><div id="stores"></div><div id="storeInfo"></div></div>
+<div id="policy"><h3>사용은 영원히 무료.</h3><p>도면은 내 기기에서 처리하며 개발자가 수집하지 않아요. Google Drive에 저장하면 연결한 계정으로 전송돼요.</p></div>
+<button id="sample" data-do="sample"><i data-icon="book"></i>샘플 도면으로 둘러보기<i data-icon="arrow"></i></button>
+<div class="row" id="legal"><button data-do="privacy">이용 및 데이터 안내</button><a href="https://github.com/Bak2ya/PieniPlan" target="_blank" rel="noopener noreferrer">GitHub ↗</a><span id="startVersion"></span></div>
+</section>
+<div id="art" class="grid" aria-hidden="true"><svg id="visual" class="map" viewBox="-66 -85 1000 570"></svg></div>
+<aside id="dots"></aside><div class="row startnav" id="nav"><button id="more"></button><div class="row" id="pager" hidden><button id="prev" aria-label="이전 항목">↑</button><span id="pos" aria-live="polite"></span><button id="next" aria-label="다음 항목">↓</button></div></div>
+</div>
+<div id="studio" hidden>
+  <div id="previewLine">
+    <button id="returnHome" aria-label="시작 화면으로 돌아가기"><span aria-hidden="true">←</span> 시작 화면</button>
+    <span id="sampleCaption">Pieni Academy</span>
+    <div id="compactControls" hidden>
+      <select id="selectFloor" aria-label="샘플 층 선택"></select>
+      <button id="changeMode"></button>
     </div>
-  </section>
+    <button id="restart" hidden>가이드 다시 보기</button>
+  </div>
+  <div id="viewport">
+    <div id="loading" role="status">실제 편집기를 준비하고 있어요…</div>
+    <aside id="bubble" hidden><a href="https://bak2ya.github.io/fm/?sample=pieni-academy-v1" target="_blank" rel="noopener noreferrer"><img alt="" src="assets/facility-manager-32.png"><span><strong>같은 도면으로 공간 관리까지</strong><small>FM에서 샘플이 열리지 않으면 아래 원본을 가져오세요.</small><b>FacilityManager 열기 ↗</b></span></a><a class="fmBackup" href="samples/pieni-academy-v1.ppkg" download="Pieni Academy.ppkg">샘플 원본 받기 · PPKG ↓</a><button aria-label="말풍선 닫기" id="dismiss" data-icon="close"></button></aside>
+  </div>
+  <div id="tour" role="dialog" aria-modal="true" aria-labelledby="hintTitle" hidden><div id="hole"></div><div id="hint"><div class="row between"><span class="count" id="count"></span><button id="skip">건너뛰기</button></div><h3 id="hintTitle"></h3><p id="hintText"></p><div class="row between"><button id="prior">이전</button><button id="advance" class="btn main">다음</button></div></div></div>
+
+</div>
+
+<dialog id="modal" aria-labelledby="title"><div class="row between"><h3 id="title"></h3><button id="close" class="tool" aria-label="닫기" data-icon="close"></button></div><div id="body"></div></dialog>
+</template></section>
 
   <div id="viewMenu" class="top-menu" role="menu" hidden>
     <button id="viewFitAction" class="menu-row menu-row-icon"><span class="ui-icon icon-viewport" aria-hidden="true"></span><span data-i18n="action.fit">Fit</span></button>
@@ -836,9 +789,13 @@
   <script src="modules/ui/cad-precision.js"></script>
 <script src="modules/ui/selection-cycling.js"></script>
 <script src="modules/recognition/raster-lines.js"></script>
+<script src="modules/recognition/plan-traces.js"></script>
   <script src="modules/ui/house-accent.js"></script>
   <script src="modules/plan/spatial.js"></script>
   <script src="modules/ui/spatial-editor.js"></script>
+  <script src="modules/plan/corrections.js"></script>
+  <script src="modules/ui/correction-review.js"></script>
+  <script src="modules/ui/welcome.js"></script>
   <script src="src/app.js"></script>
 </body>
 </html>

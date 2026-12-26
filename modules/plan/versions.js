@@ -148,8 +148,14 @@
     const own = objects(s, sourceId), byId = new Map(own.map(o => [o.id, o])), chosen = new Set(requested || v.layers.map(l => l.id));
     for (const k of chosen) if (!v.layers.some(l => l.id === k)) fail('layer');
     const included = new Set(own.filter(o => chosen.has(v.assignments[o.id])).map(o => o.id)), reasons = [];
+    // Membership is transitive, including consecutive landings in either order.
+    const flightRefs=new Map();
+    for(const flight of own.filter(o=>o.stairLink?.landingSpaceUuid)){
+      const linked=own.filter(o=>o===flight||o.spaceUuid===flight.stairLink.landingSpaceUuid||o.stairLink?.physicalId===flight.stairLink.nextId).map(o=>o.id);
+      for(const key of linked)flightRefs.set(key,[...(flightRefs.get(key)||[]),...linked]);
+    }
     const queue = [...included];
-    for (let i = 0; i < queue.length; i++) for (const ref of references(byId.get(queue[i]))) {
+    for (let i = 0; i < queue.length; i++) for (const ref of [...references(byId.get(queue[i])),...(flightRefs.get(queue[i])||[])]) {
       if (byId.has(ref) && !included.has(ref)) { included.add(ref); queue.push(ref); reasons.push({ objectId: queue[i], requiredObjectId: ref, layerId: v.assignments[ref] }); }
     }
     for (const o of own) if (included.has(o.id)) {
@@ -384,6 +390,7 @@
     }
     for (const o of s.objects || []) if (o.floorId && !drawings.has(o.floorId)) fail('foreign-object-owner');
     validateSpaceLedger(s, m);
+    if(M.planSpatial?.hasLanding(s.objects))M.planSpatial.validate(s,['plan.spatial.v1','plan.landing.v1']);
     if (m.backgrounds) { if (!M.planBackgrounds) fail('background-module-required'); M.planBackgrounds.validate(s); }
     return s;
   }
